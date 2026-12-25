@@ -151,8 +151,8 @@ description: "Task list for 001 writing-core"
 
 ## Phase 13: US2 walk
 
-- [ ] T084 [US2] Run the quickstart.md Story 2 steps 1 to 6 in an English and an Arabic essay. Record results in `walk-log.md`. Fix failures.
-- [ ] T085 [US2] Check: run `make check`. Commit.
+- [x] T084 [US2] Run the quickstart.md Story 2 steps 1 to 6 in an English and an Arabic essay. Record results in `walk-log.md`. Fix failures.
+- [x] T085 [US2] Check: run `make check`. Commit.
 
 ---
 
