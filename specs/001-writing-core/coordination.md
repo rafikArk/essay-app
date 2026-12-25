@@ -60,7 +60,7 @@
 | 13 US2 walk | done | a1244bd | `make check` passes (294 Vitest tests, Go tests). Story 2 steps 1-6 pass. Fixed the text loss during a trash call (e56bcfa) and the disabled toolbar after a restore (b89d453). No USER steps. |
 | 14 US3 blocks, formats, footnotes | done | 75eeea6 | `make check` passes (350 Vitest tests, Go tests). Not checked in the window: Phase 16 does the walk. The column width is now `--editor-measure: 40rem`. |
 | 15 US3 block move and paste | done | 4060fff | `make check` passes (371 Vitest tests, Go tests). Not checked in the window: Phase 16 does the walk. No new packages: the drag handle uses the Yjs packages that are installed. |
-| 16 US3 walk | partial | see git log | Checkpoint: English steps 1-4 pass, drag and popover fixed. Next: paste, Arabic walk, topic placeholder, `make check`, tick T099-T100. |
+| 16 US3 walk | done | da0d8be | `make check` passes (379 Vitest tests, Go tests). Story 3 steps 1-5 pass in both languages. Fixed: block drag, footnote popover, word arrows with digits, header placeholders (bae55b5, ef390ab). Open: formatted English text in an Arabic sentence shows in the wrong order. |
 
 ## Coordinator handoff (2026-12-25, after Phase 13)
 
