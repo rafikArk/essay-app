@@ -10,3 +10,19 @@
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
 | 1 Setup | done | e1c13de | `make check` passes (1 Vitest smoke test, no Go tests). Window exists in X tree; pixels not checked. `jsdom` 31 needs Node 22.22.2+ (have 22.20.0): install warns. Added TipTap drag-handle peers `extension-collaboration`, `extension-node-range`. |
+
+## Coordinator handoff (2026-12-25, after Phase 1)
+
+State: Phase 1 done (commits e1c13de, cdf3120). `make check` passes. Next: Phase 2, one fresh `speckit-lean:implementer` for each phase, in order. Phase 3 must come before Phase 5.
+
+Rules for each implementer prompt:
+- Use Go 1.22.2 with `GOTOOLCHAIN=local`. The Wails CLI is v2.12.0 at `~/.local/bin/wails`. Build with `-tags webkit2_41`.
+- Run `source ~/.nvm/nvm.sh && nvm use 22` before node or npm. GOPATH is malformed: do not rely on GOPATH/bin.
+- Tick the tasks, commit, add a row to the phase log, and return in 10 lines or fewer.
+- End the prompt with the lean prompt block from the speckit-lean coordinator skill.
+
+Open items:
+- jsdom 31 needs Node 22.22.2 or later. This machine has 22.20.0. Pin an older jsdom in the next phase, or the user installs a newer Node 22.
+- The TipTap drag-handle extension pulled in Yjs collaboration packages (`@tiptap/extension-collaboration`, `@tiptap/y-tiptap`). The app is offline with no collaboration. The reviewer must decide if these stay (bundle size) or if a custom drag handle replaces them.
+- Walk tasks (phases 10, 13, 16, 18, 21) need the real WebKit window. Steps marked USER need the user.
+- After 001: run `speckit-lean:usage`, then the reviewer, then features 002-004 (see docs/essayapp-brief.md).
