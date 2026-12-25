@@ -1,0 +1,270 @@
+---
+description: "Task list for 001 writing-core"
+---
+
+# Tasks: essayApp Writing Core (001)
+
+**Input**: `specs/001-writing-core/` (plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md)
+
+## Rules for each implementer
+
+- One agent does one phase. Read only the files that the tasks name.
+- Write the test first. Run it and see it fail. Then write the code (constitution IV).
+- `[P]` = the task can run in parallel with the other `[P]` tasks of the same phase.
+- The last task of each phase is the check task. It runs `make check`, then commits.
+- `make check` runs `wails build -tags webkit2_41`, the frontend type check, `npm run test`, and `go test -tags webkit2_41 ./...`. The build runs first, because it generates `frontend/wailsjs/` and `frontend/dist/`.
+- Run long commands in the background and write the output to a log file.
+- A walk task needs the real WebKitGTK window. If the agent cannot drive the window, mark the step `USER` in `specs/001-writing-core/walk-log.md`. Do not record a pass for a step that you did not see.
+- Do not edit spec.md or plan.md.
+
+---
+
+## Phase 1: Setup
+
+- [ ] T001 Write `go.mod` (module `essayapp`, `go 1.22.0`, no `toolchain` line; require Wails v2.12.0 and `modernc.org/sqlite` v1.36.0), `.gitignore` (`build/bin/`, `frontend/node_modules/`, `frontend/dist/`, `frontend/wailsjs/`), and `tools.go` (build tag `tools`) with blank imports that keep both modules until code imports them. Check that `wails version` prints v2.12.0.
+- [ ] T002 Write `wails.json` (output name `essayapp`, npm commands) and `Makefile` with targets `deps`, `test`, `check`, `dev`, `build`. Set `GOTOOLCHAIN=local` and Node 22 (nvm) on `PATH`. The `check` target runs `wails build` first, so that a fresh clone has `frontend/wailsjs/` and `frontend/dist/`. The `test` target depends on `build`.
+- [ ] T003 Write `frontend/package.json` with the exact versions of research R7 and R10, `frontend/.nvmrc` (`22`), `frontend/tsconfig.json`, and `frontend/vite.config.ts`. Run `npm install` and keep `package-lock.json`. If `@tiptap/extension-drag-handle` needs peer packages, add them and report them.
+- [ ] T004 Write `frontend/index.html` with the CSP of research R8 in production only (a Vite plugin in `frontend/vite.config.ts` removes it for the dev server), `frontend/src/main.ts`, and an empty `frontend/src/App.svelte`.
+- [ ] T005 Write `main.go` with `wails.Run`: native title bar, `//go:embed all:frontend/dist`, `EnableDefaultContextMenu: true`.
+- [ ] T006 [P] Write `frontend/vitest.config.ts` (Vitest 5, jsdom) with one smoke test `frontend/src/lib/smoke.test.ts`. Add the `test` and `check` (svelte-check) scripts to `frontend/package.json`.
+- [ ] T007 [P] Add Noto Sans, Noto Serif, Noto Naskh Arabic, Noto Kufi Arabic, and `OFL.txt` to `frontend/src/assets/fonts/`. Add an original `build/appicon.png`. The download is a build-time step only.
+- [ ] T008 Check: run `make deps` and `make check`. Start `build/bin/essayapp` once and see an empty window. Commit.
+
+## Phase 2: Foundation, Go data layer
+
+- [ ] T009 [P] Write `testdata/text/fold.json` and `internal/textfold/fold_test.go` (case folding, tashkeel U+064B to U+065F and U+0670, tatweel U+0640).
+- [ ] T010 Write `internal/textfold/fold.go` with `Fold(s string) string` (research R9).
+- [ ] T011 [P] Write `internal/apperr/apperr_test.go` and `internal/apperr/apperr.go`: the form `ESSAY:<code>:<detail>`, all codes of `contracts/go-bindings.md`, and a mapping of `SQLITE_FULL` to `storage_full`.
+- [ ] T012 [P] Write `internal/store/store_test.go`: WAL, `synchronous=FULL`, `foreign_keys=ON`, `busy_timeout=5000`, one open connection, `user_version` 1, second open is a no-op, FTS5 is available, a full database gives `storage_full`.
+- [ ] T013 Write `internal/store/store.go`, `migrate.go`, `tx.go`, and `migrations/0001_init.sql` with the tables and indexes of `data-model.md`.
+- [ ] T014 [P] Write `internal/doc/doc_test.go` for the rules of `data-model.md` "Go validation". Also test that bidi controls leave footnote `text` and link `href`. Test `PlainText` (no footnote text) and `ReassignIDs`.
+- [ ] T015 Write `internal/doc/sanitize.go`, `plaintext.go`, `ids.go`, and `walk.go`.
+- [ ] T016 Check: run `make check`. Commit.
+
+## Phase 3: Foundation, Go platform services
+
+- [ ] T017 [P] Write `internal/platform/lock/lock_test.go` (second lock on `library.db.lock` fails) and `lock.go` (exclusive `flock`).
+- [ ] T018 [P] Write `internal/settings/settings_test.go`: defaults of `data-model.md`, validation of each value, unknown keys ignored, locale order `LC_ALL`, `LC_MESSAGES`, `LANG` (FR-005), `ClearLastSheet`.
+- [ ] T019 Write `internal/settings/types.go`, `service.go`, and `locale.go` per `contracts/go-bindings.md`.
+- [ ] T020 Write `internal/app/app_test.go` and `app.go`: data path `$XDG_DATA_HOME/essayapp/` (default `~/.local/share`), `Info`, `SetWindowTitle`.
+- [ ] T021 Wire `main.go`: `SingleInstanceLock` focuses the first window. Take the `flock` and open the store in `OnStartup`, after the single-instance check. If the lock fails, show an error and stop before the database opens. Bind `App` and `settings.Service`.
+- [ ] T022 Check: run `make check`. Start a second copy and see that it focuses the first one. Commit.
+
+## Phase 4: Foundation, frontend text logic
+
+- [ ] T023 [P] Write `testdata/bidi/cases.json`: at least 30 sentences for `en` and 30 for `ar`, each with expected spans and an `expected_visual` note. Include the spec edge cases: parentheses, punctuation, numbers, end of line, mixed scripts in one quote, a quote in a quote, an Arabic paragraph that starts in English.
+- [ ] T024 Write `frontend/src/lib/text/bidi.test.ts`: it reads `testdata/bidi/cases.json`.
+- [ ] T025 Write `frontend/src/lib/text/bidi.ts` with `findBidiSpans(text, essayLang)` (research R2).
+- [ ] T026 [P] Write `frontend/src/lib/text/quotes.test.ts` for the smart quote rules of research R7 in both languages, apostrophe included.
+- [ ] T027 Write `frontend/src/lib/text/quotes.ts` with `quoteFor(prevChar, quoteChar, lang)`.
+- [ ] T028 [P] Write `frontend/src/lib/text/sanitize.test.ts` and `sanitize.ts`: remove U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069.
+- [ ] T029 [P] Write `frontend/src/lib/text/fold.test.ts` (reads `testdata/text/fold.json`) and `fold.ts`.
+- [ ] T030 Check: run `make check`. Commit.
+
+## Phase 5: Foundation, frontend i18n, styles, and API
+
+- [ ] T031 [P] Write `frontend/src/lib/i18n/i18n.test.ts`: `en.json` and `ar.json` have the same keys, no value is empty.
+- [ ] T032 Write `frontend/src/lib/i18n/index.ts`, `en.json`, `ar.json`. The module sets `<html lang dir>`. Western digits only. Each later task adds its strings to both files.
+- [ ] T033 [P] Write `frontend/src/lib/styles/css-logical.test.ts`: it scans CSS and Svelte files and fails on physical properties (research R8).
+- [ ] T034 [P] Write `frontend/src/lib/styles/tokens.css`, `themes.css` (light, an original macOS-style look, FR-007), and `fonts.css` with `:lang(ar)` and `:lang(en)` rules. Logical properties only.
+- [ ] T035 [P] Write `frontend/src/lib/api/errors.test.ts` and `errors.ts`: parse `ESSAY:<code>:<detail>` and give a localized text for each code.
+- [ ] T036 Write `frontend/src/lib/api/index.ts`, `events.ts`, and `frontend/src/lib/stores/settings.ts`. Register all event listeners before the first bound call. No component imports `wailsjs`.
+- [ ] T037 Check: run `make check`. Commit.
+
+---
+
+## Phase 6: US1 (P1) Go sheets and close flow
+
+**Story goal**: A writer creates an essay in English or Arabic, writes, closes, and reopens it intact.
+**Independent test**: One English essay with an Arabic term and one Arabic essay with an English term survive a restart.
+
+- [ ] T038 [US1] Write `internal/library/sheets_test.go` for `Create`, `Get`, `SaveContent`, `UpdateMeta`: empty paragraph, sanitized doc and title and topic, `revision`, `conflict`, `read_only`, language change keeps the text, `SaveListener` runs after commit. `SaveContent` and `UpdateMeta` both keep `plain_text`, `excerpt`, and `name_fold` current.
+- [ ] T039 [US1] Write `internal/library/types.go`, `validate.go`, and `sheets.go` for those methods.
+- [ ] T040 [P] [US1] Write `internal/library/reopen_test.go`: 20 close-and-reopen cycles keep both sample essays identical (SC-003).
+- [ ] T041 [P] [US1] Write `internal/store/crash_test.go`: a helper process saves in a loop, 50 SIGKILLs, then `PRAGMA integrity_check` and the last printed revision (research R3, SC-004).
+- [ ] T042 [US1] Write tests in `internal/app/close_test.go`, then `internal/app/close.go`: `OnBeforeClose` emits `app:flush-request`, `CloseNow`, `CancelClose`, quit after 5 s with no answer. `CancelClose` stops the 5 s timer. `CloseNow` works after `CancelClose`.
+- [ ] T043 [US1] Bind `library.Sheets` and the close hooks in `main.go`. Add wrappers to `frontend/src/lib/api/index.ts`.
+- [ ] T044 [US1] Check: run `make check`. Commit.
+
+## Phase 7: US1 editor core
+
+- [ ] T045 [US1] Write `frontend/src/lib/editor/schema.ts`: the node and mark list of `data-model.md`, the same names as `internal/doc`. Configure StarterKit without `code`, `codeBlock`, `horizontalRule`, `underline`. Put all `link` options in `frontend/src/lib/editor/linkPolicy.ts` (`openOnClick: false`). The link task in Phase 22 completes this file.
+- [ ] T046 [P] [US1] Write `frontend/src/lib/editor/extensions/block-ids.test.ts` (12 base-36 characters, unique after split and paste).
+- [ ] T047 [US1] Write `frontend/src/lib/editor/extensions/block-ids.ts`.
+- [ ] T048 [US1] Write `frontend/src/lib/editor/createEditor.test.ts`: `dir` and `lang` follow the essay language, a language change keeps the text, a JSON round trip keeps all marks, pasted bidi controls are removed.
+- [ ] T049 [US1] Write `frontend/src/lib/editor/createEditor.ts` with `transformPastedText` and `transformPastedHTML`, and `Editor.svelte` with a `readOnly` property.
+- [ ] T050 [P] [US1] Write `frontend/src/lib/styles/editor.css`: fonts per language, block direction, logical properties only.
+- [ ] T051 [US1] Check: run `make check`. Commit.
+
+## Phase 8: US1 smart typography, foreign terms, bidi
+
+- [ ] T052 [P] [US1] Write `extensions/smart-typography.test.ts` in `frontend/src/lib/editor/`: quotes per language, `--` to `—`, one `Mod-Z` or `Backspace` returns the typed characters (FR-027, FR-028).
+- [ ] T053 [US1] Write `frontend/src/lib/editor/extensions/smart-typography.ts`: two transactions with a history boundary.
+- [ ] T054 [P] [US1] Write `extensions/foreign-term.test.ts` in `frontend/src/lib/editor/`: `Mod-Shift-L` adds the opposite language, a second use removes it, the mark renders `lang`, `dir`, `spellcheck="false"`.
+- [ ] T055 [US1] Write `frontend/src/lib/editor/extensions/foreign-term.ts` and its toolbar button in `frontend/src/lib/components/Toolbar.svelte`.
+- [ ] T056 [P] [US1] Write `extensions/bidi-isolation.test.ts` in `frontend/src/lib/editor/`: decorations for runs and quoted spans, `spellcheck="false"` on unmarked runs, stored JSON unchanged, only changed blocks recompute.
+- [ ] T057 [US1] Write `frontend/src/lib/editor/extensions/bidi-isolation.ts` and the `unicode-bidi: isolate` rules in `frontend/src/lib/styles/editor.css`.
+- [ ] T058 [US1] Register the three extensions in `frontend/src/lib/editor/createEditor.ts`.
+- [ ] T059 [US1] Check: run `make check`. Commit.
+
+## Phase 9: US1 saver and essay screen
+
+- [ ] T060 [US1] Write `frontend/src/lib/stores/saver.test.ts` with fake timers: 400 ms idle, 1,200 ms maximum, one save in flight, retry each 5 s, `conflict` reloads the revision and saves again, `flush()` resolves only after all content and meta are saved.
+- [ ] T061 [US1] Write `frontend/src/lib/stores/saver.ts` and `sheet.ts`. Flush before another essay opens. After each save, update the sheet list row in the frontend, because Go emits no event for `SaveContent`.
+- [ ] T062 [US1] Write `frontend/src/lib/components/EssayHeader.svelte` with tests: title, topic as a question, language switch, `dir` and `lang`, `quoteFor` smart quotes, bidi controls removed, window title through `SetWindowTitle`.
+- [ ] T063 [US1] Write a minimal `frontend/src/lib/components/SheetList.svelte` and wire `frontend/src/App.svelte`: empty-library action, New essay button and `Mod-N` (default language = interface language), open an essay, restore `ui.lastSheetId`. Render titles and excerpts with `<bdi>` spans from `findBidiSpans`.
+- [ ] T064 [P] [US1] Write `frontend/src/lib/components/Banner.svelte`: persistent save-failure banner (FR-040) and `storage:error`.
+- [ ] T065 [US1] Write the close flow in `frontend/src/lib/stores/saver.ts` and `ConfirmDialog.svelte`: on `app:flush-request`, flush. If the flush passes, call `CloseNow`. If it fails, call `CancelClose` first, then ask, then call `CloseNow` if the writer wants to quit.
+- [ ] T066 [US1] Check: run `make check`. Commit.
+
+## Phase 10: US1 walk
+
+- [ ] T067 [US1] Run the quickstart.md Story 1 steps 1 to 7 in the real window. Record results in `specs/001-writing-core/walk-log.md`. Fix failures.
+- [ ] T068 [US1] Run the quickstart.md "Mixed-direction set" for the 30 `en` and 30 `ar` sentences. If the caret fails at isolate edges, write a test and `frontend/src/lib/editor/extensions/logical-arrows.ts` (research R2).
+- [ ] T069 [US1] Check: run `make check`. Commit.
+
+---
+
+## Phase 11: US2 (P2) Go library
+
+**Story goal**: A writer organises essays in nested groups, stars, filters, sorts, trashes, and restores them.
+**Independent test**: Do each action and check the list after it.
+
+- [ ] T070 [P] [US2] Write `internal/library/groups_test.go`: create, rename, move, cycle gives `invalid_input`, sibling positions, color and icon sets, `DeletePreview`, `Delete` moves all sheets to the trash in one transaction.
+- [ ] T071 [US2] Write `internal/library/groups.go` and `styles.go` (8 colors and `none`, 16 icon names).
+- [ ] T072 [P] [US2] Write `internal/library/list_test.go`: scopes, filter with folded Arabic and escaped `%` and `_`, sort by the three fields in both orders.
+- [ ] T073 [P] [US2] Write `internal/library/trash_test.go`: move, duplicate with new block ids and no star, star, trash, restore to the top level when the group is gone, `DeleteForever` only for trashed sheets and all or nothing.
+- [ ] T074 [US2] Add `List`, `Move`, `Duplicate`, `SetStarred`, `Trash`, `Restore`, `DeleteForever` to `internal/library/sheets.go`.
+- [ ] T075 [US2] Emit `library:changed` after each committed change except `SaveContent` (test with a fake emitter in `internal/library/events_test.go`). Bind `library.Groups` in `main.go`. Add API wrappers.
+- [ ] T076 [US2] Check: run `make check`. Commit.
+
+## Phase 12: US2 library UI
+
+- [ ] T077 [P] [US2] Write `frontend/src/lib/stores/library.test.ts` and `library.ts`: scope, filter, sort, reload on `library:changed`, save `ui.scope` and `ui.sort`.
+- [ ] T078 [P] [US2] Add 16 original SVG group icons to `frontend/src/lib/components/icons/`.
+- [ ] T079 [US2] Write `frontend/src/lib/components/Sidebar.svelte`: All, Starred, Trash, nested groups, create (`Mod-Shift-N`), rename, move, color, icon, delete with counts in the confirmation.
+- [ ] T080 [US2] Complete `SheetList.svelte`: filter (`Mod-F`), sort menu, star, move, duplicate, `Delete` key to trash, "Untitled" fallback.
+- [ ] T081 [US2] Add the trash view in `SheetList.svelte` and `App.svelte`: view-only editor and header, restore, delete forever after confirmation.
+- [ ] T082 [US2] In `frontend/src/lib/stores/sheet.ts`, test and write: flush before trash, duplicate, or group delete. If the open essay is trashed or removed, update the editor and `ui.lastSheetId`. `Mod-N` uses the selected group.
+- [ ] T083 [US2] Check: run `make check`. Commit.
+
+## Phase 13: US2 walk
+
+- [ ] T084 [US2] Run the quickstart.md Story 2 steps 1 to 6 in an English and an Arabic essay. Record results in `walk-log.md`. Fix failures.
+- [ ] T085 [US2] Check: run `make check`. Commit.
+
+---
+
+## Phase 14: US3 (P2) blocks, formats, footnotes
+
+**Story goal**: A writer shapes the essay with blocks, formats, and footnotes.
+**Independent test**: Add each block type and format in both languages. Reorder, undo, redo, reopen.
+
+- [ ] T086 [P] [US3] Write `frontend/src/lib/editor/blocks.test.ts`: headings 1 to 3, lists, checklist, blockquote, bold, italic, strike, highlight, input rules and shortcuts of `contracts/ui-shortcuts.md` (strike is `Mod-Shift-X`), undo and redo return each state exactly.
+- [ ] T087 [US3] Register `TaskList`, `TaskItem` (nested), `Highlight`, and the shortcuts in `frontend/src/lib/editor/createEditor.ts`.
+- [ ] T088 [US3] Complete `frontend/src/lib/components/Toolbar.svelte`: a button for each block type, format, undo, and redo.
+- [ ] T089 [P] [US3] Write `frontend/src/lib/editor/extensions/footnote.test.ts`: numbers follow document order after add, move, and delete, numbers are not stored, `text` is plain, sanitized, and at most 2,000 characters.
+- [ ] T090 [US3] Write `frontend/src/lib/editor/extensions/footnote.ts` with a NodeView and popover (`Mod-Alt-F`, toolbar button).
+- [ ] T091 [US3] Style lists, checkboxes, quote bars, highlight, and footnote markers in `frontend/src/lib/styles/editor.css` with logical properties.
+- [ ] T092 [US3] Check: run `make check`. Commit.
+
+## Phase 15: US3 block move and paste
+
+- [ ] T093 [P] [US3] Write `frontend/src/lib/editor/extensions/block-move.test.ts`: `moveBlockUp` and `moveBlockDown` keep content and ids, ends are no-ops, one undo returns the order.
+- [ ] T094 [US3] Write `frontend/src/lib/editor/extensions/block-move.ts` (`Alt-Shift-ArrowUp`, `Alt-Shift-ArrowDown`, toolbar buttons).
+- [ ] T095 [US3] Add the drag handle with `@tiptap/extension-drag-handle`. Its position must follow the block direction.
+- [ ] T096 [P] [US3] Write `frontend/src/lib/editor/paste.test.ts`: supported formats stay, tables and images keep their text only, no remote load starts (FR-030, FR-008).
+- [ ] T097 [US3] Fix the paste rules in `frontend/src/lib/editor/createEditor.ts` until `paste.test.ts` passes.
+- [ ] T098 [US3] Check: run `make check`. Commit.
+
+## Phase 16: US3 walk
+
+- [ ] T099 [US3] Run the quickstart.md Story 3 steps 1 to 5 in both languages. Phase 22 covers link entry. Record results in `walk-log.md`. Fix failures.
+- [ ] T100 [US3] Check: run `make check`. Commit.
+
+---
+
+## Phase 17: US4 (P3) interface, themes, panes
+
+**Story goal**: A writer uses the app in English or Arabic, light or dark, with three panes that collapse.
+**Independent test**: Change language, theme, and panes. Restart. The choices remain.
+
+- [ ] T101 [P] [US4] Write `internal/platform/theme/portal_test.go` (value mapping) and `portal.go`: read and watch `org.freedesktop.appearance color-scheme` with `godbus`. Pass it to `settings.Service` in `main.go` to fill `SystemScheme`, and emit `system:color-scheme`. Do not bind a new struct.
+- [ ] T102 [P] [US4] Write `frontend/src/lib/stores/ui.test.ts` and `ui.ts`: panes, `Mod-1`, `Mod-2`, `Mod-0`, `F6`, `Shift-F6`, theme resolution with `matchMedia` fallback, persistence.
+- [ ] T103 [US4] Write the three-pane CSS grid and collapse controls in `frontend/src/App.svelte`.
+- [ ] T104 [US4] Add the dark theme to `frontend/src/lib/styles/themes.css` for all components and the editor.
+- [ ] T105 [US4] Write `frontend/src/lib/components/Settings.svelte` (`Mod-,`, button): interface language, theme, version and library path from `App.Info`. A language change must not change an essay.
+- [ ] T106 [US4] Write `frontend/src/lib/i18n/rtl.test.ts`: Arabic interface sets `dir="rtl"`, an Arabic essay in an English interface stays RTL only in the editor, no hard-coded interface text in `.svelte` files (SC-008).
+- [ ] T107 [US4] Check: run `make check`. Commit.
+
+## Phase 18: US4 walk
+
+- [ ] T108 [US4] Run the quickstart.md Story 4 steps 1 to 5. Check that no control is clipped or overlaps in either layout (SC-008). Record results in `walk-log.md`. Fix failures.
+- [ ] T109 [US4] Check: run `make check`. Commit.
+
+---
+
+## Phase 19: US5 (P3) counts
+
+**Story goal**: A writer sees live counts and spelling errors in the essay language.
+**Independent test**: Type known text in both languages and compare counts. Type a misspelled word and correct it.
+
+- [ ] T110 [P] [US5] Write `testdata/text/wordcount.json` (reference texts for both languages: tashkeel, tatweel, prefixes, numbers, `well-known`, lone punctuation) and `frontend/src/lib/text/counts.test.ts`.
+- [ ] T111 [US5] Write `frontend/src/lib/text/counts.ts` (research R4). Body text only, no title, topic, or footnotes.
+- [ ] T112 [US5] Write `frontend/src/lib/stores/stats.test.ts` and `stats.ts`: `WeakMap` cache per textblock, `requestIdleCallback`, 150 ms throttle, selection counts.
+- [ ] T113 [US5] Write `frontend/src/lib/components/StatusBar.svelte` and send `wordCount` and `charCount` in each `SaveContent`.
+- [ ] T114 [US5] Check: run `make check`. Commit.
+
+## Phase 20: US5 spell check
+
+- [ ] T115 [P] [US5] Write `internal/platform/spell/spell_test.go`: dictionary search in `/usr/share/hunspell`, `myspell`, and `~/.local/share/hunspell`, `Available: false` when missing.
+- [ ] T116 [US5] Write `internal/platform/spell/spell.go`, `bridge_webkit.go` (build tag `webkit2_41`, under 80 lines of C, `g_idle_add`), and `bridge_stub.go` for other builds. Bind in `main.go`.
+- [ ] T117 [US5] Test and write in `frontend/src/lib/stores/sheet.ts`: call `Spell.SetLanguage` on open and on language change, show the missing-dictionary notice once per language and session.
+- [ ] T118 [P] [US5] Test and write the `contextmenu` rule in `frontend/src/lib/editor/contextMenu.ts`: native menu only in the editor, title, and topic.
+- [ ] T119 [US5] Check: run `make check`. Commit.
+
+## Phase 21: US5 walk
+
+- [ ] T120 [US5] Run the quickstart.md Story 5 steps 1 to 4 and record results in `walk-log.md`. Step 5 removes `hunspell-ar` with `sudo`: mark it `USER`. Fix failures.
+- [ ] T121 [US5] Check: run `make check`. Commit.
+
+---
+
+## Phase 22: Links open in the default browser
+
+This phase is isolated, so that the link behaviour can change alone (user decision, FR-024).
+
+- [ ] T122 Test first in `frontend/src/lib/editor/linkPolicy.test.ts`, then write `linkPolicy.ts`: only `http`, `https`, `mailto`. `Ctrl+click` opens a link while editing. A plain click opens it in a view-only essay. A plain click while editing only moves the cursor. Open through the Wails runtime `BrowserOpenURL` (`xdg-open`), wrapped in `frontend/src/lib/api/`. The webview never navigates. `Mod-K` and a toolbar button add or edit a link. Another scheme is rejected. The app makes no network call.
+- [ ] T123 Walk in both languages: add a link, open it each way, reopen the essay, try `file:` and `javascript:`. Record results in `walk-log.md`.
+- [ ] T124 Check: run `make check`. Commit.
+
+## Phase 23: Polish and performance
+
+- [ ] T125 [P] Write `tools/samplelib/main.go` and the `make sample-library` target: 1,000 essays and one 20,000-word essay under a given `XDG_DATA_HOME`.
+- [ ] T126 [P] Add `internal/library/bench_test.go`: the filter over 1,000 essays takes under 0.5 s (SC-006).
+- [ ] T127 Measure SC-005 (typing under 100 ms) and SC-006 (start under 3 s) with the sample library. Fix failures. Record results in `walk-log.md`.
+- [ ] T128 Run the offline check (SC-009): the automated tests with `unshare -rn` or with the network off, and `ss -tp` shows no connection from `essayapp`. A browser that the writer opens from a link is not part of the app.
+- [ ] T129 Mark SC-001 (first sentence in under 1 minute, new writer) as `USER` in `walk-log.md`. Add `README.md` with build and test steps.
+- [ ] T130 Check: run `make check`. Commit.
+
+---
+
+## Dependencies and order
+
+- Phases run in number order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10.
+- Phase 4 can run in parallel with Phases 2 and 3. Then only one agent commits at a time. Phase 5 needs Phase 3, because it wraps the settings bindings.
+- US2 (11-13) needs US1. US3 (14-16) needs US1 only. US4 (17-18) and US5 (19-21) need US1. US4 and US2 both edit `App.svelte`, so run them in order.
+- Phase 22 needs Phases 14 and 12. Phase 23 is last.
+
+## Parallel examples
+
+- US1: `reopen_test.go` and `crash_test.go`; the tests for smart-typography, foreign-term, and bidi-isolation.
+- US2: `groups_test.go`, `list_test.go`, `trash_test.go`.
+- US3: `blocks.test.ts` and `footnote.test.ts`; `block-move.test.ts` and `paste.test.ts`.
+- US4: the portal reader and the `ui` store.
+- US5: the counts tests and the spell test.
+
+## Implementation strategy
+
+- MVP = Phases 1 to 10 (US1). Stop there and check the story alone.
+- Then add US2, US3, US4, US5, links, and polish. Each story stays testable alone.
