@@ -4,6 +4,8 @@
 
 - Phase 9, T062a: title and topic inputs use `dir` from the essay language with `unicode-bidi: isolate`, not `plaintext`. The essay language always sets the field direction (FR-021). Update the FR-031 scope note in spec.md when you do T062a.
 - Footnotes are plain text in 001 and have no foreign-term mark (FR-032 note).
+- Phase 4, T029: Go `Fold` uses simple case folding (`ß` stays, final sigma folds). `fold.ts` must match `testdata/text/fold.json`.
+- Reviewer: Go does not check the 2,000-character footnote limit. data-model.md "Go validation" does not list it. Decide if Go must check it.
 
 ## Phase log
 
