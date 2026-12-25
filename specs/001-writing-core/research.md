@@ -66,13 +66,16 @@ Spike scripts ran on this machine: Ubuntu 24.04.5, Go 1.22.2, WebKitGTK 4.1 2.52
    - **Opposite-script run**: a maximal run of opposite-script letters, with the spaces, digits, and joiners between them. It does not take leading or trailing punctuation. It takes digits that touch it (`3D`, `MP3`). In an Arabic essay, it also takes a number after the term (`iPhone 15`). Punctuation between letters stays in the run. Punctuation of the essay language splits it. In an English essay, this applies only next to a space. Brackets and quote characters always split it. Attributes: `dir` of that script, `spellcheck="false"`, `lang`, class `bidi-run`.
    - **Quoted span**: the content between a matching open and close quote (`“ ”`, `‘ ’`, `« »`, `"`). Attributes: `dir` from the first strong letter of the content, class `bidi-quote`. `findBidiSpans` computes it. `dir="auto"` is wrong here, because it skips the runs inside the quote. The quote characters stay outside the isolate, so they follow the paragraph direction.
 3. CSS gives `.bidi-run`, `.bidi-quote`, and `.foreign-term` the rule `unicode-bidi: isolate`. This is the CSS form of `<bdi>`.
+   ProseMirror cannot keep one element around a mark, a footnote, or a smaller decoration. It makes parts, and the parts can change order.
+   So a span with parts gets no element. Two widget decorations put LRI or RLI before it and PDI after it, in the rendered DOM only. The parts have no `dir` and no isolation.
+   A quote against the essay direction that has essay-language words also uses the two widgets. Then these words keep spell check, and only the opposite-script runs have `spellcheck="false"`.
 4. The `foreignTerm` mark has the same isolation, with `dir` from its `lang` attribute.
 5. The run detector is a pure function `findBidiSpans(text, essayLang)` in `frontend/src/lib/text/bidi.ts`.
    Its test vectors live in `testdata/bidi/cases.json`. Feature 004 adds a Go port for export, tested against the same file.
 6. The plugin recomputes decorations only for textblocks that the transaction changed. It maps the rest (SC-005).
 7. Paste and save remove hidden direction controls: U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069.
    The frontend strips them in `transformPastedText` and `transformPastedHTML`. Go strips them again in `doc.Sanitize` before each write.
-8. Cursor movement uses the native WebKit caret. Decorations add no document positions, so ProseMirror positions stay correct.
+8. Cursor movement uses the native WebKit caret. Decorations (also the two control widgets) add no document positions, so ProseMirror positions stay correct.
    The 30-sentence set of SC-002 runs as a manual check in both languages (see quickstart).
    If WebKit caret movement fails at isolate edges, the fallback is a `logicalArrows` keymap plugin. It moves the caret by one logical position, with left and right swapped in RTL blocks.
 9. Title and topic stay native inputs. They take `dir` from the essay language and use `unicode-bidi: isolate`. Quoted-term isolation inside them is not required (FR-031 scope). With `plaintext`, the first strong character can set the direction of a field.
@@ -84,7 +87,7 @@ Spike scripts ran on this machine: Ubuntu 24.04.5, Go 1.22.2, WebKitGTK 4.1 2.52
 
 | Option | Reason for rejection |
 |---|---|
-| Insert U+2066 to U+2069 (FSI/LRI/RLI/PDI) into the text | Violates FR-033. Breaks word counts, search, and caret movement. |
+| Insert U+2066 to U+2069 (FSI/LRI/RLI/PDI) into the document text | Violates FR-033. Breaks word counts, search, and caret movement. |
 | A `bdi` node type in the schema | Changes the document. Each typed quote then needs a node split. Undo and paste get harder. |
 | `dir="auto"` or `unicode-bidi: plaintext` on editor paragraphs | An Arabic paragraph that starts with an English word turns LTR. This violates an edge case. |
 | Isolate only marked foreign terms | FR-031 requires correct order with no action by the writer. |

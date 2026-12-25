@@ -25,6 +25,35 @@ const open = (lang: EssayLang, ...texts: string[]) =>
 const found = (selector: string) => [...editor.view.dom.querySelectorAll(selector)];
 const texts = (selector: string) => found(selector).map((element) => element.textContent);
 
+/** The text of each isolate that a pair of control characters makes. */
+const isolates = () =>
+  found('p').flatMap((p) =>
+    [...p.textContent!.matchAll(/([\u2066\u2067])([^\u2066-\u2069]*)\u2069/g)].map(
+      ([, open, text]) => [open === '\u2066' ? 'ltr' : 'rtl', text],
+    ),
+  );
+/** Elements that isolate a part of an isolate again. They can change the order. */
+const parts = () => found('bdi, .bidi-run, .bidi-quote');
+const unchecked = () => texts('[spellcheck="false"]').join('|');
+
+type Piece = string | [string, 'bold' | 'link'] | { footnote: true };
+const marked = (lang: EssayLang, ...pieces: Piece[]) => {
+  const content = pieces.map((piece): JSONContent => {
+    if (typeof piece === 'string') return { type: 'text', text: piece };
+    if (!Array.isArray(piece)) return { type: 'footnote', attrs: { id: 'a', text: 'n' } };
+    const [text, type] = piece;
+    const attrs = type === 'link' ? { href: 'https://example.com' } : undefined;
+    return { type: 'text', text, marks: [{ type, attrs }] };
+  });
+  editor = createEditor({
+    lang,
+    content: {
+      type: 'doc',
+      content: [{ type: 'paragraph', attrs: { id: 'block0000000' }, content }],
+    },
+  });
+};
+
 describe('bidi isolation', () => {
   it('isolates a run of the other script (FR-031)', () => {
     open('en', 'The word كتاب means book.');
@@ -53,10 +82,10 @@ describe('bidi isolation', () => {
   it.each([
     ['en', 'He said “أنا أحب Linux جدا” to me.', 'أنا أحب Linux جدا', 'rtl'],
     ['ar', 'كتب «the word كتاب is old» هنا.', 'the word كتاب is old', 'ltr'],
-  ] as const)('keeps a mixed %s quote in one element', (lang, text, quoted, dir) => {
+  ] as const)('keeps a mixed %s quote in one isolate', (lang, text, quoted, dir) => {
     open(lang, text);
-    expect(texts('bdi')).toEqual([quoted]);
-    expect(found('bdi')[0].getAttribute('dir')).toBe(dir);
+    expect(isolates()).toEqual([[dir, quoted]]);
+    expect(parts()).toEqual([]);
   });
 
   it('keeps a quote with an inner quote in one element', () => {
@@ -103,5 +132,51 @@ describe('bidi isolation', () => {
     expect(texts('.bidi-run')).toEqual(['كتاب', 'قلم']);
     editor.commands.joinBackward();
     expect(texts('.bidi-run')).toEqual(['كتاب قلم']);
+  });
+
+  // A mark splits the decoration. So the isolate is a pair of control characters (FR-031).
+  it.each([
+    ['ar', 'bold', 'ltr', 'قرأت ', 'the ', 'old', ' book', ' أمس'],
+    ['ar', 'link', 'ltr', 'قرأت ', 'the ', 'old', ' book', ' أمس'],
+    ['en', 'bold', 'rtl', 'I read ', 'هذا ', 'الكتاب', ' القديم', ' today'],
+    ['en', 'link', 'rtl', 'I read ', 'هذا ', 'الكتاب', ' القديم', ' today'],
+  ] as const)('keeps an %s phrase with a %s in one isolate', (lang, mark, dir, a, b, c, d, e) => {
+    marked(lang, a + b, [c, mark], d + e);
+    expect(isolates()).toEqual([[dir, b + c + d]]);
+    expect(parts()).toEqual([]);
+    expect(unchecked().replaceAll('|', '')).toBe(b + c + d);
+  });
+
+  it('isolates a phrase when the writer makes a part of it bold, and after undo', () => {
+    open('ar', 'the old book');
+    editor.commands.setTextSelection({ from: 5, to: 8 });
+    editor.commands.toggleBold();
+    expect(isolates()).toEqual([['ltr', 'the old book']]);
+    expect(editor.getText()).toBe('the old book');
+    editor.commands.toggleBold();
+    expect(isolates()).toEqual([]);
+    expect(texts('bdi')).toEqual(['the old book']);
+  });
+
+  it.each(['footnote', 'bold', 'link'] as const)(
+    'keeps a quote with a %s in one isolate, with spell check for essay words (FR-031)',
+    (inner) => {
+      const middle: Piece = inner === 'footnote' ? { footnote: true } : ['جدا', inner];
+      marked('en', 'He said “أنا أحب Linux ', middle, ' هنا” to me.');
+      const quoted = `أنا أحب Linux ${inner === 'footnote' ? '' : 'جدا'} هنا`;
+      // The footnote marker shows its number.
+      expect(isolates()).toEqual([['rtl', quoted.replace('  ', ' 1 ')]]);
+      expect(parts()).toEqual([]);
+      expect(unchecked()).not.toContain('Linux');
+      for (const word of ['أنا أحب', 'هنا']) expect(unchecked()).toContain(word);
+      if (inner !== 'footnote') expect(unchecked()).toContain('جدا');
+    },
+  );
+
+  it('keeps an English quote with a footnote in one isolate in an Arabic essay', () => {
+    marked('ar', 'كتب «the word', { footnote: true }, ' كتاب is old» هنا.');
+    expect(isolates()).toEqual([['ltr', 'the word1 كتاب is old']]);
+    expect(unchecked()).toContain('the word');
+    expect(unchecked()).not.toContain('كتاب');
   });
 });
