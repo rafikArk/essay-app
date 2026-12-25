@@ -231,3 +231,41 @@ Limits of the run:
 
 - The native menu of a link had "Open Link", which loads the page in the webview. The app now blocks the menu on a link.
 - After a change of essay, the status bar kept the old counts. The new toolbar code read the destroyed editor. Fixed, with a test.
+
+## Phase 23: performance and offline (2026-12-26)
+
+### Method
+
+- The sample library has 1,000 essays of 200 words and one Arabic essay of 20,000 words.
+- The app ran in `Xephyr :99` with a scratch `XDG_DATA_HOME`. XTest sent the keys.
+- A script read the screen pixels and timed each change. Cursor blink was off.
+- The computer has an Intel i7-10750H. The display is virtual, with software rendering. The disk cache was warm.
+
+### SC-005 and SC-006
+
+| Check | Limit | Result |
+|---|---|---|
+| Key press to screen, 20,000-word essay, 160 keys | 100 ms | Pass. Median 20 to 24 ms. Maximum 95 ms. |
+| Start to the finished list, 5 runs | 3 s | Pass. 0.96 to 1.13 s. |
+| Name filter, one key press or clear | 0.5 s | Pass after fix. 24 to 147 ms. |
+| Name filter in Go, `TestFilterSpeed` | 0.5 s | Pass. Under 10 ms. |
+
+### Failures and fixes
+
+- A clear of the filter took 0.94 to 1.04 s, because the list drew all 1,001 rows.
+- The list now draws 100 rows, and more on scroll. Before this fix, the start took 2.16 to 2.50 s.
+
+### SC-009 offline
+
+- `unshare -rn` is not permitted on this computer. The host network stayed on.
+- A script ran `ss -tupan` each 0.1 s for 40 s: start, open, type, and filter. It found no TCP or UDP socket of `essayapp` or of its child processes.
+- `go test` and `npm run test` ran under `strace -f -e trace=connect,sendto`. The log shows no such call.
+- The offline walk of the five stories with a disconnected network is still a USER step.
+
+### SC-001
+
+- USER: give the app to a new writer. The writer must create an essay and type the first sentence in under 1 minute, without help.
+
+### Open items
+
+- The list has only the drawn rows. A screen reader does not see the other rows before a scroll.
