@@ -52,14 +52,14 @@ description: "Task list for 001 writing-core"
 
 ## Phase 4: Foundation, frontend text logic
 
-- [ ] T023 [P] Write `testdata/bidi/cases.json`: at least 30 sentences for `en` and 30 for `ar`, each with expected spans and an `expected_visual` note. Include the spec edge cases: parentheses, punctuation, numbers, end of line, mixed scripts in one quote, a quote in a quote, an Arabic paragraph that starts in English.
-- [ ] T024 Write `frontend/src/lib/text/bidi.test.ts`: it reads `testdata/bidi/cases.json`.
-- [ ] T025 Write `frontend/src/lib/text/bidi.ts` with `findBidiSpans(text, essayLang)` (research R2).
-- [ ] T026 [P] Write `frontend/src/lib/text/quotes.test.ts` for the smart quote rules of research R7 in both languages, apostrophe included.
-- [ ] T027 Write `frontend/src/lib/text/quotes.ts` with `quoteFor(prevChar, quoteChar, lang)`.
-- [ ] T028 [P] Write `frontend/src/lib/text/sanitize.test.ts` and `sanitize.ts`: remove U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069.
-- [ ] T029 [P] Write `frontend/src/lib/text/fold.test.ts` (reads `testdata/text/fold.json`) and `fold.ts`.
-- [ ] T030 Check: run `make check`. Commit.
+- [x] T023 [P] Write `testdata/bidi/cases.json`: at least 30 sentences for `en` and 30 for `ar`, each with expected spans and an `expected_visual` note. Include the spec edge cases: parentheses, punctuation, numbers, end of line, mixed scripts in one quote, a quote in a quote, an Arabic paragraph that starts in English.
+- [x] T024 Write `frontend/src/lib/text/bidi.test.ts`: it reads `testdata/bidi/cases.json`.
+- [x] T025 Write `frontend/src/lib/text/bidi.ts` with `findBidiSpans(text, essayLang)` (research R2).
+- [x] T026 [P] Write `frontend/src/lib/text/quotes.test.ts` for the smart quote rules of research R7 in both languages, apostrophe included.
+- [x] T027 Write `frontend/src/lib/text/quotes.ts` with `quoteFor(prevChar, quoteChar, lang)`.
+- [x] T028 [P] Write `frontend/src/lib/text/sanitize.test.ts` and `sanitize.ts`: remove U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069.
+- [x] T029 [P] Write `frontend/src/lib/text/fold.test.ts` (reads `testdata/text/fold.json`) and `fold.ts`.
+- [x] T030 Check: run `make check`. Commit.
 
 ## Phase 5: Foundation, frontend i18n, styles, and API
 

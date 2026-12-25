@@ -11,6 +11,9 @@
 - Phase 17: `settings.Get` returns `systemScheme: "unknown"`. The portal reader must set it.
 - Reviewer: WebKit writes `storage/`, `mediakeys/`, and `hsts-storage.sqlite` into `$XDG_DATA_HOME/essayapp/`, next to `library.db`.
 - Reviewer: SIGTERM does not end a second process while its lock dialog is open. This case occurs only with no D-Bus session.
+- Phase 8: `findBidiSpans` returns UTF-16 offsets and a `dir` for each span. Set that `dir`, not `dir="auto"` (research R2). Pass U+FFFC for each inline node, for example with `textBetween`.
+- Reviewer: in an Arabic essay, an unquoted `C++` or `C#` shows the signs on the wrong side. Runs do not take trailing punctuation or signs.
+- Reviewer: in Arabic, a `"` after an attached prefix (`بـ"`) gives `»`, not `«`. This follows research R7.
 
 ## Phase log
 
@@ -19,6 +22,7 @@
 | 1 Setup | done | e1c13de | `make check` passes (1 Vitest smoke test, no Go tests). Window exists in X tree; pixels not checked. `jsdom` 31 needs Node 22.22.2+ (have 22.20.0): install warns. Added TipTap drag-handle peers `extension-collaboration`, `extension-node-range`. |
 | 2 Go data layer | done | 09e2f03 | `make check` passes. Removed `tools.go`. `doc.Sanitize` also repairs list and item structure. `Fold` uses simple case folding (`ß` stays): `fold.ts` must match `testdata/text/fold.json`. Footnote 2,000-character limit is not checked in Go. |
 | 3 Go platform services | done | (this commit) | `make check` passes. Focus checked on X11 (`GDK_BACKEND=x11`): a second copy exits and `_NET_ACTIVE_WINDOW` goes to the first. Native Wayland focus not checked. Lock dialog checked with no D-Bus. |
+| 4 Frontend text logic | done | (this commit) | `make check` passes. 64 bidi sentences (32 per language). `fold` matches Go on all Unicode 15 code points. Visual order is not checked in WebKit yet. `jsdom` 31.3.0 works on Node 22.20.0, so no pin. |
 
 ## Coordinator handoff (2026-12-25, after Phase 1)
 
