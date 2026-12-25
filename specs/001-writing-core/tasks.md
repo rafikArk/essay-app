@@ -202,8 +202,8 @@ description: "Task list for 001 writing-core"
 
 ## Phase 18: US4 walk
 
-- [ ] T108 [US4] Run the quickstart.md Story 4 steps 1 to 5. Check that no control is clipped or overlaps in either layout (SC-008). Record results in `walk-log.md`. Fix failures.
-- [ ] T109 [US4] Check: run `make check`. Commit.
+- [x] T108 [US4] Run the quickstart.md Story 4 steps 1 to 5. Check that no control is clipped or overlaps in either layout (SC-008). Record results in `walk-log.md`. Fix failures.
+- [x] T109 [US4] Check: run `make check`. Commit.
 
 ---
 

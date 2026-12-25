@@ -111,6 +111,7 @@
     margin-inline: auto;
     padding-block-start: var(--space-4);
     padding-inline: var(--column-padding);
+    container-type: inline-size;
   }
 
   .row {
@@ -141,5 +142,10 @@
   .topic {
     color: var(--color-text-muted);
     font-size: var(--text-editor);
+  }
+
+  /* A field cannot wrap its placeholder, so a narrow column makes it smaller (SC-008). */
+  .topic::placeholder {
+    font-size: clamp(0.7em, 5.5cqi, 1em);
   }
 </style>

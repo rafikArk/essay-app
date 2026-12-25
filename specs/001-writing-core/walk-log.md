@@ -132,3 +132,39 @@ Limits of the run:
 
 - Arabic essay: English text with bold or a link inside a sentence shows its parts in the wrong order. The stored text is correct. The mark splits the `bidi-run` decoration into separate isolates. This is not fixed.
 - The drag handle of a block that scrolled out of view can show over the toolbar edge.
+
+## Phase 18: Story 4 (2026-12-26)
+
+### Method
+
+- The method is the Phase 13 method. Run `x setup` again after each app start, because the start resets the keymap.
+- Unset `LC_ALL` before the start. It wins over `LANG`.
+- A fake Settings portal on the private D-Bus session gave the `color-scheme` values. No user step was necessary.
+- The scripts are in the scratchpad folder `walk18`: `/tmp/claude-1000/s/457952429256/scratchpad/walk18`.
+
+### Story 4 steps
+
+| Step | Result |
+|------|--------|
+| 1. Arabic start with a clean library | Pass. The interface is Arabic and mirrored. |
+| 2. Interface language to English | Pass. The text and the layout change. The essay does not change. |
+| 3. Arabic essay with the English interface | Pass. The essay is RTL. The interface is LTR. |
+| 4. `Mod-1`, `Mod-2`, `Mod-0` | Pass. |
+| 5. Dark theme and restart | Pass. The theme, the language, and the closed pane remain. |
+
+### Phase 17 checks
+
+- `Mod-,` opens the settings dialog. `Escape` closes it.
+- `F6` moves the focus: editor, library, essay list, editor. `Shift-F6` moves it in the opposite order.
+- Portal values 0 and 2 give the light theme. Value 1 gives the dark theme. A change applies at once.
+- Portal value 1 at the start gives the dark theme.
+- Closed `<select>` controls are dark in the dark theme.
+- SC-008 at 1100x720: no control is clipped or overlaps, in both interface languages.
+
+### Failures and fixes
+
+- At 800x600, the English topic placeholder of an Arabic essay was clipped. A narrow column now makes the placeholder smaller.
+
+### Open items
+
+- The list of an open `<select>` is light in the dark theme. GTK draws it, so it follows the desktop theme. CSS cannot change it. The reviewer must decide on a fix.
