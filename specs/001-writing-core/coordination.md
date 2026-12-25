@@ -65,6 +65,7 @@
 | 18 US4 walk | done | 79e5f2a | `make check` passes. Story 4 steps 1-5 and the Phase 17 checks pass. Fixed: clipped topic placeholder in a narrow window. Open: the list of an open `<select>` is light in the dark theme (GTK draws it). |
 | 19 US5 counts | done | 65773c7 | `make check` passes (422 Vitest tests, Go tests). Not checked in the window: check the status bar in the US5 walk. |
 | 20 US5 spell | done | 0092984 | `make check` passes (432 Vitest tests, Go tests). Not checked in the window: the walk checks the underlines, the menu, and the notice. Also check that Enchant reads `~/.local/share/hunspell`: Go reports it as available. |
+| 21 US5 walk | done | 628f005 | `make check` passes (435 Vitest tests, Go tests). Story 5 steps 1-4 pass. Fixed: disabled "Learn Spelling", wrong dictionary folder. Step 5 is USER (simulation passes). See walk-log.md open items. |
 
 ## Coordinator handoff (2026-12-26, after Phase 16)
 
