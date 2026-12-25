@@ -14,6 +14,9 @@
 - Phase 8: `findBidiSpans` returns UTF-16 offsets and a `dir` for each span. Set that `dir`, not `dir="auto"` (research R2). Pass U+FFFC for each inline node, for example with `textBetween`.
 - Reviewer: in an Arabic essay, an unquoted `C++` or `C#` shows the signs on the wrong side. Runs do not take trailing punctuation or signs.
 - Reviewer: in Arabic, a `"` after an attached prefix (`بـ"`) gives `»`, not `«`. This follows research R7.
+- Phase 6: add the `CloseNow` and `CancelClose` wrappers in `api/index.ts` through `call`, which registers the event listeners first. Subscribe with `onEvent`.
+- Phase 17: `stores/settings.ts` sets the interface language only. It does not set `data-theme`, and it does not listen to `system:color-scheme`. `themes.css` has the light theme only.
+- Later phases: add each text to `en.json` and `ar.json`, and use `$t` in components. `formatNumber` and `formatDate` give Western digits. Editor fonts apply under `.ProseMirror`.
 
 ## Phase log
 
@@ -23,6 +26,7 @@
 | 2 Go data layer | done | 09e2f03 | `make check` passes. Removed `tools.go`. `doc.Sanitize` also repairs list and item structure. `Fold` uses simple case folding (`ß` stays): `fold.ts` must match `testdata/text/fold.json`. Footnote 2,000-character limit is not checked in Go. |
 | 3 Go platform services | done | (this commit) | `make check` passes. Focus checked on X11 (`GDK_BACKEND=x11`): a second copy exits and `_NET_ACTIVE_WINDOW` goes to the first. Native Wayland focus not checked. Lock dialog checked with no D-Bus. |
 | 4 Frontend text logic | done | (this commit) | `make check` passes. 64 bidi sentences (32 per language). `fold` matches Go on all Unicode 15 code points. Visual order is not checked in WebKit yet. `jsdom` 31.3.0 works on Node 22.20.0, so no pin. |
+| 5 Frontend i18n, styles, API | done | (this commit) | `make check` passes (202 Vitest tests). `vitest.config.ts` sets `css: true` for the CSS scan. The built window is not checked by eye: fonts, theme, and settings load. |
 
 ## Coordinator handoff (2026-12-25, after Phase 1)
 

@@ -63,13 +63,13 @@ description: "Task list for 001 writing-core"
 
 ## Phase 5: Foundation, frontend i18n, styles, and API
 
-- [ ] T031 [P] Write `frontend/src/lib/i18n/i18n.test.ts`: `en.json` and `ar.json` have the same keys, no value is empty.
-- [ ] T032 Write `frontend/src/lib/i18n/index.ts`, `en.json`, `ar.json`. The module sets `<html lang dir>`. Western digits only. Each later task adds its strings to both files.
-- [ ] T033 [P] Write `frontend/src/lib/styles/css-logical.test.ts`: it scans CSS and Svelte files and fails on physical properties (research R8).
-- [ ] T034 [P] Write `frontend/src/lib/styles/tokens.css`, `themes.css` (light, an original macOS-style look, FR-007), and `fonts.css` with `:lang(ar)` and `:lang(en)` rules. Logical properties only.
-- [ ] T035 [P] Write `frontend/src/lib/api/errors.test.ts` and `errors.ts`: parse `ESSAY:<code>:<detail>` and give a localized text for each code.
-- [ ] T036 Write `frontend/src/lib/api/index.ts`, `events.ts`, and `frontend/src/lib/stores/settings.ts`. Register all event listeners before the first bound call. No component imports `wailsjs`.
-- [ ] T037 Check: run `make check`. Commit.
+- [x] T031 [P] Write `frontend/src/lib/i18n/i18n.test.ts`: `en.json` and `ar.json` have the same keys, no value is empty.
+- [x] T032 Write `frontend/src/lib/i18n/index.ts`, `en.json`, `ar.json`. The module sets `<html lang dir>`. Western digits only. Each later task adds its strings to both files.
+- [x] T033 [P] Write `frontend/src/lib/styles/css-logical.test.ts`: it scans CSS and Svelte files and fails on physical properties (research R8).
+- [x] T034 [P] Write `frontend/src/lib/styles/tokens.css`, `themes.css` (light, an original macOS-style look, FR-007), and `fonts.css` with `:lang(ar)` and `:lang(en)` rules. Logical properties only.
+- [x] T035 [P] Write `frontend/src/lib/api/errors.test.ts` and `errors.ts`: parse `ESSAY:<code>:<detail>` and give a localized text for each code.
+- [x] T036 Write `frontend/src/lib/api/index.ts`, `events.ts`, and `frontend/src/lib/stores/settings.ts`. Register all event listeners before the first bound call. No component imports `wailsjs`.
+- [x] T037 Check: run `make check`. Commit.
 
 ---
 

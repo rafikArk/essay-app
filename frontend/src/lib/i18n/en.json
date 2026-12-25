@@ -1,0 +1,10 @@
+{
+  "app.name": "essayApp",
+  "error.not_found": "The item does not exist.",
+  "error.invalid_input": "A value is not valid.",
+  "error.read_only": "The essay is in the trash. You cannot change it.",
+  "error.conflict": "The essay changed after you opened it.",
+  "error.storage_full": "The disk is full. Free some space, then try again.",
+  "error.storage": "The app cannot read or write the library file.",
+  "error.unknown": "An error occurred: {detail}"
+}

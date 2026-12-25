@@ -1,0 +1,10 @@
+{
+  "app.name": "essayApp",
+  "error.not_found": "العنصر غير موجود.",
+  "error.invalid_input": "إحدى القيم غير صالحة.",
+  "error.read_only": "المقال في سلة المهملات. لا يمكنك تغييره.",
+  "error.conflict": "تغيّر المقال بعد أن فتحته.",
+  "error.storage_full": "القرص ممتلئ. أفرغ بعض المساحة ثم حاول مرة أخرى.",
+  "error.storage": "يتعذّر على التطبيق قراءة ملف المكتبة أو الكتابة فيه.",
+  "error.unknown": "حدث خطأ: {detail}"
+}

@@ -1,0 +1,28 @@
+/* Light theme. An original quiet, paper-like look (FR-007). */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-editor: #fffefb;
+  --color-sheet-list: #f7f5f0;
+  --color-library: #ebe8e1;
+  --color-raised: #ffffff;
+  --color-text: #24221e;
+  --color-text-muted: #6b665d;
+  --color-border: #dcd7cc;
+  --color-accent: #2f6f6a;
+  --color-accent-text: #ffffff;
+  --color-selection: #cfe5e0;
+  --color-highlight: #fbe7a1;
+  --color-danger: #a8382c;
+  --shadow-raised: 0 6px 24px rgb(40 34 24 / 14%);
+}
+
+body {
+  background: var(--color-editor);
+  color: var(--color-text);
+}
+
+::selection {
+  background: var(--color-selection);
+}

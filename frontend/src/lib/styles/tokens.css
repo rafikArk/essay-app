@@ -1,0 +1,40 @@
+/* Sizes and spaces. Colors are in themes.css, fonts are in fonts.css. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-small: 4px;
+  --radius-medium: 8px;
+
+  --text-small: 12px;
+  --text-ui: 14px;
+  --text-editor: 18px;
+  --line-height-ui: 1.5;
+  --line-height-editor: 1.8;
+
+  --pane-library-width: 220px;
+  --pane-sheet-list-width: 280px;
+  --editor-measure: 68ch;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  block-size: 100%;
+}
+
+body {
+  margin: 0;
+  font-size: var(--text-ui);
+  line-height: var(--line-height-ui);
+}
