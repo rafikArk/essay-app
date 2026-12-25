@@ -10,6 +10,7 @@
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
 | 1 Setup | done | e1c13de | `make check` passes (1 Vitest smoke test, no Go tests). Window exists in X tree; pixels not checked. `jsdom` 31 needs Node 22.22.2+ (have 22.20.0): install warns. Added TipTap drag-handle peers `extension-collaboration`, `extension-node-range`. |
+| 2 Go data layer | done | 09e2f03 | `make check` passes. Removed `tools.go`. `doc.Sanitize` also repairs list and item structure. `Fold` uses simple case folding (`ß` stays): `fold.ts` must match `testdata/text/fold.json`. Footnote 2,000-character limit is not checked in Go. |
 
 ## Coordinator handoff (2026-12-25, after Phase 1)
 
