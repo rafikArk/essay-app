@@ -6,6 +6,11 @@
 - Footnotes are plain text in 001 and have no foreign-term mark (FR-032 note).
 - Phase 4, T029: Go `Fold` uses simple case folding (`ß` stays, final sigma folds). `fold.ts` must match `testdata/text/fold.json`.
 - Reviewer: Go does not check the 2,000-character footnote limit. data-model.md "Go validation" does not list it. Decide if Go must check it.
+- Phase 6: Wails runs `OnStartup` at the same time as the single-instance check. `OnBeforeClose` must allow the close when the library is not open.
+- Phase 6: bind `library` services in `main.go`. Attach the store in `OnStartup` with a package function, as `settings.Attach` does. Bound methods must wait for it.
+- Phase 17: `settings.Get` returns `systemScheme: "unknown"`. The portal reader must set it.
+- Reviewer: WebKit writes `storage/`, `mediakeys/`, and `hsts-storage.sqlite` into `$XDG_DATA_HOME/essayapp/`, next to `library.db`.
+- Reviewer: SIGTERM does not end a second process while its lock dialog is open. This case occurs only with no D-Bus session.
 
 ## Phase log
 
@@ -13,6 +18,7 @@
 |---|---|---|---|
 | 1 Setup | done | e1c13de | `make check` passes (1 Vitest smoke test, no Go tests). Window exists in X tree; pixels not checked. `jsdom` 31 needs Node 22.22.2+ (have 22.20.0): install warns. Added TipTap drag-handle peers `extension-collaboration`, `extension-node-range`. |
 | 2 Go data layer | done | 09e2f03 | `make check` passes. Removed `tools.go`. `doc.Sanitize` also repairs list and item structure. `Fold` uses simple case folding (`ß` stays): `fold.ts` must match `testdata/text/fold.json`. Footnote 2,000-character limit is not checked in Go. |
+| 3 Go platform services | done | (this commit) | `make check` passes. Focus checked on X11 (`GDK_BACKEND=x11`): a second copy exits and `_NET_ACTIVE_WINDOW` goes to the first. Native Wayland focus not checked. Lock dialog checked with no D-Bus. |
 
 ## Coordinator handoff (2026-12-25, after Phase 1)
 

@@ -43,12 +43,12 @@ description: "Task list for 001 writing-core"
 
 ## Phase 3: Foundation, Go platform services
 
-- [ ] T017 [P] Write `internal/platform/lock/lock_test.go` (second lock on `library.db.lock` fails) and `lock.go` (exclusive `flock`).
-- [ ] T018 [P] Write `internal/settings/settings_test.go`: defaults of `data-model.md`, validation of each value, unknown keys ignored, locale order `LC_ALL`, `LC_MESSAGES`, `LANG` (FR-005), `ClearLastSheet`.
-- [ ] T019 Write `internal/settings/types.go`, `service.go`, and `locale.go` per `contracts/go-bindings.md`.
-- [ ] T020 Write `internal/app/app_test.go` and `app.go`: data path `$XDG_DATA_HOME/essayapp/` (default `~/.local/share`), `Info`, `SetWindowTitle`.
-- [ ] T021 Wire `main.go`: `SingleInstanceLock` focuses the first window. Take the `flock` and open the store in `OnStartup`, after the single-instance check. If the lock fails, show an error and stop before the database opens. Bind `App` and `settings.Service`.
-- [ ] T022 Check: run `make check`. Start a second copy and see that it focuses the first one. Commit.
+- [x] T017 [P] Write `internal/platform/lock/lock_test.go` (second lock on `library.db.lock` fails) and `lock.go` (exclusive `flock`).
+- [x] T018 [P] Write `internal/settings/settings_test.go`: defaults of `data-model.md`, validation of each value, unknown keys ignored, locale order `LC_ALL`, `LC_MESSAGES`, `LANG` (FR-005), `ClearLastSheet`.
+- [x] T019 Write `internal/settings/types.go`, `service.go`, and `locale.go` per `contracts/go-bindings.md`.
+- [x] T020 Write `internal/app/app_test.go` and `app.go`: data path `$XDG_DATA_HOME/essayapp/` (default `~/.local/share`), `Info`, `SetWindowTitle`.
+- [x] T021 Wire `main.go`: `SingleInstanceLock` focuses the first window. Take the `flock` and open the store in `OnStartup`, after the single-instance check. If the lock fails, show an error and stop before the database opens. Bind `App` and `settings.Service`.
+- [x] T022 Check: run `make check`. Start a second copy and see that it focuses the first one. Commit.
 
 ## Phase 4: Foundation, frontend text logic
 
