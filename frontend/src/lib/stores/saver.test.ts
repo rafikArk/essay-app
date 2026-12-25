@@ -103,6 +103,27 @@ describe('saver', () => {
     expect(get(saver.state).status).toBe('idle');
   });
 
+  it('saves the text that the writer types during a retry', async () => {
+    let calls = 0;
+    let release = () => {};
+    const saveContent = vi.fn((_: Parameters<SaverApi['saveContent']>[0]) => {
+      const call = ++calls;
+      if (call === 1) return Promise.reject('ESSAY:storage_full:disk');
+      return new Promise<{ revision: number; updatedAt: number }>((resolve) => {
+        release = () => resolve({ revision: call, updatedAt: 0 });
+        if (call > 2) release();
+      });
+    });
+    const { saver } = setup({ saveContent });
+    saver.changeContent(content('a'));
+    await vi.advanceTimersByTimeAsync(5400);
+    saver.changeContent(content('b'));
+    release();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(saveContent.mock.calls.map(([request]) => request.docJson)).toEqual(['a', 'a', 'b']);
+    expect(get(saver.state).status).toBe('idle');
+  });
+
   it('reads the revision again after a conflict, then saves again', async () => {
     const saveContent = vi
       .fn<SaverApi['saveContent']>()
@@ -139,7 +160,8 @@ describe('saver', () => {
   it('rejects flush when a save fails, and saves the text later', async () => {
     const updateMeta = vi
       .fn<SaverApi['updateMeta']>()
-      .mockRejectedValueOnce('ESSAY:storage:x').mockResolvedValue({} as never);
+      .mockRejectedValueOnce('ESSAY:storage:x')
+      .mockResolvedValue({} as never);
     const { saver, api } = setup({ updateMeta });
     saver.changeMeta({ title: 'T' });
     saver.changeContent(content('a'));

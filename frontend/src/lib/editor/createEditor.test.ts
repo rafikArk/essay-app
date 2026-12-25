@@ -1,6 +1,7 @@
 import type { Editor, JSONContent } from '@tiptap/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEditor, setEssayLang } from './createEditor';
+import { press } from './extensions/test-helpers';
 
 let editor: Editor;
 afterEach(() => editor.destroy());
@@ -62,6 +63,18 @@ const directions = () =>
 const pasteEvent = () => new Event('paste') as ClipboardEvent;
 
 describe('createEditor', () => {
+  // contracts/ui-shortcuts.md reserves Ctrl+Enter.
+  it.each([
+    [{ ctrlKey: true }, 0],
+    [{ shiftKey: true }, 1],
+  ])('adds a line break for Enter with %o: %i', (init, breaks) => {
+    open({ type: 'doc', content: [paragraph('aaaaaaaaaaaa', text('ab'))] });
+    editor.commands.setTextSelection(2);
+    press(editor, 'Enter', init);
+    const json = JSON.stringify(editor.getJSON());
+    expect(json.match(/hardBreak/g)?.length ?? 0).toBe(breaks);
+  });
+
   it.each([
     ['en', 'ltr'],
     ['ar', 'rtl'],
@@ -93,7 +106,8 @@ describe('createEditor', () => {
   it('gives ids to blocks on load, with no undo step and no update', () => {
     const onUpdate = vi.fn();
     editor = createEditor({ content: '<p>one</p><p>two</p>', lang: 'en', onUpdate });
-    for (const block of (editor.getJSON() as JSONContent).content!) expect(block.attrs?.id).toHaveLength(12);
+    for (const block of (editor.getJSON() as JSONContent).content!)
+      expect(block.attrs?.id).toHaveLength(12);
     expect(editor.can().undo()).toBe(false);
     expect(onUpdate).not.toHaveBeenCalled();
   });

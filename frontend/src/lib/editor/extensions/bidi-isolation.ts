@@ -31,7 +31,9 @@ function control(pos: number, char: string, side: number): Decoration {
     element.textContent = char;
     return element;
   };
-  return Decoration.widget(pos, toDOM, { side, key: `bidi-${char}`, ignoreSelection: true });
+  // With no marks, the two characters of a pair are never in different mark elements.
+  const spec = { side, marks: [], key: `bidi-${char}`, ignoreSelection: true };
+  return Decoration.widget(pos, toDOM, spec);
 }
 
 /** Returns true when a mark or an inline node starts inside the span. */

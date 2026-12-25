@@ -52,7 +52,6 @@ export function createSaver(options: SaverOptions) {
   let meta: MetaPatch | null = null;
   let failed: AppError | undefined;
   let running: Promise<boolean> | null = null;
-  let due = false;
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
   let maxTimer: ReturnType<typeof setTimeout> | undefined;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -123,21 +122,17 @@ export function createSaver(options: SaverOptions) {
 
   /** Starts a save. The result is false when the save fails. */
   function run(): Promise<boolean> {
-    if (running) {
-      due = true;
-      return running;
-    }
+    if (running) return running;
     clearTimers();
     if (!dirty()) return Promise.resolve(true);
     // cycle() takes the changes now. The callback runs later, after `running` is set.
     running = cycle().then((passed) => {
       running = null;
-      const again = due;
-      due = false;
       if (!passed) {
         clearTimers();
         retryTimer = setTimeout(run, RETRY_MS);
-      } else if (again && dirty()) {
+      } else if (dirty()) {
+        // No timer exists for a change that arrives during a retry.
         void run();
       }
       publish();

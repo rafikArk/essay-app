@@ -179,4 +179,11 @@ describe('bidi isolation', () => {
     expect(unchecked()).toContain('the word');
     expect(unchecked()).not.toContain('كتاب');
   });
+
+  it('puts the two control characters outside each mark element', () => {
+    marked('ar', ['the', 'bold'], ' old ', ['book', 'link']);
+    expect(isolates()).toEqual([['ltr', 'the old book']]);
+    const controls = found('p > *').filter((e) => /^[\u2066-\u2069]$/.test(e.textContent!));
+    expect(controls).toHaveLength(2);
+  });
 });
