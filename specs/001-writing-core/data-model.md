@@ -126,6 +126,7 @@ ProseMirror JSON. The schema is defined in `frontend/src/lib/editor/schema.ts`. 
 3. Unknown node types become their text content in a paragraph. Unknown marks are dropped.
 4. `link.href` with another scheme loses the mark.
 5. The result has a size limit of 20 MB. A larger document returns `invalid_input`.
+6. A footnote `text` of more than 2,000 characters is cut to 2,000 characters.
 
 ---
 

@@ -75,7 +75,7 @@ Spike scripts ran on this machine: Ubuntu 24.04.5, Go 1.22.2, WebKitGTK 4.1 2.52
 8. Cursor movement uses the native WebKit caret. Decorations add no document positions, so ProseMirror positions stay correct.
    The 30-sentence set of SC-002 runs as a manual check in both languages (see quickstart).
    If WebKit caret movement fails at isolate edges, the fallback is a `logicalArrows` keymap plugin. It moves the caret by one logical position, with left and right swapped in RTL blocks.
-9. Title and topic stay native inputs. They take `dir` from the essay language and use `unicode-bidi: plaintext`. Quoted-term isolation inside them is not required (FR-031 scope). With `plaintext`, the first strong character can set the direction of a field.
+9. Title and topic stay native inputs. They take `dir` from the essay language and use `unicode-bidi: isolate`. Quoted-term isolation inside them is not required (FR-031 scope). With `plaintext`, the first strong character can set the direction of a field.
 10. Footnote content is body text. The footnote popover is a ProseMirror editor with the same `bidiIsolation` decorations and spell-check exclusion as the main editor. It stores plain text in the `text` attribute.
 
 **Reason**: Decorations meet FR-033 by design, because the stored JSON never holds control characters or extra nodes. Isolation per run gives correct order for punctuation next to terms (spec edge cases).

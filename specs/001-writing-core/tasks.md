@@ -252,12 +252,37 @@ This phase is isolated, so that the link behaviour can change alone (user decisi
 
 ---
 
+## Phase 24: Review fixes
+
+Source: `review.md` and the "Review decisions" section of `coordination.md`. The finding numbers are from `review.md`.
+
+- [ ] T131 Finding 1. Test first in `frontend/src/lib/stores/saver.test.ts`: a save fails, the writer types during the retry, and the retry passes. The newer text is saved within 2 s. Then fix `frontend/src/lib/stores/saver.ts`: after a passed cycle, call `run()` if `dirty()` is true.
+- [ ] T132 Finding 2 (FR-031). Test first in `frontend/src/lib/editor/extensions/bidi-isolation.test.ts`, on the rendered editor DOM: in an `ar` essay, one isolate holds a full English phrase with bold inside it. Repeat with a link, and with an Arabic phrase in an `en` essay. Then fix `bidi-isolation.ts`. The stored document must not change. If the method differs from research R2, update `research.md`.
+- [ ] T133 Finding 4 (FR-031). Test first in `bidi-isolation.test.ts`, after T132: one isolate holds a full quote against the essay direction with a footnote inside it. Repeat with bold and a link. Essay-language words in the quote keep spell check, and opposite-script words keep `spellcheck="false"`. Then fix `bidi-isolation.ts`.
+- [ ] T134 [P] Finding 3. Test first in `frontend/src/lib/editor/createEditor.test.ts`: `Mod-Enter` does not add a line break, and `Shift-Enter` does. Then remove the `Mod-Enter` binding of `HardBreak` in `frontend/src/lib/editor/schema.ts` (contracts/ui-shortcuts.md).
+- [ ] T135 [P] Finding 5, Go. Test first in `internal/doc/doc_test.go`: `Sanitize` cuts a footnote `text` to 2,000 characters (code points, not bytes), in English and in Arabic. Then fix `internal/doc/sanitize.go`.
+- [ ] T136 [P] Finding 5, paste. Test first in `frontend/src/lib/editor/extensions/footnote.test.ts`: a paste of HTML with a long `data-text` gives a footnote of 2,000 characters. Then fix `parseHTML` in `footnote.ts`.
+- [x] T137 [P] Finding 6. Change `plaintext` to `isolate` for title and topic in `plan.md` and `research.md`. Done in this amendment.
+- [ ] T138 [P] Finding 7. No Go code does a background write, so remove `storage:error`. Test first in `frontend/src/lib/api/index.test.ts`: `onMount` registers no `storage:error` listener, and the subscriber test uses another event. Then remove the event from `frontend/src/lib/api/events.ts`, `frontend/src/App.svelte`, and `contracts/events.md`.
+- [ ] T139 [P] Finding 8 (FR-024). Wails `BrowserOpenURL` refuses `[` and `]`, so a change to the encoding is not sufficient. Test first in `frontend/src/lib/editor/linkPolicy.test.ts` and a new `internal/app/openlink_test.go`: `http://[::1]:8080/a` opens with its brackets. Then add the binding `App.OpenLink(url)` in `internal/app/openlink.go`. It accepts only `http` and `https` with an IPv6 host, and runs `xdg-open` with no shell. `linkPolicy.ts` uses it for IPv6 hosts only, through `frontend/src/lib/api/`. Add the binding to `contracts/go-bindings.md`.
+- [ ] T140 [P] Finding 9 (FR-024). Test first in a new `frontend/src/lib/dropGuard.test.ts`: the app cancels a drop of a file anywhere, and a drop of a link outside the editable editor. A block drag and a text drop into a field still work. Then write `frontend/src/lib/dropGuard.ts` and register it in `frontend/src/App.svelte`. Do not set `DisableWebViewDrop`, because it also stops the block drag.
+- [ ] T141 Check: run `make check`. Commit.
+
+## Phase 25: Review walk and check
+
+- [ ] T142 Walk in the real window, in an `en` essay and in an `ar` essay. Finding 2: add bold and a link inside a phrase of the other script. Finding 4: put a footnote, bold, and a link inside a quote of the other script. In both cases, check the word order, the caret keys, and spell check. Finding 9: drop a file and a link on the panes, the header, and the editor. The app page must stay. Then drag a block. Record results in `walk-log.md`.
+- [ ] T143 Check: run `make check`. Commit.
+
+---
+
 ## Dependencies and order
 
 - Phases run in number order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10.
 - Phase 4 can run in parallel with Phases 2 and 3. Then only one agent commits at a time. Phase 5 needs Phase 3, because it wraps the settings bindings.
 - US2 (11-13) needs US1. US3 (14-16) needs US1 only. US4 (17-18) and US5 (19-21) need US1. US4 and US2 both edit `App.svelte`, so run them in order.
-- Phase 22 needs Phases 14 and 12. Phase 23 is last.
+- Phase 22 needs Phases 14 and 12. Phase 23 needs Phases 1 to 22.
+- Phase 24 needs Phase 23. T133 needs T132. Phase 25 needs Phase 24 and is last.
+- Features 002 to 004 start after Phase 25.
 
 ## Parallel examples
 
