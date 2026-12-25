@@ -67,6 +67,7 @@
 | 20 US5 spell | done | 0092984 | `make check` passes (432 Vitest tests, Go tests). Not checked in the window: the walk checks the underlines, the menu, and the notice. Also check that Enchant reads `~/.local/share/hunspell`: Go reports it as available. |
 | 21 US5 walk | done | 628f005 | `make check` passes (435 Vitest tests, Go tests). Story 5 steps 1-4 pass. Fixed: disabled "Learn Spelling", wrong dictionary folder. Step 5 is USER (simulation passes). See walk-log.md open items. |
 | 22 links | done | 301ad33 | `make check` passes (462 Vitest tests, Go tests). Walk passes in both languages. Fixed: "Open Link" menu item, stale counts. The menu is now blocked on a link, so a link word has no spell menu. |
+| 23 polish and performance | done | 493a2b9 | `make check` passes (463 Vitest tests, Go tests). SC-005 and SC-006 pass. The sheet list now draws 100 rows and more on scroll (3a8ecb7). `unshare -rn` is not permitted: SC-009 used `ss` and `strace`. USER: SC-001 and the offline walk. |
 
 ## Coordinator handoff (2026-12-26, after Phase 16)
 
