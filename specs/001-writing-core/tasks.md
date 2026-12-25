@@ -21,14 +21,14 @@ description: "Task list for 001 writing-core"
 
 ## Phase 1: Setup
 
-- [ ] T001 Write `go.mod` (module `essayapp`, `go 1.22.0`, no `toolchain` line; require Wails v2.12.0 and `modernc.org/sqlite` v1.36.0), `.gitignore` (`build/bin/`, `frontend/node_modules/`, `frontend/dist/`, `frontend/wailsjs/`), and `tools.go` (build tag `tools`) with blank imports that keep both modules until code imports them. Check that `wails version` prints v2.12.0.
-- [ ] T002 Write `wails.json` (output name `essayapp`, npm commands) and `Makefile` with targets `deps`, `test`, `check`, `dev`, `build`. Set `GOTOOLCHAIN=local` and Node 22 (nvm) on `PATH`. The `check` target runs `wails build` first, so that a fresh clone has `frontend/wailsjs/` and `frontend/dist/`. The `test` target depends on `build`.
-- [ ] T003 Write `frontend/package.json` with the exact versions of research R7 and R10, `frontend/.nvmrc` (`22`), `frontend/tsconfig.json`, and `frontend/vite.config.ts`. Run `npm install` and keep `package-lock.json`. If `@tiptap/extension-drag-handle` needs peer packages, add them and report them.
-- [ ] T004 Write `frontend/index.html` with the CSP of research R8 in production only (a Vite plugin in `frontend/vite.config.ts` removes it for the dev server), `frontend/src/main.ts`, and an empty `frontend/src/App.svelte`.
-- [ ] T005 Write `main.go` with `wails.Run`: native title bar, `//go:embed all:frontend/dist`, `EnableDefaultContextMenu: true`.
-- [ ] T006 [P] Write `frontend/vitest.config.ts` (Vitest 5, jsdom) with one smoke test `frontend/src/lib/smoke.test.ts`. Add the `test` and `check` (svelte-check) scripts to `frontend/package.json`.
-- [ ] T007 [P] Add Noto Sans, Noto Serif, Noto Naskh Arabic, Noto Kufi Arabic, and `OFL.txt` to `frontend/src/assets/fonts/`. Add an original `build/appicon.png`. The download is a build-time step only.
-- [ ] T008 Check: run `make deps` and `make check`. Start `build/bin/essayapp` once and see an empty window. Commit.
+- [x] T001 Write `go.mod` (module `essayapp`, `go 1.22.0`, no `toolchain` line; require Wails v2.12.0 and `modernc.org/sqlite` v1.36.0), `.gitignore` (`build/bin/`, `frontend/node_modules/`, `frontend/dist/`, `frontend/wailsjs/`), and `tools.go` (build tag `tools`) with blank imports that keep both modules until code imports them. Check that `wails version` prints v2.12.0.
+- [x] T002 Write `wails.json` (output name `essayapp`, npm commands) and `Makefile` with targets `deps`, `test`, `check`, `dev`, `build`. Set `GOTOOLCHAIN=local` and Node 22 (nvm) on `PATH`. The `check` target runs `wails build` first, so that a fresh clone has `frontend/wailsjs/` and `frontend/dist/`. The `test` target depends on `build`.
+- [x] T003 Write `frontend/package.json` with the exact versions of research R7 and R10, `frontend/.nvmrc` (`22`), `frontend/tsconfig.json`, and `frontend/vite.config.ts`. Run `npm install` and keep `package-lock.json`. If `@tiptap/extension-drag-handle` needs peer packages, add them and report them.
+- [x] T004 Write `frontend/index.html` with the CSP of research R8 in production only (a Vite plugin in `frontend/vite.config.ts` removes it for the dev server), `frontend/src/main.ts`, and an empty `frontend/src/App.svelte`.
+- [x] T005 Write `main.go` with `wails.Run`: native title bar, `//go:embed all:frontend/dist`, `EnableDefaultContextMenu: true`.
+- [x] T006 [P] Write `frontend/vitest.config.ts` (Vitest 5, jsdom) with one smoke test `frontend/src/lib/smoke.test.ts`. Add the `test` and `check` (svelte-check) scripts to `frontend/package.json`.
+- [x] T007 [P] Add Noto Sans, Noto Serif, Noto Naskh Arabic, Noto Kufi Arabic, and `OFL.txt` to `frontend/src/assets/fonts/`. Add an original `build/appicon.png`. The download is a build-time step only.
+- [x] T008 Check: run `make deps` and `make check`. Start `build/bin/essayapp` once and see an empty window. Commit.
 
 ## Phase 2: Foundation, Go data layer
 
