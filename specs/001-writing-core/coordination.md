@@ -62,6 +62,7 @@
 | 15 US3 block move and paste | done | 4060fff | `make check` passes (371 Vitest tests, Go tests). Not checked in the window: Phase 16 does the walk. No new packages: the drag handle uses the Yjs packages that are installed. |
 | 16 US3 walk | done | da0d8be | `make check` passes (379 Vitest tests, Go tests). Story 3 steps 1-5 pass in both languages. Fixed: block drag, footnote popover, word arrows with digits, header placeholders (bae55b5, ef390ab). Open: formatted English text in an Arabic sentence shows in the wrong order. |
 | 17 US4 interface, themes, panes | done | 380f2a3 | `make check` passes (397 Vitest tests, Go tests). Not checked in the window: Phase 18 does the walk. Portal value 0 gives `light`. |
+| 18 US4 walk | done | 79e5f2a | `make check` passes. Story 4 steps 1-5 and the Phase 17 checks pass. Fixed: clipped topic placeholder in a narrow window. Open: the list of an open `<select>` is light in the dark theme (GTK draws it). |
 
 ## Coordinator handoff (2026-12-26, after Phase 16)
 
