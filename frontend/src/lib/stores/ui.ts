@@ -1,0 +1,130 @@
+// The panes and the theme of the window (FR-001 to FR-004).
+import { get, writable } from 'svelte/store';
+import { onEvent, type Panes, type Settings } from '../api';
+import { isModCode } from '../shortcuts';
+import { report } from './library';
+import { settings, updateSettings } from './settings';
+
+type Scheme = 'light' | 'dark';
+
+export function resolveTheme(
+  setting: Settings['theme'],
+  system: Settings['systemScheme'],
+  prefersDark: boolean,
+): Scheme {
+  if (setting !== 'system') return setting;
+  if (system !== 'unknown') return system;
+  return prefersDark ? 'dark' : 'light';
+}
+
+/** The open side panes. */
+export const panes = writable<Panes>({ library: true, sheetList: true });
+
+/** The panes in their order from the start side. The editor is always open. */
+const paneNames = ['library', 'sheetList', 'editor'] as const;
+
+const paneNode = (name: string) => document.querySelector<HTMLElement>(`[data-pane="${name}"]`);
+
+function focusInto(pane: HTMLElement): void {
+  const target =
+    pane.querySelector<HTMLElement>('[aria-current="true"]') ??
+    pane.querySelector<HTMLElement>('.essay-editor > .ProseMirror[contenteditable="true"]') ??
+    pane.querySelector<HTMLElement>('.essay-editor > .ProseMirror[tabindex]') ??
+    pane.querySelector<HTMLElement>('button, input, select, [tabindex="0"]');
+  target?.focus();
+}
+
+/** Moves the focus to the next or the previous open pane. */
+export function focusPane(step: 1 | -1): void {
+  const open = get(panes);
+  const nodes = paneNames
+    .filter((name) => name === 'editor' || open[name])
+    .map(paneNode)
+    .filter((node) => node !== null);
+  if (!nodes.length) return;
+  const at = nodes.findIndex((node) => node.contains(document.activeElement));
+  const next = at < 0 ? (step > 0 ? 0 : nodes.length - 1) : (at + step + nodes.length) % nodes.length;
+  focusInto(nodes[next]);
+}
+
+function setPanes(next: Panes): void {
+  // A closed pane must not keep the focus.
+  const hidden = (['library', 'sheetList'] as const).some(
+    (name) => !next[name] && paneNode(name)?.contains(document.activeElement),
+  );
+  panes.set(next);
+  if (hidden) {
+    const editor = paneNode('editor');
+    if (editor) focusInto(editor);
+  }
+  updateSettings({ panes: next }).catch(report);
+}
+
+export function togglePane(name: keyof Panes): void {
+  const open = get(panes);
+  setPanes({ ...open, [name]: !open[name] });
+}
+
+export function showPane(name: keyof Panes): void {
+  if (!get(panes)[name]) togglePane(name);
+}
+
+export function showAllPanes(): void {
+  setPanes({ library: true, sheetList: true });
+}
+
+/** Handles Mod-1, Mod-2, Mod-0, F6, and Shift-F6. A true result tells that it used the key. */
+export function paneKey(event: KeyboardEvent): boolean {
+  let run: () => void;
+  if (event.key === 'F6' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    run = () => focusPane(event.shiftKey ? -1 : 1);
+  } else if (isModCode(event, 'Digit1', '1')) {
+    run = () => togglePane('library');
+  } else if (isModCode(event, 'Digit2', '2')) {
+    run = () => togglePane('sheetList');
+  } else if (isModCode(event, 'Digit0', '0')) {
+    run = showAllPanes;
+  } else {
+    return false;
+  }
+  event.preventDefault();
+  run();
+  return true;
+}
+
+/**
+ * Keeps data-theme on <html>, and restores the panes from the first settings.
+ * Call it before the first bound call, so that no color-scheme event is lost.
+ */
+export function watchUi(): () => void {
+  // The fallback when the portal is not available (research R8).
+  const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+  let loaded: Settings | null = null;
+  let system: Settings['systemScheme'] = 'unknown';
+
+  const apply = () => {
+    document.documentElement.dataset.theme = resolveTheme(
+      loaded?.theme ?? 'system',
+      system,
+      media?.matches ?? false,
+    );
+  };
+  const offSettings = settings.subscribe((next) => {
+    if (!next) return;
+    if (!loaded && next.panes) panes.set(next.panes);
+    if (next.systemScheme && next.systemScheme !== 'unknown') system = next.systemScheme;
+    loaded = next;
+    apply();
+  });
+  const offScheme = onEvent('system:color-scheme', ({ scheme }) => {
+    system = scheme;
+    apply();
+  });
+  media?.addEventListener('change', apply);
+  apply();
+  return () => {
+    offSettings();
+    offScheme();
+    media?.removeEventListener('change', apply);
+  };
+}

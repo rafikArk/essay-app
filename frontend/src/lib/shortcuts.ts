@@ -8,3 +8,9 @@ export function isModKey(event: KeyboardEvent, letter: string, shift = false): b
 
 /** A modal dialog is open, so app shortcuts must do nothing. */
 export const dialogOpen = () => document.querySelector('dialog[open]') !== null;
+
+/** Checks for Mod plus a digit or a sign. The code is the physical key, for each layout. */
+export function isModCode(event: KeyboardEvent, code: string, key: string): boolean {
+  if (!event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return false;
+  return event.code === code || event.key === key;
+}

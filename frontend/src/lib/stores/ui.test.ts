@@ -1,0 +1,126 @@
+import { get } from 'svelte/store';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadSettings } from './settings';
+import { focusPane, paneKey, panes, resolveTheme, watchUi } from './ui';
+
+const state = vi.hoisted(() => ({
+  updates: [] as unknown[],
+  handlers: new Map<string, (payload: unknown) => void>(),
+  settings: {} as Record<string, unknown>,
+}));
+
+vi.mock('../../../wailsjs/runtime/runtime', () => ({
+  EventsOn: (name: string, callback: (payload: unknown) => void) =>
+    state.handlers.set(name, callback),
+}));
+vi.mock('../../../wailsjs/go/settings/Service', () => ({
+  Get: async () => state.settings,
+  Update: async (patch: object) => {
+    state.updates.push(patch);
+    return (state.settings = { ...state.settings, ...patch });
+  },
+}));
+
+// jsdom has no matchMedia.
+const media = Object.assign(new EventTarget(), { matches: false });
+vi.stubGlobal('matchMedia', () => media);
+
+const theme = () => document.documentElement.dataset.theme;
+const key = (name: string, code: string, init: KeyboardEventInit = { ctrlKey: true }) =>
+  new KeyboardEvent('keydown', { key: name, code, cancelable: true, ...init });
+
+beforeEach(() => {
+  state.updates.length = 0;
+  media.matches = false;
+  state.settings = {
+    resolvedLanguage: 'en',
+    theme: 'system',
+    systemScheme: 'unknown',
+    panes: { library: false, sheetList: true },
+  };
+  panes.set({ library: true, sheetList: true });
+});
+
+describe('resolveTheme', () => {
+  it.each([
+    ['light', 'dark', true, 'light'],
+    ['dark', 'light', false, 'dark'],
+    ['system', 'dark', false, 'dark'],
+    ['system', 'light', true, 'light'],
+    ['system', 'unknown', true, 'dark'],
+    ['system', 'unknown', false, 'light'],
+  ] as const)('%s with system %s and media %s gives %s', (setting, system, dark, want) => {
+    expect(resolveTheme(setting, system, dark)).toBe(want);
+  });
+});
+
+it('follows the media query, then the portal, then the setting', async () => {
+  media.matches = true;
+  const off = watchUi();
+  expect(theme()).toBe('dark');
+
+  media.matches = false;
+  media.dispatchEvent(new Event('change'));
+  expect(theme()).toBe('light');
+
+  await loadSettings();
+  state.handlers.get('system:color-scheme')!({ scheme: 'dark' });
+  expect(theme()).toBe('dark');
+
+  state.settings = { ...state.settings, theme: 'light', systemScheme: 'dark' };
+  await loadSettings();
+  expect(theme()).toBe('light');
+  off();
+});
+
+it('restores the panes, changes them with the keys, and saves each change', async () => {
+  const off = watchUi();
+  await loadSettings();
+  expect(get(panes)).toEqual({ library: false, sheetList: true });
+
+  const toggle = key('1', 'Digit1');
+  expect(paneKey(toggle)).toBe(true);
+  expect(toggle.defaultPrevented).toBe(true);
+  expect(get(panes)).toEqual({ library: true, sheetList: true });
+
+  // An Arabic layout can give other characters for the digits.
+  paneKey(key('٢', 'Digit2'));
+  expect(get(panes)).toEqual({ library: true, sheetList: false });
+  paneKey(key('1', 'Digit1'));
+  paneKey(key('0', 'Digit0'));
+  expect(get(panes)).toEqual({ library: true, sheetList: true });
+  await vi.waitFor(() => expect(state.updates).toHaveLength(4));
+  expect(state.updates.at(-1)).toEqual({ panes: { library: true, sheetList: true } });
+
+  expect(paneKey(key('1', 'Digit1', {}))).toBe(false);
+  expect(paneKey(key('1', 'Digit1', { ctrlKey: true, altKey: true }))).toBe(false);
+  off();
+});
+
+it('moves the focus between the open panes with F6 and Shift-F6', () => {
+  document.body.innerHTML = `
+    <div data-pane="library"><button id="a">a</button><button id="b" aria-current="true">b</button></div>
+    <div data-pane="sheetList"><button id="c">c</button></div>
+    <div data-pane="editor"><button id="bar">bar</button>
+      <div class="essay-editor"><div class="ProseMirror" tabindex="0" id="text"></div></div></div>`;
+  const focused = () => document.activeElement?.id;
+
+  paneKey(key('F6', 'F6', {}));
+  expect(focused()).toBe('b');
+  paneKey(key('F6', 'F6', {}));
+  expect(focused()).toBe('c');
+  focusPane(1);
+  expect(focused()).toBe('text');
+  focusPane(1);
+  expect(focused()).toBe('b');
+  paneKey(key('F6', 'F6', { shiftKey: true }));
+  expect(focused()).toBe('text');
+
+  // A closed pane is not in the order, and it does not keep the focus.
+  focusPane(1);
+  paneKey(key('1', 'Digit1'));
+  expect(focused()).toBe('text');
+  focusPane(1);
+  expect(focused()).toBe('c');
+  document.body.innerHTML = '';
+});
