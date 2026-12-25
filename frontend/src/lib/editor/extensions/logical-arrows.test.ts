@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EssayLang } from '../../text/bidi';
 import { createEditor } from '../createEditor';
 import { press } from './test-helpers';
@@ -99,6 +99,29 @@ describe('word arrows (research R2)', () => {
     expect(selected()).toBe('اب جد');
     ctrl('ArrowRight', true);
     expect(selected()).toBe('اب ');
+  });
+
+  it('stops at a word that ends with a digit, as WebKitGTK reports it', () => {
+    // WebKitGTK gives `isWordLike: false` for a word that ends with a digit.
+    const real = Intl.Segmenter.prototype.segment;
+    const spy = vi.spyOn(Intl.Segmenter.prototype, 'segment').mockImplementation(function (
+      this: Intl.Segmenter,
+      text: string,
+    ) {
+      return Array.from(real.call(this, text), (s) => ({
+        ...s,
+        isWordLike: s.isWordLike && !/\d$/.test(s.segment),
+      })) as unknown as Intl.Segments;
+    });
+    open('ar', 'اب1 جد2 هو');
+    caret(1);
+    ctrl('ArrowLeft');
+    expect(head()).toBe(4);
+    ctrl('ArrowLeft');
+    expect(head()).toBe(8);
+    ctrl('ArrowRight');
+    expect(head()).toBe(5);
+    spy.mockRestore();
   });
 
   it('keeps a word with its vowel marks', () => {

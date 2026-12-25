@@ -63,6 +63,18 @@ describe('EssayHeader', () => {
     }
   });
 
+  it.each([
+    ['en', 'ar'],
+    ['ar', 'en'],
+  ] as const)('keeps the %s direction of a placeholder in an %s essay', (ui, lang) => {
+    setLanguage(ui);
+    const { titleInput, topicInput } = show(lang);
+    // U+2068 and U+2069 isolate the interface text from the direction of the field.
+    for (const input of [titleInput, topicInput]) {
+      expect(input.placeholder).toBe(`\u2068${input.getAttribute('aria-label')}\u2069`);
+    }
+  });
+
   it('changes the essay language', () => {
     const { select, onchange } = show('en');
     select.value = 'ar';

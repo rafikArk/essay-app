@@ -19,9 +19,10 @@ function stops(text: string, byWord: boolean, forward: boolean): number[] {
   if (!byWord) {
     return [0, ...Array.from(graphemes.segment(text), (s) => s.index + s.segment.length)];
   }
-  // Forward stops at a word end, and back stops at a word start.
+  // Forward stops at a word end, and back stops at a word start. Do not use `isWordLike`:
+  // WebKitGTK gives `false` for a word that ends with a digit.
   return Array.from(words.segment(text))
-    .filter((s) => s.isWordLike)
+    .filter((s) => /[\p{L}\p{N}]/u.test(s.segment))
     .map((s) => (forward ? s.index + s.segment.length : s.index));
 }
 

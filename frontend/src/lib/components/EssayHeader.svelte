@@ -26,6 +26,10 @@
 
   const dir = $derived(lang === 'ar' ? 'rtl' : 'ltr');
 
+  // A placeholder is interface text in a field with the essay direction.
+  // The isolate gives it its own direction, so its punctuation stays at its end.
+  const isolate = (text: string): string => `\u2068${text}\u2069`;
+
   $effect(() => {
     const shown = titleText.trim() || $t('app.name');
     setWindowTitle(shown).catch((error) => console.error(error));
@@ -68,7 +72,7 @@
       maxlength="500"
       readonly={readOnly}
       spellcheck="true"
-      placeholder={$t('header.title')}
+      placeholder={isolate($t('header.title'))}
       aria-label={$t('header.title')}
       value={initial.title}
       onbeforeinput={smartQuote}
@@ -92,7 +96,7 @@
     maxlength="1000"
     readonly={readOnly}
     spellcheck="true"
-    placeholder={$t('header.topic')}
+    placeholder={isolate($t('header.topic'))}
     aria-label={$t('header.topic')}
     value={initial.topic}
     onbeforeinput={smartQuote}
