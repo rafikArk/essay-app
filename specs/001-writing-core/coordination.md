@@ -62,9 +62,9 @@
 | 15 US3 block move and paste | done | 4060fff | `make check` passes (371 Vitest tests, Go tests). Not checked in the window: Phase 16 does the walk. No new packages: the drag handle uses the Yjs packages that are installed. |
 | 16 US3 walk | done | da0d8be | `make check` passes (379 Vitest tests, Go tests). Story 3 steps 1-5 pass in both languages. Fixed: block drag, footnote popover, word arrows with digits, header placeholders (bae55b5, ef390ab). Open: formatted English text in an Arabic sentence shows in the wrong order. |
 
-## Coordinator handoff (2026-12-25, after Phase 13)
+## Coordinator handoff (2026-12-26, after Phase 16)
 
-State: Phases 1 to 13 done (last commit 4c513e5). `make check` passes. Next: Phase 14, one fresh `speckit-lean:implementer` for each phase, in order. Keep new phase log rows in the table above, with the commit hash.
+State: Phases 1 to 16 done (last commit f560ad4). `make check` passes (379 Vitest tests). Next: Phase 17, one fresh `speckit-lean:implementer` for each phase, in order. Keep new phase log rows in the table above, with the commit hash.
 
 Rules for each implementer prompt:
 - Use Go 1.22.2 with `GOTOOLCHAIN=local`. The Wails CLI is v2.12.0 at `~/.local/bin/wails`. Build with `-tags webkit2_41`.
