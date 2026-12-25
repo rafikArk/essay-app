@@ -98,7 +98,7 @@ Open items for the reviewer:
 
 ## Review decisions (user, 2026-12-26)
 
-Review: `review.md`. Phase 24 fixes findings 1 to 9 except the Go footnote limit is a fix too (finding 5). Finding 10 waits.
+Review: `review.md`. Phase 24 fixes findings 1 to 9. Finding 10 waits.
 - Fix in Phase 24: 1 save retry, 2 marks split English in Arabic, 3 `Mod-Enter`, 4 footnote splits a quote, 5 footnote limit in Go and paste, 6 plan.md `isolate`, 7 `storage:error`, 8 IPv6 links, 9 drop of a link or file.
 - Accept: Yjs packages for the drag handle, light `<select>` list in dark, right-click word selection, no spell menu on links, URL percent-encoding, open actions panel, zero counts on old essays.
 - Defer to a later feature: `Mod-A` outside a text field selects the window; a screen reader sees only drawn list rows.
