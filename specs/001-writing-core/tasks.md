@@ -164,6 +164,7 @@ description: "Task list for 001 writing-core"
 - [ ] T086 [P] [US3] Write `frontend/src/lib/editor/blocks.test.ts`: headings 1 to 3, lists, checklist, blockquote, bold, italic, strike, highlight, input rules and shortcuts of `contracts/ui-shortcuts.md` (strike is `Mod-Shift-X`), undo and redo return each state exactly.
 - [ ] T087 [US3] Register `TaskList`, `TaskItem` (nested), `Highlight`, and the shortcuts in `frontend/src/lib/editor/createEditor.ts`.
 - [ ] T088 [US3] Complete `frontend/src/lib/components/Toolbar.svelte`: a button for each block type, format, undo, and redo.
+- [ ] T088a [US3] Test first in `frontend/src/lib/styles/column.test.ts`: the title, the toolbar, and the editor use one shared column width and inline padding. Then align `Toolbar.svelte` and the editor text with the title column, with logical properties only. Phase 16 checks the alignment in the real window, in both languages.
 - [ ] T089 [P] [US3] Write `frontend/src/lib/editor/extensions/footnote.test.ts`: numbers follow document order after add, move, and delete, numbers are not stored, `text` is plain, sanitized, and at most 2,000 characters. The popover editor has the bidi isolation decorations and `spellcheck="false"` on unmarked runs.
 - [ ] T090 [US3] Write `frontend/src/lib/editor/extensions/footnote.ts` with a NodeView and popover (`Mod-Alt-F`, toolbar button). The popover is a plain-text ProseMirror editor that reuses the `bidiIsolation` plugin and spell check of the main editor (research R2).
 - [ ] T091 [US3] Style lists, checkboxes, quote bars, highlight, and footnote markers in `frontend/src/lib/styles/editor.css` with logical properties.
@@ -176,6 +177,7 @@ description: "Task list for 001 writing-core"
 - [ ] T095 [US3] Add the drag handle with `@tiptap/extension-drag-handle`. Its position must follow the block direction.
 - [ ] T096 [P] [US3] Write `frontend/src/lib/editor/paste.test.ts`: supported formats stay, tables and images keep their text only, no remote load starts (FR-030, FR-008).
 - [ ] T097 [US3] Fix the paste rules in `frontend/src/lib/editor/createEditor.ts` until `paste.test.ts` passes.
+- [ ] T097a [US3] Test first in `frontend/src/lib/editor/extensions/logical-arrows.test.ts`: in an Arabic block, `Ctrl-ArrowLeft` goes one word forward and `Ctrl-ArrowRight` goes one word back. `Ctrl-Shift` with arrows extends the selection the same way. English essays keep the browser behavior. Then add these keys to `logical-arrows.ts`. Phase 16 checks the keys in the real window.
 - [ ] T098 [US3] Check: run `make check`. Commit.
 
 ## Phase 16: US3 walk

@@ -25,6 +25,7 @@
 - Phase 22: a link click in a view-only essay is not blocked yet. The webview can follow it until T122.
 - Phase 9: `components/Toolbar.svelte` takes an `editor` prop. It is not mounted yet. Mount it with `Editor.svelte`.
 - Phase 10: a quote against the essay direction is now one `<bdi>`. Marks and footnotes inside it still split it. Phase 12+ footnotes must check this. Ctrl and arrows are reversed in RTL blocks (walk-log.md).
+- Reviewer: marks and footnotes still split a quote whose direction is opposite to the essay. Essay-language words inside such a quote lose spell check. No task covers this.
 - Walk method (phases 13, 16, 18, 21): run the app in `Xephyr :99`, send keys with XTest, read caret with AT-SPI. Disable the Xephyr host devices with `xinput disable`. `xdotool` is not installed.
 - Phase 9: `Sheets.List` has a minimal form for the sheet list: scope `all`, no filter, `updated` `desc`. Other queries give `invalid_input`. T074 must complete it and replace `internal/library/list_test.go` as needed.
 - Phase 9, T111: saves send `wordCount: 0` and `charCount: 0` until `counts.ts` exists. Set them in `changed` in `App.svelte`.

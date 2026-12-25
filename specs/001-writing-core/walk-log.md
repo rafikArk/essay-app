@@ -45,8 +45,8 @@ Limits of the run:
 
 ### Open items
 
-- `Ctrl` and arrows (word movement) go in the wrong direction in Arabic blocks. `Ctrl-Shift` and arrows do the same. This is WebKitGTK behavior. No task covers it.
+- `Ctrl` and arrows (word movement) go in the wrong direction in Arabic blocks. `Ctrl-Shift` and arrows do the same. This is WebKitGTK behavior. T097a covers it.
 - A mark or a footnote inside a quote of the other direction still splits the quote.
 - Inside such a quote, a word of the essay language has the `lang` of the quote and no spell check.
-- The toolbar and the editor text do not align with the title column.
+- The toolbar and the editor text do not align with the title column. T088a covers it.
 - Story 4: check `Shift` and arrows in English essays with the Arabic interface.
