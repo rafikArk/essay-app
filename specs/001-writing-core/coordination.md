@@ -38,6 +38,8 @@
 - Phase 14: the main editor selector is `.essay-editor > .ProseMirror`, because the popover also has `.ProseMirror`.
 - Phase 16: check the column alignment, the toolbar wrap, and the footnote popover near the inline end of a line. Do both languages.
 - Reviewer: no task covers `Mod-K` (add or edit link, contracts/ui-shortcuts.md). FR-024 needs it.
+- Phase 15: check the drag handle in the window in both languages: position, drag, drop, and undo. jsdom cannot do a drag.
+- Phase 15: a pasted image becomes its `alt` text. A pasted table gives one paragraph for each cell. Check a paste from a real web page in Phase 16.
 
 ## Phase log
 
@@ -57,6 +59,7 @@
 | 12 US2 library UI | done | bf2e4a0 | `make check` passes (292 Vitest tests, Go tests). The library UI is not checked in the window: Phase 13 does the walk. Group and essay actions are inline panels. The reformatting of older store files in ee407bf is reverted in this commit. |
 | 13 US2 walk | done | a1244bd | `make check` passes (294 Vitest tests, Go tests). Story 2 steps 1-6 pass. Fixed the text loss during a trash call (e56bcfa) and the disabled toolbar after a restore (b89d453). No USER steps. |
 | 14 US3 blocks, formats, footnotes | done | 75eeea6 | `make check` passes (350 Vitest tests, Go tests). Not checked in the window: Phase 16 does the walk. The column width is now `--editor-measure: 40rem`. |
+| 15 US3 block move and paste | done | 4060fff | `make check` passes (371 Vitest tests, Go tests). Not checked in the window: Phase 16 does the walk. No new packages: the drag handle uses the Yjs packages that are installed. |
 
 ## Coordinator handoff (2026-12-25, after Phase 13)
 
