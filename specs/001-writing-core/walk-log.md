@@ -81,7 +81,7 @@ Limits of the run:
 - In an Arabic essay with the English interface, the topic placeholder is right-to-left. The `?` shows at the left. Story 4 must check this.
 - The actions panel of an essay row stays open after a change of view.
 
-## Phase 16: Story 3 (2026-12-26, partial)
+## Phase 16: Story 3 (2026-12-26)
 
 ### Method
 
@@ -97,7 +97,7 @@ Limits of the run:
 | 2 Drag and `Alt-Shift-Arrow` | pass after fix | A drag of the handle stopped at once: it had no data. |
 | 3 Footnote order | pass | `Ctrl-X` and `Ctrl-V` moved the marker. |
 | 4 Undo and redo | pass | 12 undo and 12 redo steps gave the same stored document. |
-| 5 Paste with table and image | not done | See "Open". |
+| 5 Paste with table and image | pass | The clipboard had real Chrome HTML. A table cell gives a paragraph. The image gives its `alt` text. |
 
 ### Phase 13 to 15 checks, English essay only
 
@@ -105,8 +105,30 @@ Limits of the run:
 - The drag handle is at the left of its block.
 - The footnote popover left the window near the line end. Fixed. Near the window bottom, its border can be 3 px out of view.
 
-### Open
+### Story 3 steps, Arabic essay with the English interface
 
-- Step 5: copy `walk16/web/page.html` in Chrome, save the clipboard as `text/html`, then paste it into a new essay.
-- All steps in Arabic, with `Ctrl` and `Ctrl-Shift` arrows.
-- Topic placeholder `?` in an Arabic essay with the English interface.
+| Step | Result | Notes |
+|---|---|---|
+| 1 Blocks, link, footnotes | pass | Bullets, numbers, checkboxes, and quote bars are on the right. No markup shows. |
+| 2 Drag and `Alt-Shift-Arrow` | pass | The drag handle is at the right of its block. |
+| 3 Footnote order | pass | `Ctrl-X` and `Ctrl-V` moved the marker. |
+| 4 Undo and redo | pass | All undo and redo steps gave the same stored document. |
+| 5 Paste with table and image | pass | English web page in an Arabic essay. |
+| `Ctrl` and `Ctrl-Shift` arrows | pass after fix | WebKitGTK skipped a word that ends with a digit. |
+| Footnote popover near the line end | pass | It stays in the window. |
+
+### Failures and fixes
+
+- A word that ends with a digit was not a word stop. WebKitGTK gives `isWordLike: false` for it. A test covers the fix.
+- In an Arabic essay with the English interface, the placeholders showed `?` at the left. A placeholder now has a Unicode isolate. A test covers it.
+
+### Method notes
+
+- If `XMODIFIERS=@im=ibus` is set, the app in `Xephyr` gets no keys. Unset it and set `GTK_IM_MODULE=gtk-im-context-simple`.
+- If `Ctrl` does nothing, keys are stuck. Release them with XTest, then run `x setup` again.
+- A cut or copy in the app replaces the `xclip` clipboard. Start `xclip` again before a paste test.
+
+### Open items
+
+- Arabic essay: English text with bold or a link inside a sentence shows its parts in the wrong order. The stored text is correct. The mark splits the `bidi-run` decoration into separate isolates. This is not fixed.
+- The drag handle of a block that scrolled out of view can show over the toolbar edge.

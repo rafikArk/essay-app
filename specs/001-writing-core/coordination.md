@@ -76,7 +76,8 @@ Rules for each implementer prompt:
 
 Open items:
 - USER steps from the Phase 10 walk are in `walk-log.md`: offline run (SC-009), caret drawing at isolate edges, `Shift` arrows with a physical keyboard.
-- Phase 16 (Story 4): in an Arabic essay with the English interface, the topic placeholder shows `?` at the left.
+- Phase 16: in an Arabic essay, English text with bold or a link inside a sentence shows in the wrong order. The mark splits the `bidi-run` decoration. The reviewer must decide on the fix (FR-031).
+- Phase 16, T111: WebKitGTK gives `isWordLike: false` for a word that ends with a digit. `counts.ts` must not use `isWordLike`.
 - Minor: the actions panel of an essay row stays open after a change of view.
 - The TipTap drag-handle extension pulls in Yjs (`@tiptap/extension-collaboration`, `@tiptap/y-tiptap`). Only the drag handle needs them. The reviewer must decide if they stay or a custom drag handle replaces them.
 - Walk tasks (phases 13, 16, 18, 21) need the real WebKit window. Steps marked USER need the user.

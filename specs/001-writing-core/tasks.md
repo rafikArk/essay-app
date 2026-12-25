@@ -182,8 +182,8 @@ description: "Task list for 001 writing-core"
 
 ## Phase 16: US3 walk
 
-- [ ] T099 [US3] Run the quickstart.md Story 3 steps 1 to 5 in both languages. Phase 22 covers link entry. Record results in `walk-log.md`. Fix failures.
-- [ ] T100 [US3] Check: run `make check`. Commit.
+- [x] T099 [US3] Run the quickstart.md Story 3 steps 1 to 5 in both languages. Phase 22 covers link entry. Record results in `walk-log.md`. Fix failures.
+- [x] T100 [US3] Check: run `make check`. Commit.
 
 ---
 
