@@ -4,7 +4,7 @@
   import type { SheetSummary, Sort } from '../api';
   import { t } from '../i18n';
   import { dialogOpen, isModKey } from '../shortcuts';
-  import { filter, flattenGroups, groups, setFilter, setSort, sort } from '../stores/library';
+  import { filter, flattenGroups, groups, scope, setFilter, setSort, sort } from '../stores/library';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
   import BidiText from './BidiText.svelte';
 
@@ -28,6 +28,20 @@
   let editing = $state<number | null>(null);
   let filterField: HTMLInputElement;
   let list: HTMLUListElement;
+
+  // The list draws one page of rows, and more on scroll. All 1,000 rows are too slow (SC-006).
+  const PAGE = 100;
+  let limit = $state(PAGE);
+  $effect(() => {
+    void [$filter, $sort, $scope];
+    limit = PAGE;
+  });
+
+  function more(): void {
+    if (list.scrollTop + 2 * list.clientHeight >= list.scrollHeight && limit < sheets.length) {
+      limit += PAGE;
+    }
+  }
 
   function copyTitle(sheet: SheetSummary): void {
     const title = sheet.title && $t('sheet.copy', { title: sheet.title });
@@ -98,8 +112,8 @@
   {#if sheets.length === 0}
     <p class="none">{$t($filter ? 'list.noMatch' : 'list.empty')}</p>
   {/if}
-  <ul bind:this={list}>
-    {#each sheets as sheet (sheet.id)}
+  <ul bind:this={list} onscroll={more}>
+    {#each sheets.slice(0, limit) as sheet (sheet.id)}
       <li data-sheet={sheet.id}>
         <div class="line">
           <button
