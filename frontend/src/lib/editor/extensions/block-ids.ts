@@ -16,7 +16,7 @@ const BLOCK_TYPES = [
 const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
 const LENGTH = 12;
 
-function newId(): string {
+export function newId(): string {
   const random = crypto.getRandomValues(new Uint8Array(LENGTH));
   return Array.from(random, (n) => ALPHABET[n % ALPHABET.length]).join('');
 }

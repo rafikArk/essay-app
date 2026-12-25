@@ -1,9 +1,11 @@
 /* The editor text. Fonts per language are in fonts.css. Logical properties only (research R8). */
-.essay-editor .ProseMirror {
+.essay-editor > .ProseMirror {
+  inline-size: 100%;
   max-inline-size: var(--editor-measure);
   min-block-size: 100%;
   margin-inline: auto;
-  padding: var(--space-6);
+  padding-block: var(--space-6);
+  padding-inline: var(--column-padding);
   font-size: var(--text-editor);
   line-height: var(--line-height-editor);
   text-align: start;
@@ -16,7 +18,7 @@
 }
 
 /* Arabic letters are joined, and marks need more height. */
-.essay-editor .ProseMirror:lang(ar) {
+.essay-editor > .ProseMirror:lang(ar) {
   font-size: calc(var(--text-editor) * 1.1);
   line-height: 2;
   font-variant-ligatures: normal;
@@ -70,6 +72,11 @@
   gap: var(--space-2);
 }
 
+.ProseMirror ul[data-type='taskList'] input {
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
 .ProseMirror ul[data-type='taskList'] li > div {
   flex: 1;
   min-inline-size: 0;
@@ -121,4 +128,49 @@
 .ProseMirror .foreign-term {
   text-decoration: underline dotted;
   text-underline-offset: 0.2em;
+}
+
+/* The footnote marker shows its number. The popover opens below the marker. */
+.ProseMirror .footnote {
+  position: relative;
+}
+
+.ProseMirror sup[data-footnote] {
+  padding-inline: 0.15em;
+  color: var(--color-accent);
+  cursor: pointer;
+  line-height: 0;
+  unicode-bidi: isolate;
+}
+
+.ProseMirror .ProseMirror-selectednode sup[data-footnote] {
+  outline: 2px solid var(--color-accent);
+}
+
+.footnote-popover {
+  position: absolute;
+  inset-block-start: 1.5em;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: block;
+  inline-size: 18rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--text-editor);
+  font-style: normal;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.footnote-popover .ProseMirror {
+  outline: none;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.footnote-popover p {
+  margin: 0;
 }

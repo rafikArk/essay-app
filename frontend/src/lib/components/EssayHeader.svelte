@@ -106,7 +106,7 @@
     max-inline-size: var(--editor-measure);
     margin-inline: auto;
     padding-block-start: var(--space-4);
-    padding-inline: var(--space-6);
+    padding-inline: var(--column-padding);
   }
 
   .row {

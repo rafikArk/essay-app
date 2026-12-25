@@ -18,7 +18,9 @@
 
   --pane-library-width: 220px;
   --pane-sheet-list-width: 280px;
-  --editor-measure: 68ch;
+  /* The title, the toolbar, and the text use this column. A font-relative unit is not correct here. */
+  --editor-measure: 40rem;
+  --column-padding: var(--space-6);
 }
 
 *,

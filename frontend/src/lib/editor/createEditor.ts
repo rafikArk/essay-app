@@ -1,10 +1,8 @@
 import { Editor, Extension, type Content } from '@tiptap/core';
 import { Fragment, Slice, type Node as ProseNode } from '@tiptap/pm/model';
-import { Plugin } from '@tiptap/pm/state';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import type { Dir, EssayLang } from '../text/bidi';
+import type { EssayLang } from '../text/bidi';
 import { stripBidiControls } from '../text/sanitize';
-import { essayLangKey } from './essayLang';
+import { essayLangKey, essayLanguage } from './essayLang';
 import { BidiIsolation } from './extensions/bidi-isolation';
 import { fixBlockIds } from './extensions/block-ids';
 import { LogicalArrows } from './extensions/logical-arrows';
@@ -21,38 +19,6 @@ export interface EditorOptions {
   onUpdate?: (editor: Editor) => void;
 }
 
-const dirOf = (lang: EssayLang): Dir => (lang === 'ar' ? 'rtl' : 'ltr');
-
-/** Puts `lang` and `dir` on the editor, and `dir` on each block (research R2). */
-function essayLanguage(initial: EssayLang) {
-  return Extension.create({
-    name: 'essayLanguage',
-    addProseMirrorPlugins: () => [
-      new Plugin<EssayLang>({
-        key: essayLangKey,
-        state: {
-          init: () => initial,
-          apply: (tr, lang) => tr.getMeta(essayLangKey) ?? lang,
-        },
-        props: {
-          attributes: (state) => {
-            const lang = essayLangKey.getState(state)!;
-            return { lang, dir: dirOf(lang) };
-          },
-          decorations: (state) => {
-            const dir = dirOf(essayLangKey.getState(state)!);
-            const found: Decoration[] = [];
-            state.doc.descendants((node, pos) => {
-              if (node.isBlock) found.push(Decoration.node(pos, pos + node.nodeSize, { dir }));
-            });
-            return DecorationSet.create(state.doc, found);
-          },
-        },
-      }),
-    ],
-  });
-}
-
 /** Changes the direction and the language. The document does not change. */
 export function setEssayLang(editor: Editor, lang: EssayLang): void {
   if (essayLangKey.getState(editor.state) === lang) return;
@@ -65,6 +31,14 @@ export function setEditable(editor: Editor, editable: boolean): void {
   // An empty transaction tells the toolbar.
   editor.view.dispatch(editor.state.tr);
 }
+
+// contracts/ui-shortcuts.md: strikethrough is Mod-Shift-X.
+const EssayShortcuts = Extension.create({
+  name: 'essayShortcuts',
+  addKeyboardShortcuts() {
+    return { 'Mod-Shift-x': () => this.editor.commands.toggleStrike() };
+  },
+});
 
 // The paste hooks see the raw strings. An HTML entity gives a control only after parsing.
 function stripFragment(fragment: Fragment): Fragment {
@@ -92,6 +66,7 @@ export function createEditor(options: EditorOptions): Editor {
       SmartTypography,
       BidiIsolation.configure({ lang: options.lang }),
       LogicalArrows,
+      EssayShortcuts,
     ],
     content: options.content,
     editable: !options.readOnly,
