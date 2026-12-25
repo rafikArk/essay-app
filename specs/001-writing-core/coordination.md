@@ -32,6 +32,8 @@
 - Phase 9: `stores/sheet.ts` holds the sheet list, the open essay, and the saver. Phase 12 can move the list to `library.ts`. Call `flush()` before trash, duplicate, or group delete. `EssayHeader.svelte` has no view-only mode (T081).
 
 - Phase 11: the 16 icon names are in `internal/library/styles.go`; T078 must use the same names. Wrappers for groups and sheet actions are in `api/index.ts`. Group scope lists direct sheets only. Move of a trashed sheet gives `read_only`. A group delete sends one `group` event and one `sheet` event.
+- Phase 12: the sheet list, groups, scope, filter, and sort are in `stores/library.ts`. Essay actions are in `stores/sheet.ts`. `shortcuts.ts` has `isModKey` and `dialogOpen`.
+- Phase 12: Prettier has no config file. Run it with `--single-quote --print-width 100`.
 
 ## Phase log
 
@@ -48,6 +50,7 @@
 | 9 US1 saver and essay screen | done | 64d08da | `make check` passes (272 Vitest tests, Go tests). Added a minimal `Sheets.List` (see notes). The app is not started in the real window: Phase 10 does the walk. |
 | 10 US1 walk | done | 157f7d3 | `make check` passes (281 Vitest tests, Go tests). Story 1 steps 1-7 pass. Fixed mixed quotes, `Shift` arrows in RTL (`logical-arrows.ts`), and the foreign-term style. USER steps are in `walk-log.md`. |
 | 11 US2 Go library | done | 85e3417 | `make check` passes (281 Vitest tests, Go tests). `Sheets.List` is complete. The library UI does not exist yet, so nothing is checked in the window. |
+| 12 US2 library UI | done | bf2e4a0 | `make check` passes (292 Vitest tests, Go tests). The library UI is not checked in the window: Phase 13 does the walk. Group and essay actions are inline panels. The reformatting of older store files in ee407bf is reverted in this commit. |
 
 ## Coordinator handoff (2026-12-25, after Phase 11)
 
