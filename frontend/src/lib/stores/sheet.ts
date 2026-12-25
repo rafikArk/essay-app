@@ -8,11 +8,12 @@ import {
   getSheet,
   moveSheet,
   restoreSheet,
+  setSpellLanguage,
   setStarred,
   setWindowTitle,
   trashSheet,
 } from '../api';
-import type { Lang, MetaPatch, Sheet } from '../api';
+import type { Lang, MetaPatch, Sheet, SpellStatus } from '../api';
 import { parseError } from '../api/errors';
 import { translate } from '../i18n';
 import {
@@ -34,6 +35,21 @@ export const current = writable<Sheet | null>(null);
 export const saveState = writable<SaveState>({ status: 'idle' });
 /** True while a call can trash the open essay. A save cannot keep text typed then. */
 export const locked = writable(false);
+/** The missing dictionary that the writer must see, or null. */
+export const spellNotice = writable<SpellStatus | null>(null);
+
+// A missing dictionary shows one notice in each session.
+const noticed = new Set<Lang>();
+
+function checkSpelling(lang: Lang): void {
+  setSpellLanguage(lang)
+    .then((status) => {
+      if (status.available || noticed.has(lang)) return;
+      noticed.add(lang);
+      spellNotice.set(status);
+    })
+    .catch(report);
+}
 
 keepLocal(() => {
   const sheet = get(current);
@@ -62,6 +78,7 @@ export function editMeta(patch: MetaPatch): void {
   current.update((sheet) => sheet && { ...sheet, ...patch });
   updateRow(id, patch);
   saver.changeMeta(patch);
+  if (patch.lang) checkSpelling(patch.lang);
 }
 
 function use(sheet: Sheet): void {
@@ -79,6 +96,7 @@ function use(sheet: Sheet): void {
   });
   unsubscribe = saver.state.subscribe(saveState.set);
   current.set(sheet);
+  checkSpelling(sheet.lang);
 }
 
 async function show(load: () => Promise<Sheet>): Promise<void> {

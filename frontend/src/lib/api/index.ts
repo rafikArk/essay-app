@@ -5,6 +5,7 @@ import * as Groups from '../../../wailsjs/go/library/Groups';
 import * as Sheets from '../../../wailsjs/go/library/Sheets';
 import type { library, settings as models } from '../../../wailsjs/go/models';
 import * as SettingsService from '../../../wailsjs/go/settings/Service';
+import * as Spell from '../../../wailsjs/go/spell/Service';
 import type { Lang } from '../i18n';
 import { parseError } from './errors';
 import { registerEvents } from './events';
@@ -48,6 +49,12 @@ export interface SettingsPatch {
   clearLastSheet?: boolean;
   scope?: Scope;
   sort?: Sort;
+}
+
+export interface SpellStatus {
+  lang: Lang;
+  dictionary: 'en_US' | 'ar';
+  available: boolean;
 }
 
 export interface AppInfo {
@@ -127,6 +134,8 @@ async function call<T>(bound: () => Promise<unknown>): Promise<T> {
     throw parseError(error);
   }
 }
+
+export const setSpellLanguage = (lang: Lang) => call<SpellStatus>(() => Spell.SetLanguage(lang));
 
 export const getSettings = () => call<Settings>(() => SettingsService.Get());
 

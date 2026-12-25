@@ -21,6 +21,7 @@ const state = vi.hoisted(() => ({
   save: false,
   trashed: new Set<number>(),
   gone: new Set<number>(),
+  spell: [] as string[],
   /** Runs while a call that trashes essays is open. */
   during: () => {},
 }));
@@ -74,6 +75,10 @@ vi.mock('../api', () => ({
     state.calls.push(`delete group ${id}`);
     state.during();
     state.trashed.add(get(current)!.id);
+  },
+  setSpellLanguage: async (lang: string) => {
+    state.spell.push(lang);
+    return { lang, dictionary: lang === 'ar' ? 'ar' : 'en_US', available: lang !== 'ar' };
   },
   setWindowTitle: async (title: string) => void state.calls.push(`window ${title}`),
 }));
@@ -191,4 +196,30 @@ it('locks the open essay while a call can trash it', async () => {
   expect(seen).toEqual([true, true, false]);
   expect(get(locked)).toBe(false);
   state.during = () => {};
+});
+
+it('sets the spell language on open and on language change (FR-021)', async () => {
+  await openSheet(8);
+  state.spell.length = 0;
+  await openSheet(9);
+  editMeta({ title: 'no language change' });
+  expect(state.spell).toEqual(['en']);
+  editMeta({ lang: 'ar' });
+  editMeta({ lang: 'en' });
+  expect(state.spell).toEqual(['en', 'ar', 'en']);
+});
+
+it('shows the missing-dictionary notice once per language', async () => {
+  // An earlier test opened an Arabic essay already, so start from no notice.
+  vi.resetModules();
+  const fresh = await import('./sheet');
+  await fresh.openSheet(10);
+  expect(get(fresh.spellNotice)).toBeNull();
+  fresh.editMeta({ lang: 'ar' });
+  await vi.waitFor(() => expect(get(fresh.spellNotice)).toMatchObject({ dictionary: 'ar' }));
+  fresh.spellNotice.set(null);
+  fresh.editMeta({ lang: 'en' });
+  fresh.editMeta({ lang: 'ar' });
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(get(fresh.spellNotice)).toBeNull();
 });

@@ -220,11 +220,11 @@ description: "Task list for 001 writing-core"
 
 ## Phase 20: US5 spell check
 
-- [ ] T115 [P] [US5] Write `internal/platform/spell/spell_test.go`: dictionary search in `/usr/share/hunspell`, `myspell`, and `~/.local/share/hunspell`, `Available: false` when missing.
-- [ ] T116 [US5] Write `internal/platform/spell/spell.go`, `bridge_webkit.go` (build tag `webkit2_41`, under 80 lines of C, `g_idle_add`), and `bridge_stub.go` for other builds. Bind in `main.go`.
-- [ ] T117 [US5] Test and write in `frontend/src/lib/stores/sheet.ts`: call `Spell.SetLanguage` on open and on language change, show the missing-dictionary notice once per language and session.
-- [ ] T118 [P] [US5] Test and write the `contextmenu` rule in `frontend/src/lib/editor/contextMenu.ts`: native menu only in the editor, footnote editor, title, and topic.
-- [ ] T119 [US5] Check: run `make check`. Commit.
+- [x] T115 [P] [US5] Write `internal/platform/spell/spell_test.go`: dictionary search in `/usr/share/hunspell`, `myspell`, and `~/.local/share/hunspell`, `Available: false` when missing.
+- [x] T116 [US5] Write `internal/platform/spell/spell.go`, `bridge_webkit.go` (build tag `webkit2_41`, under 80 lines of C, `g_idle_add`), and `bridge_stub.go` for other builds. Bind in `main.go`.
+- [x] T117 [US5] Test and write in `frontend/src/lib/stores/sheet.ts`: call `Spell.SetLanguage` on open and on language change, show the missing-dictionary notice once per language and session.
+- [x] T118 [P] [US5] Test and write the `contextmenu` rule in `frontend/src/lib/editor/contextMenu.ts`: native menu only in the editor, footnote editor, title, and topic.
+- [x] T119 [US5] Check: run `make check`. Commit.
 
 ## Phase 21: US5 walk
 

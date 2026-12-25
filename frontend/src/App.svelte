@@ -12,6 +12,7 @@
   import StatusBar from './lib/components/StatusBar.svelte';
   import Toolbar from './lib/components/Toolbar.svelte';
   import UiIcon from './lib/components/icons/UiIcon.svelte';
+  import { blockNativeMenu } from './lib/editor/contextMenu';
   import Editor from './lib/editor/Editor.svelte';
   import { essayLangKey } from './lib/editor/essayLang';
   import { language, t } from './lib/i18n';
@@ -29,6 +30,7 @@
     remove,
     restore,
     saveState,
+    spellNotice,
     start,
   } from './lib/stores/sheet';
   import { countDoc } from './lib/stores/stats';
@@ -98,8 +100,10 @@
     );
     const offLibrary = watchLibrary();
     const offUi = watchUi();
+    const offMenu = blockNativeMenu(window);
     void start();
     return () => {
+      offMenu();
       offUi();
       offLibrary();
       offClose();
@@ -111,7 +115,13 @@
 <svelte:window onkeydown={keydown} />
 
 <main>
-  <Banner save={$saveState} failure={$failure} ondismiss={() => failure.set(null)} />
+  <Banner
+    save={$saveState}
+    failure={$failure}
+    spell={$spellNotice}
+    ondismiss={() => failure.set(null)}
+    onspelldismiss={() => spellNotice.set(null)}
+  />
 
   {#if $sheets}
     <div class="panes">

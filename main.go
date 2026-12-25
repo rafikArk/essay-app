@@ -15,6 +15,7 @@ import (
 
 	"essayapp/internal/app"
 	"essayapp/internal/library"
+	"essayapp/internal/platform/spell"
 	"essayapp/internal/platform/theme"
 	"essayapp/internal/settings"
 )
@@ -31,6 +32,7 @@ func main() {
 	prefs := settings.NewService(os.Getenv)
 	sheets := library.NewSheets()
 	groups := library.NewGroups()
+	speller := spell.NewService(os.Getenv)
 	var opened atomic.Pointer[app.Library]
 
 	err = wails.Run(&options.App{
@@ -80,7 +82,7 @@ func main() {
 				}
 			}
 		},
-		Bind: []interface{}{application, prefs, sheets, groups},
+		Bind: []interface{}{application, prefs, sheets, groups, speller},
 	})
 	if err != nil {
 		log.Fatal(err)

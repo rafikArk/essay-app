@@ -26,6 +26,9 @@ vi.mock('../wailsjs/go/app/App', () => ({
   CloseNow: async () => void state.calls.push('CloseNow'),
   CancelClose: async () => void state.calls.push('CancelClose'),
 }));
+vi.mock('../wailsjs/go/spell/Service', () => ({
+  SetLanguage: async (lang: string) => ({ lang, dictionary: 'en_US', available: true }),
+}));
 vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
 vi.mock('../wailsjs/go/library/Sheets', () => ({
   List: async () => [],

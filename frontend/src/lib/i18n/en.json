@@ -39,6 +39,8 @@
   "list.untitled": "Untitled",
   "banner.saveFailed": "The app cannot save your changes. Your text stays on the screen. The app tries again every 5 seconds.",
   "banner.dismiss": "Close",
+  "spell.missing.en": "No English spelling dictionary ({dictionary}) is installed. You can continue to write.",
+  "spell.missing.ar": "No Arabic spelling dictionary ({dictionary}) is installed. You can continue to write.",
   "close.title": "The app cannot save your changes",
   "close.message": "If you quit now, you lose the changes that are not saved.",
   "close.quit": "Quit without saving",
