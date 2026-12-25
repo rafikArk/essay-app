@@ -103,5 +103,18 @@
   "icon.briefcase": "Briefcase",
   "icon.home": "Home",
   "icon.chat": "Speech bubble",
-  "icon.archive": "Archive box"
+  "icon.archive": "Archive box",
+  "essay.label": "Essay",
+  "pane.library": "Library pane",
+  "pane.sheetList": "Essay list pane",
+  "settings.open": "Settings",
+  "settings.title": "Settings",
+  "settings.language": "Interface language",
+  "settings.theme": "Theme",
+  "settings.system": "Follow the system",
+  "settings.theme.light": "Light",
+  "settings.theme.dark": "Dark",
+  "settings.version": "Version",
+  "settings.libraryPath": "Library file",
+  "settings.close": "Close"
 }

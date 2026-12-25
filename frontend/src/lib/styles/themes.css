@@ -26,6 +26,33 @@
   --shadow-raised: 0 6px 24px rgb(40 34 24 / 14%);
 }
 
+/* Dark theme. It sets each variable of the light theme. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-editor: #1c1b19;
+  --color-sheet-list: #222120;
+  --color-library: #282624;
+  --color-raised: #2f2d2a;
+  --color-text: #e7e3da;
+  --color-text-muted: #a8a296;
+  --color-border: #423f39;
+  --color-accent: #7cc0b9;
+  --color-accent-text: #10211f;
+  --color-selection: #2e4a47;
+  --color-highlight: #685619;
+  --color-danger: #f08a7d;
+  --color-group-red: #e8776c;
+  --color-group-orange: #e8995a;
+  --color-group-yellow: #d9bc4a;
+  --color-group-green: #8fbf72;
+  --color-group-teal: #63bfb8;
+  --color-group-blue: #7fa9e6;
+  --color-group-purple: #bd93d8;
+  --color-group-gray: #a6a197;
+  --shadow-raised: 0 6px 24px rgb(0 0 0 / 50%);
+}
+
 body {
   background: var(--color-editor);
   color: var(--color-text);

@@ -22,6 +22,7 @@
     setScope,
   } from '../stores/library';
   import { removeGroup } from '../stores/sheet';
+  import { showPane } from '../stores/ui';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import GroupIcon from './icons/GroupIcon.svelte';
   import { groupIcons } from './icons/groupIcons';
@@ -96,6 +97,7 @@
   function keydown(event: KeyboardEvent): void {
     if (!isModKey(event, 'n', true) || dialogOpen()) return;
     event.preventDefault();
+    showPane('library');
     newParent = selectedGroupId();
   }
 

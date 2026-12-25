@@ -194,11 +194,11 @@ description: "Task list for 001 writing-core"
 
 - [x] T101 [P] [US4] Write `internal/platform/theme/portal_test.go` (value mapping) and `portal.go`: read and watch `org.freedesktop.appearance color-scheme` with `godbus`. Pass it to `settings.Service` in `main.go` to fill `SystemScheme`, and emit `system:color-scheme`. Do not bind a new struct.
 - [x] T102 [P] [US4] Write `frontend/src/lib/stores/ui.test.ts` and `ui.ts`: panes, `Mod-1`, `Mod-2`, `Mod-0`, `F6`, `Shift-F6`, theme resolution with `matchMedia` fallback, persistence.
-- [ ] T103 [US4] Write the three-pane CSS grid and collapse controls in `frontend/src/App.svelte`.
-- [ ] T104 [US4] Add the dark theme to `frontend/src/lib/styles/themes.css` for all components and the editor.
-- [ ] T105 [US4] Write `frontend/src/lib/components/Settings.svelte` (`Mod-,`, button): interface language, theme, version and library path from `App.Info`. A language change must not change an essay.
-- [ ] T106 [US4] Write `frontend/src/lib/i18n/rtl.test.ts`: Arabic interface sets `dir="rtl"`, an Arabic essay in an English interface stays RTL only in the editor, no hard-coded interface text in `.svelte` files (SC-008).
-- [ ] T107 [US4] Check: run `make check`. Commit.
+- [x] T103 [US4] Write the three-pane CSS grid and collapse controls in `frontend/src/App.svelte`.
+- [x] T104 [US4] Add the dark theme to `frontend/src/lib/styles/themes.css` for all components and the editor.
+- [x] T105 [US4] Write `frontend/src/lib/components/Settings.svelte` (`Mod-,`, button): interface language, theme, version and library path from `App.Info`. A language change must not change an essay.
+- [x] T106 [US4] Write `frontend/src/lib/i18n/rtl.test.ts`: Arabic interface sets `dir="rtl"`, an Arabic essay in an English interface stays RTL only in the editor, no hard-coded interface text in `.svelte` files (SC-008).
+- [x] T107 [US4] Check: run `make check`. Commit.
 
 ## Phase 18: US4 walk
 

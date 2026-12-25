@@ -43,7 +43,8 @@ export function focusPane(step: 1 | -1): void {
     .filter((node) => node !== null);
   if (!nodes.length) return;
   const at = nodes.findIndex((node) => node.contains(document.activeElement));
-  const next = at < 0 ? (step > 0 ? 0 : nodes.length - 1) : (at + step + nodes.length) % nodes.length;
+  const next =
+    at < 0 ? (step > 0 ? 0 : nodes.length - 1) : (at + step + nodes.length) % nodes.length;
   focusInto(nodes[next]);
 }
 

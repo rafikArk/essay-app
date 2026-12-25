@@ -103,5 +103,18 @@
   "icon.briefcase": "حقيبة",
   "icon.home": "منزل",
   "icon.chat": "فقاعة حوار",
-  "icon.archive": "صندوق أرشيف"
+  "icon.archive": "صندوق أرشيف",
+  "essay.label": "المقال",
+  "pane.library": "لوحة المكتبة",
+  "pane.sheetList": "لوحة قائمة المقالات",
+  "settings.open": "الإعدادات",
+  "settings.title": "الإعدادات",
+  "settings.language": "لغة الواجهة",
+  "settings.theme": "المظهر",
+  "settings.system": "حسب النظام",
+  "settings.theme.light": "فاتح",
+  "settings.theme.dark": "داكن",
+  "settings.version": "الإصدار",
+  "settings.libraryPath": "ملف المكتبة",
+  "settings.close": "إغلاق"
 }

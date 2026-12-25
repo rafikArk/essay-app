@@ -7,11 +7,13 @@
   import ConfirmDialog from './lib/components/ConfirmDialog.svelte';
   import EssayHeader from './lib/components/EssayHeader.svelte';
   import SheetList from './lib/components/SheetList.svelte';
+  import Settings from './lib/components/Settings.svelte';
   import Sidebar from './lib/components/Sidebar.svelte';
   import Toolbar from './lib/components/Toolbar.svelte';
+  import UiIcon from './lib/components/icons/UiIcon.svelte';
   import Editor from './lib/editor/Editor.svelte';
   import { language, t } from './lib/i18n';
-  import { dialogOpen, isModKey } from './lib/shortcuts';
+  import { dialogOpen, isModCode, isModKey } from './lib/shortcuts';
   import { failure, filter, scope, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
   import {
@@ -27,6 +29,7 @@
     saveState,
     start,
   } from './lib/stores/sheet';
+  import { paneKey, panes, togglePane, watchUi } from './lib/stores/ui';
 
   let editor = $state.raw<TipTap>();
   // Not null while the close dialog is open.
@@ -34,6 +37,7 @@
 
   // The trashed essay that waits for the delete confirmation.
   let doomed = $state<number | null>(null);
+  let settingsOpen = $state(false);
 
   const create = () => void newSheet(get(language));
 
@@ -63,9 +67,16 @@
   }
 
   function keydown(event: KeyboardEvent): void {
-    if (!isModKey(event, 'n') || answer || dialogOpen()) return;
-    event.preventDefault();
-    if (!event.repeat) create();
+    if (answer || dialogOpen()) return;
+    if (isModKey(event, 'n')) {
+      event.preventDefault();
+      if (!event.repeat) create();
+    } else if (isModCode(event, 'Comma', ',')) {
+      event.preventDefault();
+      settingsOpen = true;
+    } else {
+      paneKey(event);
+    }
   }
 
   onMount(() => {
@@ -83,8 +94,10 @@
       failure.set({ code: code === 'storage_full' ? code : 'storage', detail }),
     );
     const offLibrary = watchLibrary();
+    const offUi = watchUi();
     void start();
     return () => {
+      offUi();
       offLibrary();
       offClose();
       offStorage();
@@ -99,16 +112,52 @@
 
   {#if $sheets}
     <div class="panes">
-      <Sidebar />
-      <SheetList
-        sheets={$sheets}
-        openId={$current?.id}
-        onopen={openSheet}
-        onnew={create}
-        ondeleteforever={(id) => (doomed = id)}
-      />
+      <div class="pane library" data-pane="library" hidden={!$panes.library}>
+        <Sidebar />
+      </div>
+      <div class="pane list" data-pane="sheetList" hidden={!$panes.sheetList}>
+        <SheetList
+          sheets={$sheets}
+          openId={$current?.id}
+          onopen={openSheet}
+          onnew={create}
+          ondeleteforever={(id) => (doomed = id)}
+        />
+      </div>
 
-      <section class="essay">
+      <section class="essay" data-pane="editor" tabindex="-1" aria-label={$t('essay.label')}>
+        <div class="bar">
+          <button
+            type="button"
+            aria-pressed={$panes.library}
+            aria-keyshortcuts="Control+1"
+            aria-label={$t('pane.library')}
+            title={$t('pane.library')}
+            onclick={() => togglePane('library')}
+          >
+            <UiIcon name="library" />
+          </button>
+          <button
+            type="button"
+            aria-pressed={$panes.sheetList}
+            aria-keyshortcuts="Control+2"
+            aria-label={$t('pane.sheetList')}
+            title={$t('pane.sheetList')}
+            onclick={() => togglePane('sheetList')}
+          >
+            <UiIcon name="sheetList" />
+          </button>
+          <button
+            type="button"
+            class="end"
+            aria-keyshortcuts="Control+,"
+            aria-label={$t('settings.open')}
+            title={$t('settings.open')}
+            onclick={() => (settingsOpen = true)}
+          >
+            <UiIcon name="settings" />
+          </button>
+        </div>
         {#if $current}
           {#if $current.trashed}
             <div class="notice" role="status">
@@ -152,6 +201,10 @@
     </div>
   {/if}
 
+  {#if settingsOpen}
+    <Settings onclose={() => (settingsOpen = false)} />
+  {/if}
+
   {#if doomed !== null}
     <ConfirmDialog
       title={$t('trash.confirmTitle')}
@@ -185,17 +238,67 @@
   .panes {
     display: grid;
     flex: 1;
-    grid-template-columns:
-      var(--pane-library-width) var(--pane-sheet-list-width)
-      minmax(0, 1fr);
+    /* A closed pane leaves its column with no width. */
+    grid-template-columns: auto auto minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     min-block-size: 0;
   }
 
+  /* The pane stretches its one child to the full height. */
+  .pane {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
+  .pane[hidden] {
+    display: none;
+  }
+
+  .library {
+    grid-column: 1;
+    inline-size: var(--pane-library-width);
+  }
+
+  .list {
+    grid-column: 2;
+    inline-size: var(--pane-sheet-list-width);
+  }
+
   .essay {
     display: flex;
+    grid-column: 3;
     flex-direction: column;
     min-block-size: 0;
+  }
+
+  .bar {
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .bar button {
+    display: inline-flex;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--color-text-muted);
+  }
+
+  .bar button:hover,
+  .bar button:focus-visible {
+    border-color: var(--color-border);
+  }
+
+  .bar button[aria-pressed='true'] {
+    background: var(--color-selection);
+    color: var(--color-text);
+  }
+
+  .bar .end {
+    margin-inline-start: auto;
   }
 
   .scroll {
