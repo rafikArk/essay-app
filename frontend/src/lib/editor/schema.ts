@@ -1,9 +1,10 @@
 // The node and mark list of data-model.md "Document tree". The names match Go `internal/doc`.
-import { Mark, mergeAttributes, Node, type Attributes, type Extensions } from '@tiptap/core';
+import { mergeAttributes, Node, type Attributes, type Extensions } from '@tiptap/core';
 import { Highlight } from '@tiptap/extension-highlight';
 import { OrderedList, TaskItem, TaskList } from '@tiptap/extension-list';
 import { StarterKit } from '@tiptap/starter-kit';
 import { BlockIds } from './extensions/block-ids';
+import { ForeignTerm } from './extensions/foreign-term';
 import { EssayLink } from './linkPolicy';
 
 /** An inline atom. The footnote phase adds the NodeView and the popover. */
@@ -34,23 +35,6 @@ const Footnote = Node.create({
 
   renderHTML({ HTMLAttributes }) {
     return ['sup', mergeAttributes(HTMLAttributes, { 'data-footnote': '' })];
-  },
-});
-
-/** A term in the other language. The foreign-term phase adds the command. */
-const ForeignTerm = Mark.create({
-  name: 'foreignTerm',
-
-  addAttributes() {
-    return { lang: { default: null } };
-  },
-
-  parseHTML() {
-    return [{ tag: 'span[data-foreign-term]' }];
-  },
-
-  renderHTML({ HTMLAttributes }) {
-    return ['span', mergeAttributes(HTMLAttributes, { 'data-foreign-term': '' }), 0];
   },
 });
 

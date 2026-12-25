@@ -111,3 +111,8 @@
 .ProseMirror-hideselection {
   caret-color: transparent;
 }
+
+/* Each run, quoted span, and foreign term has its own direction (research R2). */
+.ProseMirror :is(.bidi-run, .bidi-quote, .foreign-term) {
+  unicode-bidi: isolate;
+}

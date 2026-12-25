@@ -6,5 +6,7 @@
   "error.conflict": "The essay changed after you opened it.",
   "error.storage_full": "The disk is full. Free some space, then try again.",
   "error.storage": "The app cannot read or write the library file.",
-  "error.unknown": "An error occurred: {detail}"
+  "error.unknown": "An error occurred: {detail}",
+  "toolbar.label": "Text formatting",
+  "toolbar.foreignTerm": "Foreign term"
 }

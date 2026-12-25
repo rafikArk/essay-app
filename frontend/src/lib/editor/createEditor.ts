@@ -1,10 +1,13 @@
 import { Editor, Extension, type Content } from '@tiptap/core';
 import { Fragment, Slice, type Node as ProseNode } from '@tiptap/pm/model';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Plugin } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { Dir, EssayLang } from '../text/bidi';
 import { stripBidiControls } from '../text/sanitize';
+import { essayLangKey } from './essayLang';
+import { BidiIsolation } from './extensions/bidi-isolation';
 import { fixBlockIds } from './extensions/block-ids';
+import { SmartTypography } from './extensions/smart-typography';
 import { essayExtensions } from './schema';
 
 export interface EditorOptions {
@@ -19,26 +22,24 @@ export interface EditorOptions {
 
 const dirOf = (lang: EssayLang): Dir => (lang === 'ar' ? 'rtl' : 'ltr');
 
-const languageKey = new PluginKey<EssayLang>('essayLanguage');
-
 /** Puts `lang` and `dir` on the editor, and `dir` on each block (research R2). */
 function essayLanguage(initial: EssayLang) {
   return Extension.create({
     name: 'essayLanguage',
     addProseMirrorPlugins: () => [
       new Plugin<EssayLang>({
-        key: languageKey,
+        key: essayLangKey,
         state: {
           init: () => initial,
-          apply: (tr, lang) => tr.getMeta(languageKey) ?? lang,
+          apply: (tr, lang) => tr.getMeta(essayLangKey) ?? lang,
         },
         props: {
           attributes: (state) => {
-            const lang = languageKey.getState(state)!;
+            const lang = essayLangKey.getState(state)!;
             return { lang, dir: dirOf(lang) };
           },
           decorations: (state) => {
-            const dir = dirOf(languageKey.getState(state)!);
+            const dir = dirOf(essayLangKey.getState(state)!);
             const found: Decoration[] = [];
             state.doc.descendants((node, pos) => {
               if (node.isBlock) found.push(Decoration.node(pos, pos + node.nodeSize, { dir }));
@@ -53,8 +54,8 @@ function essayLanguage(initial: EssayLang) {
 
 /** Changes the direction and the language. The document does not change. */
 export function setEssayLang(editor: Editor, lang: EssayLang): void {
-  if (languageKey.getState(editor.state) === lang) return;
-  editor.view.dispatch(editor.state.tr.setMeta(languageKey, lang));
+  if (essayLangKey.getState(editor.state) === lang) return;
+  editor.view.dispatch(editor.state.tr.setMeta(essayLangKey, lang));
 }
 
 // The paste hooks see the raw strings. An HTML entity gives a control only after parsing.
@@ -77,7 +78,12 @@ function stripFragment(fragment: Fragment): Fragment {
 export function createEditor(options: EditorOptions): Editor {
   const editor = new Editor({
     element: options.element ?? document.createElement('div'),
-    extensions: [...essayExtensions, essayLanguage(options.lang)],
+    extensions: [
+      ...essayExtensions,
+      essayLanguage(options.lang),
+      SmartTypography,
+      BidiIsolation.configure({ lang: options.lang }),
+    ],
     content: options.content,
     editable: !options.readOnly,
     // The CSP blocks inline style elements. The rules are in styles/editor.css.

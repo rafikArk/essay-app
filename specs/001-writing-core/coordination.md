@@ -23,6 +23,8 @@
 - Phase 8: `schema.ts` has a minimal `foreignTerm` mark (`lang` only). Move or extend it, and do not register a second one. Register extensions in `createEditor.ts`.
 - Phase 9: `createEditor` calls `onUpdate(editor)`. Read `editor.getJSON()` at save time. Make a new `Editor.svelte` for each essay with `{#key}`.
 - Phase 22: a link click in a view-only essay is not blocked yet. The webview can follow it until T122.
+- Phase 9: `components/Toolbar.svelte` takes an `editor` prop. It is not mounted yet. Mount it with `Editor.svelte`.
+- Reviewer and T068: a quote with both scripts, and with a direction other than the essay direction, renders as sibling `<bdi>` elements. Its parts can show in the wrong order. Marks and footnotes inside such a quote do the same. ProseMirror decorations cannot wrap smaller decorations (research R2 assumes that they can). Test vectors: "Arabic quote with an English word", "English quote with an Arabic word".
 
 ## Phase log
 
@@ -51,3 +53,4 @@ Open items:
 - The TipTap drag-handle extension pulled in Yjs collaboration packages (`@tiptap/extension-collaboration`, `@tiptap/y-tiptap`). The app is offline with no collaboration. The reviewer must decide if these stay (bundle size) or if a custom drag handle replaces them.
 - Walk tasks (phases 10, 13, 16, 18, 21) need the real WebKit window. Steps marked USER need the user.
 - After 001: run `speckit-lean:usage`, then the reviewer, then features 002-004 (see docs/essayapp-brief.md).
+| 8 US1 typography, foreign terms, bidi | done | (this commit) | `make check` passes (246 Vitest tests). Visual order is not checked in WebKit. `vitest.config.ts` has the `browser` condition for component tests. See the quote limit in the notes. |

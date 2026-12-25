@@ -6,5 +6,7 @@
   "error.conflict": "تغيّر المقال بعد أن فتحته.",
   "error.storage_full": "القرص ممتلئ. أفرغ بعض المساحة ثم حاول مرة أخرى.",
   "error.storage": "يتعذّر على التطبيق قراءة ملف المكتبة أو الكتابة فيه.",
-  "error.unknown": "حدث خطأ: {detail}"
+  "error.unknown": "حدث خطأ: {detail}",
+  "toolbar.label": "تنسيق النص",
+  "toolbar.foreignTerm": "مصطلح أجنبي"
 }

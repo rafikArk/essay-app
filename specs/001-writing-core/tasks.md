@@ -98,14 +98,14 @@ description: "Task list for 001 writing-core"
 
 ## Phase 8: US1 smart typography, foreign terms, bidi
 
-- [ ] T052 [P] [US1] Write `extensions/smart-typography.test.ts` in `frontend/src/lib/editor/`: quotes per language, `--` to `—`, one `Mod-Z` or `Backspace` returns the typed characters (FR-027, FR-028).
-- [ ] T053 [US1] Write `frontend/src/lib/editor/extensions/smart-typography.ts`: two transactions with a history boundary.
-- [ ] T054 [P] [US1] Write `extensions/foreign-term.test.ts` in `frontend/src/lib/editor/`: `Mod-Shift-L` adds the opposite language, a second use removes it, the mark renders `lang`, `dir`, `spellcheck="false"`.
-- [ ] T055 [US1] Write `frontend/src/lib/editor/extensions/foreign-term.ts` and its toolbar button in `frontend/src/lib/components/Toolbar.svelte`.
-- [ ] T056 [P] [US1] Write `extensions/bidi-isolation.test.ts` in `frontend/src/lib/editor/`: decorations for runs and quoted spans, `spellcheck="false"` on unmarked runs, stored JSON unchanged, only changed blocks recompute.
-- [ ] T057 [US1] Write `frontend/src/lib/editor/extensions/bidi-isolation.ts` and the `unicode-bidi: isolate` rules in `frontend/src/lib/styles/editor.css`.
-- [ ] T058 [US1] Register the three extensions in `frontend/src/lib/editor/createEditor.ts`.
-- [ ] T059 [US1] Check: run `make check`. Commit.
+- [x] T052 [P] [US1] Write `extensions/smart-typography.test.ts` in `frontend/src/lib/editor/`: quotes per language, `--` to `—`, one `Mod-Z` or `Backspace` returns the typed characters (FR-027, FR-028).
+- [x] T053 [US1] Write `frontend/src/lib/editor/extensions/smart-typography.ts`: two transactions with a history boundary.
+- [x] T054 [P] [US1] Write `extensions/foreign-term.test.ts` in `frontend/src/lib/editor/`: `Mod-Shift-L` adds the opposite language, a second use removes it, the mark renders `lang`, `dir`, `spellcheck="false"`.
+- [x] T055 [US1] Write `frontend/src/lib/editor/extensions/foreign-term.ts` and its toolbar button in `frontend/src/lib/components/Toolbar.svelte`.
+- [x] T056 [P] [US1] Write `extensions/bidi-isolation.test.ts` in `frontend/src/lib/editor/`: decorations for runs and quoted spans, `spellcheck="false"` on unmarked runs, stored JSON unchanged, only changed blocks recompute.
+- [x] T057 [US1] Write `frontend/src/lib/editor/extensions/bidi-isolation.ts` and the `unicode-bidi: isolate` rules in `frontend/src/lib/styles/editor.css`.
+- [x] T058 [US1] Register the three extensions in `frontend/src/lib/editor/createEditor.ts`.
+- [x] T059 [US1] Check: run `make check`. Commit.
 
 ## Phase 9: US1 saver and essay screen
 
