@@ -34,6 +34,10 @@
 - Phase 11: the 16 icon names are in `internal/library/styles.go`; T078 must use the same names. Wrappers for groups and sheet actions are in `api/index.ts`. Group scope lists direct sheets only. Move of a trashed sheet gives `read_only`. A group delete sends one `group` event and one `sheet` event.
 - Phase 12: the sheet list, groups, scope, filter, and sort are in `stores/library.ts`. Essay actions are in `stores/sheet.ts`. `shortcuts.ts` has `isModKey` and `dialogOpen`.
 - Phase 12: Prettier has no config file. Run it with `--single-quote --print-width 100`.
+- Phase 14: `essayLanguage` is now in `editor/essayLang.ts`. `Footnote` is in `editor/extensions/footnote.ts`. The footnote popover is a TipTap editor in `.footnote-popover`.
+- Phase 14: the main editor selector is `.essay-editor > .ProseMirror`, because the popover also has `.ProseMirror`.
+- Phase 16: check the column alignment, the toolbar wrap, and the footnote popover near the inline end of a line. Do both languages.
+- Reviewer: no task covers `Mod-K` (add or edit link, contracts/ui-shortcuts.md). FR-024 needs it.
 
 ## Phase log
 
@@ -52,6 +56,7 @@
 | 11 US2 Go library | done | 85e3417 | `make check` passes (281 Vitest tests, Go tests). `Sheets.List` is complete. The library UI does not exist yet, so nothing is checked in the window. |
 | 12 US2 library UI | done | bf2e4a0 | `make check` passes (292 Vitest tests, Go tests). The library UI is not checked in the window: Phase 13 does the walk. Group and essay actions are inline panels. The reformatting of older store files in ee407bf is reverted in this commit. |
 | 13 US2 walk | done | a1244bd | `make check` passes (294 Vitest tests, Go tests). Story 2 steps 1-6 pass. Fixed the text loss during a trash call (e56bcfa) and the disabled toolbar after a restore (b89d453). No USER steps. |
+| 14 US3 blocks, formats, footnotes | done | 75eeea6 | `make check` passes (350 Vitest tests, Go tests). Not checked in the window: Phase 16 does the walk. The column width is now `--editor-measure: 40rem`. |
 
 ## Coordinator handoff (2026-12-25, after Phase 13)
 
