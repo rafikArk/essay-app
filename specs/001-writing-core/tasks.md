@@ -237,9 +237,9 @@ description: "Task list for 001 writing-core"
 
 This phase is isolated, so that the link behaviour can change alone (user decision, FR-024).
 
-- [ ] T122 Test first in `frontend/src/lib/editor/linkPolicy.test.ts`, then write `linkPolicy.ts`: only `http`, `https`, `mailto`. `Ctrl+click` opens a link while editing. A plain click opens it in a view-only essay. A plain click while editing only moves the cursor. Open through the Wails runtime `BrowserOpenURL` (`xdg-open`), wrapped in `frontend/src/lib/api/`. The webview never navigates. `Mod-K` and a toolbar button add or edit a link. Another scheme is rejected. The app makes no network call.
-- [ ] T123 Walk in both languages: add a link, open it each way, reopen the essay, try `file:` and `javascript:`. Record results in `walk-log.md`.
-- [ ] T124 Check: run `make check`. Commit.
+- [x] T122 Test first in `frontend/src/lib/editor/linkPolicy.test.ts`, then write `linkPolicy.ts`: only `http`, `https`, `mailto`. `Ctrl+click` opens a link while editing. A plain click opens it in a view-only essay. A plain click while editing only moves the cursor. Open through the Wails runtime `BrowserOpenURL` (`xdg-open`), wrapped in `frontend/src/lib/api/`. The webview never navigates. `Mod-K` and a toolbar button add or edit a link. Another scheme is rejected. The app makes no network call.
+- [x] T123 Walk in both languages: add a link, open it each way, reopen the essay, try `file:` and `javascript:`. Record results in `walk-log.md`.
+- [x] T124 Check: run `make check`. Commit.
 
 ## Phase 23: Polish and performance
 

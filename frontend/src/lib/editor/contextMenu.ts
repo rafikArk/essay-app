@@ -1,5 +1,6 @@
 // The native WebKit menu gives the spelling suggestions (research.md R1).
 // Elsewhere it has browser items such as Reload, so the app blocks it.
+// On a link it has "Open Link", which loads the page in the webview (FR-024).
 const TEXT_FIELDS = '.essay-editor > .ProseMirror, .footnote-popover, input.title, input.topic';
 
 const WORD = /[\p{L}\p{M}\p{N}'’]+/gu;
@@ -45,7 +46,7 @@ export function blockNativeMenu(target: Window): () => void {
   const listener = (event: MouseEvent) => {
     const at = event.target;
     const field = at instanceof Element ? at.closest(TEXT_FIELDS) : null;
-    if (field) selectWord(field, event);
+    if (field && !(at as Element).closest('a[href]')) selectWord(field, event);
     else event.preventDefault();
   };
   target.addEventListener('contextmenu', listener);

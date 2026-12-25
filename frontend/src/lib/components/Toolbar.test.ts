@@ -41,7 +41,7 @@ it('has a button for each block type, format, undo, and redo', () => {
   const button = (keys: string) =>
     target.querySelector<HTMLButtonElement>(`[aria-keyshortcuts="Control+${keys}"]`)!;
   const commands = ['Alt+0', 'Alt+1', 'Alt+2', 'Alt+3', 'Shift+8', 'Shift+7', 'Shift+9', 'Shift+B'];
-  for (const keys of [...commands, 'B', 'I', 'Shift+X', 'Shift+H', 'Alt+F', 'Z', 'Shift+Z']) {
+  for (const keys of [...commands, 'B', 'I', 'Shift+X', 'Shift+H', 'Alt+F', 'K', 'Z', 'Shift+Z']) {
     expect(button(keys), keys).not.toBeNull();
   }
   expect(button('Z').disabled).toBe(true);
@@ -57,4 +57,43 @@ it('has a button for each block type, format, undo, and redo', () => {
   expect(editor.isActive('heading')).toBe(true);
   unmount(toolbar);
   editor.destroy();
+});
+
+it('adds a link from the dialog, and refuses another scheme (FR-024)', () => {
+  const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
+  // A form that is not in the document does not submit.
+  const target = document.body.appendChild(document.createElement('div'));
+  const toolbar = mount(Toolbar, { target, props: { editor } });
+  flushSync();
+  editor.commands.selectAll();
+  target.querySelector<HTMLButtonElement>('[aria-keyshortcuts="Control+K"]')!.click();
+  flushSync();
+  const save = (address: string) => {
+    const input = target.querySelector('input')!;
+    input.value = address;
+    input.dispatchEvent(new Event('input'));
+    target.querySelector('form')!.requestSubmit();
+    flushSync();
+  };
+  save('file:///etc/passwd');
+  expect(target.querySelector('[role="alert"]')).not.toBeNull();
+  expect(editor.isActive('link')).toBe(false);
+  save('example.com');
+  expect(target.querySelector('dialog')).toBeNull();
+  expect(editor.getAttributes('link').href).toBe('https://example.com');
+  unmount(toolbar);
+  editor.destroy();
+  target.remove();
+});
+
+// A change of essay mounts the toolbar for a moment with the destroyed editor.
+it('mounts with a destroyed editor', () => {
+  const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
+  editor.destroy();
+  const target = document.createElement('div');
+  expect(() => {
+    const toolbar = mount(Toolbar, { target, props: { editor } });
+    flushSync();
+    unmount(toolbar);
+  }).not.toThrow();
 });

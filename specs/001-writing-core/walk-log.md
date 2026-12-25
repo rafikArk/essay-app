@@ -205,3 +205,29 @@ Limits of the run:
 - USER: do step 5 with a real removal of `hunspell-ar`.
 - A right click on a word selects it, so "Paste" from the menu replaces that word. The reviewer must accept this.
 - `Mod-A` with the focus outside a text field selects the text of the whole window.
+
+## Phase 22: links (2026-12-26)
+
+### Method
+
+- The method is the Phase 21 method. A fake `xdg-open` script was first in `PATH`. It wrote its arguments to a log file.
+- No browser started.
+- The scripts are in the scratchpad folder `walk22`: `/tmp/claude-1000/s/457952429256/scratchpad/walk22`.
+
+### Steps
+
+| Step | Result |
+|------|--------|
+| 1. Add a link with `Mod-K` and with the "Link" button | Pass in both languages. |
+| 2. Plain click while editing | Pass. The cursor moves. Nothing opens. |
+| 3. `Ctrl+click` while editing | Pass. The log shows the address. |
+| 4. Plain click in a trashed essay | Pass in both languages. |
+| 5. Middle click | Pass. Nothing opens. The webview does not move. |
+| 6. Restart the app and open the essay | Pass. The link stays and opens. |
+| 7. Type `file:` and `javascript:` addresses | Pass. The dialog shows the refusal. |
+| 8. Edit and remove a link | Pass. |
+
+### Failures and fixes
+
+- The native menu of a link had "Open Link", which loads the page in the webview. The app now blocks the menu on a link.
+- After a change of essay, the status bar kept the old counts. The new toolbar code read the destroyed editor. Fixed, with a test.

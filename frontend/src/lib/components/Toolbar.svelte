@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { ChainedCommands, Editor } from '@tiptap/core';
   import { addFootnote } from '../editor/extensions/footnote';
+  import { applyLink, LINK_REQUEST } from '../editor/linkPolicy';
   import { t, type MessageKey } from '../i18n';
+  import LinkDialog from './LinkDialog.svelte';
 
   let { editor }: { editor: Editor } = $props();
 
@@ -21,6 +23,22 @@
     keys: `Control+Alt+${level}`,
     run: (chain) => chain.toggleHeading({ level }).run(),
     mark: ['heading', { level }],
+  });
+
+  /** The target that the link dialog shows. Null while it is closed. */
+  let linkHref = $state<string | null>(null);
+
+  function openLinkDialog(): void {
+    linkHref = editor.getAttributes('link').href ?? '';
+  }
+
+  // Mod-K in the editor asks for the dialog.
+  // A change of essay gives the destroyed editor for a moment. It has no view.
+  $effect(() => {
+    if (editor.isDestroyed) return;
+    const { dom } = editor.view;
+    dom.addEventListener(LINK_REQUEST, openLinkDialog);
+    return () => dom.removeEventListener(LINK_REQUEST, openLinkDialog);
   });
 
   const groups: Button[][] = [
@@ -91,6 +109,12 @@
         mark: ['foreignTerm'],
       },
       {
+        label: 'toolbar.link',
+        keys: 'Control+K',
+        run: openLinkDialog,
+        mark: ['link'],
+      },
+      {
         label: 'toolbar.footnote',
         keys: 'Control+Alt+F',
         // The popover takes the focus, so no chain command moves it back.
@@ -149,7 +173,7 @@
 
   function press(button: Button): void {
     // The focus command of a chain is late. The popover must not lose the focus to it.
-    if (button.label === 'toolbar.footnote') button.run(editor.chain());
+    if (button.label === 'toolbar.footnote' || button.label === 'toolbar.link') button.run(editor.chain());
     else button.run(editor.chain().focus());
   }
 </script>
@@ -174,6 +198,17 @@
     </div>
   {/each}
 </div>
+
+{#if linkHref !== null}
+  <LinkDialog
+    href={linkHref}
+    onsave={(address) => applyLink(editor, address)}
+    onclose={() => {
+      linkHref = null;
+      editor.commands.focus();
+    }}
+  />
+{/if}
 
 <style>
   .toolbar {

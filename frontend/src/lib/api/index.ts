@@ -6,6 +6,7 @@ import * as Sheets from '../../../wailsjs/go/library/Sheets';
 import type { library, settings as models } from '../../../wailsjs/go/models';
 import * as SettingsService from '../../../wailsjs/go/settings/Service';
 import * as Spell from '../../../wailsjs/go/spell/Service';
+import { BrowserOpenURL } from '../../../wailsjs/runtime/runtime';
 import type { Lang } from '../i18n';
 import { parseError } from './errors';
 import { registerEvents } from './events';
@@ -198,3 +199,6 @@ export const deleteGroup = (id: number) => call<number>(() => Groups.Delete(id))
 export const closeNow = () => call<void>(() => App.CloseNow());
 
 export const cancelClose = () => call<void>(() => App.CancelClose());
+
+// Opens the URL with `xdg-open`. Only `editor/linkPolicy.ts` calls this.
+export const openExternal = (url: string) => BrowserOpenURL(url);

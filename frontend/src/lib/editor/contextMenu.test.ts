@@ -25,6 +25,11 @@ it.each([
   ['page', '<p id="at">x</p>'],
   ['other input', '<input id="at">'],
   ['list title', '<span class="title" id="at">x</span>'],
+  // The menu of a link has "Open Link".
+  [
+    'link in the editor',
+    '<div class="essay-editor"><div class="ProseMirror"><a href="https://a.example"><u id="at">x</u></a></div></div>',
+  ],
 ])('blocks the native menu on the %s', (_, html) => {
   expect(opens(html)).toBe(false);
 });

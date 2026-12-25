@@ -33,4 +33,4 @@
 
 **Markdown-style input rules** (WYSIWYG result, no markup kept): `# `, `## `, `### `, `- `, `* `, `1. `, `[ ] `, `> `.
 
-**Context menu**: inside the editor, footnote editor, title, and topic, the native WebKit menu shows (spelling suggestions, Ignore Spelling, Learn Spelling, Cut, Copy, Paste). Elsewhere the frontend blocks the native menu.
+**Context menu**: inside the editor, footnote editor, title, and topic, the native WebKit menu shows (spelling suggestions, Ignore Spelling, Learn Spelling, Cut, Copy, Paste). Elsewhere the frontend blocks the native menu. The frontend also blocks it on a link, because that menu has "Open Link" (FR-024).
