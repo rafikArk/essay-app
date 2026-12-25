@@ -141,12 +141,12 @@ description: "Task list for 001 writing-core"
 
 ## Phase 12: US2 library UI
 
-- [ ] T077 [P] [US2] Write `frontend/src/lib/stores/library.test.ts` and `library.ts`: scope, filter, sort, reload on `library:changed`, save `ui.scope` and `ui.sort`.
+- [x] T077 [P] [US2] Write `frontend/src/lib/stores/library.test.ts` and `library.ts`: scope, filter, sort, reload on `library:changed`, save `ui.scope` and `ui.sort`.
 - [ ] T078 [P] [US2] Add 16 original SVG group icons to `frontend/src/lib/components/icons/`.
 - [ ] T079 [US2] Write `frontend/src/lib/components/Sidebar.svelte`: All, Starred, Trash, nested groups, create (`Mod-Shift-N`), rename, move, color, icon, delete with counts in the confirmation.
 - [ ] T080 [US2] Complete `SheetList.svelte`: filter (`Mod-F`), sort menu, star, move, duplicate, `Delete` key to trash, "Untitled" fallback.
 - [ ] T081 [US2] Add the trash view in `SheetList.svelte` and `App.svelte`: view-only editor and header, restore, delete forever after confirmation.
-- [ ] T082 [US2] In `frontend/src/lib/stores/sheet.ts`, test and write: flush before trash, duplicate, or group delete. If the open essay is trashed or removed, update the editor and `ui.lastSheetId`. `Mod-N` uses the selected group.
+- [x] T082 [US2] In `frontend/src/lib/stores/sheet.ts`, test and write: flush before trash, duplicate, or group delete. If the open essay is trashed or removed, update the editor and `ui.lastSheetId`. `Mod-N` uses the selected group.
 - [ ] T083 [US2] Check: run `make check`. Commit.
 
 ## Phase 13: US2 walk

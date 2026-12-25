@@ -1,19 +1,22 @@
 // The interface texts in English and Arabic (research R8).
 // Each later feature adds its keys to en.json and to ar.json.
-import { derived, get, writable } from 'svelte/store';
-import ar from './ar.json';
-import en from './en.json';
+import { derived, get, writable } from "svelte/store";
+import ar from "./ar.json";
+import en from "./en.json";
 
-export type Lang = 'en' | 'ar';
+export type Lang = "en" | "ar";
 export type MessageKey = keyof typeof en;
 export type Params = Record<string, string | number>;
 
 const messages: Record<Lang, Record<MessageKey, string>> = { en, ar };
 
 // Arabic locales use Arabic digits by default. The interface uses 0-9 only.
-const intlLocales: Record<Lang, string> = { en: 'en-US', ar: 'ar-u-nu-latn-ca-gregory' };
+const intlLocales: Record<Lang, string> = {
+  en: "en-US",
+  ar: "ar-u-nu-latn-ca-gregory",
+};
 
-const current = writable<Lang>('en');
+const current = writable<Lang>("en");
 
 /** The interface language. Change it with setLanguage. */
 export const language = { subscribe: current.subscribe };
@@ -21,7 +24,7 @@ export const language = { subscribe: current.subscribe };
 /** Sets the interface language, and lang and dir on <html>. */
 export function setLanguage(lang: Lang): void {
   document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   current.set(lang);
 }
 
@@ -47,6 +50,11 @@ export function formatNumber(value: number): string {
 }
 
 /** Formats a time in milliseconds as a date. */
-export function formatDate(time: number, options?: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(intlLocales[get(current)], options).format(time);
+export function formatDate(
+  time: number,
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  return new Intl.DateTimeFormat(intlLocales[get(current)], options).format(
+    time,
+  );
 }

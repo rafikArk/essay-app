@@ -1,37 +1,54 @@
-// The open essay and the rows of the sheet list.
-import { get, writable } from 'svelte/store';
-import { createSheet, getSheet, listSheets } from '../api';
-import type { Lang, MetaPatch, Sheet, SheetSummary } from '../api';
-import { parseError, type AppError } from '../api/errors';
-import { createSaver, type ContentSnapshot, type Saver, type SaveState } from './saver';
-import { loadSettings, updateSettings } from './settings';
+// The open essay, its saver, and the actions on essays.
+import { get, writable } from "svelte/store";
+import {
+  createSheet,
+  deleteForever,
+  deleteGroup,
+  duplicateSheet,
+  getSheet,
+  moveSheet,
+  restoreSheet,
+  setStarred,
+  setWindowTitle,
+  trashSheet,
+} from "../api";
+import type { Lang, MetaPatch, Sheet } from "../api";
+import { parseError } from "../api/errors";
+import { translate } from "../i18n";
+import {
+  filter,
+  keepLocal,
+  loadLibrary,
+  reload,
+  report,
+  scope,
+  selectedGroupId,
+  setScope,
+  updateRow,
+} from "./library";
+import {
+  createSaver,
+  type ContentSnapshot,
+  type Saver,
+  type SaveState,
+} from "./saver";
+import { loadSettings, updateSettings } from "./settings";
 
-/** The sheet list. The value is null before the first load. */
-export const sheets = writable<SheetSummary[] | null>(null);
 /** The open essay. Its docJson is the text at the time of the open. */
 export const current = writable<Sheet | null>(null);
-export const saveState = writable<SaveState>({ status: 'idle' });
-/** The last error that is not a content save error. */
-export const failure = writable<AppError | null>(null);
+export const saveState = writable<SaveState>({ status: "idle" });
+
+keepLocal(() => {
+  const sheet = get(current);
+  if (!sheet) return null;
+  const { id, title, topic, lang } = sheet;
+  return { id, title, topic, lang };
+});
 
 let saver: Saver | null = null;
 let unsubscribe = () => {};
 // Only the newest open request shows its essay.
 let turn = 0;
-
-export function report(error: unknown): void {
-  failure.set(parseError(error));
-}
-
-function updateRow(id: number, change: Partial<SheetSummary>): void {
-  sheets.update(
-    (rows) =>
-      rows &&
-      rows
-        .map((row) => (row.id === id ? { ...row, ...change } : row))
-        .sort((a, b) => b.updatedAt - a.updatedAt),
-  );
-}
 
 /** Saves all changes of the open essay. Rejects when a save fails. */
 export function flush(): Promise<void> {
@@ -76,10 +93,11 @@ async function show(load: () => Promise<Sheet>): Promise<void> {
     await flush();
     if (mine !== turn) return;
     use(sheet);
-    await updateSettings({ lastSheetId: sheet.id });
+    // The app must not open a trashed essay at the next start.
+    if (!sheet.trashed) await updateSettings({ lastSheetId: sheet.id });
   } catch (error) {
     // The banner already shows a save error.
-    if (get(saveState).status !== 'error') report(error);
+    if (get(saveState).status !== "error") report(error);
   }
 }
 
@@ -90,19 +108,93 @@ export function openSheet(id: number): Promise<void> {
 
 export function newSheet(lang: Lang): Promise<void> {
   return show(async () => {
-    const sheet = await createSheet(null, lang);
-    sheets.update((rows) => [sheet, ...(rows ?? [])]);
+    const sheet = await createSheet(selectedGroupId(), lang);
+    // The new essay must be in the list.
+    filter.set("");
+    const { kind } = get(scope);
+    if (kind === "starred" || kind === "trash") await setScope({ kind: "all" });
+    else await reload();
     return sheet;
   });
 }
 
-/** Loads the settings and the list, then opens the last essay. */
+function close(): void {
+  turn++;
+  saver?.destroy();
+  saver = null;
+  unsubscribe();
+  saveState.set({ status: "idle" });
+  current.set(null);
+  setWindowTitle(translate("app.name")).catch(report);
+}
+
+// Makes the open essay agree with the library after a change.
+async function sync(): Promise<void> {
+  const open = get(current);
+  if (!open) return;
+  let next: Sheet | null = null;
+  try {
+    next = await getSheet(open.id);
+  } catch (error) {
+    if (parseError(error).code !== "not_found") throw error;
+  }
+  if (get(current)?.id !== open.id) return;
+  if (!next || (next.trashed && !open.trashed)) {
+    if (next) await updateSettings({ clearLastSheet: true });
+    close();
+    return;
+  }
+  const { groupId, starred, trashed } = next;
+  current.update((sheet) => sheet && { ...sheet, groupId, starred, trashed });
+  if (open.trashed && !trashed) await updateSettings({ lastSheetId: open.id });
+}
+
+// Saves the open essay, changes the library, then updates the editor and the list.
+async function act(change: () => Promise<unknown>): Promise<void> {
+  try {
+    await flush();
+    await change();
+    await sync();
+    await reload();
+  } catch (error) {
+    if (get(saveState).status !== "error") report(error);
+  }
+}
+
+export const trash = (id: number) => act(() => trashSheet(id));
+
+export const restore = (id: number) => act(() => restoreSheet(id));
+
+/** Deletes trashed essays permanently. Ask the writer first. */
+export const remove = (ids: number[]) => act(() => deleteForever(ids));
+
+export const removeGroup = (id: number) => act(() => deleteGroup(id));
+
+export const move = (id: number, groupId: number | null) =>
+  act(() => moveSheet(id, groupId));
+
+export const star = (id: number, starred: boolean) =>
+  act(() => setStarred(id, starred));
+
+export async function duplicate(id: number, title: string): Promise<void> {
+  let copy: number | undefined;
+  await act(async () => (copy = (await duplicateSheet(id, title)).id));
+  if (copy !== undefined) await openSheet(copy);
+}
+
+/** Loads the settings and the library, then opens the last essay. */
 export async function start(): Promise<void> {
   try {
-    const { lastSheetId } = await loadSettings();
-    const rows = await listSheets({ scope: 'all', filter: '', sort: 'updated', order: 'desc' });
-    sheets.set(rows);
-    if (rows.some((row) => row.id === lastSheetId)) await openSheet(lastSheetId!);
+    const settings = await loadSettings();
+    await loadLibrary(settings);
+    const { lastSheetId } = settings;
+    if (lastSheetId === null) return;
+    // The essay can be outside the list of the selected scope.
+    const last = await getSheet(lastSheetId).catch(() => null);
+    if (last && !last.trashed) {
+      use(last);
+      await updateSettings({ lastSheetId });
+    }
   } catch (error) {
     report(error);
   }

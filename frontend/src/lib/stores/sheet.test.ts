@@ -1,63 +1,191 @@
-import { get } from 'svelte/store';
-import { beforeEach, expect, it, vi } from 'vitest';
-import { current, editContent, editMeta, newSheet, openSheet, sheets, start } from './sheet';
+import { get } from "svelte/store";
+import { beforeEach, expect, it, vi } from "vitest";
+import { setScope, sheets } from "./library";
+import {
+  current,
+  duplicate,
+  editContent,
+  editMeta,
+  newSheet,
+  openSheet,
+  remove,
+  removeGroup,
+  restore,
+  start,
+  trash,
+} from "./sheet";
 
-const calls = vi.hoisted(() => [] as string[]);
-const fail = vi.hoisted(() => ({ save: false }));
+const state = vi.hoisted(() => ({
+  calls: [] as string[],
+  save: false,
+  trashed: new Set<number>(),
+  gone: new Set<number>(),
+}));
 const sheet = vi.hoisted(() => (id: number) => ({
   id,
-  lang: 'en',
-  title: '',
-  topic: '',
-  excerpt: '',
+  lang: "en",
+  title: "",
+  topic: "",
+  excerpt: "",
   updatedAt: id,
   revision: 0,
-  docJson: '{}',
+  docJson: "{}",
 }));
 
-vi.mock('../api', () => ({
+vi.mock("../api", () => ({
+  listGroups: async () => [{ id: 7 }],
   listSheets: async () => [sheet(2), sheet(1)],
-  getSheet: async (id: number) => (calls.push(`get ${id}`), sheet(id)),
-  createSheet: async (_: null, lang: string) => (calls.push(`create ${lang}`), sheet(3)),
+  getSheet: async (id: number) => {
+    state.calls.push(`get ${id}`);
+    if (state.gone.has(id)) throw "ESSAY:not_found:sheet";
+    return { ...sheet(id), trashed: state.trashed.has(id) };
+  },
+  createSheet: async (group: number | null, lang: string) => {
+    state.calls.push(`create ${group} ${lang}`);
+    return sheet(3);
+  },
   saveContent: async ({ id }: { id: number }) => {
-    if (fail.save) throw 'ESSAY:storage:x';
-    calls.push(`save ${id}`);
+    if (state.save) throw "ESSAY:storage:x";
+    state.calls.push(`save ${id}`);
     return { revision: 1, updatedAt: 100 };
   },
-  updateMeta: async (id: number) => (calls.push(`meta ${id}`), { updatedAt: 50 }),
+  updateMeta: async (id: number) => (
+    state.calls.push(`meta ${id}`),
+    { updatedAt: 50 }
+  ),
+  trashSheet: async (id: number) => {
+    state.calls.push(`trash ${id}`);
+    state.trashed.add(id);
+  },
+  restoreSheet: async (id: number) => {
+    state.calls.push(`restore ${id}`);
+    state.trashed.delete(id);
+  },
+  deleteForever: async (ids: number[]) => {
+    state.calls.push(`delete ${ids}`);
+    ids.forEach((id) => state.gone.add(id));
+  },
+  duplicateSheet: async (id: number, title: string) => {
+    state.calls.push(`duplicate ${id} ${title}`);
+    return sheet(5);
+  },
+  deleteGroup: async (id: number) => {
+    state.calls.push(`delete group ${id}`);
+    state.trashed.add(get(current)!.id);
+  },
+  setWindowTitle: async (title: string) =>
+    void state.calls.push(`window ${title}`),
 }));
-vi.mock('./settings', () => ({
-  loadSettings: async () => ({ lastSheetId: 1 }),
-  updateSettings: async ({ lastSheetId }: { lastSheetId: number }) =>
-    void calls.push(`last ${lastSheetId}`),
+vi.mock("./settings", () => ({
+  loadSettings: async () => ({
+    lastSheetId: 1,
+    scope: { kind: "all" },
+    sort: { field: "updated", order: "desc" },
+  }),
+  updateSettings: async (patch: {
+    lastSheetId?: number;
+    clearLastSheet?: boolean;
+  }) => {
+    if (patch.lastSheetId) state.calls.push(`last ${patch.lastSheetId}`);
+    if (patch.clearLastSheet) state.calls.push("clear last");
+  },
 }));
 
-const text = () => ({ docJson: '{}', wordCount: 0, charCount: 0, excerpt: 'typed' });
+const text = () => ({
+  docJson: "{}",
+  wordCount: 0,
+  charCount: 0,
+  excerpt: "typed",
+});
 
-beforeEach(() => void (calls.length = 0));
+beforeEach(() => void (state.calls.length = 0));
 
-it('restores the last essay', async () => {
+it("restores the last essay", async () => {
   await start();
   expect(get(current)?.id).toBe(1);
-  expect(calls).toEqual(['get 1', 'last 1']);
+  expect(state.calls).toEqual(["get 1", "last 1"]);
 });
 
-it('saves before another essay opens, and updates the row', async () => {
-  editMeta({ title: 'T' });
+it("saves before another essay opens, and updates the row", async () => {
+  editMeta({ title: "T" });
   editContent(text);
   await openSheet(2);
-  expect(calls).toEqual(['meta 1', 'save 1', 'get 2', 'last 2']);
-  expect(get(sheets)![0]).toMatchObject({ id: 1, title: 'T', excerpt: 'typed', updatedAt: 100 });
+  expect(state.calls).toEqual(["meta 1", "save 1", "get 2", "last 2"]);
+  expect(get(sheets)!.find((row) => row.id === 1)).toMatchObject({
+    title: "T",
+    excerpt: "typed",
+    updatedAt: 100,
+  });
 });
 
-it('stays on the essay when the save fails (FR-040)', async () => {
-  fail.save = true;
+it("stays on the essay when the save fails (FR-040)", async () => {
+  state.save = true;
   editContent(text);
-  await newSheet('ar');
+  await newSheet("ar");
+  await trash(2);
   expect(get(current)?.id).toBe(2);
-  expect(calls).toEqual([]);
-  fail.save = false;
-  await newSheet('ar');
+  expect(state.calls).toEqual([]);
+  state.save = false;
+  await newSheet("ar");
   expect(get(current)?.id).toBe(3);
-  expect(calls).toEqual(['save 2', 'create ar', 'last 3']);
+  expect(state.calls).toEqual(["save 2", "create null ar", "last 3"]);
+});
+
+it("creates the essay in the selected group", async () => {
+  await setScope({ kind: "group", groupId: 7 });
+  await newSheet("en");
+  expect(state.calls).toEqual(["create 7 en", "last 3"]);
+  await setScope({ kind: "all" });
+});
+
+it("saves, then trashes the open essay and closes it", async () => {
+  editContent(text);
+  await trash(3);
+  expect(state.calls).toEqual([
+    "save 3",
+    "trash 3",
+    "get 3",
+    "clear last",
+    "window essayApp",
+  ]);
+  expect(get(current)).toBeNull();
+});
+
+it("opens a trashed essay without ui.lastSheetId, and restores it", async () => {
+  await openSheet(3);
+  expect(get(current)?.trashed).toBe(true);
+  expect(state.calls).toEqual(["get 3"]);
+  state.calls.length = 0;
+  await restore(3);
+  expect(get(current)?.trashed).toBe(false);
+  expect(state.calls).toEqual(["restore 3", "get 3", "last 3"]);
+});
+
+it("saves before a duplicate, and opens the copy", async () => {
+  editContent(text);
+  await duplicate(3, "Copy");
+  expect(state.calls).toEqual([
+    "save 3",
+    "duplicate 3 Copy",
+    "get 3",
+    "get 5",
+    "last 5",
+  ]);
+});
+
+it("closes the essay after a group delete or a permanent delete", async () => {
+  editContent(text);
+  await removeGroup(7);
+  expect(state.calls).toEqual([
+    "save 5",
+    "delete group 7",
+    "get 5",
+    "clear last",
+    "window essayApp",
+  ]);
+  await openSheet(5);
+  state.calls.length = 0;
+  await remove([5]);
+  expect(state.calls).toEqual(["delete 5", "get 5", "window essayApp"]);
+  expect(get(current)).toBeNull();
 });

@@ -1,6 +1,11 @@
-import { writable } from 'svelte/store';
-import { getSettings, saveSettings, type Settings, type SettingsPatch } from '../api';
-import { setLanguage } from '../i18n';
+import { writable } from "svelte/store";
+import {
+  getSettings,
+  saveSettings,
+  type Settings,
+  type SettingsPatch,
+} from "../api";
+import { setLanguage } from "../i18n";
 
 const state = writable<Settings | null>(null);
 
