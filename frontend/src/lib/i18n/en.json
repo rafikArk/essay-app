@@ -8,5 +8,21 @@
   "error.storage": "The app cannot read or write the library file.",
   "error.unknown": "An error occurred: {detail}",
   "toolbar.label": "Text formatting",
-  "toolbar.foreignTerm": "Foreign term"
+  "toolbar.foreignTerm": "Foreign term",
+  "header.title": "Title",
+  "header.topic": "What question does this essay answer?",
+  "header.lang": "Essay language",
+  "lang.en": "English",
+  "lang.ar": "العربية",
+  "list.label": "Essays",
+  "list.new": "New essay",
+  "list.empty": "There are no essays.",
+  "list.first": "Write your first essay",
+  "list.untitled": "Untitled",
+  "banner.saveFailed": "The app cannot save your changes. Your text stays on the screen. The app tries again every 5 seconds.",
+  "banner.dismiss": "Close",
+  "close.title": "The app cannot save your changes",
+  "close.message": "If you quit now, you lose the changes that are not saved.",
+  "close.quit": "Quit without saving",
+  "close.stay": "Keep the app open"
 }

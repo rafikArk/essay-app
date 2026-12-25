@@ -1,0 +1,73 @@
+import { flushSync, mount, unmount } from 'svelte';
+import { expect, it, vi } from 'vitest';
+import App from './App.svelte';
+
+const state = vi.hoisted(() => ({
+  calls: [] as string[],
+  handlers: new Map<string, (payload: unknown) => void>(),
+  fail: false,
+}));
+
+vi.mock('../wailsjs/runtime/runtime', () => ({
+  EventsOn: (name: string, callback: (payload: unknown) => void) =>
+    state.handlers.set(name, callback),
+}));
+vi.mock('../wailsjs/go/settings/Service', () => ({
+  Get: async () => ({ resolvedLanguage: 'ar', lastSheetId: null }),
+  Update: async () => ({ resolvedLanguage: 'ar' }),
+}));
+vi.mock('../wailsjs/go/app/App', () => ({
+  SetWindowTitle: async () => {},
+  CloseNow: async () => void state.calls.push('CloseNow'),
+  CancelClose: async () => void state.calls.push('CancelClose'),
+}));
+vi.mock('../wailsjs/go/library/Sheets', () => ({
+  List: async () => [],
+  Create: async (_: null, lang: string) => {
+    state.calls.push(`Create ${lang}`);
+    const docJson = '{"type":"doc","content":[{"type":"paragraph"}]}';
+    return { id: 1, lang, title: '', topic: '', excerpt: '', revision: 0, updatedAt: 1, docJson };
+  },
+  UpdateMeta: async () => {
+    state.calls.push('UpdateMeta');
+    if (state.fail) throw 'ESSAY:storage_full:disk';
+    return { updatedAt: 2 };
+  },
+}));
+
+const settle = async () => {
+  await vi.waitFor(() => new Promise((resolve) => setTimeout(resolve)));
+  flushSync();
+};
+
+it('creates an essay, shows a save failure, and runs the close flow', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+
+  // Mod-N uses the interface language (FR-020).
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ى', code: 'KeyN', ctrlKey: true }));
+  await settle();
+  expect(state.calls).toEqual(['Create ar']);
+  expect(target.querySelector('.ProseMirror')?.getAttribute('dir')).toBe('rtl');
+  expect(target.querySelector('[role="toolbar"]')).not.toBeNull();
+
+  state.fail = true;
+  state.calls.length = 0;
+  const title = target.querySelector('input')!;
+  title.value = 'T';
+  title.dispatchEvent(new Event('input', { bubbles: true }));
+  state.handlers.get('app:flush-request')!({});
+  await settle();
+  expect(state.calls).toEqual(['UpdateMeta', 'CancelClose']);
+  expect(target.querySelector('[role="alert"]')).not.toBeNull();
+  const [stay, quit] = target.querySelectorAll<HTMLButtonElement>('dialog button');
+  expect(document.activeElement).toBe(stay);
+
+  quit.click();
+  await settle();
+  expect(state.calls).toEqual(['UpdateMeta', 'CancelClose', 'CloseNow']);
+  expect(target.querySelector('dialog')).toBeNull();
+  unmount(app);
+});

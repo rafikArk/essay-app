@@ -25,6 +25,9 @@
 - Phase 22: a link click in a view-only essay is not blocked yet. The webview can follow it until T122.
 - Phase 9: `components/Toolbar.svelte` takes an `editor` prop. It is not mounted yet. Mount it with `Editor.svelte`.
 - Reviewer and T068: a quote with both scripts, and with a direction other than the essay direction, renders as sibling `<bdi>` elements. Its parts can show in the wrong order. Marks and footnotes inside such a quote do the same. ProseMirror decorations cannot wrap smaller decorations (research R2 assumes that they can). Test vectors: "Arabic quote with an English word", "English quote with an Arabic word".
+- Phase 9: `Sheets.List` has a minimal form for the sheet list: scope `all`, no filter, `updated` `desc`. Other queries give `invalid_input`. T074 must complete it and replace `internal/library/list_test.go` as needed.
+- Phase 9, T111: saves send `wordCount: 0` and `charCount: 0` until `counts.ts` exists. Set them in `changed` in `App.svelte`.
+- Phase 9: `stores/sheet.ts` holds the sheet list, the open essay, and the saver. Phase 12 can move the list to `library.ts`. Call `flush()` before trash, duplicate, or group delete. `EssayHeader.svelte` has no view-only mode (T081).
 
 ## Phase log
 
@@ -54,3 +57,4 @@ Open items:
 - Walk tasks (phases 10, 13, 16, 18, 21) need the real WebKit window. Steps marked USER need the user.
 - After 001: run `speckit-lean:usage`, then the reviewer, then features 002-004 (see docs/essayapp-brief.md).
 | 8 US1 typography, foreign terms, bidi | done | (this commit) | `make check` passes (246 Vitest tests). Visual order is not checked in WebKit. `vitest.config.ts` has the `browser` condition for component tests. See the quote limit in the notes. |
+| 9 US1 saver and essay screen | done | (this commit) | `make check` passes (272 Vitest tests, Go tests). Added a minimal `Sheets.List` (see notes). The app is not started in the real window: Phase 10 does the walk. |

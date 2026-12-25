@@ -168,7 +168,7 @@ A writer sees live word and character counts and spelling errors in the language
 **Quoted foreign terms**
 
 - **FR-031**: The app MUST display each quoted span and each run of the opposite script in the correct order, with no action by the writer.
-  Scope: this applies to the text and to footnotes. The title and topic are plain fields. They take their direction from the essay language and use `unicode-bidi: plaintext`, so the first strong character can set the direction of a field. They do not need quoted-term isolation. Footnotes hold plain text, so they have no foreign-term mark.
+  Scope: this applies to the text and to footnotes. The title and topic are plain fields. The essay language always sets the direction of each field (FR-021). The fields use `unicode-bidi: isolate`. They do not need quoted-term isolation. Footnotes hold plain text, so they have no foreign-term mark.
 - **FR-032**: A shortcut and a menu command MUST mark or unmark a selection as a foreign term. The mark MUST store the language of the term.
 - **FR-033**: The stored text MUST NOT contain hidden direction control characters.
 - **FR-034**: Cursor movement, selection, and deletion MUST work correctly inside and around foreign terms.

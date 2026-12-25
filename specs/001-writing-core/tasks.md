@@ -109,14 +109,14 @@ description: "Task list for 001 writing-core"
 
 ## Phase 9: US1 saver and essay screen
 
-- [ ] T060 [US1] Write `frontend/src/lib/stores/saver.test.ts` with fake timers: 400 ms idle, 1,200 ms maximum, one save in flight, retry each 5 s, `conflict` reloads the revision and saves again, `flush()` resolves only after all content and meta are saved.
-- [ ] T061 [US1] Write `frontend/src/lib/stores/saver.ts` and `sheet.ts`. Flush before another essay opens. After each save, update the sheet list row in the frontend, because Go emits no event for `SaveContent`.
-- [ ] T062 [US1] Write `frontend/src/lib/components/EssayHeader.svelte` with tests: title, topic as a question, language switch, `dir` and `lang`, `quoteFor` smart quotes, bidi controls removed, window title through `SetWindowTitle`.
-- [ ] T062a [US1] Test first, then set the title and topic inputs in `frontend/src/lib/components/EssayHeader.svelte`: native inputs, `dir` from the essay language, `unicode-bidi: plaintext`, no quoted-term isolation (FR-031 scope).
-- [ ] T063 [US1] Write a minimal `frontend/src/lib/components/SheetList.svelte` and wire `frontend/src/App.svelte`: empty-library action, New essay button and `Mod-N` (default language = interface language), open an essay, restore `ui.lastSheetId`. Render titles and excerpts with `<bdi>` spans from `findBidiSpans`.
-- [ ] T064 [P] [US1] Write `frontend/src/lib/components/Banner.svelte`: persistent save-failure banner (FR-040) and `storage:error`.
-- [ ] T065 [US1] Write the close flow in `frontend/src/lib/stores/saver.ts` and `ConfirmDialog.svelte`: on `app:flush-request`, flush. If the flush passes, call `CloseNow`. If it fails, call `CancelClose` first, then ask, then call `CloseNow` if the writer wants to quit.
-- [ ] T066 [US1] Check: run `make check`. Commit.
+- [x] T060 [US1] Write `frontend/src/lib/stores/saver.test.ts` with fake timers: 400 ms idle, 1,200 ms maximum, one save in flight, retry each 5 s, `conflict` reloads the revision and saves again, `flush()` resolves only after all content and meta are saved.
+- [x] T061 [US1] Write `frontend/src/lib/stores/saver.ts` and `sheet.ts`. Flush before another essay opens. After each save, update the sheet list row in the frontend, because Go emits no event for `SaveContent`.
+- [x] T062 [US1] Write `frontend/src/lib/components/EssayHeader.svelte` with tests: title, topic as a question, language switch, `dir` and `lang`, `quoteFor` smart quotes, bidi controls removed, window title through `SetWindowTitle`.
+- [x] T062a [US1] Test first, then set the title and topic inputs in `frontend/src/lib/components/EssayHeader.svelte`: native inputs, `dir` from the essay language, `unicode-bidi: isolate`, no quoted-term isolation (FR-031 scope).
+- [x] T063 [US1] Write a minimal `frontend/src/lib/components/SheetList.svelte` and wire `frontend/src/App.svelte`: empty-library action, New essay button and `Mod-N` (default language = interface language), open an essay, restore `ui.lastSheetId`. Render titles and excerpts with `<bdi>` spans from `findBidiSpans`.
+- [x] T064 [P] [US1] Write `frontend/src/lib/components/Banner.svelte`: persistent save-failure banner (FR-040) and `storage:error`.
+- [x] T065 [US1] Write the close flow in `frontend/src/lib/stores/saver.ts` and `ConfirmDialog.svelte`: on `app:flush-request`, flush. If the flush passes, call `CloseNow`. If it fails, call `CancelClose` first, then ask, then call `CloseNow` if the writer wants to quit.
+- [x] T066 [US1] Check: run `make check`. Commit.
 
 ## Phase 10: US1 walk
 

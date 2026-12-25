@@ -1,0 +1,214 @@
+// Saves the open essay (research R3) and answers the close request.
+import { writable } from 'svelte/store';
+import { getSheet, saveContent, updateMeta } from '../api';
+import type { MetaPatch, SaveResult, SheetSummary } from '../api';
+import { parseError, type AppError } from '../api/errors';
+
+const IDLE_MS = 400;
+const MAX_MS = 1200;
+const RETRY_MS = 5000;
+// Go quits 5 s after a close request with no answer.
+const CLOSE_FLUSH_MS = 4000;
+
+export interface ContentSnapshot {
+  docJson: string;
+  wordCount: number;
+  charCount: number;
+  /** For the sheet list row only. Go calculates the stored excerpt. */
+  excerpt: string;
+}
+
+export interface SaveState {
+  status: 'idle' | 'pending' | 'saving' | 'error';
+  /** The error of the last save, when status is "error". */
+  error?: AppError;
+}
+
+export interface SaverApi {
+  saveContent: typeof saveContent;
+  updateMeta: typeof updateMeta;
+  getSheet: typeof getSheet;
+}
+
+export interface SaverOptions {
+  id: number;
+  revision: number;
+  api?: SaverApi;
+  onContent?: (result: SaveResult, snapshot: ContentSnapshot) => void;
+  onMeta?: (summary: SheetSummary) => void;
+}
+
+export type Saver = ReturnType<typeof createSaver>;
+
+/** One saver for one open essay. */
+export function createSaver(options: SaverOptions) {
+  const { id } = options;
+  const api = options.api ?? { saveContent, updateMeta, getSheet };
+  let { revision } = options;
+
+  const state = writable<SaveState>({ status: 'idle' });
+  // The changes that no save has yet. The content is read at save time.
+  let content: (() => ContentSnapshot) | null = null;
+  let meta: MetaPatch | null = null;
+  let failed: AppError | undefined;
+  let running: Promise<boolean> | null = null;
+  let due = false;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let maxTimer: ReturnType<typeof setTimeout> | undefined;
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const dirty = () => content !== null || meta !== null;
+
+  function publish(): void {
+    if (failed) state.set({ status: 'error', error: failed });
+    else state.set({ status: running ? 'saving' : dirty() ? 'pending' : 'idle' });
+  }
+
+  function clearTimers(): void {
+    clearTimeout(idleTimer);
+    clearTimeout(maxTimer);
+    clearTimeout(retryTimer);
+    idleTimer = maxTimer = retryTimer = undefined;
+  }
+
+  function changed(): void {
+    // After a failure, the retry timer saves all changes.
+    if (failed) return;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(run, IDLE_MS);
+    maxTimer ??= setTimeout(run, MAX_MS);
+    publish();
+  }
+
+  async function sendContent(snapshot: ContentSnapshot): Promise<SaveResult> {
+    const { docJson, wordCount, charCount } = snapshot;
+    const send = () =>
+      api.saveContent({ id, baseRevision: revision, docJson, wordCount, charCount });
+    try {
+      return await send();
+    } catch (error) {
+      if (parseError(error).code !== 'conflict') throw error;
+      revision = (await api.getSheet(id)).revision;
+      return send();
+    }
+  }
+
+  async function cycle(): Promise<boolean> {
+    let patch = meta;
+    let read = content;
+    meta = content = null;
+    try {
+      if (patch) {
+        const summary = await api.updateMeta(id, patch);
+        patch = null;
+        options.onMeta?.(summary);
+      }
+      if (read) {
+        const snapshot = read();
+        const result = await sendContent(snapshot);
+        read = null;
+        revision = result.revision;
+        options.onContent?.(result, snapshot);
+      }
+      failed = undefined;
+      return true;
+    } catch (error) {
+      // Keep the changes. A newer value wins.
+      if (patch) meta = { ...patch, ...(meta as MetaPatch | null) };
+      content ??= read;
+      failed = parseError(error);
+      return false;
+    }
+  }
+
+  /** Starts a save. The result is false when the save fails. */
+  function run(): Promise<boolean> {
+    if (running) {
+      due = true;
+      return running;
+    }
+    clearTimers();
+    if (!dirty()) return Promise.resolve(true);
+    // cycle() takes the changes now. The callback runs later, after `running` is set.
+    running = cycle().then((passed) => {
+      running = null;
+      const again = due;
+      due = false;
+      if (!passed) {
+        clearTimers();
+        retryTimer = setTimeout(run, RETRY_MS);
+      } else if (again && dirty()) {
+        void run();
+      }
+      publish();
+      return passed;
+    });
+    publish();
+    return running;
+  }
+
+  return {
+    id,
+    state: { subscribe: state.subscribe },
+
+    changeContent(read: () => ContentSnapshot): void {
+      content = read;
+      changed();
+    },
+
+    changeMeta(patch: MetaPatch): void {
+      meta = { ...meta, ...patch };
+      changed();
+    },
+
+    /** Resolves when all changes are saved. Rejects with the AppError of a failed save. */
+    async flush(): Promise<void> {
+      while (running || dirty()) {
+        if (!(await (running ?? run()))) throw failed;
+      }
+    },
+
+    destroy: clearTimers,
+  };
+}
+
+export interface CloseFlowOptions {
+  flush: () => Promise<void>;
+  closeNow: () => Promise<void>;
+  cancelClose: () => Promise<void>;
+  /** Asks the writer. The result is true when the writer wants to quit. */
+  ask: () => Promise<boolean>;
+}
+
+/** Gives the handler of app:flush-request (contracts/events.md). */
+export function createCloseFlow({ flush, closeNow, cancelClose, ask }: CloseFlowOptions) {
+  let asking = false;
+
+  async function flushInTime(): Promise<boolean> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<boolean>((resolve) => {
+      timer = setTimeout(resolve, CLOSE_FLUSH_MS, false);
+    });
+    const saved = flush().then(
+      () => true,
+      () => false,
+    );
+    const passed = await Promise.race([saved, late]);
+    clearTimeout(timer);
+    return passed;
+  }
+
+  return async function onFlushRequest(): Promise<void> {
+    // The dialog is open. Stop the timer of Go only.
+    if (asking) return cancelClose();
+    if (await flushInTime()) return closeNow();
+    asking = true;
+    try {
+      // This must come first, because it stops the timer of Go (FR-040).
+      await cancelClose();
+      if (await ask()) await closeNow();
+    } finally {
+      asking = false;
+    }
+  };
+}

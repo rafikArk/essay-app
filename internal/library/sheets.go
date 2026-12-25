@@ -74,6 +74,36 @@ func (s *Sheets) Get(id int64) (Sheet, error) {
 	return scanSheet(s.store.DB, id)
 }
 
+// List gives the active sheets, with the last edit first.
+// It accepts the default query only. The other scopes, the filter, and the other
+// orders come with the library feature (US2).
+func (s *Sheets) List(q SheetQuery) ([]SheetSummary, error) {
+	<-s.ready
+	if q.Scope != "all" || q.Filter != "" || q.Sort != "updated" || q.Order != "desc" {
+		return nil, apperr.New(apperr.InvalidInput, "query")
+	}
+	rows, err := s.store.DB.Query(`SELECT id, group_id, title, topic, excerpt, lang, starred,
+		word_count, created_at, updated_at FROM sheets
+		WHERE trashed_at IS NULL ORDER BY updated_at DESC, id DESC`)
+	if err != nil {
+		return nil, apperr.From(err)
+	}
+	defer rows.Close()
+	out := []SheetSummary{}
+	for rows.Next() {
+		var r SheetSummary
+		if err := rows.Scan(&r.ID, &r.GroupID, &r.Title, &r.Topic, &r.Excerpt, &r.Lang, &r.Starred,
+			&r.WordCount, &r.CreatedAt, &r.UpdatedAt); err != nil {
+			return nil, apperr.From(err)
+		}
+		out = append(out, r)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, apperr.From(err)
+	}
+	return out, nil
+}
+
 // Create adds an empty sheet to a group, or to the top level when groupID is nil.
 func (s *Sheets) Create(groupID *int64, lang string) (Sheet, error) {
 	<-s.ready

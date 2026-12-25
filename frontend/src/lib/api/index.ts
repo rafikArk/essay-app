@@ -74,6 +74,14 @@ export interface Sheet extends SheetSummary {
   charCount: number;
 }
 
+export interface SheetQuery {
+  scope: Scope['kind'];
+  groupId?: number | null;
+  filter: string;
+  sort: Sort['field'];
+  order: Sort['order'];
+}
+
 export interface SaveRequest {
   id: number;
   baseRevision: number;
@@ -115,6 +123,9 @@ export const setWindowTitle = (title: string) => call<void>(() => App.SetWindowT
 
 export const createSheet = (groupId: number | null, lang: Lang) =>
   call<Sheet>(() => Sheets.Create(groupId, lang));
+
+export const listSheets = (query: SheetQuery) =>
+  call<SheetSummary[]>(() => Sheets.List(query as unknown as library.SheetQuery));
 
 export const getSheet = (id: number) => call<Sheet>(() => Sheets.Get(id));
 

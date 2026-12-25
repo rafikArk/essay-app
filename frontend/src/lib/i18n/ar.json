@@ -8,5 +8,21 @@
   "error.storage": "يتعذّر على التطبيق قراءة ملف المكتبة أو الكتابة فيه.",
   "error.unknown": "حدث خطأ: {detail}",
   "toolbar.label": "تنسيق النص",
-  "toolbar.foreignTerm": "مصطلح أجنبي"
+  "toolbar.foreignTerm": "مصطلح أجنبي",
+  "header.title": "العنوان",
+  "header.topic": "ما السؤال الذي يجيب عنه هذا المقال؟",
+  "header.lang": "لغة المقال",
+  "lang.en": "English",
+  "lang.ar": "العربية",
+  "list.label": "المقالات",
+  "list.new": "مقال جديد",
+  "list.empty": "لا توجد مقالات.",
+  "list.first": "اكتب مقالك الأول",
+  "list.untitled": "بلا عنوان",
+  "banner.saveFailed": "يتعذّر على التطبيق حفظ تغييراتك. يبقى نصك على الشاشة. يعيد التطبيق المحاولة كل 5 ثوانٍ.",
+  "banner.dismiss": "إغلاق",
+  "close.title": "يتعذّر على التطبيق حفظ تغييراتك",
+  "close.message": "إذا أنهيت التطبيق الآن، ستفقد التغييرات غير المحفوظة.",
+  "close.quit": "إنهاء دون حفظ",
+  "close.stay": "إبقاء التطبيق مفتوحًا"
 }

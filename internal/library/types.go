@@ -45,3 +45,12 @@ type MetaPatch struct {
 	Topic *string `json:"topic"`
 	Lang  *string `json:"lang"`
 }
+
+// SheetQuery selects and orders the rows of the sheet list.
+type SheetQuery struct {
+	Scope   string `json:"scope"`   // "all" | "group" | "starred" | "trash"
+	GroupID *int64 `json:"groupId"` // required when Scope == "group"
+	Filter  string `json:"filter"`
+	Sort    string `json:"sort"`  // "updated" | "created" | "name"
+	Order   string `json:"order"` // "asc" | "desc"
+}
