@@ -1,6 +1,7 @@
 // Typed wrappers over the bound Go methods. No component imports wailsjs.
 // A failed call rejects with an AppError.
 import * as App from '../../../wailsjs/go/app/App';
+import * as Groups from '../../../wailsjs/go/library/Groups';
 import * as Sheets from '../../../wailsjs/go/library/Sheets';
 import type { library, settings as models } from '../../../wailsjs/go/models';
 import * as SettingsService from '../../../wailsjs/go/settings/Service';
@@ -52,6 +53,22 @@ export interface SettingsPatch {
 export interface AppInfo {
   version: string;
   libraryPath: string;
+}
+
+export interface Group {
+  id: number;
+  parentId: number | null;
+  name: string;
+  color: string;
+  icon: string;
+  position: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface GroupDeletePreview {
+  subgroups: number;
+  sheets: number;
 }
 
 export interface SheetSummary {
@@ -134,6 +151,39 @@ export const saveContent = (request: SaveRequest) =>
 
 export const updateMeta = (id: number, patch: MetaPatch) =>
   call<SheetSummary>(() => Sheets.UpdateMeta(id, patch as unknown as library.MetaPatch));
+
+export const moveSheet = (id: number, groupId: number | null) =>
+  call<SheetSummary>(() => Sheets.Move(id, groupId));
+
+export const duplicateSheet = (id: number, title: string) =>
+  call<Sheet>(() => Sheets.Duplicate(id, title));
+
+export const setStarred = (id: number, starred: boolean) =>
+  call<SheetSummary>(() => Sheets.SetStarred(id, starred));
+
+export const trashSheet = (id: number) => call<SheetSummary>(() => Sheets.Trash(id));
+
+export const restoreSheet = (id: number) => call<SheetSummary>(() => Sheets.Restore(id));
+
+export const deleteForever = (ids: number[]) => call<number>(() => Sheets.DeleteForever(ids));
+
+export const listGroups = () => call<Group[]>(() => Groups.List());
+
+export const createGroup = (parentId: number | null, name: string) =>
+  call<Group>(() => Groups.Create(parentId, name));
+
+export const renameGroup = (id: number, name: string) => call<Group>(() => Groups.Rename(id, name));
+
+export const moveGroup = (id: number, parentId: number | null, position: number) =>
+  call<Group>(() => Groups.Move(id, parentId, position));
+
+export const setGroupStyle = (id: number, color: string, icon: string) =>
+  call<Group>(() => Groups.SetStyle(id, color, icon));
+
+export const previewGroupDelete = (id: number) =>
+  call<GroupDeletePreview>(() => Groups.DeletePreview(id));
+
+export const deleteGroup = (id: number) => call<number>(() => Groups.Delete(id));
 
 // The answers to the app:flush-request event.
 export const closeNow = () => call<void>(() => App.CloseNow());

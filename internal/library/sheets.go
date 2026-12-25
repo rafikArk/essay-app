@@ -4,11 +4,14 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices"
+	"strings"
 	"time"
 
 	"essayapp/internal/apperr"
 	"essayapp/internal/doc"
 	"essayapp/internal/store"
+	"essayapp/internal/textfold"
 )
 
 const emptyDocJSON = `{"type":"doc","content":[{"type":"paragraph"}]}`
@@ -18,20 +21,19 @@ type SaveListener func(sheetID int64)
 
 // Sheets is the bound sheet API.
 type Sheets struct {
-	ready     chan struct{}
-	store     *store.Store
+	service
 	listeners []SaveListener
 }
 
 // NewSheets makes a service with no store. Its methods wait for AttachSheets.
-func NewSheets() *Sheets { return &Sheets{ready: make(chan struct{})} }
+func NewSheets() *Sheets { return &Sheets{service: newService()} }
 
 // AttachSheets gives the open store to the service. Call it one time.
 // It is not a method, because Wails binds each exported method.
-func AttachSheets(s *Sheets, st *store.Store) {
-	s.store = st
-	close(s.ready)
-}
+func AttachSheets(s *Sheets, st *store.Store) { s.attach(st) }
+
+// EmitSheets sets the emitter of the change events. Call it before AttachSheets.
+func EmitSheets(s *Sheets, e Emitter) { s.emit = e }
 
 // OnSave adds a listener. Call it before the app starts.
 func OnSave(s *Sheets, l SaveListener) { s.listeners = append(s.listeners, l) }
@@ -74,17 +76,42 @@ func (s *Sheets) Get(id int64) (Sheet, error) {
 	return scanSheet(s.store.DB, id)
 }
 
-// List gives the active sheets, with the last edit first.
-// It accepts the default query only. The other scopes, the filter, and the other
-// orders come with the library feature (US2).
+// The columns of the sort fields.
+var sortColumns = map[string]string{"updated": "updated_at", "created": "created_at", "name": "name_fold"}
+
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+// List gives the sheets of a scope. The filter matches a part of the display name.
 func (s *Sheets) List(q SheetQuery) ([]SheetSummary, error) {
 	<-s.ready
-	if q.Scope != "all" || q.Filter != "" || q.Sort != "updated" || q.Order != "desc" {
-		return nil, apperr.New(apperr.InvalidInput, "query")
+	column, ok := sortColumns[q.Sort]
+	if !ok || (q.Order != "asc" && q.Order != "desc") {
+		return nil, apperr.New(apperr.InvalidInput, "sort")
 	}
+	where, args := `trashed_at IS NULL`, []any{}
+	switch q.Scope {
+	case "all":
+	case "starred":
+		where += ` AND starred = 1`
+	case "group":
+		if q.GroupID == nil {
+			return nil, apperr.New(apperr.InvalidInput, "groupId")
+		}
+		where += ` AND group_id = ?`
+		args = append(args, *q.GroupID)
+	case "trash":
+		where = `trashed_at IS NOT NULL`
+	default:
+		return nil, apperr.New(apperr.InvalidInput, "scope")
+	}
+	if filter := textfold.Fold(q.Filter); filter != "" {
+		where += ` AND name_fold LIKE ? ESCAPE '\'`
+		args = append(args, "%"+likeEscaper.Replace(filter)+"%")
+	}
+	// column and q.Order come from fixed sets.
 	rows, err := s.store.DB.Query(`SELECT id, group_id, title, topic, excerpt, lang, starred,
-		word_count, created_at, updated_at FROM sheets
-		WHERE trashed_at IS NULL ORDER BY updated_at DESC, id DESC`)
+		trashed_at IS NOT NULL, word_count, created_at, updated_at FROM sheets
+		WHERE `+where+` ORDER BY `+column+` `+q.Order+`, id `+q.Order, args...)
 	if err != nil {
 		return nil, apperr.From(err)
 	}
@@ -93,7 +120,7 @@ func (s *Sheets) List(q SheetQuery) ([]SheetSummary, error) {
 	for rows.Next() {
 		var r SheetSummary
 		if err := rows.Scan(&r.ID, &r.GroupID, &r.Title, &r.Topic, &r.Excerpt, &r.Lang, &r.Starred,
-			&r.WordCount, &r.CreatedAt, &r.UpdatedAt); err != nil {
+			&r.Trashed, &r.WordCount, &r.CreatedAt, &r.UpdatedAt); err != nil {
 			return nil, apperr.From(err)
 		}
 		out = append(out, r)
@@ -112,14 +139,8 @@ func (s *Sheets) Create(groupID *int64, lang string) (Sheet, error) {
 	}
 	var out Sheet
 	err := s.store.Tx(context.Background(), func(tx *sql.Tx) error {
-		if groupID != nil {
-			var n int
-			if err := tx.QueryRow(`SELECT count(*) FROM groups WHERE id = ?`, *groupID).Scan(&n); err != nil {
-				return err
-			}
-			if n == 0 {
-				return apperr.New(apperr.NotFound, "group")
-			}
+		if err := checkGroup(tx, groupID); err != nil {
+			return err
 		}
 		now := time.Now().UnixMilli()
 		res, err := tx.Exec(`INSERT INTO sheets (group_id, lang, doc_json, created_at, updated_at)
@@ -137,6 +158,7 @@ func (s *Sheets) Create(groupID *int64, lang string) (Sheet, error) {
 	if err != nil {
 		return Sheet{}, err
 	}
+	s.changed(kindSheet, out.ID)
 	return out, nil
 }
 
@@ -217,5 +239,142 @@ func (s *Sheets) UpdateMeta(id int64, p MetaPatch) (SheetSummary, error) {
 	if err != nil {
 		return SheetSummary{}, err
 	}
+	s.changed(kindSheet, id)
 	return out, nil
+}
+
+// update runs one change on a sheet and gives the new row.
+func (s *Sheets) update(id int64, change func(tx *sql.Tx, old Sheet) error) (SheetSummary, error) {
+	<-s.ready
+	var out SheetSummary
+	err := s.store.Tx(context.Background(), func(tx *sql.Tx) error {
+		old, err := scanSheet(tx, id)
+		if err != nil {
+			return err
+		}
+		if err := change(tx, old); err != nil {
+			return err
+		}
+		sheet, err := scanSheet(tx, id)
+		out = sheet.SheetSummary
+		return err
+	})
+	if err != nil {
+		return SheetSummary{}, err
+	}
+	s.changed(kindSheet, id)
+	return out, nil
+}
+
+// Move puts a sheet in a group, or at the top level when groupID is nil.
+func (s *Sheets) Move(id int64, groupID *int64) (SheetSummary, error) {
+	return s.update(id, func(tx *sql.Tx, old Sheet) error {
+		if old.Trashed {
+			return apperr.New(apperr.ReadOnly, "sheet")
+		}
+		if err := checkGroup(tx, groupID); err != nil {
+			return err
+		}
+		_, err := tx.Exec(`UPDATE sheets SET group_id = ? WHERE id = ?`, groupID, id)
+		return err
+	})
+}
+
+// SetStarred adds or removes the star. It also works in the trash.
+func (s *Sheets) SetStarred(id int64, starred bool) (SheetSummary, error) {
+	return s.update(id, func(tx *sql.Tx, _ Sheet) error {
+		_, err := tx.Exec(`UPDATE sheets SET starred = ? WHERE id = ?`, starred, id)
+		return err
+	})
+}
+
+// Trash moves a sheet to the trash. A trashed sheet keeps its first trash time.
+func (s *Sheets) Trash(id int64) (SheetSummary, error) {
+	return s.update(id, func(tx *sql.Tx, _ Sheet) error {
+		_, err := tx.Exec(`UPDATE sheets SET trashed_at = coalesce(trashed_at, ?) WHERE id = ?`,
+			time.Now().UnixMilli(), id)
+		return err
+	})
+}
+
+// Restore takes a sheet out of the trash. When its group is gone, the database
+// already set group_id to NULL, so the sheet goes to the top level.
+func (s *Sheets) Restore(id int64) (SheetSummary, error) {
+	return s.update(id, func(tx *sql.Tx, _ Sheet) error {
+		_, err := tx.Exec(`UPDATE sheets SET trashed_at = NULL WHERE id = ?`, id)
+		return err
+	})
+}
+
+// Duplicate copies a sheet, also from the trash, to a new active sheet with no star.
+func (s *Sheets) Duplicate(id int64, title string) (Sheet, error) {
+	<-s.ready
+	title, err := cleanText("title", title, maxTitle)
+	if err != nil {
+		return Sheet{}, err
+	}
+	var out Sheet
+	err = s.store.Tx(context.Background(), func(tx *sql.Tx) error {
+		old, err := scanSheet(tx, id)
+		if err != nil {
+			return err
+		}
+		docJSON, err := doc.ReassignIDs(old.DocJSON)
+		if err != nil {
+			return err
+		}
+		now := time.Now().UnixMilli()
+		res, err := tx.Exec(`INSERT INTO sheets (group_id, title, topic, lang, doc_json, plain_text,
+			excerpt, name_fold, word_count, char_count, created_at, updated_at)
+			SELECT group_id, ?, topic, lang, ?, plain_text, excerpt, ?, word_count, char_count, ?, ?
+			FROM sheets WHERE id = ?`,
+			title, docJSON, nameFold(title, old.Topic, old.Excerpt), now, now, id)
+		if err != nil {
+			return err
+		}
+		newID, err := res.LastInsertId()
+		if err != nil {
+			return err
+		}
+		out, err = scanSheet(tx, newID)
+		return err
+	})
+	if err != nil {
+		return Sheet{}, err
+	}
+	s.changed(kindSheet, out.ID)
+	return out, nil
+}
+
+// DeleteForever removes trashed sheets. If one id is not a trashed sheet,
+// it removes nothing.
+func (s *Sheets) DeleteForever(ids []int64) (int, error) {
+	<-s.ready
+	ids = slices.Clone(ids)
+	slices.Sort(ids)
+	ids = slices.Compact(ids)
+	if len(ids) == 0 {
+		return 0, nil
+	}
+	err := s.store.Tx(context.Background(), func(tx *sql.Tx) error {
+		for _, id := range ids {
+			res, err := tx.Exec(`DELETE FROM sheets WHERE id = ? AND trashed_at IS NOT NULL`, id)
+			if err != nil {
+				return err
+			}
+			n, err := res.RowsAffected()
+			if err != nil {
+				return err
+			}
+			if n == 0 {
+				return apperr.New(apperr.InvalidInput, "ids")
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return 0, err
+	}
+	s.changed(kindSheet, ids...)
+	return len(ids), nil
 }

@@ -31,6 +31,8 @@
 - Phase 9, T111: saves send `wordCount: 0` and `charCount: 0` until `counts.ts` exists. Set them in `changed` in `App.svelte`.
 - Phase 9: `stores/sheet.ts` holds the sheet list, the open essay, and the saver. Phase 12 can move the list to `library.ts`. Call `flush()` before trash, duplicate, or group delete. `EssayHeader.svelte` has no view-only mode (T081).
 
+- Phase 11: the 16 icon names are in `internal/library/styles.go`; T078 must use the same names. Wrappers for groups and sheet actions are in `api/index.ts`. Group scope lists direct sheets only. Move of a trashed sheet gives `read_only`. A group delete sends one `group` event and one `sheet` event.
+
 ## Phase log
 
 | Phase | Status | Commit | Notes |
@@ -61,3 +63,4 @@ Open items:
 | 8 US1 typography, foreign terms, bidi | done | (this commit) | `make check` passes (246 Vitest tests). Visual order is not checked in WebKit. `vitest.config.ts` has the `browser` condition for component tests. See the quote limit in the notes. |
 | 9 US1 saver and essay screen | done | (this commit) | `make check` passes (272 Vitest tests, Go tests). Added a minimal `Sheets.List` (see notes). The app is not started in the real window: Phase 10 does the walk. |
 | 10 US1 walk | done | (this commit) | `make check` passes (281 Vitest tests, Go tests). Story 1 steps 1-7 pass. Fixed mixed quotes, `Shift` arrows in RTL (`logical-arrows.ts`), and the foreign-term style. USER steps are in `walk-log.md`. |
+| 11 US2 Go library | done | (this commit) | `make check` passes (281 Vitest tests, Go tests). `Sheets.List` is complete. The library UI does not exist yet, so nothing is checked in the window. |

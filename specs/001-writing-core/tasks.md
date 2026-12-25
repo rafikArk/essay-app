@@ -131,13 +131,13 @@ description: "Task list for 001 writing-core"
 **Story goal**: A writer organises essays in nested groups, stars, filters, sorts, trashes, and restores them.
 **Independent test**: Do each action and check the list after it.
 
-- [ ] T070 [P] [US2] Write `internal/library/groups_test.go`: create, rename, move, cycle gives `invalid_input`, sibling positions, color and icon sets, `DeletePreview`, `Delete` moves all sheets to the trash in one transaction.
-- [ ] T071 [US2] Write `internal/library/groups.go` and `styles.go` (8 colors and `none`, 16 icon names).
-- [ ] T072 [P] [US2] Write `internal/library/list_test.go`: scopes, filter with folded Arabic and escaped `%` and `_`, sort by the three fields in both orders.
-- [ ] T073 [P] [US2] Write `internal/library/trash_test.go`: move, duplicate with new block ids and no star, star, trash, restore to the top level when the group is gone, `DeleteForever` only for trashed sheets and all or nothing.
-- [ ] T074 [US2] Add `List`, `Move`, `Duplicate`, `SetStarred`, `Trash`, `Restore`, `DeleteForever` to `internal/library/sheets.go`.
-- [ ] T075 [US2] Emit `library:changed` after each committed change except `SaveContent` (test with a fake emitter in `internal/library/events_test.go`). Bind `library.Groups` in `main.go`. Add API wrappers.
-- [ ] T076 [US2] Check: run `make check`. Commit.
+- [x] T070 [P] [US2] Write `internal/library/groups_test.go`: create, rename, move, cycle gives `invalid_input`, sibling positions, color and icon sets, `DeletePreview`, `Delete` moves all sheets to the trash in one transaction.
+- [x] T071 [US2] Write `internal/library/groups.go` and `styles.go` (8 colors and `none`, 16 icon names).
+- [x] T072 [P] [US2] Write `internal/library/list_test.go`: scopes, filter with folded Arabic and escaped `%` and `_`, sort by the three fields in both orders.
+- [x] T073 [P] [US2] Write `internal/library/trash_test.go`: move, duplicate with new block ids and no star, star, trash, restore to the top level when the group is gone, `DeleteForever` only for trashed sheets and all or nothing.
+- [x] T074 [US2] Add `List`, `Move`, `Duplicate`, `SetStarred`, `Trash`, `Restore`, `DeleteForever` to `internal/library/sheets.go`.
+- [x] T075 [US2] Emit `library:changed` after each committed change except `SaveContent` (test with a fake emitter in `internal/library/events_test.go`). Bind `library.Groups` in `main.go`. Add API wrappers.
+- [x] T076 [US2] Check: run `make check`. Commit.
 
 ## Phase 12: US2 library UI
 

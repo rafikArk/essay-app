@@ -29,6 +29,7 @@ func main() {
 	application := app.New(dataDir)
 	prefs := settings.NewService(os.Getenv)
 	sheets := library.NewSheets()
+	groups := library.NewGroups()
 	var opened atomic.Pointer[app.Library]
 
 	err = wails.Run(&options.App{
@@ -56,7 +57,11 @@ func main() {
 			}
 			opened.Store(lib)
 			settings.Attach(prefs, lib.Store)
+			emit := func(event string, payload any) { runtime.EventsEmit(ctx, event, payload) }
+			library.EmitSheets(sheets, emit)
+			library.EmitGroups(groups, emit)
 			library.AttachSheets(sheets, lib.Store)
+			library.AttachGroups(groups, lib.Store)
 		},
 		// The frontend saves before the window closes.
 		OnBeforeClose: func(context.Context) bool {
@@ -69,7 +74,7 @@ func main() {
 				}
 			}
 		},
-		Bind: []interface{}{application, prefs, sheets},
+		Bind: []interface{}{application, prefs, sheets, groups},
 	})
 	if err != nil {
 		log.Fatal(err)

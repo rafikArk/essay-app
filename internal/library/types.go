@@ -1,6 +1,24 @@
 // Package library holds the bound services for essays (contracts/go-bindings.md).
 package library
 
+// Group is a folder of sheets. Groups can hold other groups.
+type Group struct {
+	ID        int64  `json:"id"`
+	ParentID  *int64 `json:"parentId"`
+	Name      string `json:"name"`
+	Color     string `json:"color"`
+	Icon      string `json:"icon"`
+	Position  int    `json:"position"`
+	CreatedAt int64  `json:"createdAt"`
+	UpdatedAt int64  `json:"updatedAt"`
+}
+
+// GroupDeletePreview holds the counts for the delete confirmation.
+type GroupDeletePreview struct {
+	Subgroups int `json:"subgroups"`
+	Sheets    int `json:"sheets"`
+}
+
 // SheetSummary is a sheet with no document.
 type SheetSummary struct {
 	ID        int64  `json:"id"`
