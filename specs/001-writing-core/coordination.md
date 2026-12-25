@@ -69,23 +69,29 @@
 | 22 links | done | 301ad33 | `make check` passes (462 Vitest tests, Go tests). Walk passes in both languages. Fixed: "Open Link" menu item, stale counts. The menu is now blocked on a link, so a link word has no spell menu. |
 | 23 polish and performance | done | 493a2b9 | `make check` passes (463 Vitest tests, Go tests). SC-005 and SC-006 pass. The sheet list now draws 100 rows and more on scroll (3a8ecb7). `unshare -rn` is not permitted: SC-009 used `ss` and `strace`. USER: SC-001 and the offline walk. |
 
-## Coordinator handoff (2026-12-26, after Phase 16)
+## Coordinator handoff (2026-12-26, after Phase 23)
 
-State: Phases 1 to 16 done (last commit f560ad4). `make check` passes (379 Vitest tests). Next: Phase 17, one fresh `speckit-lean:implementer` for each phase, in order. Keep new phase log rows in the table above, with the commit hash.
+State: Phases 1 to 23 done (last commit 725be06). All tasks are ticked. `make check` passes (463 Vitest tests, Go tests). Next: run `speckit-lean:usage`, then one `speckit-lean:reviewer` for feature 001, then features 002-004 (see docs/essayapp-brief.md).
 
 Rules for each implementer prompt:
 - Use Go 1.22.2 with `GOTOOLCHAIN=local`. The Wails CLI is v2.12.0 at `~/.local/bin/wails`. Build with `-tags webkit2_41`.
 - Run `source ~/.nvm/nvm.sh && nvm use 22` before node or npm. GOPATH is malformed: do not rely on GOPATH/bin.
 - Tick the tasks, commit, add a row to the phase log, and return in 10 lines or fewer.
 - End the prompt with the lean prompt block from the speckit-lean coordinator skill.
-- Walk phases: `xdotool` is not installed. The Phase 10 walk used XTest in `Xephyr` and screenshots. Use a scratch `XDG_DATA_HOME`.
-- Walk tips (Phase 13): the first click can be lost. Clear Caps Lock in `Xephyr`. Run `xset r off`.
+- Walks: `xdotool` is not installed. Use XTest in `Xephyr :99`, screenshots, and AT-SPI. Use a scratch `XDG_DATA_HOME`. Use a fake `xdg-open` in `PATH`.
 
-Open items:
-- USER steps from the Phase 10 walk are in `walk-log.md`: offline run (SC-009), caret drawing at isolate edges, `Shift` arrows with a physical keyboard.
-- Phase 16: in an Arabic essay, English text with bold or a link inside a sentence shows in the wrong order. The mark splits the `bidi-run` decoration. The reviewer must decide on the fix (FR-031).
-- Phase 16, T111: WebKitGTK gives `isWordLike: false` for a word that ends with a digit. `counts.ts` must not use `isWordLike`.
-- Minor: the actions panel of an essay row stays open after a change of view.
-- The TipTap drag-handle extension pulls in Yjs (`@tiptap/extension-collaboration`, `@tiptap/y-tiptap`). Only the drag handle needs them. The reviewer must decide if they stay or a custom drag handle replaces them.
-- Walk tasks (phases 13, 16, 18, 21) need the real WebKit window. Steps marked USER need the user.
-- After 001: run `speckit-lean:usage`, then the reviewer, then features 002-004 (see docs/essayapp-brief.md).
+USER steps (in `walk-log.md`):
+- Phase 10: offline run (SC-009), caret drawing at isolate edges, `Shift` arrows with a physical keyboard.
+- Phase 21: Story 5 step 5 (remove `hunspell-ar` with `sudo`, then check the notice).
+- Phase 23: SC-001 (first sentence in under 1 minute, new writer) and the offline walk. `unshare -rn` is not permitted here.
+
+Open items for the reviewer:
+- Phase 16: in an Arabic essay, English text with bold or a link inside a sentence shows in the wrong order. The mark splits the `bidi-run` decoration (FR-031).
+- Marks and footnotes split a quote whose direction is opposite to the essay. Essay-language words inside such a quote lose spell check.
+- The drag handle pulls in Yjs (`@tiptap/extension-collaboration`, `@tiptap/y-tiptap`). Keep them, or write a custom drag handle.
+- Phase 18: an open `<select>` list stays light in the dark theme. GTK draws it.
+- Phase 21: a right click on a word selects it. `Mod-A` outside a text field selects the whole window.
+- Phase 22: the native menu does not open on a link, so link words get no spell menu. Wails refuses `()~;` in URLs, so the app percent-encodes them.
+- Phase 23: the sheet list draws 100 rows, then more on scroll. A screen reader sees only the drawn rows.
+- Go does not check the 2,000-character footnote limit.
+- Minor: the actions panel of an essay row stays open after a change of view. Essays saved before Phase 19 keep zero counts until the next edit.
