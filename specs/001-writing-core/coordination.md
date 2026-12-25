@@ -39,28 +39,30 @@
 |---|---|---|---|
 | 1 Setup | done | e1c13de | `make check` passes (1 Vitest smoke test, no Go tests). Window exists in X tree; pixels not checked. `jsdom` 31 needs Node 22.22.2+ (have 22.20.0): install warns. Added TipTap drag-handle peers `extension-collaboration`, `extension-node-range`. |
 | 2 Go data layer | done | 09e2f03 | `make check` passes. Removed `tools.go`. `doc.Sanitize` also repairs list and item structure. `Fold` uses simple case folding (`ß` stays): `fold.ts` must match `testdata/text/fold.json`. Footnote 2,000-character limit is not checked in Go. |
-| 3 Go platform services | done | (this commit) | `make check` passes. Focus checked on X11 (`GDK_BACKEND=x11`): a second copy exits and `_NET_ACTIVE_WINDOW` goes to the first. Native Wayland focus not checked. Lock dialog checked with no D-Bus. |
-| 4 Frontend text logic | done | (this commit) | `make check` passes. 64 bidi sentences (32 per language). `fold` matches Go on all Unicode 15 code points. Visual order is not checked in WebKit yet. `jsdom` 31.3.0 works on Node 22.20.0, so no pin. |
-| 5 Frontend i18n, styles, API | done | (this commit) | `make check` passes (202 Vitest tests). `vitest.config.ts` sets `css: true` for the CSS scan. The built window is not checked by eye: fonts, theme, and settings load. |
-| 6 US1 Go sheets and close flow | done | (this commit) | `make check` passes (202 Vitest tests, Go tests). 50-kill crash test passes in 2 s. A window close on X11 quits after 5 s, because the frontend does not answer before T065. |
-| 7 US1 editor core | done | (this commit) | `make check` passes (217 Vitest tests). `Editor.svelte` is not mounted in the app yet. Added direct dependency `@tiptap/extension-link`. The editor core needs no collaboration package: only the drag handle pulls in Yjs. `injectCSS` is off, so `editor.css` holds the ProseMirror rules. |
+| 3 Go platform services | done | 8221a31 | `make check` passes. Focus checked on X11 (`GDK_BACKEND=x11`): a second copy exits and `_NET_ACTIVE_WINDOW` goes to the first. Native Wayland focus not checked. Lock dialog checked with no D-Bus. |
+| 4 Frontend text logic | done | 3bac8d3 | `make check` passes. 64 bidi sentences (32 per language). `fold` matches Go on all Unicode 15 code points. Visual order is not checked in WebKit yet. `jsdom` 31.3.0 works on Node 22.20.0, so no pin. |
+| 5 Frontend i18n, styles, API | done | c26d889 | `make check` passes (202 Vitest tests). `vitest.config.ts` sets `css: true` for the CSS scan. The built window is not checked by eye: fonts, theme, and settings load. |
+| 6 US1 Go sheets and close flow | done | 0733aaa | `make check` passes (202 Vitest tests, Go tests). 50-kill crash test passes in 2 s. A window close on X11 quits after 5 s, because the frontend does not answer before T065. |
+| 7 US1 editor core | done | 7155ce3 | `make check` passes (217 Vitest tests). `Editor.svelte` is not mounted in the app yet. Added direct dependency `@tiptap/extension-link`. The editor core needs no collaboration package: only the drag handle pulls in Yjs. `injectCSS` is off, so `editor.css` holds the ProseMirror rules. |
+| 8 US1 typography, foreign terms, bidi | done | 6445f61 | `make check` passes (246 Vitest tests). Visual order is not checked in WebKit. `vitest.config.ts` has the `browser` condition for component tests. See the quote limit in the notes. |
+| 9 US1 saver and essay screen | done | 64d08da | `make check` passes (272 Vitest tests, Go tests). Added a minimal `Sheets.List` (see notes). The app is not started in the real window: Phase 10 does the walk. |
+| 10 US1 walk | done | 157f7d3 | `make check` passes (281 Vitest tests, Go tests). Story 1 steps 1-7 pass. Fixed mixed quotes, `Shift` arrows in RTL (`logical-arrows.ts`), and the foreign-term style. USER steps are in `walk-log.md`. |
+| 11 US2 Go library | done | 85e3417 | `make check` passes (281 Vitest tests, Go tests). `Sheets.List` is complete. The library UI does not exist yet, so nothing is checked in the window. |
 
-## Coordinator handoff (2026-12-25, after Phase 1)
+## Coordinator handoff (2026-12-25, after Phase 11)
 
-State: Phase 1 done (commits e1c13de, cdf3120). `make check` passes. Next: Phase 2, one fresh `speckit-lean:implementer` for each phase, in order. Phase 3 must come before Phase 5.
+State: Phases 1 to 11 done (last commit 85e3417). `make check` passes. Next: Phase 12, one fresh `speckit-lean:implementer` for each phase, in order. Keep new phase log rows in the table above, with the commit hash.
 
 Rules for each implementer prompt:
 - Use Go 1.22.2 with `GOTOOLCHAIN=local`. The Wails CLI is v2.12.0 at `~/.local/bin/wails`. Build with `-tags webkit2_41`.
 - Run `source ~/.nvm/nvm.sh && nvm use 22` before node or npm. GOPATH is malformed: do not rely on GOPATH/bin.
 - Tick the tasks, commit, add a row to the phase log, and return in 10 lines or fewer.
 - End the prompt with the lean prompt block from the speckit-lean coordinator skill.
+- Walk phases: `xdotool` is not installed. The Phase 10 walk used XTest in `Xephyr` and screenshots. Use a scratch `XDG_DATA_HOME`.
 
 Open items:
-- jsdom 31 needs Node 22.22.2 or later. This machine has 22.20.0. Pin an older jsdom in the next phase, or the user installs a newer Node 22.
-- The TipTap drag-handle extension pulled in Yjs collaboration packages (`@tiptap/extension-collaboration`, `@tiptap/y-tiptap`). The app is offline with no collaboration. The reviewer must decide if these stay (bundle size) or if a custom drag handle replaces them.
-- Walk tasks (phases 10, 13, 16, 18, 21) need the real WebKit window. Steps marked USER need the user.
+- USER steps from the Phase 10 walk are in `walk-log.md`: offline run (SC-009), caret drawing at isolate edges, `Shift` arrows with a physical keyboard.
+- T078 must use the 16 icon names in `internal/library/styles.go`. Phase 11 chose them; the docs fix only `folder`.
+- The TipTap drag-handle extension pulls in Yjs (`@tiptap/extension-collaboration`, `@tiptap/y-tiptap`). Only the drag handle needs them. The reviewer must decide if they stay or a custom drag handle replaces them.
+- Walk tasks (phases 13, 16, 18, 21) need the real WebKit window. Steps marked USER need the user.
 - After 001: run `speckit-lean:usage`, then the reviewer, then features 002-004 (see docs/essayapp-brief.md).
-| 8 US1 typography, foreign terms, bidi | done | (this commit) | `make check` passes (246 Vitest tests). Visual order is not checked in WebKit. `vitest.config.ts` has the `browser` condition for component tests. See the quote limit in the notes. |
-| 9 US1 saver and essay screen | done | (this commit) | `make check` passes (272 Vitest tests, Go tests). Added a minimal `Sheets.List` (see notes). The app is not started in the real window: Phase 10 does the walk. |
-| 10 US1 walk | done | (this commit) | `make check` passes (281 Vitest tests, Go tests). Story 1 steps 1-7 pass. Fixed mixed quotes, `Shift` arrows in RTL (`logical-arrows.ts`), and the foreign-term style. USER steps are in `walk-log.md`. |
-| 11 US2 Go library | done | (this commit) | `make check` passes (281 Vitest tests, Go tests). `Sheets.List` is complete. The library UI does not exist yet, so nothing is checked in the window. |
