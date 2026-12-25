@@ -121,4 +121,4 @@ State when the coordinator stopped at 120K:
 - `python3 tools/icons/make_icons.py` makes `build/appicon.png` and `docs/assets/icon/essayapp-<N>.png` with the macOS icon grid (824 px body, radius 185, soft shadow). It needs Pillow.
 - `README.md` shows the icon.
 - `main.go` embeds `build/appicon.png` as the Linux window icon (user approved). Not checked in a running window yet. Packaging in 004 uses the derived sizes.
-- Not committed: `specs/001-writing-core/Gemini_Generated_Image_524d138ea58e167a.jpeg` (same as the source; deletion not approved).
+- The original Gemini download was the same file as the source. The user approved its deletion, and it is deleted.
