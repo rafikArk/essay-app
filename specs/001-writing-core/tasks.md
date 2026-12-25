@@ -78,10 +78,10 @@ description: "Task list for 001 writing-core"
 **Story goal**: A writer creates an essay in English or Arabic, writes, closes, and reopens it intact.
 **Independent test**: One English essay with an Arabic term and one Arabic essay with an English term survive a restart.
 
-- [ ] T038 [US1] Write `internal/library/sheets_test.go` for `Create`, `Get`, `SaveContent`, `UpdateMeta`: empty paragraph, sanitized doc and title and topic, `revision`, `conflict`, `read_only`, language change keeps the text, `SaveListener` runs after commit. `SaveContent` and `UpdateMeta` both keep `plain_text`, `excerpt`, and `name_fold` current.
-- [ ] T039 [US1] Write `internal/library/types.go`, `validate.go`, and `sheets.go` for those methods.
-- [ ] T040 [P] [US1] Write `internal/library/reopen_test.go`: 20 close-and-reopen cycles keep both sample essays identical (SC-003).
-- [ ] T041 [P] [US1] Write `internal/store/crash_test.go`: a helper process saves in a loop, 50 SIGKILLs, then `PRAGMA integrity_check` and the last printed revision (research R3, SC-004).
+- [x] T038 [US1] Write `internal/library/sheets_test.go` for `Create`, `Get`, `SaveContent`, `UpdateMeta`: empty paragraph, sanitized doc and title and topic, `revision`, `conflict`, `read_only`, language change keeps the text, `SaveListener` runs after commit. `SaveContent` and `UpdateMeta` both keep `plain_text`, `excerpt`, and `name_fold` current.
+- [x] T039 [US1] Write `internal/library/types.go`, `validate.go`, and `sheets.go` for those methods.
+- [x] T040 [P] [US1] Write `internal/library/reopen_test.go`: 20 close-and-reopen cycles keep both sample essays identical (SC-003).
+- [x] T041 [P] [US1] Write `internal/store/crash_test.go`: a helper process saves in a loop, 50 SIGKILLs, then `PRAGMA integrity_check` and the last printed revision (research R3, SC-004).
 - [ ] T042 [US1] Write tests in `internal/app/close_test.go`, then `internal/app/close.go`: `OnBeforeClose` emits `app:flush-request`, `CloseNow`, `CancelClose`, quit after 5 s with no answer. `CancelClose` stops the 5 s timer. `CloseNow` works after `CancelClose`.
 - [ ] T043 [US1] Bind `library.Sheets` and the close hooks in `main.go`. Add wrappers to `frontend/src/lib/api/index.ts`.
 - [ ] T044 [US1] Check: run `make check`. Commit.
