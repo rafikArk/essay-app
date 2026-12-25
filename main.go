@@ -14,6 +14,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"essayapp/internal/app"
+	"essayapp/internal/library"
 	"essayapp/internal/settings"
 )
 
@@ -27,7 +28,8 @@ func main() {
 	}
 	application := app.New(dataDir)
 	prefs := settings.NewService(os.Getenv)
-	var library atomic.Pointer[app.Library]
+	sheets := library.NewSheets()
+	var opened atomic.Pointer[app.Library]
 
 	err = wails.Run(&options.App{
 		Title:  "essayApp",
@@ -52,17 +54,22 @@ func main() {
 			if err != nil {
 				stopWithError(ctx, err)
 			}
-			library.Store(lib)
+			opened.Store(lib)
 			settings.Attach(prefs, lib.Store)
+			library.AttachSheets(sheets, lib.Store)
+		},
+		// The frontend saves before the window closes.
+		OnBeforeClose: func(context.Context) bool {
+			return app.BeforeClose(application, opened.Load() != nil)
 		},
 		OnShutdown: func(context.Context) {
-			if lib := library.Load(); lib != nil {
+			if lib := opened.Load(); lib != nil {
 				if err := lib.Close(); err != nil {
 					log.Print(err)
 				}
 			}
 		},
-		Bind: []interface{}{application, prefs},
+		Bind: []interface{}{application, prefs, sheets},
 	})
 	if err != nil {
 		log.Fatal(err)

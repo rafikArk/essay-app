@@ -17,6 +17,9 @@
 - Phase 6: add the `CloseNow` and `CancelClose` wrappers in `api/index.ts` through `call`, which registers the event listeners first. Subscribe with `onEvent`.
 - Phase 17: `stores/settings.ts` sets the interface language only. It does not set `data-theme`, and it does not listen to `system:color-scheme`. `themes.css` has the light theme only.
 - Later phases: add each text to `en.json` and `ar.json`, and use `$t` in components. `formatNumber` and `formatDate` give Western digits. Editor fonts apply under `.ProseMirror`.
+- Phase 9, T065: until the frontend answers `app:flush-request`, a window close takes 5 s. The frontend must make one bound call at start, so that the listeners exist.
+- Phase 9, T065: a close click after `CancelClose` sends `app:flush-request` again. If the dialog is open, the frontend must not open a second one.
+- Phase 11: `library.AttachSheets` attaches the store to `Sheets`. `library.OnSave(sheets, fn)` adds a `SaveListener` (`func(sheetID int64)`). `sheetColumns` and `scanSheet` in `sheets.go` read a row.
 
 ## Phase log
 
@@ -27,6 +30,7 @@
 | 3 Go platform services | done | (this commit) | `make check` passes. Focus checked on X11 (`GDK_BACKEND=x11`): a second copy exits and `_NET_ACTIVE_WINDOW` goes to the first. Native Wayland focus not checked. Lock dialog checked with no D-Bus. |
 | 4 Frontend text logic | done | (this commit) | `make check` passes. 64 bidi sentences (32 per language). `fold` matches Go on all Unicode 15 code points. Visual order is not checked in WebKit yet. `jsdom` 31.3.0 works on Node 22.20.0, so no pin. |
 | 5 Frontend i18n, styles, API | done | (this commit) | `make check` passes (202 Vitest tests). `vitest.config.ts` sets `css: true` for the CSS scan. The built window is not checked by eye: fonts, theme, and settings load. |
+| 6 US1 Go sheets and close flow | done | (this commit) | `make check` passes (202 Vitest tests, Go tests). 50-kill crash test passes in 2 s. A window close on X11 quits after 5 s, because the frontend does not answer before T065. |
 
 ## Coordinator handoff (2026-12-25, after Phase 1)
 

@@ -1,7 +1,8 @@
 // Typed wrappers over the bound Go methods. No component imports wailsjs.
 // A failed call rejects with an AppError.
 import * as App from '../../../wailsjs/go/app/App';
-import type { settings as models } from '../../../wailsjs/go/models';
+import * as Sheets from '../../../wailsjs/go/library/Sheets';
+import type { library, settings as models } from '../../../wailsjs/go/models';
 import * as SettingsService from '../../../wailsjs/go/settings/Service';
 import type { Lang } from '../i18n';
 import { parseError } from './errors';
@@ -53,6 +54,46 @@ export interface AppInfo {
   libraryPath: string;
 }
 
+export interface SheetSummary {
+  id: number;
+  groupId: number | null;
+  title: string;
+  topic: string;
+  excerpt: string;
+  lang: Lang;
+  starred: boolean;
+  trashed: boolean;
+  wordCount: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface Sheet extends SheetSummary {
+  docJson: string;
+  revision: number;
+  charCount: number;
+}
+
+export interface SaveRequest {
+  id: number;
+  baseRevision: number;
+  docJson: string;
+  wordCount: number;
+  charCount: number;
+}
+
+export interface SaveResult {
+  revision: number;
+  updatedAt: number;
+}
+
+/** A change to the title, topic, or language. An absent field stays unchanged. */
+export interface MetaPatch {
+  title?: string;
+  topic?: string;
+  lang?: Lang;
+}
+
 async function call<T>(bound: () => Promise<unknown>): Promise<T> {
   registerEvents();
   try {
@@ -71,3 +112,19 @@ export const saveSettings = (patch: SettingsPatch) =>
 export const getAppInfo = () => call<AppInfo>(() => App.Info());
 
 export const setWindowTitle = (title: string) => call<void>(() => App.SetWindowTitle(title));
+
+export const createSheet = (groupId: number | null, lang: Lang) =>
+  call<Sheet>(() => Sheets.Create(groupId, lang));
+
+export const getSheet = (id: number) => call<Sheet>(() => Sheets.Get(id));
+
+export const saveContent = (request: SaveRequest) =>
+  call<SaveResult>(() => Sheets.SaveContent(request as unknown as library.SaveRequest));
+
+export const updateMeta = (id: number, patch: MetaPatch) =>
+  call<SheetSummary>(() => Sheets.UpdateMeta(id, patch as unknown as library.MetaPatch));
+
+// The answers to the app:flush-request event.
+export const closeNow = () => call<void>(() => App.CloseNow());
+
+export const cancelClose = () => call<void>(() => App.CancelClose());

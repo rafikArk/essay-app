@@ -82,9 +82,9 @@ description: "Task list for 001 writing-core"
 - [x] T039 [US1] Write `internal/library/types.go`, `validate.go`, and `sheets.go` for those methods.
 - [x] T040 [P] [US1] Write `internal/library/reopen_test.go`: 20 close-and-reopen cycles keep both sample essays identical (SC-003).
 - [x] T041 [P] [US1] Write `internal/store/crash_test.go`: a helper process saves in a loop, 50 SIGKILLs, then `PRAGMA integrity_check` and the last printed revision (research R3, SC-004).
-- [ ] T042 [US1] Write tests in `internal/app/close_test.go`, then `internal/app/close.go`: `OnBeforeClose` emits `app:flush-request`, `CloseNow`, `CancelClose`, quit after 5 s with no answer. `CancelClose` stops the 5 s timer. `CloseNow` works after `CancelClose`.
-- [ ] T043 [US1] Bind `library.Sheets` and the close hooks in `main.go`. Add wrappers to `frontend/src/lib/api/index.ts`.
-- [ ] T044 [US1] Check: run `make check`. Commit.
+- [x] T042 [US1] Write tests in `internal/app/close_test.go`, then `internal/app/close.go`: `OnBeforeClose` emits `app:flush-request`, `CloseNow`, `CancelClose`, quit after 5 s with no answer. `CancelClose` stops the 5 s timer. `CloseNow` works after `CancelClose`.
+- [x] T043 [US1] Bind `library.Sheets` and the close hooks in `main.go`. Add wrappers to `frontend/src/lib/api/index.ts`.
+- [x] T044 [US1] Check: run `make check`. Commit.
 
 ## Phase 7: US1 editor core
 

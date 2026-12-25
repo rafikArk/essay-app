@@ -6,6 +6,7 @@ import (
 	"errors"
 	"path/filepath"
 	"sync/atomic"
+	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
@@ -70,11 +71,26 @@ type App struct {
 	setTitle func(context.Context, string)
 	// Wails runs the startup hook in its own goroutine.
 	ctx atomic.Pointer[context.Context]
+
+	close closeState
+	emit  func(context.Context, string, ...interface{})
+	quit  func(context.Context)
+	// after starts a timer and gives the function that stops it.
+	after func(time.Duration, func()) (stop func())
 }
 
 // New makes the App for the library in dataDir.
 func New(dataDir string) *App {
-	return &App{dataDir: dataDir, setTitle: runtime.WindowSetTitle}
+	return &App{
+		dataDir:  dataDir,
+		setTitle: runtime.WindowSetTitle,
+		emit:     runtime.EventsEmit,
+		quit:     runtime.Quit,
+		after: func(d time.Duration, f func()) func() {
+			timer := time.AfterFunc(d, f)
+			return func() { timer.Stop() }
+		},
+	}
 }
 
 // Startup keeps the Wails context. The runtime calls need it.
