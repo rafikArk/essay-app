@@ -69,6 +69,7 @@
 | 22 links | done | 301ad33 | `make check` passes (462 Vitest tests, Go tests). Walk passes in both languages. Fixed: "Open Link" menu item, stale counts. The menu is now blocked on a link, so a link word has no spell menu. |
 | 23 polish and performance | done | 493a2b9 | `make check` passes (463 Vitest tests, Go tests). SC-005 and SC-006 pass. The sheet list now draws 100 rows and more on scroll (3a8ecb7). `unshare -rn` is not permitted: SC-009 used `ss` and `strace`. USER: SC-001 and the offline walk. |
 | 24 review fixes | done | e84853a, cdf2521, e5233d8 | `make check` passes (505 Vitest tests, Go tests). Findings 1 to 9 are fixed. Not checked in the window: Phase 25 walks the drop guard and an IPv6 link. |
+| 25 review walk and check | failed, stopped | - | Arrow keys next to a footnote in an opposite-direction quote hang the app (`ar` essay, T133 regression) or trap the caret (`en` essay). The fix is not small. T142 and T143 are open. Drop guard and IPv6 link are not checked. See walk-log.md. |
 
 ## Coordinator handoff (2026-12-26, after Phase 23)
 

@@ -269,3 +269,52 @@ Limits of the run:
 ### Open items
 
 - The list has only the drawn rows. A screen reader does not see the other rows before a scroll.
+
+## Phase 25: review walk (2026-12-26)
+
+**Result: failed. The walk stopped. A new fix task is necessary.**
+
+### Method
+
+- The method is the Phase 22 method. The interface was English. The scripts are in the scratchpad folder `walk25`: `/tmp/claude-1000/s/457952429256/scratchpad/walk25`.
+- `press.py` goes to the line start, sends `k` arrow keys, types a letter, and reads its position.
+- `hang.py` sends an arrow key and reads the CPU time of the web process.
+- If the app gets no keys, read `XQueryKeymap`. A host `Alt` key can stay down. `focus()` in `xt.py` now releases it.
+
+### Failure 1: the app hangs on an arrow key (high)
+
+- Essay (`ar`): `قال «the writer[footnote] said wrrd important here خطئءء thingz» ثم ذهب.`
+- Click in the word `said`. Press `Left` six times. The web process then uses 100% CPU. The app takes no more keys or clicks.
+- Click in the word `writer`. Press `Right` one time. The same hang occurs (seen with the experiment build below).
+- The build before Phase 24 (commit `1847e7a`) did not hang in 30 presses from five positions. So T133 caused the hang.
+- The text had no bold and no link. The cause is the footnote between the `U+2066` and `U+2069` widgets.
+- Experiment: bare text nodes as widgets (`raw: true`) did not stop the hang. The change is not in the repository.
+
+### Failure 2: the caret cannot pass a footnote (high)
+
+- Essay (`en`): `He said «قال الكاتب[footnote] العربي wrrd شيئا خطئءء مهما» then left.`, with bold on one word.
+- Press `Home`, then `Right`. The caret stays at the footnote. It moves between the two sides of the footnote and does not pass it.
+- This line was not checked in the build before Phase 24.
+- A plain Arabic line with a footnote and no widgets passes. It needs one extra key press at the footnote.
+
+### Checks that passed
+
+| Check | Result |
+|------|--------|
+| Word order, `en` essay: bold and a link in an Arabic phrase | Pass |
+| Word order, `en` essay: footnote, bold, and a link in an Arabic quote | Pass |
+| Word order, `ar` essay: footnote in an English quote | Pass |
+| Caret keys, `en` essay, a phrase with bold and a link | Pass. 46 presses for 46 characters. No extra press at `LRI` or `PDI`. |
+| Spell check, `en` essay: `wrrd` in an Arabic quote | Pass. It has a line. The Arabic words have no line. |
+| Spell check, `ar` essay: `خطئءء` in an English quote | Pass. It has a line. `wrrd` has no line. |
+
+### Not checked
+
+- `ar` essay: bold and a link in an English phrase, and in an English quote.
+- The drop guard with a file and a link. The block drag.
+- The IPv6 link through `App.OpenLink`.
+
+### Open items
+
+- A word next to a footnote number can get a spell line, for example `الكاتب` in an `ar` essay.
+
