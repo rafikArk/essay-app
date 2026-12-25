@@ -51,6 +51,7 @@
 | 10 US1 walk | done | 157f7d3 | `make check` passes (281 Vitest tests, Go tests). Story 1 steps 1-7 pass. Fixed mixed quotes, `Shift` arrows in RTL (`logical-arrows.ts`), and the foreign-term style. USER steps are in `walk-log.md`. |
 | 11 US2 Go library | done | 85e3417 | `make check` passes (281 Vitest tests, Go tests). `Sheets.List` is complete. The library UI does not exist yet, so nothing is checked in the window. |
 | 12 US2 library UI | done | bf2e4a0 | `make check` passes (292 Vitest tests, Go tests). The library UI is not checked in the window: Phase 13 does the walk. Group and essay actions are inline panels. The reformatting of older store files in ee407bf is reverted in this commit. |
+| 13 US2 walk | done | a1244bd | `make check` passes (294 Vitest tests, Go tests). Story 2 steps 1-6 pass. Fixed the text loss during a trash call (e56bcfa) and the disabled toolbar after a restore (b89d453). No USER steps. |
 
 ## Coordinator handoff (2026-12-25, after Phase 11)
 
