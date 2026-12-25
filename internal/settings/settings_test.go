@@ -242,3 +242,21 @@ func TestCallsWaitForTheStore(t *testing.T) {
 		t.Fatal("Get did not return after Attach")
 	}
 }
+
+func TestSystemSchemeComesFromTheReader(t *testing.T) {
+	st, err := store.Open(filepath.Join(t.TempDir(), "library.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	s := NewService(func(string) string { return "" })
+	SetSystemScheme(s, func() string { return "dark" })
+	Attach(s, st)
+	got, err := s.Get()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.SystemScheme != "dark" {
+		t.Fatalf("systemScheme: got %q", got.SystemScheme)
+	}
+}

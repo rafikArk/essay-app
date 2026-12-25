@@ -15,6 +15,7 @@ import (
 
 	"essayapp/internal/app"
 	"essayapp/internal/library"
+	"essayapp/internal/platform/theme"
 	"essayapp/internal/settings"
 )
 
@@ -56,8 +57,13 @@ func main() {
 				stopWithError(ctx, err)
 			}
 			opened.Store(lib)
-			settings.Attach(prefs, lib.Store)
 			emit := func(event string, payload any) { runtime.EventsEmit(ctx, event, payload) }
+			portal := theme.Watch(func(scheme string) {
+				emit("system:color-scheme", map[string]string{"scheme": scheme})
+			})
+			// Attach lets Get run, so the reader comes first.
+			settings.SetSystemScheme(prefs, portal.Scheme)
+			settings.Attach(prefs, lib.Store)
 			library.EmitSheets(sheets, emit)
 			library.EmitGroups(groups, emit)
 			library.AttachSheets(sheets, lib.Store)

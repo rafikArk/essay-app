@@ -192,7 +192,7 @@ description: "Task list for 001 writing-core"
 **Story goal**: A writer uses the app in English or Arabic, light or dark, with three panes that collapse.
 **Independent test**: Change language, theme, and panes. Restart. The choices remain.
 
-- [ ] T101 [P] [US4] Write `internal/platform/theme/portal_test.go` (value mapping) and `portal.go`: read and watch `org.freedesktop.appearance color-scheme` with `godbus`. Pass it to `settings.Service` in `main.go` to fill `SystemScheme`, and emit `system:color-scheme`. Do not bind a new struct.
+- [x] T101 [P] [US4] Write `internal/platform/theme/portal_test.go` (value mapping) and `portal.go`: read and watch `org.freedesktop.appearance color-scheme` with `godbus`. Pass it to `settings.Service` in `main.go` to fill `SystemScheme`, and emit `system:color-scheme`. Do not bind a new struct.
 - [ ] T102 [P] [US4] Write `frontend/src/lib/stores/ui.test.ts` and `ui.ts`: panes, `Mod-1`, `Mod-2`, `Mod-0`, `F6`, `Shift-F6`, theme resolution with `matchMedia` fallback, persistence.
 - [ ] T103 [US4] Write the three-pane CSS grid and collapse controls in `frontend/src/App.svelte`.
 - [ ] T104 [US4] Add the dark theme to `frontend/src/lib/styles/themes.css` for all components and the editor.

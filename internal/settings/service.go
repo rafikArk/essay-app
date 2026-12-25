@@ -25,6 +25,7 @@ type Service struct {
 	getenv func(string) string
 	ready  chan struct{}
 	store  *store.Store
+	scheme func() string
 }
 
 // NewService makes a Service with no store. Its methods wait for Attach.
@@ -39,6 +40,10 @@ func Attach(s *Service, st *store.Store) {
 	close(s.ready)
 }
 
+// SetSystemScheme gives the reader of the desktop color scheme to the service.
+// Call it before Attach. It is not a method, because Wails binds each exported method.
+func SetSystemScheme(s *Service, read func() string) { s.scheme = read }
+
 // Get reads the settings. A missing or invalid value gives its default.
 func (s *Service) Get() (Settings, error) {
 	<-s.ready
@@ -49,6 +54,10 @@ func (s *Service) Get() (Settings, error) {
 		Panes:        Panes{Library: true, SheetList: true},
 		Scope:        Scope{Kind: "all"},
 		Sort:         Sort{Field: "updated", Order: "desc"},
+	}
+
+	if s.scheme != nil {
+		out.SystemScheme = s.scheme()
 	}
 
 	rows, err := s.store.DB.Query(`SELECT key, value FROM settings`)
