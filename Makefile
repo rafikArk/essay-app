@@ -6,7 +6,7 @@ export GOTOOLCHAIN := local
 NODE := source "$$HOME/.nvm/nvm.sh" && nvm use 22 >/dev/null
 TAGS := webkit2_41
 
-.PHONY: deps build test check dev
+.PHONY: deps build test check dev sample-library
 
 deps:
 	$(NODE) && cd frontend && npm ci
@@ -26,3 +26,7 @@ check: build
 
 dev:
 	$(NODE) && wails dev -tags $(TAGS)
+
+# The sample library for the performance checks. XDG_DATA_HOME must name a scratch folder.
+sample-library:
+	go run -tags $(TAGS) ./tools/samplelib

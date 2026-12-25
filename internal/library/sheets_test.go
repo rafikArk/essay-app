@@ -13,7 +13,7 @@ import (
 const emptyDoc = `{"type":"doc","content":[{"type":"paragraph"}]}`
 
 // openSheets gives a service on the library at path. The test closes the store.
-func openSheets(t *testing.T, path string) (*Sheets, *store.Store) {
+func openSheets(t testing.TB, path string) (*Sheets, *store.Store) {
 	t.Helper()
 	st, err := store.Open(path)
 	if err != nil {
@@ -25,7 +25,7 @@ func openSheets(t *testing.T, path string) (*Sheets, *store.Store) {
 	return s, st
 }
 
-func newSheets(t *testing.T) (*Sheets, *store.Store) {
+func newSheets(t testing.TB) (*Sheets, *store.Store) {
 	t.Helper()
 	return openSheets(t, filepath.Join(t.TempDir(), "library.db"))
 }

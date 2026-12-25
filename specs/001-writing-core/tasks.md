@@ -243,8 +243,8 @@ This phase is isolated, so that the link behaviour can change alone (user decisi
 
 ## Phase 23: Polish and performance
 
-- [ ] T125 [P] Write `tools/samplelib/main.go` and the `make sample-library` target: 1,000 essays and one 20,000-word essay under a given `XDG_DATA_HOME`.
-- [ ] T126 [P] Add `internal/library/bench_test.go`: the filter over 1,000 essays takes under 0.5 s (SC-006).
+- [x] T125 [P] Write `tools/samplelib/main.go` and the `make sample-library` target: 1,000 essays and one 20,000-word essay under a given `XDG_DATA_HOME`.
+- [x] T126 [P] Add `internal/library/bench_test.go`: the filter over 1,000 essays takes under 0.5 s (SC-006).
 - [ ] T127 Measure SC-005 (typing under 100 ms) and SC-006 (start under 3 s) with the sample library. Fix failures. Record results in `walk-log.md`.
 - [ ] T128 Run the offline check (SC-009): the automated tests with `unshare -rn` or with the network off, and `ss -tp` shows no connection from `essayapp`. A browser that the writer opens from a link is not part of the app.
 - [ ] T129 Mark SC-001 (first sentence in under 1 minute, new writer) as `USER` in `walk-log.md`. Add `README.md` with build and test steps.
