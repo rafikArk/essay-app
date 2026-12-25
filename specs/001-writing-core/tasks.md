@@ -228,8 +228,8 @@ description: "Task list for 001 writing-core"
 
 ## Phase 21: US5 walk
 
-- [ ] T120 [US5] Run the quickstart.md Story 5 steps 1 to 4 and record results in `walk-log.md`. Step 5 removes `hunspell-ar` with `sudo`: mark it `USER`. Fix failures.
-- [ ] T121 [US5] Check: run `make check`. Commit.
+- [x] T120 [US5] Run the quickstart.md Story 5 steps 1 to 4 and record results in `walk-log.md`. Step 5 removes `hunspell-ar` with `sudo`: mark it `USER`. Fix failures.
+- [x] T121 [US5] Check: run `make check`. Commit.
 
 ---
 

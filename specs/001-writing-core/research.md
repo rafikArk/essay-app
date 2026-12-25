@@ -23,7 +23,7 @@ Spike scripts ran on this machine: Ubuntu 24.04.5, Go 1.22.2, WebKitGTK 4.1 2.52
    "Learn Spelling" writes to the Enchant personal dictionary (`~/.config/enchant/<lang>.dic`). This satisfies FR-042.
 6. The frontend calls `preventDefault()` on `contextmenu` outside the editor, footnote editor, title, and topic fields.
    This removes the browser items (Reload, Back) from the rest of the app.
-7. Go checks for the dictionary file (`/usr/share/hunspell/<lang>.dic`, also `myspell` and `~/.local/share/hunspell`).
+7. Go checks for the dictionary file (`/usr/share/hunspell/<lang>.dic`, also `~/.config/enchant/hunspell`). Enchant does not read `myspell` or `~/.local/share/hunspell` (Phase 21).
    `Spell.SetLanguage` returns `available: false` when it is missing. The frontend shows the notice once per language and session.
 
 **Evidence (spike, screenshot of WebKitGTK 2.52.6 with `en_US`)**

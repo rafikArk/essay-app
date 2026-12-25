@@ -28,17 +28,14 @@ func NewService(getenv func(string) string) *Service {
 	return &Service{dirs: searchDirs(getenv), apply: setSpelling}
 }
 
+// searchDirs returns the folders that the Enchant Hunspell provider of WebKit reads.
+// Enchant does not read ~/.local/share/hunspell or the myspell folders.
 func searchDirs(getenv func(string) string) []string {
-	data := getenv("XDG_DATA_HOME")
-	if data == "" {
-		data = filepath.Join(getenv("HOME"), ".local", "share")
+	config := getenv("XDG_CONFIG_HOME")
+	if config == "" {
+		config = filepath.Join(getenv("HOME"), ".config")
 	}
-	return []string{
-		"/usr/share/hunspell",
-		"/usr/share/myspell",
-		"/usr/share/myspell/dicts",
-		filepath.Join(data, "hunspell"),
-	}
+	return []string{"/usr/share/hunspell", filepath.Join(config, "enchant", "hunspell")}
 }
 
 // Status reports the dictionary of lang. It changes nothing.

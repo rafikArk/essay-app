@@ -29,6 +29,37 @@ it.each([
   expect(opens(html)).toBe(false);
 });
 
+/** Right clicks "#at" at x with the caret at offset, and returns the selected text. */
+function rightClick(html: string, offset: number, x = 5): string {
+  document.body.innerHTML = `<div class="essay-editor"><div class="ProseMirror">${html}</div></div>`;
+  const at = document.getElementById('at')!;
+  window.getSelection()!.collapse(at.firstChild, offset);
+  // jsdom has no layout. Each word is 10 px square.
+  Range.prototype.getClientRects = () =>
+    [{ left: 0, right: 10, top: 0, bottom: 10 }] as unknown as DOMRectList;
+  at.dispatchEvent(
+    new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: 5 }),
+  );
+  return window.getSelection()!.toString();
+}
+
+it('selects the word below the pointer, so the menu can learn it', () => {
+  expect(rightClick('<p id="at">one speling two</p>', 6)).toBe('speling');
+  expect(rightClick('<p id="at">قال كتااب</p>', 6)).toBe('كتااب');
+});
+
+it('keeps the caret when the pointer is not on a word', () => {
+  expect(rightClick('<p id="at">one two</p>', 7, 50)).toBe('');
+});
+
+it('selects the word at the caret of the title', () => {
+  document.body.innerHTML = '<input class="title" id="at" value="one speling">';
+  const at = document.getElementById('at') as HTMLInputElement;
+  at.setSelectionRange(6, 6);
+  at.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+  expect([at.selectionStart, at.selectionEnd]).toEqual([4, 11]);
+});
+
 it('stops when the caller removes the listener', () => {
   off();
   expect(opens('<p id="at">x</p>')).toBe(true);

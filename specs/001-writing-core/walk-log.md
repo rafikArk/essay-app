@@ -168,3 +168,40 @@ Limits of the run:
 ### Open items
 
 - The list of an open `<select>` is light in the dark theme. GTK draws it, so it follows the desktop theme. CSS cannot change it. The reviewer must decide on a fix.
+
+## Phase 21: Story 5 (2026-12-26)
+
+### Method
+
+- The method is the Phase 18 method. The scratch `XDG_CONFIG_HOME` keeps "Learn Spelling" away from the real word list.
+- The XTest keymap now puts each letter on its US keycode. Before, `Ctrl+A` sent the physical comma key and opened the settings.
+- The status bar text is not in the AT-SPI tree. Screenshots gave the values.
+- The scripts are in the scratchpad folder `walk21`: `/tmp/claude-1000/s/457952429256/scratchpad/walk21`.
+
+### Story 5 steps
+
+| Step | Result |
+|------|--------|
+| 1. Paste each `wordcount.json` text | Pass. All 8 English and 9 Arabic values match. |
+| 2. Selection counts | Pass in both languages and both interface languages. |
+| 3. `speling`, suggestions, "Learn Spelling" | Pass after a fix. |
+| 4. Foreign term in an Arabic essay | Pass. No underline on the term. |
+| 5. Remove `hunspell-ar` | USER. A simulation passes (see below). |
+
+### Phase 19 and 20 checks
+
+- The status bar shows the counts in both interface languages.
+- Underlines show in English and Arabic. Arabic words get Arabic suggestions.
+- The native menu opens in the editor, the footnote editor, the title, and the topic. It does not open on an empty pane.
+- Simulation of step 5: a temporary build looked for the dictionary `ar_missing`. The app showed one Arabic notice. Writing continued. A change of essay did not show the notice again.
+
+### Failures and fixes
+
+- "Learn Spelling" and "Ignore Spelling" were disabled. WebKitGTK enables them only for a selection. A right click on a word now selects the word.
+- Go reported a dictionary in `~/.local/share/hunspell` as available. Enchant does not read that folder. Go now checks `/usr/share/hunspell` and `~/.config/enchant/hunspell`.
+
+### Open items
+
+- USER: do step 5 with a real removal of `hunspell-ar`.
+- A right click on a word selects it, so "Paste" from the menu replaces that word. The reviewer must accept this.
+- `Mod-A` with the focus outside a text field selects the text of the whole window.

@@ -14,12 +14,12 @@ func TestSearchDirs(t *testing.T) {
 		env  map[string]string
 		user string
 	}{
-		{map[string]string{"HOME": "/home/w"}, "/home/w/.local/share/hunspell"},
-		{map[string]string{"HOME": "/home/w", "XDG_DATA_HOME": "/data"}, "/data/hunspell"},
+		{map[string]string{"HOME": "/home/w"}, "/home/w/.config/enchant/hunspell"},
+		{map[string]string{"HOME": "/home/w", "XDG_CONFIG_HOME": "/conf"}, "/conf/enchant/hunspell"},
 	}
 	for _, test := range tests {
 		got := searchDirs(func(name string) string { return test.env[name] })
-		want := []string{"/usr/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts", test.user}
+		want := []string{"/usr/share/hunspell", test.user}
 		if !slices.Equal(got, want) {
 			t.Errorf("searchDirs(%v) = %v, want %v", test.env, got, want)
 		}
