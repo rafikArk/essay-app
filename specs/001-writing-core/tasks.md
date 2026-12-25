@@ -32,14 +32,14 @@ description: "Task list for 001 writing-core"
 
 ## Phase 2: Foundation, Go data layer
 
-- [ ] T009 [P] Write `testdata/text/fold.json` and `internal/textfold/fold_test.go` (case folding, tashkeel U+064B to U+065F and U+0670, tatweel U+0640).
-- [ ] T010 Write `internal/textfold/fold.go` with `Fold(s string) string` (research R9).
-- [ ] T011 [P] Write `internal/apperr/apperr_test.go` and `internal/apperr/apperr.go`: the form `ESSAY:<code>:<detail>`, all codes of `contracts/go-bindings.md`, and a mapping of `SQLITE_FULL` to `storage_full`.
-- [ ] T012 [P] Write `internal/store/store_test.go`: WAL, `synchronous=FULL`, `foreign_keys=ON`, `busy_timeout=5000`, one open connection, `user_version` 1, second open is a no-op, FTS5 is available, a full database gives `storage_full`.
-- [ ] T013 Write `internal/store/store.go`, `migrate.go`, `tx.go`, and `migrations/0001_init.sql` with the tables and indexes of `data-model.md`.
-- [ ] T014 [P] Write `internal/doc/doc_test.go` for the rules of `data-model.md` "Go validation". Also test that bidi controls leave footnote `text` and link `href`. Test `PlainText` (no footnote text) and `ReassignIDs`.
-- [ ] T015 Write `internal/doc/sanitize.go`, `plaintext.go`, `ids.go`, and `walk.go`.
-- [ ] T016 Check: run `make check`. Commit.
+- [x] T009 [P] Write `testdata/text/fold.json` and `internal/textfold/fold_test.go` (case folding, tashkeel U+064B to U+065F and U+0670, tatweel U+0640).
+- [x] T010 Write `internal/textfold/fold.go` with `Fold(s string) string` (research R9).
+- [x] T011 [P] Write `internal/apperr/apperr_test.go` and `internal/apperr/apperr.go`: the form `ESSAY:<code>:<detail>`, all codes of `contracts/go-bindings.md`, and a mapping of `SQLITE_FULL` to `storage_full`.
+- [x] T012 [P] Write `internal/store/store_test.go`: WAL, `synchronous=FULL`, `foreign_keys=ON`, `busy_timeout=5000`, one open connection, `user_version` 1, second open is a no-op, FTS5 is available, a full database gives `storage_full`.
+- [x] T013 Write `internal/store/store.go`, `migrate.go`, `tx.go`, and `migrations/0001_init.sql` with the tables and indexes of `data-model.md`.
+- [x] T014 [P] Write `internal/doc/doc_test.go` for the rules of `data-model.md` "Go validation". Also test that bidi controls leave footnote `text` and link `href`. Test `PlainText` (no footnote text) and `ReassignIDs`.
+- [x] T015 Write `internal/doc/sanitize.go`, `plaintext.go`, `ids.go`, and `walk.go`.
+- [x] T016 Check: run `make check`. Commit.
 
 ## Phase 3: Foundation, Go platform services
 
