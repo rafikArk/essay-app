@@ -24,6 +24,7 @@
 | `Mod-Shift-9` | Checklist | Editor | FR-023 |
 | `Mod-Shift-B` | Blockquote | Editor | FR-023 |
 | `Mod-K` | Add or edit link | Editor | FR-024 |
+| `Ctrl+click` on a link | Open the link in the default browser (`http`, `https`, `mailto` only). In view-only mode, a plain click opens it. | Editor | FR-024 |
 | `Mod-Alt-F` | Add footnote at the cursor | Editor | FR-024 |
 | `Mod-Shift-L` | Mark or unmark foreign term | Editor | FR-032 |
 | `Alt-Shift-ArrowUp`, `Alt-Shift-ArrowDown` | Move the current block up or down | Editor | FR-026 |
@@ -32,4 +33,4 @@
 
 **Markdown-style input rules** (WYSIWYG result, no markup kept): `# `, `## `, `### `, `- `, `* `, `1. `, `[ ] `, `> `.
 
-**Context menu**: inside the editor, title, and topic, the native WebKit menu shows (spelling suggestions, Ignore Spelling, Learn Spelling, Cut, Copy, Paste). Elsewhere the frontend blocks the native menu.
+**Context menu**: inside the editor, footnote editor, title, and topic, the native WebKit menu shows (spelling suggestions, Ignore Spelling, Learn Spelling, Cut, Copy, Paste). Elsewhere the frontend blocks the native menu.

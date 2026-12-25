@@ -112,6 +112,7 @@ description: "Task list for 001 writing-core"
 - [ ] T060 [US1] Write `frontend/src/lib/stores/saver.test.ts` with fake timers: 400 ms idle, 1,200 ms maximum, one save in flight, retry each 5 s, `conflict` reloads the revision and saves again, `flush()` resolves only after all content and meta are saved.
 - [ ] T061 [US1] Write `frontend/src/lib/stores/saver.ts` and `sheet.ts`. Flush before another essay opens. After each save, update the sheet list row in the frontend, because Go emits no event for `SaveContent`.
 - [ ] T062 [US1] Write `frontend/src/lib/components/EssayHeader.svelte` with tests: title, topic as a question, language switch, `dir` and `lang`, `quoteFor` smart quotes, bidi controls removed, window title through `SetWindowTitle`.
+- [ ] T062a [US1] Test first, then set the title and topic inputs in `frontend/src/lib/components/EssayHeader.svelte`: native inputs, `dir` from the essay language, `unicode-bidi: plaintext`, no quoted-term isolation (FR-031 scope).
 - [ ] T063 [US1] Write a minimal `frontend/src/lib/components/SheetList.svelte` and wire `frontend/src/App.svelte`: empty-library action, New essay button and `Mod-N` (default language = interface language), open an essay, restore `ui.lastSheetId`. Render titles and excerpts with `<bdi>` spans from `findBidiSpans`.
 - [ ] T064 [P] [US1] Write `frontend/src/lib/components/Banner.svelte`: persistent save-failure banner (FR-040) and `storage:error`.
 - [ ] T065 [US1] Write the close flow in `frontend/src/lib/stores/saver.ts` and `ConfirmDialog.svelte`: on `app:flush-request`, flush. If the flush passes, call `CloseNow`. If it fails, call `CancelClose` first, then ask, then call `CloseNow` if the writer wants to quit.
@@ -163,8 +164,8 @@ description: "Task list for 001 writing-core"
 - [ ] T086 [P] [US3] Write `frontend/src/lib/editor/blocks.test.ts`: headings 1 to 3, lists, checklist, blockquote, bold, italic, strike, highlight, input rules and shortcuts of `contracts/ui-shortcuts.md` (strike is `Mod-Shift-X`), undo and redo return each state exactly.
 - [ ] T087 [US3] Register `TaskList`, `TaskItem` (nested), `Highlight`, and the shortcuts in `frontend/src/lib/editor/createEditor.ts`.
 - [ ] T088 [US3] Complete `frontend/src/lib/components/Toolbar.svelte`: a button for each block type, format, undo, and redo.
-- [ ] T089 [P] [US3] Write `frontend/src/lib/editor/extensions/footnote.test.ts`: numbers follow document order after add, move, and delete, numbers are not stored, `text` is plain, sanitized, and at most 2,000 characters.
-- [ ] T090 [US3] Write `frontend/src/lib/editor/extensions/footnote.ts` with a NodeView and popover (`Mod-Alt-F`, toolbar button).
+- [ ] T089 [P] [US3] Write `frontend/src/lib/editor/extensions/footnote.test.ts`: numbers follow document order after add, move, and delete, numbers are not stored, `text` is plain, sanitized, and at most 2,000 characters. The popover editor has the bidi isolation decorations and `spellcheck="false"` on unmarked runs.
+- [ ] T090 [US3] Write `frontend/src/lib/editor/extensions/footnote.ts` with a NodeView and popover (`Mod-Alt-F`, toolbar button). The popover is a plain-text ProseMirror editor that reuses the `bidiIsolation` plugin and spell check of the main editor (research R2).
 - [ ] T091 [US3] Style lists, checkboxes, quote bars, highlight, and footnote markers in `frontend/src/lib/styles/editor.css` with logical properties.
 - [ ] T092 [US3] Check: run `make check`. Commit.
 
@@ -220,7 +221,7 @@ description: "Task list for 001 writing-core"
 - [ ] T115 [P] [US5] Write `internal/platform/spell/spell_test.go`: dictionary search in `/usr/share/hunspell`, `myspell`, and `~/.local/share/hunspell`, `Available: false` when missing.
 - [ ] T116 [US5] Write `internal/platform/spell/spell.go`, `bridge_webkit.go` (build tag `webkit2_41`, under 80 lines of C, `g_idle_add`), and `bridge_stub.go` for other builds. Bind in `main.go`.
 - [ ] T117 [US5] Test and write in `frontend/src/lib/stores/sheet.ts`: call `Spell.SetLanguage` on open and on language change, show the missing-dictionary notice once per language and session.
-- [ ] T118 [P] [US5] Test and write the `contextmenu` rule in `frontend/src/lib/editor/contextMenu.ts`: native menu only in the editor, title, and topic.
+- [ ] T118 [P] [US5] Test and write the `contextmenu` rule in `frontend/src/lib/editor/contextMenu.ts`: native menu only in the editor, footnote editor, title, and topic.
 - [ ] T119 [US5] Check: run `make check`. Commit.
 
 ## Phase 21: US5 walk

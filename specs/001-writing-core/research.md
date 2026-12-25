@@ -21,7 +21,7 @@ Spike scripts ran on this machine: Ubuntu 24.04.5, Go 1.22.2, WebKitGTK 4.1 2.52
 5. Suggestions, "Ignore Spelling", and "Learn Spelling" come from the native WebKit context menu.
    Wails option `EnableDefaultContextMenu: true` turns it on.
    "Learn Spelling" writes to the Enchant personal dictionary (`~/.config/enchant/<lang>.dic`). This satisfies FR-042.
-6. The frontend calls `preventDefault()` on `contextmenu` outside the editor, title, and topic fields.
+6. The frontend calls `preventDefault()` on `contextmenu` outside the editor, footnote editor, title, and topic fields.
    This removes the browser items (Reload, Back) from the rest of the app.
 7. Go checks for the dictionary file (`/usr/share/hunspell/<lang>.dic`, also `myspell` and `~/.local/share/hunspell`).
    `Spell.SetLanguage` returns `available: false` when it is missing. The frontend shows the notice once per language and session.
@@ -75,6 +75,8 @@ Spike scripts ran on this machine: Ubuntu 24.04.5, Go 1.22.2, WebKitGTK 4.1 2.52
 8. Cursor movement uses the native WebKit caret. Decorations add no document positions, so ProseMirror positions stay correct.
    The 30-sentence set of SC-002 runs as a manual check in both languages (see quickstart).
    If WebKit caret movement fails at isolate edges, the fallback is a `logicalArrows` keymap plugin. It moves the caret by one logical position, with left and right swapped in RTL blocks.
+9. Title and topic stay native inputs. They take `dir` from the essay language and use `unicode-bidi: plaintext`. Quoted-term isolation inside them is not required (FR-031 scope). With `plaintext`, the first strong character can set the direction of a field.
+10. Footnote content is body text. The footnote popover is a ProseMirror editor with the same `bidiIsolation` decorations and spell-check exclusion as the main editor. It stores plain text in the `text` attribute.
 
 **Reason**: Decorations meet FR-033 by design, because the stored JSON never holds control characters or extra nodes. Isolation per run gives correct order for punctuation next to terms (spec edge cases).
 
@@ -84,7 +86,7 @@ Spike scripts ran on this machine: Ubuntu 24.04.5, Go 1.22.2, WebKitGTK 4.1 2.52
 |---|---|
 | Insert U+2066 to U+2069 (FSI/LRI/RLI/PDI) into the text | Violates FR-033. Breaks word counts, search, and caret movement. |
 | A `bdi` node type in the schema | Changes the document. Each typed quote then needs a node split. Undo and paste get harder. |
-| `dir="auto"` or `unicode-bidi: plaintext` on paragraphs | An Arabic paragraph that starts with an English word turns LTR. This violates an edge case. |
+| `dir="auto"` or `unicode-bidi: plaintext` on editor paragraphs | An Arabic paragraph that starts with an English word turns LTR. This violates an edge case. |
 | Isolate only marked foreign terms | FR-031 requires correct order with no action by the writer. |
 | Custom caret movement from the start | More code and more risk than the native caret. Kept as fallback. |
 
@@ -104,7 +106,7 @@ Spike scripts ran on this machine: Ubuntu 24.04.5, Go 1.22.2, WebKitGTK 4.1 2.52
    `synchronous=FULL` makes each commit survive a power loss. At one commit per second the cost is small.
 6. On save failure, the saver keeps the document in memory and shows a persistent banner. It retries every 5 s. The editor stays editable (FR-040).
 7. Close flow: Wails `OnBeforeClose` stops the close and emits `app:flush-request`.
-   The frontend flushes, then calls `App.CloseNow()`. If saves fail, it asks the writer, then calls `App.CloseNow()` or `App.CancelClose()`.
+   The frontend flushes, then calls `App.CloseNow()`. If saves fail, it first calls `App.CancelClose()`, which stops the 5 s timer. It then shows the dialog (FR-040). If the writer wants to quit, it calls `App.CloseNow()`.
    If the frontend sends no answer in 5 s, Go quits. Edits older than 2 s are already saved.
 8. A second instance must not damage the library. Wails `SingleInstanceLock` focuses the first window.
    Go also takes an exclusive `flock` on `library.db.lock`. If the lock fails, the second process shows an error and stops before it opens the database.
@@ -232,8 +234,8 @@ Feature 003 must index text folded by `internal/textfold` (R9), not raw text.
 | Paragraph, headings 1-3, lists, blockquote, bold, italic, strike, undo | StarterKit. Disable `code`, `codeBlock`, `horizontalRule`, `underline`. Headings: `levels: [1, 2, 3]`. |
 | Checklist | `TaskList`, `TaskItem` (nested on). |
 | Highlight | `Highlight` (one color). |
-| Link (FR-024) | StarterKit `Link` with `openOnClick: false`, `autolink: true`, `protocols` limited to `http`, `https`, `mailto`. The app opens no link in 001. |
-| Footnote | Custom inline atom node `footnote` with a `text` attribute (plain text) and an `id`. A NodeView shows the number and a popover editor. Numbers come from document order at render time and are never stored. |
+| Link (FR-024) | StarterKit `Link` with `openOnClick: false`, `autolink: true`, `protocols` limited to `http`, `https`, `mailto`. `Ctrl+click` opens a link while editing. A plain click opens it in view-only mode. Both use the Wails runtime `BrowserOpenURL` (`xdg-open`), only for `http`, `https`, and `mailto`. |
+| Footnote | Custom inline atom node `footnote` with a `text` attribute (plain text) and an `id`. A NodeView shows the number and a popover editor. The popover is a ProseMirror editor for plain text (R2). Numbers come from document order at render time and are never stored. |
 | Smart quotes and dash (FR-027, FR-028) | Custom extension `smartTypography`. It inserts the typed character in one transaction, then replaces it in a second transaction with a history boundary. One undo returns the typed characters. Pure helper `quoteFor(prevChar, quoteChar, lang)` serves the editor and the title and topic fields. |
 | Foreign term (FR-032) | Custom mark `foreignTerm` with attribute `lang`. Shortcut `Mod-Shift-L` and a menu command. The command adds the mark with the opposite language, or removes it when the selection already has the mark. |
 | Block reorder (FR-026) | `DragHandle` for drag. Custom commands `moveBlockUp` and `moveBlockDown` on `Alt-Shift-ArrowUp` and `Alt-Shift-ArrowDown`. |
@@ -252,9 +254,9 @@ Feature 003 must index text folded by `internal/textfold` (R9), not raw text.
 |---|---|
 | TipTap `Typography` extension | It has one fixed quote style per instance. It applies the replacement in one step, so undo removes the typed character too (FR-028). |
 | Community footnote package | Keeps footnotes in a separate list at the end of the document that must stay in sync with the markers. The atom node moves, copies, and deletes with its marker. |
-| Footnote node with rich content | Spec needs editable text only. Nested editors in inline nodes add cursor and undo problems. |
+| Footnote node with rich content | Spec needs editable text only. Rich nested content in inline nodes adds cursor and undo problems. The popover editor holds plain text only. |
 | Markdown as the stored format | The brief stores a JSON tree. Markdown is an export (004). |
-| Open links with `BrowserOpenURL` on Ctrl+click | Principle I forbids network actions, and it is not clear whether starting the system browser counts. The safe choice for 001 is no open action. |
+| No open action for links | The user decided that links open in the default browser. The browser makes the network call, not the app, so principle I holds. |
 
 ---
 
