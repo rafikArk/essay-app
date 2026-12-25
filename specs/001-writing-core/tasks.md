@@ -88,13 +88,13 @@ description: "Task list for 001 writing-core"
 
 ## Phase 7: US1 editor core
 
-- [ ] T045 [US1] Write `frontend/src/lib/editor/schema.ts`: the node and mark list of `data-model.md`, the same names as `internal/doc`. Configure StarterKit without `code`, `codeBlock`, `horizontalRule`, `underline`. Put all `link` options in `frontend/src/lib/editor/linkPolicy.ts` (`openOnClick: false`). The link task in Phase 22 completes this file.
-- [ ] T046 [P] [US1] Write `frontend/src/lib/editor/extensions/block-ids.test.ts` (12 base-36 characters, unique after split and paste).
-- [ ] T047 [US1] Write `frontend/src/lib/editor/extensions/block-ids.ts`.
-- [ ] T048 [US1] Write `frontend/src/lib/editor/createEditor.test.ts`: `dir` and `lang` follow the essay language, a language change keeps the text, a JSON round trip keeps all marks, pasted bidi controls are removed.
-- [ ] T049 [US1] Write `frontend/src/lib/editor/createEditor.ts` with `transformPastedText` and `transformPastedHTML`, and `Editor.svelte` with a `readOnly` property.
-- [ ] T050 [P] [US1] Write `frontend/src/lib/styles/editor.css`: fonts per language, block direction, logical properties only.
-- [ ] T051 [US1] Check: run `make check`. Commit.
+- [x] T045 [US1] Write `frontend/src/lib/editor/schema.ts`: the node and mark list of `data-model.md`, the same names as `internal/doc`. Configure StarterKit without `code`, `codeBlock`, `horizontalRule`, `underline`. Put all `link` options in `frontend/src/lib/editor/linkPolicy.ts` (`openOnClick: false`). The link task in Phase 22 completes this file.
+- [x] T046 [P] [US1] Write `frontend/src/lib/editor/extensions/block-ids.test.ts` (12 base-36 characters, unique after split and paste).
+- [x] T047 [US1] Write `frontend/src/lib/editor/extensions/block-ids.ts`.
+- [x] T048 [US1] Write `frontend/src/lib/editor/createEditor.test.ts`: `dir` and `lang` follow the essay language, a language change keeps the text, a JSON round trip keeps all marks, pasted bidi controls are removed.
+- [x] T049 [US1] Write `frontend/src/lib/editor/createEditor.ts` with `transformPastedText` and `transformPastedHTML`, and `Editor.svelte` with a `readOnly` property.
+- [x] T050 [P] [US1] Write `frontend/src/lib/styles/editor.css`: fonts per language, block direction, logical properties only.
+- [x] T051 [US1] Check: run `make check`. Commit.
 
 ## Phase 8: US1 smart typography, foreign terms, bidi
 

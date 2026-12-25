@@ -1,0 +1,100 @@
+import { Editor, Extension, type Content } from '@tiptap/core';
+import { Fragment, Slice, type Node as ProseNode } from '@tiptap/pm/model';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import type { Dir, EssayLang } from '../text/bidi';
+import { stripBidiControls } from '../text/sanitize';
+import { fixBlockIds } from './extensions/block-ids';
+import { essayExtensions } from './schema';
+
+export interface EditorOptions {
+  /** The element that receives the editor. */
+  element?: HTMLElement;
+  content?: Content;
+  lang: EssayLang;
+  readOnly?: boolean;
+  /** Called after each change of the document. */
+  onUpdate?: (editor: Editor) => void;
+}
+
+const dirOf = (lang: EssayLang): Dir => (lang === 'ar' ? 'rtl' : 'ltr');
+
+const languageKey = new PluginKey<EssayLang>('essayLanguage');
+
+/** Puts `lang` and `dir` on the editor, and `dir` on each block (research R2). */
+function essayLanguage(initial: EssayLang) {
+  return Extension.create({
+    name: 'essayLanguage',
+    addProseMirrorPlugins: () => [
+      new Plugin<EssayLang>({
+        key: languageKey,
+        state: {
+          init: () => initial,
+          apply: (tr, lang) => tr.getMeta(languageKey) ?? lang,
+        },
+        props: {
+          attributes: (state) => {
+            const lang = languageKey.getState(state)!;
+            return { lang, dir: dirOf(lang) };
+          },
+          decorations: (state) => {
+            const dir = dirOf(languageKey.getState(state)!);
+            const found: Decoration[] = [];
+            state.doc.descendants((node, pos) => {
+              if (node.isBlock) found.push(Decoration.node(pos, pos + node.nodeSize, { dir }));
+            });
+            return DecorationSet.create(state.doc, found);
+          },
+        },
+      }),
+    ],
+  });
+}
+
+/** Changes the direction and the language. The document does not change. */
+export function setEssayLang(editor: Editor, lang: EssayLang): void {
+  if (languageKey.getState(editor.state) === lang) return;
+  editor.view.dispatch(editor.state.tr.setMeta(languageKey, lang));
+}
+
+// The paste hooks see the raw strings. An HTML entity gives a control only after parsing.
+function stripFragment(fragment: Fragment): Fragment {
+  const nodes: ProseNode[] = [];
+  fragment.forEach((node) => {
+    if (node.isText) {
+      const text = stripBidiControls(node.text!);
+      if (text) nodes.push(node.type.schema.text(text, node.marks));
+      return;
+    }
+    const note = node.attrs.text;
+    const attrs =
+      typeof note === 'string' ? { ...node.attrs, text: stripBidiControls(note) } : node.attrs;
+    nodes.push(node.type.create(attrs, stripFragment(node.content), node.marks));
+  });
+  return Fragment.from(nodes);
+}
+
+export function createEditor(options: EditorOptions): Editor {
+  const editor = new Editor({
+    element: options.element ?? document.createElement('div'),
+    extensions: [...essayExtensions, essayLanguage(options.lang)],
+    content: options.content,
+    editable: !options.readOnly,
+    // The CSP blocks inline style elements. The rules are in styles/editor.css.
+    injectCSS: false,
+    editorProps: {
+      transformPastedText: stripBidiControls,
+      transformPastedHTML: stripBidiControls,
+      transformPasted: (slice) =>
+        new Slice(stripFragment(slice.content), slice.openStart, slice.openEnd),
+    },
+    onUpdate: ({ editor }) => options.onUpdate?.(editor),
+  });
+
+  // A loaded document can have blocks with no id. This is not an edit by the writer.
+  const tr = fixBlockIds(editor.state.tr);
+  if (tr.docChanged) {
+    editor.view.dispatch(tr.setMeta('addToHistory', false).setMeta('preventUpdate', true));
+  }
+  return editor;
+}
