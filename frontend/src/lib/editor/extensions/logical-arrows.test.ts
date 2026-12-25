@@ -70,3 +70,64 @@ describe('logical arrows (research R2)', () => {
     expect(selected()).toBe('');
   });
 });
+
+const ctrl = (key: 'ArrowLeft' | 'ArrowRight', shiftKey = false) =>
+  press(editor, key, { ctrlKey: true, shiftKey });
+const head = () => editor.state.selection.head;
+
+describe('word arrows (research R2)', () => {
+  it('goes one word forward with Ctrl-ArrowLeft and back with Ctrl-ArrowRight', () => {
+    open('ar', 'اب جد، هو');
+    caret(1);
+    ctrl('ArrowLeft');
+    expect(head()).toBe(3);
+    ctrl('ArrowLeft');
+    expect(head()).toBe(6);
+    ctrl('ArrowRight');
+    expect(head()).toBe(4);
+    ctrl('ArrowRight');
+    expect(head()).toBe(1);
+    expect(editor.state.selection.empty).toBe(true);
+  });
+
+  it('extends the selection with Ctrl-Shift', () => {
+    open('ar', 'اب جد');
+    caret(1);
+    ctrl('ArrowLeft', true);
+    expect(selected()).toBe('اب');
+    ctrl('ArrowLeft', true);
+    expect(selected()).toBe('اب جد');
+    ctrl('ArrowRight', true);
+    expect(selected()).toBe('اب ');
+  });
+
+  it('keeps a word with its vowel marks', () => {
+    open('ar', 'كَتَبَ هو');
+    caret(1);
+    ctrl('ArrowLeft');
+    expect(head()).toBe(7);
+  });
+
+  it('goes to the block end, then into the next block, and back', () => {
+    open('ar', 'اب.', 'جد');
+    caret(3);
+    ctrl('ArrowLeft');
+    expect(head()).toBe(4);
+    ctrl('ArrowLeft');
+    expect(head()).toBe(8);
+    ctrl('ArrowLeft');
+    expect(head()).toBe(8);
+    ctrl('ArrowRight');
+    expect(head()).toBe(6);
+    ctrl('ArrowRight');
+    expect(head()).toBe(1);
+  });
+
+  it('leaves an English essay to the browser', () => {
+    open('en', 'ab cd');
+    caret(1);
+    ctrl('ArrowRight');
+    ctrl('ArrowRight', true);
+    expect(head()).toBe(1);
+  });
+});

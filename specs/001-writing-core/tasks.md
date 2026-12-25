@@ -172,13 +172,13 @@ description: "Task list for 001 writing-core"
 
 ## Phase 15: US3 block move and paste
 
-- [ ] T093 [P] [US3] Write `frontend/src/lib/editor/extensions/block-move.test.ts`: `moveBlockUp` and `moveBlockDown` keep content and ids, ends are no-ops, one undo returns the order.
-- [ ] T094 [US3] Write `frontend/src/lib/editor/extensions/block-move.ts` (`Alt-Shift-ArrowUp`, `Alt-Shift-ArrowDown`, toolbar buttons).
-- [ ] T095 [US3] Add the drag handle with `@tiptap/extension-drag-handle`. Its position must follow the block direction.
-- [ ] T096 [P] [US3] Write `frontend/src/lib/editor/paste.test.ts`: supported formats stay, tables and images keep their text only, no remote load starts (FR-030, FR-008).
-- [ ] T097 [US3] Fix the paste rules in `frontend/src/lib/editor/createEditor.ts` until `paste.test.ts` passes.
-- [ ] T097a [US3] Test first in `frontend/src/lib/editor/extensions/logical-arrows.test.ts`: in an Arabic block, `Ctrl-ArrowLeft` goes one word forward and `Ctrl-ArrowRight` goes one word back. `Ctrl-Shift` with arrows extends the selection the same way. English essays keep the browser behavior. Then add these keys to `logical-arrows.ts`. Phase 16 checks the keys in the real window.
-- [ ] T098 [US3] Check: run `make check`. Commit.
+- [x] T093 [P] [US3] Write `frontend/src/lib/editor/extensions/block-move.test.ts`: `moveBlockUp` and `moveBlockDown` keep content and ids, ends are no-ops, one undo returns the order.
+- [x] T094 [US3] Write `frontend/src/lib/editor/extensions/block-move.ts` (`Alt-Shift-ArrowUp`, `Alt-Shift-ArrowDown`, toolbar buttons).
+- [x] T095 [US3] Add the drag handle with `@tiptap/extension-drag-handle`. Its position must follow the block direction.
+- [x] T096 [P] [US3] Write `frontend/src/lib/editor/paste.test.ts`: supported formats stay, tables and images keep their text only, no remote load starts (FR-030, FR-008).
+- [x] T097 [US3] Fix the paste rules in `frontend/src/lib/editor/createEditor.ts` until `paste.test.ts` passes.
+- [x] T097a [US3] Test first in `frontend/src/lib/editor/extensions/logical-arrows.test.ts`: in an Arabic block, `Ctrl-ArrowLeft` goes one word forward and `Ctrl-ArrowRight` goes one word back. `Ctrl-Shift` with arrows extends the selection the same way. English essays keep the browser behavior. Then add these keys to `logical-arrows.ts`. Phase 16 checks the keys in the real window.
+- [x] T098 [US3] Check: run `make check`. Commit.
 
 ## Phase 16: US3 walk
 

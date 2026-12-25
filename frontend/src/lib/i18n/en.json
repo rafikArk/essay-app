@@ -22,6 +22,8 @@
   "toolbar.strike": "Strikethrough",
   "toolbar.highlight": "Highlight",
   "toolbar.footnote": "Footnote",
+  "toolbar.moveUp": "Move up",
+  "toolbar.moveDown": "Move down",
   "toolbar.undo": "Undo",
   "toolbar.redo": "Redo",
   "footnote.label": "Footnote text",

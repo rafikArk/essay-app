@@ -5,6 +5,8 @@ import { stripBidiControls } from '../text/sanitize';
 import { essayLangKey, essayLanguage } from './essayLang';
 import { BidiIsolation } from './extensions/bidi-isolation';
 import { fixBlockIds } from './extensions/block-ids';
+import { BlockMove } from './extensions/block-move';
+import { BlockDragHandle } from './extensions/drag-handle';
 import { LogicalArrows } from './extensions/logical-arrows';
 import { SmartTypography } from './extensions/smart-typography';
 import { essayExtensions } from './schema';
@@ -57,6 +59,32 @@ function stripFragment(fragment: Fragment): Fragment {
   return Fragment.from(nodes);
 }
 
+// Each table element becomes a block. `col` has no text, and it has no end tag.
+const TABLE_TAGS = /<(\/?)(?:table|thead|tbody|tfoot|tr|td|th|caption)(?![\w-])/gi;
+
+/**
+ * Changes pasted HTML before the schema reads it (FR-030). A table gives its cell texts,
+ * an image gives its text, and preformatted text gives one paragraph for each line.
+ * The `DOMParser` document loads nothing.
+ */
+function textOfUnsupported(html: string): string {
+  const blocks = html.replace(TABLE_TAGS, '<$1div');
+  if (!/<(img|pre)(?![\w-])/i.test(blocks)) return blocks;
+  const parsed = new DOMParser().parseFromString(blocks, 'text/html');
+  for (const image of parsed.querySelectorAll('img')) image.replaceWith(image.alt);
+  for (const pre of parsed.querySelectorAll('pre')) {
+    const lines = pre.textContent!.replace(/\n$/, '').split('\n');
+    pre.replaceWith(
+      ...lines.map((line) => {
+        const paragraph = parsed.createElement('p');
+        paragraph.textContent = line;
+        return paragraph;
+      }),
+    );
+  }
+  return parsed.body.innerHTML;
+}
+
 export function createEditor(options: EditorOptions): Editor {
   const editor = new Editor({
     element: options.element ?? document.createElement('div'),
@@ -66,6 +94,8 @@ export function createEditor(options: EditorOptions): Editor {
       SmartTypography,
       BidiIsolation.configure({ lang: options.lang }),
       LogicalArrows,
+      BlockMove,
+      BlockDragHandle,
       EssayShortcuts,
     ],
     content: options.content,
@@ -74,7 +104,7 @@ export function createEditor(options: EditorOptions): Editor {
     injectCSS: false,
     editorProps: {
       transformPastedText: stripBidiControls,
-      transformPastedHTML: stripBidiControls,
+      transformPastedHTML: (html) => textOfUnsupported(stripBidiControls(html)),
       transformPasted: (slice) =>
         new Slice(stripFragment(slice.content), slice.openStart, slice.openEnd),
     },

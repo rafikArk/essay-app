@@ -174,3 +174,12 @@
 .footnote-popover p {
   margin: 0;
 }
+
+/* The handle is in the column padding, at the inline start of the block. */
+.essay-editor .drag-handle {
+  inline-size: 1rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  cursor: grab;
+  user-select: none;
+}

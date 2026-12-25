@@ -22,6 +22,8 @@
   "toolbar.strike": "يتوسطه خط",
   "toolbar.highlight": "تمييز",
   "toolbar.footnote": "حاشية",
+  "toolbar.moveUp": "نقل لأعلى",
+  "toolbar.moveDown": "نقل لأسفل",
   "toolbar.undo": "تراجع",
   "toolbar.redo": "إعادة",
   "footnote.label": "نص الحاشية",

@@ -99,6 +99,20 @@
     ],
     [
       {
+        label: 'toolbar.moveUp',
+        keys: 'Alt+Shift+ArrowUp',
+        run: (chain) => chain.moveBlockUp().run(),
+        can: () => editor.can().moveBlockUp(),
+      },
+      {
+        label: 'toolbar.moveDown',
+        keys: 'Alt+Shift+ArrowDown',
+        run: (chain) => chain.moveBlockDown().run(),
+        can: () => editor.can().moveBlockDown(),
+      },
+    ],
+    [
+      {
         label: 'toolbar.undo',
         keys: 'Control+Z',
         run: (chain) => chain.undo().run(),
