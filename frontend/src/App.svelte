@@ -15,6 +15,7 @@
   import { blockNativeMenu } from './lib/editor/contextMenu';
   import Editor from './lib/editor/Editor.svelte';
   import { essayLangKey } from './lib/editor/essayLang';
+  import { guardDrops } from './lib/dropGuard';
   import { language, t } from './lib/i18n';
   import { dialogOpen, isModCode, isModKey } from './lib/shortcuts';
   import { failure, filter, scope, sheets, watchLibrary } from './lib/stores/library';
@@ -95,19 +96,17 @@
         ask: () => new Promise<boolean>((resolve) => (answer = resolve)),
       }),
     );
-    const offStorage = onEvent('storage:error', ({ code, detail }) =>
-      failure.set({ code: code === 'storage_full' ? code : 'storage', detail }),
-    );
     const offLibrary = watchLibrary();
     const offUi = watchUi();
     const offMenu = blockNativeMenu(window);
+    const offDrop = guardDrops(window);
     void start();
     return () => {
       offMenu();
       offUi();
       offLibrary();
       offClose();
-      offStorage();
+      offDrop();
     };
   });
 </script>

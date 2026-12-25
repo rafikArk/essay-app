@@ -265,7 +265,9 @@ export const Footnote = Node.create({
       },
       text: {
         default: '',
-        parseHTML: (element) => element.getAttribute('data-text') ?? '',
+        // Pasted HTML can hold a text above the limit.
+        parseHTML: (element) =>
+          [...clean(element.getAttribute('data-text') ?? '')].slice(0, MAX_LENGTH).join(''),
         renderHTML: ({ text }) => ({ 'data-text': text }),
       },
     };

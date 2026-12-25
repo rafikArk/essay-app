@@ -9,6 +9,9 @@ import (
 // MaxSize is the size limit of a stored document, in bytes.
 const MaxSize = 20 << 20
 
+// maxFootnote is the limit of the footnote text, in characters.
+const maxFootnote = 2000
+
 // StripBidi removes the bidi control characters.
 func StripBidi(s string) string {
 	return strings.Map(func(r rune) rune {
@@ -147,7 +150,7 @@ func inlines(nodes []*Node) []*Node {
 			}
 		case "hardBreak", "footnote":
 			if text, ok := n.Attrs["text"].(string); ok {
-				n.Attrs["text"] = StripBidi(text)
+				n.Attrs["text"] = cut(StripBidi(text), maxFootnote)
 			}
 			n.Content, n.Marks, n.Text = nil, marks(n.Marks), ""
 			out = append(out, n)
@@ -160,6 +163,17 @@ func inlines(nodes []*Node) []*Node {
 		}
 	}
 	return out
+}
+
+// cut returns the first n characters (code points) of s.
+func cut(s string, n int) string {
+	for i := range s {
+		if n == 0 {
+			return s[:i]
+		}
+		n--
+	}
+	return s
 }
 
 // textNode returns a text node, or nothing when the clean text is empty.

@@ -200,5 +200,8 @@ export const closeNow = () => call<void>(() => App.CloseNow());
 
 export const cancelClose = () => call<void>(() => App.CancelClose());
 
-// Opens the URL with `xdg-open`. Only `editor/linkPolicy.ts` calls this.
+// Opens the URL with `xdg-open`. Only `editor/linkPolicy.ts` calls these.
 export const openExternal = (url: string) => BrowserOpenURL(url);
+
+// Go runs `xdg-open` for an IPv6 host, because `BrowserOpenURL` refuses the brackets.
+export const openIPv6Link = (url: string) => call<void>(() => App.OpenLink(url));

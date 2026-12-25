@@ -29,7 +29,6 @@ describe('api', () => {
       'on app:flush-request',
       'on library:changed',
       'on system:color-scheme',
-      'on storage:error',
       'Get',
       'Get',
     ]);
@@ -53,10 +52,10 @@ describe('api', () => {
   it('gives each event to its subscribers until they stop', async () => {
     await loadSettings();
     const seen: string[] = [];
-    const stop = onEvent('storage:error', (e) => seen.push(e.code));
-    handlers.get('storage:error')?.({ code: 'storage_full', detail: '' });
+    const stop = onEvent('system:color-scheme', (e) => seen.push(e.scheme));
+    handlers.get('system:color-scheme')?.({ scheme: 'dark' });
     stop();
-    handlers.get('storage:error')?.({ code: 'storage', detail: '' });
-    expect(seen).toEqual(['storage_full']);
+    handlers.get('system:color-scheme')?.({ scheme: 'light' });
+    expect(seen).toEqual(['dark']);
   });
 });

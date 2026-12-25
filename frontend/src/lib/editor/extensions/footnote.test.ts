@@ -181,3 +181,12 @@ describe('popover position', () => {
     expect(popoverOffset(dir, rect, column)).toBe(offset);
   });
 });
+
+describe('a pasted footnote', () => {
+  it.each(['a', 'ب', '𝄞'])('has 2,000 characters at most (%s)', (char) => {
+    start();
+    const text = char.repeat(2001);
+    editor.view.pasteHTML(`<p>x<sup data-footnote data-id="p" data-text="${text}"></sup></p>`);
+    expect(footnotes().map((f) => f.text)).toEqual([char.repeat(2000)]);
+  });
+});

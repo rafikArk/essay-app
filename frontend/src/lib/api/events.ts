@@ -5,7 +5,6 @@ export interface AppEvents {
   'app:flush-request': Record<string, never>;
   'library:changed': { kind: 'group' | 'sheet'; ids: number[] };
   'system:color-scheme': { scheme: 'light' | 'dark' };
-  'storage:error': { code: string; detail: string };
 }
 
 type Handler<K extends keyof AppEvents> = (payload: AppEvents[K]) => void;
@@ -14,7 +13,6 @@ const handlers: { [K in keyof AppEvents]: Set<Handler<K>> } = {
   'app:flush-request': new Set(),
   'library:changed': new Set(),
   'system:color-scheme': new Set(),
-  'storage:error': new Set(),
 };
 
 let registered = false;

@@ -4,7 +4,7 @@ import type { Attributes, Editor } from '@tiptap/core';
 import { Link } from '@tiptap/extension-link';
 import { Plugin } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
-import { openExternal } from '../api';
+import { openExternal, openIPv6Link } from '../api';
 import { stripBidiControls } from '../text/sanitize';
 
 const ALLOWED_SCHEMES = /^(https?|mailto):/i;
@@ -45,12 +45,17 @@ export function browserUrl(href: string): string {
   );
 }
 
+const failed = (error: unknown) => console.error('The app cannot open the link.', error);
+
 function open(href: string): void {
   if (!isAllowedHref(href)) return;
   try {
-    openExternal(browserUrl(href));
+    const url = new URL(href);
+    // Only an IPv6 host starts with a bracket.
+    if (url.hostname.startsWith('[')) void openIPv6Link(url.href).catch(failed);
+    else openExternal(browserUrl(href));
   } catch (error) {
-    console.error('The app cannot open the link.', error);
+    failed(error);
   }
 }
 

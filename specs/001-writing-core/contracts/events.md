@@ -8,7 +8,6 @@ Event names use the form `<area>:<name>`. Payloads are JSON objects.
 | `app:flush-request` | Go to frontend | `{}` | The writer closes the window. `OnBeforeClose` stops the close. | Flush the saver. If all saves pass, call `App.CloseNow()`. If a save fails, call `App.CancelClose()` before the dialog shows (FR-040). If the writer wants to quit, call `App.CloseNow()`. Go quits after 5 s with no answer. |
 | `library:changed` | Go to frontend | `{ "kind": "group" \| "sheet", "ids": number[] }` | After each committed library change (create, rename, move, style, star, trash, restore, delete, duplicate, meta update). Not after `SaveContent`. | Reload the affected list. Feature 004 import uses the same event. |
 | `system:color-scheme` | Go to frontend | `{ "scheme": "light" \| "dark" }` | The XDG portal reports a new `color-scheme`. | If the theme setting is `system`, switch the theme. |
-| `storage:error` | Go to frontend | `{ "code": string, "detail": string }` | A background write fails (for example settings). Content saves report errors through their Promise. | Show the storage banner. |
 
 **Rules**
 

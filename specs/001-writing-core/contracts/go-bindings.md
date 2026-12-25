@@ -153,6 +153,7 @@ type SpellStatus struct {
 | `SetWindowTitle(title string)` | none | Calls `runtime.WindowSetTitle`. |
 | `CloseNow()` | none | Answer to `app:flush-request`. Allows the close and quits. |
 | `CancelClose()` | none | Answer to `app:flush-request` when the writer keeps the app open. |
+| `OpenLink(url string)` | none | Runs `xdg-open` with no shell. Accepts only `http` and `https` with an IPv6 host, because `BrowserOpenURL` refuses the brackets. Other input gives `invalid_input` (FR-024). |
 
 ## `spell.Service`
 

@@ -1,10 +1,13 @@
 import type { Editor } from '@tiptap/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openExternal } from '../api';
+import { openExternal, openIPv6Link } from '../api';
 import { createEditor } from './createEditor';
 import { applyLink, browserUrl, LINK_REQUEST, normalizeHref } from './linkPolicy';
 
-vi.mock('../api', () => ({ openExternal: vi.fn() }));
+vi.mock('../api', () => ({
+  openExternal: vi.fn(),
+  openIPv6Link: vi.fn(() => Promise.resolve()),
+}));
 
 const linked = (href: string) => ({
   type: 'doc',
@@ -33,7 +36,7 @@ function fire(type: string, init: MouseEventInit = {}): boolean {
   return anchor.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...init }));
 }
 
-beforeEach(() => vi.mocked(openExternal).mockClear());
+beforeEach(() => void vi.clearAllMocks());
 afterEach(() => {
   editor?.destroy();
   document.body.replaceChildren();
@@ -63,6 +66,13 @@ describe('link clicks (FR-024)', () => {
     expect(fire('click', { button: 1 })).toBe(false);
     expect(fire('auxclick', { button: 1 })).toBe(false);
     expect(fire('dragstart')).toBe(false);
+    expect(openExternal).not.toHaveBeenCalled();
+  });
+
+  it('opens a link to an IPv6 host with its brackets', () => {
+    open(linked('http://[::1]:8080/a'), true);
+    expect(fire('click')).toBe(false);
+    expect(openIPv6Link).toHaveBeenCalledExactlyOnceWith('http://[::1]:8080/a');
     expect(openExternal).not.toHaveBeenCalled();
   });
 

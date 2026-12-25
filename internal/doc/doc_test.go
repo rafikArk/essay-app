@@ -106,6 +106,21 @@ func TestSanitize(t *testing.T) {
 	}
 }
 
+func TestSanitizeCutsFootnote(t *testing.T) {
+	for name, char := range map[string]string{"English": "a", "Arabic": "ب", "outside the BMP": "𝄞"} {
+		t.Run(name, func(t *testing.T) {
+			note := func(n int) string {
+				return wrap(para(`{"type":"footnote","attrs":{"id":"f","text":"` + strings.Repeat(char, n) + `"}}`))
+			}
+			got, err := Sanitize(note(2001))
+			if err != nil {
+				t.Fatal(err)
+			}
+			equalJSON(t, got, note(2000))
+		})
+	}
+}
+
 func TestSanitizeRejects(t *testing.T) {
 	huge := wrap(para(`{"type":"text","text":"` + strings.Repeat("a", MaxSize) + `"}`))
 	for name, in := range map[string]string{
