@@ -1,7 +1,7 @@
 import type { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createEditor, setEssayLang } from '../createEditor';
-import { blockStart, blockStartX } from './drag-handle';
+import { blockStart, blockStartX, DRAG_TYPE } from './drag-handle';
 
 let editor: Editor | undefined;
 afterEach(() => editor?.destroy());
@@ -29,5 +29,21 @@ describe('drag handle (FR-026)', () => {
     expect(blockStart.fn({ rects, elements })).toEqual({ x: 500 });
     setEssayLang(editor, 'en');
     expect(blockStart.fn({ rects, elements })).toEqual({ x: 84 });
+  });
+
+  it('gives the drag some data, so that WebKitGTK does not cancel it', () => {
+    const element = document.body.appendChild(document.createElement('div'));
+    editor = createEditor({ element, lang: 'en' });
+    // The plugin clears the data first, and then this listener adds data.
+    const data = new Map<string, string>();
+    const event = new Event('dragstart', { bubbles: true });
+    Object.defineProperty(event, 'dataTransfer', {
+      value: { setData: (type: string, value: string) => data.set(type, value) },
+    });
+    const handle = element.appendChild(document.createElement('div'));
+    handle.className = 'drag-handle';
+    handle.dispatchEvent(event);
+    expect([...data.keys()]).toEqual([DRAG_TYPE]);
+    element.remove();
   });
 });

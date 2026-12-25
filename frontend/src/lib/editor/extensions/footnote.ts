@@ -89,6 +89,14 @@ function popoverEditor(outer: Editor, element: HTMLElement, text: string, close:
   });
 }
 
+type Span = Pick<DOMRect, 'left' | 'right'>;
+
+/** The change of `inset-inline-start` that keeps the popover in the column, in pixels. */
+export function popoverOffset(dir: 'ltr' | 'rtl', popover: Span, column: Span): number {
+  const overflow = dir === 'rtl' ? column.left - popover.left : popover.right - column.right;
+  return overflow > 0 ? -overflow : 0;
+}
+
 /** The marker, and the popover while it is open. */
 function footnoteView(
   outer: Editor,
@@ -147,6 +155,19 @@ function footnoteView(
     if (tr.docChanged || closes) outer.view.dispatch(tr);
   }
 
+  /** Near the inline end of a line or of the window, the popover must stay visible. */
+  function place(element: HTMLElement): void {
+    const dir = getComputedStyle(dom).direction === 'rtl' ? 'rtl' : 'ltr';
+    const offset = popoverOffset(
+      dir,
+      element.getBoundingClientRect(),
+      outer.view.dom.getBoundingClientRect(),
+    );
+    element.style.insetInlineStart = `${offset}px`;
+    // jsdom has no `scrollIntoView`.
+    element.scrollIntoView?.({ block: 'nearest' });
+  }
+
   function open(): void {
     if (!popover) {
       popover = dom.appendChild(document.createElement('span'));
@@ -156,6 +177,7 @@ function footnoteView(
         store(clean(editor.state.doc.textContent), !!transaction.getMeta(CLOSE_HISTORY)),
       );
       document.addEventListener('focusin', onFocusIn, true);
+      place(popover);
     }
     const { state, view } = inner!;
     view.dispatch(state.tr.setSelection(TextSelection.atEnd(state.doc)));

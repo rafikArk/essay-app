@@ -80,3 +80,33 @@ Limits of the run:
 
 - In an Arabic essay with the English interface, the topic placeholder is right-to-left. The `?` shows at the left. Story 4 must check this.
 - The actions panel of an essay row stays open after a change of view.
+
+## Phase 16: Story 3 (2026-12-26, partial)
+
+### Method
+
+- The method is the Phase 13 method. Run `xset r off` after `x setup`, because a keymap change turns key repeat on.
+- A synthetic `Ctrl` stays set for the next drag, and the drag makes a copy. Restart the app before a drag test.
+- Scripts are in the scratchpad folder `walk16`: `/tmp/claude-1000/s/417833939902/scratchpad/walk16`.
+
+### Story 3 steps, English essay only
+
+| Step | Result | Notes |
+|---|---|---|
+| 1 Blocks, link, footnotes | pass | The link came from autolink. No markup shows. |
+| 2 Drag and `Alt-Shift-Arrow` | pass after fix | A drag of the handle stopped at once: it had no data. |
+| 3 Footnote order | pass | `Ctrl-X` and `Ctrl-V` moved the marker. |
+| 4 Undo and redo | pass | 12 undo and 12 redo steps gave the same stored document. |
+| 5 Paste with table and image | not done | See "Open". |
+
+### Phase 13 to 15 checks, English essay only
+
+- Title, toolbar, and editor align. The toolbar wraps into rows.
+- The drag handle is at the left of its block.
+- The footnote popover left the window near the line end. Fixed. Near the window bottom, its border can be 3 px out of view.
+
+### Open
+
+- Step 5: copy `walk16/web/page.html` in Chrome, save the clipboard as `text/html`, then paste it into a new essay.
+- All steps in Arabic, with `Ctrl` and `Ctrl-Shift` arrows.
+- Topic placeholder `?` in an Arabic essay with the English interface.

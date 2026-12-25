@@ -2,6 +2,7 @@
 import { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createEditor } from '../createEditor';
+import { popoverOffset } from './footnote';
 import { press, type } from './test-helpers';
 
 // jsdom has no layout. ProseMirror asks for it when it scrolls to the caret.
@@ -165,5 +166,18 @@ describe('popover', () => {
     expect(inner().isEditable).toBe(false);
     add();
     expect(footnotes()).toHaveLength(1);
+  });
+});
+
+describe('popover position', () => {
+  const column = { left: 100, right: 700 };
+
+  it.each([
+    ['ltr', { left: 300, right: 590 }, 0],
+    ['ltr', { left: 610, right: 900 }, -200],
+    ['rtl', { left: 210, right: 500 }, 0],
+    ['rtl', { left: -90, right: 200 }, -190],
+  ] as const)('stays in the column (%s, %o)', (dir, rect, offset) => {
+    expect(popoverOffset(dir, rect, column)).toBe(offset);
   });
 });

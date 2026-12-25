@@ -1,6 +1,7 @@
 // The drag handle of a block (FR-026). It is at the inline start of the block.
 // The keyboard commands are in block-move.ts, so the handle is for the mouse only.
 import { DragHandle } from '@tiptap/extension-drag-handle';
+import { Plugin } from '@tiptap/pm/state';
 import type { Dir } from '../../text/bidi';
 
 interface Rects {
@@ -26,7 +27,27 @@ export const blockStart = {
   },
 };
 
-export const BlockDragHandle = DragHandle.configure({
+/** A type of our own, so that a drop on a text field inserts nothing. */
+export const DRAG_TYPE = 'application/x-essayapp-block';
+
+// WebKitGTK cancels a drag that has no data. The plugin clears the data at `dragstart`.
+// The document listener runs after the listener of the handle.
+const dragData = new Plugin({
+  view({ dom }) {
+    const set = (event: DragEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.classList?.contains('drag-handle')) event.dataTransfer?.setData(DRAG_TYPE, '1');
+    };
+    dom.ownerDocument.addEventListener('dragstart', set);
+    return { destroy: () => dom.ownerDocument.removeEventListener('dragstart', set) };
+  },
+});
+
+export const BlockDragHandle = DragHandle.extend({
+  addProseMirrorPlugins() {
+    return [...this.parent!(), dragData];
+  },
+}).configure({
   render() {
     const handle = document.createElement('div');
     handle.className = 'drag-handle';
