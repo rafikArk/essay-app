@@ -116,5 +116,9 @@
   "settings.theme.dark": "داكن",
   "settings.version": "الإصدار",
   "settings.libraryPath": "ملف المكتبة",
-  "settings.close": "إغلاق"
+  "settings.close": "إغلاق",
+  "status.label": "الإحصاءات",
+  "status.words": "الكلمات: {count}",
+  "status.chars": "الأحرف: {count}",
+  "status.selection": "الكلمات المحددة: {words}، الأحرف: {chars}"
 }

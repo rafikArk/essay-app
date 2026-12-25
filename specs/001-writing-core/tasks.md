@@ -212,11 +212,11 @@ description: "Task list for 001 writing-core"
 **Story goal**: A writer sees live counts and spelling errors in the essay language.
 **Independent test**: Type known text in both languages and compare counts. Type a misspelled word and correct it.
 
-- [ ] T110 [P] [US5] Write `testdata/text/wordcount.json` (reference texts for both languages: tashkeel, tatweel, prefixes, numbers, `well-known`, lone punctuation) and `frontend/src/lib/text/counts.test.ts`.
-- [ ] T111 [US5] Write `frontend/src/lib/text/counts.ts` (research R4). Body text only, no title, topic, or footnotes.
-- [ ] T112 [US5] Write `frontend/src/lib/stores/stats.test.ts` and `stats.ts`: `WeakMap` cache per textblock, `requestIdleCallback`, 150 ms throttle, selection counts.
-- [ ] T113 [US5] Write `frontend/src/lib/components/StatusBar.svelte` and send `wordCount` and `charCount` in each `SaveContent`.
-- [ ] T114 [US5] Check: run `make check`. Commit.
+- [x] T110 [P] [US5] Write `testdata/text/wordcount.json` (reference texts for both languages: tashkeel, tatweel, prefixes, numbers, `well-known`, lone punctuation) and `frontend/src/lib/text/counts.test.ts`.
+- [x] T111 [US5] Write `frontend/src/lib/text/counts.ts` (research R4). Body text only, no title, topic, or footnotes.
+- [x] T112 [US5] Write `frontend/src/lib/stores/stats.test.ts` and `stats.ts`: `WeakMap` cache per textblock, `requestIdleCallback`, 150 ms throttle, selection counts.
+- [x] T113 [US5] Write `frontend/src/lib/components/StatusBar.svelte` and send `wordCount` and `charCount` in each `SaveContent`.
+- [x] T114 [US5] Check: run `make check`. Commit.
 
 ## Phase 20: US5 spell check
 

@@ -9,9 +9,11 @@
   import SheetList from './lib/components/SheetList.svelte';
   import Settings from './lib/components/Settings.svelte';
   import Sidebar from './lib/components/Sidebar.svelte';
+  import StatusBar from './lib/components/StatusBar.svelte';
   import Toolbar from './lib/components/Toolbar.svelte';
   import UiIcon from './lib/components/icons/UiIcon.svelte';
   import Editor from './lib/editor/Editor.svelte';
+  import { essayLangKey } from './lib/editor/essayLang';
   import { language, t } from './lib/i18n';
   import { dialogOpen, isModCode, isModKey } from './lib/shortcuts';
   import { failure, filter, scope, sheets, watchLibrary } from './lib/stores/library';
@@ -29,6 +31,7 @@
     saveState,
     start,
   } from './lib/stores/sheet';
+  import { countDoc } from './lib/stores/stats';
   import { paneKey, panes, togglePane, watchUi } from './lib/stores/ui';
 
   let editor = $state.raw<TipTap>();
@@ -44,12 +47,12 @@
   function changed(changedEditor: TipTap): void {
     editContent(() => {
       const { doc } = changedEditor.state;
+      const counts = countDoc(doc, essayLangKey.getState(changedEditor.state)!);
       const plain = doc.textBetween(0, doc.content.size, '\n');
       return {
         docJson: JSON.stringify(changedEditor.getJSON()),
-        // The counts come with the status bar (US5).
-        wordCount: 0,
-        charCount: 0,
+        wordCount: counts.words,
+        charCount: counts.chars,
         excerpt: Array.from(plain).slice(0, 120).join(''),
       };
     });
@@ -190,6 +193,9 @@
                 onupdate={changed}
               />
             </div>
+            {#if editor}
+              <StatusBar {editor} />
+            {/if}
           {/key}
         {:else if $sheets.length === 0 && $scope.kind === 'all' && !$filter}
           <div class="empty">

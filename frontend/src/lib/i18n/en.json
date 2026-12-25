@@ -116,5 +116,9 @@
   "settings.theme.dark": "Dark",
   "settings.version": "Version",
   "settings.libraryPath": "Library file",
-  "settings.close": "Close"
+  "settings.close": "Close",
+  "status.label": "Counts",
+  "status.words": "Words: {count}",
+  "status.chars": "Characters: {count}",
+  "status.selection": "Selected words: {words}, characters: {chars}"
 }
