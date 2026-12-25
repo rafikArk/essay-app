@@ -53,9 +53,9 @@
 | 12 US2 library UI | done | bf2e4a0 | `make check` passes (292 Vitest tests, Go tests). The library UI is not checked in the window: Phase 13 does the walk. Group and essay actions are inline panels. The reformatting of older store files in ee407bf is reverted in this commit. |
 | 13 US2 walk | done | a1244bd | `make check` passes (294 Vitest tests, Go tests). Story 2 steps 1-6 pass. Fixed the text loss during a trash call (e56bcfa) and the disabled toolbar after a restore (b89d453). No USER steps. |
 
-## Coordinator handoff (2026-12-25, after Phase 11)
+## Coordinator handoff (2026-12-25, after Phase 13)
 
-State: Phases 1 to 11 done (last commit 85e3417). `make check` passes. Next: Phase 12, one fresh `speckit-lean:implementer` for each phase, in order. Keep new phase log rows in the table above, with the commit hash.
+State: Phases 1 to 13 done (last commit 4c513e5). `make check` passes. Next: Phase 14, one fresh `speckit-lean:implementer` for each phase, in order. Keep new phase log rows in the table above, with the commit hash.
 
 Rules for each implementer prompt:
 - Use Go 1.22.2 with `GOTOOLCHAIN=local`. The Wails CLI is v2.12.0 at `~/.local/bin/wails`. Build with `-tags webkit2_41`.
@@ -63,10 +63,12 @@ Rules for each implementer prompt:
 - Tick the tasks, commit, add a row to the phase log, and return in 10 lines or fewer.
 - End the prompt with the lean prompt block from the speckit-lean coordinator skill.
 - Walk phases: `xdotool` is not installed. The Phase 10 walk used XTest in `Xephyr` and screenshots. Use a scratch `XDG_DATA_HOME`.
+- Walk tips (Phase 13): the first click can be lost. Clear Caps Lock in `Xephyr`. Run `xset r off`.
 
 Open items:
 - USER steps from the Phase 10 walk are in `walk-log.md`: offline run (SC-009), caret drawing at isolate edges, `Shift` arrows with a physical keyboard.
-- T078 must use the 16 icon names in `internal/library/styles.go`. Phase 11 chose them; the docs fix only `folder`.
+- Phase 16 (Story 4): in an Arabic essay with the English interface, the topic placeholder shows `?` at the left.
+- Minor: the actions panel of an essay row stays open after a change of view.
 - The TipTap drag-handle extension pulls in Yjs (`@tiptap/extension-collaboration`, `@tiptap/y-tiptap`). Only the drag handle needs them. The reviewer must decide if they stay or a custom drag handle replaces them.
 - Walk tasks (phases 13, 16, 18, 21) need the real WebKit window. Steps marked USER need the user.
 - After 001: run `speckit-lean:usage`, then the reviewer, then features 002-004 (see docs/essayapp-brief.md).
