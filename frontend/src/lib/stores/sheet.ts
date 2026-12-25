@@ -32,6 +32,8 @@ import { loadSettings, updateSettings } from './settings';
 /** The open essay. Its docJson is the text at the time of the open. */
 export const current = writable<Sheet | null>(null);
 export const saveState = writable<SaveState>({ status: 'idle' });
+/** True while a call can trash the open essay. A save cannot keep text typed then. */
+export const locked = writable(false);
 
 keepLocal(() => {
   const sheet = get(current);
@@ -145,25 +147,30 @@ async function sync(): Promise<void> {
 }
 
 // Saves the open essay, changes the library, then updates the editor and the list.
-async function act(change: () => Promise<unknown>): Promise<void> {
+// Set "lock" when the change can trash the open essay.
+async function act(change: () => Promise<unknown>, lock = false): Promise<void> {
   try {
+    // This comes before the flush, so no text arrives after the last save.
+    if (lock) locked.set(true);
     await flush();
     await change();
     await sync();
     await reload();
   } catch (error) {
     if (get(saveState).status !== 'error') report(error);
+  } finally {
+    if (lock) locked.set(false);
   }
 }
 
-export const trash = (id: number) => act(() => trashSheet(id));
+export const trash = (id: number) => act(() => trashSheet(id), get(current)?.id === id);
 
 export const restore = (id: number) => act(() => restoreSheet(id));
 
 /** Deletes trashed essays permanently. Ask the writer first. */
 export const remove = (ids: number[]) => act(() => deleteForever(ids));
 
-export const removeGroup = (id: number) => act(() => deleteGroup(id));
+export const removeGroup = (id: number) => act(() => deleteGroup(id), true);
 
 export const move = (id: number, groupId: number | null) => act(() => moveSheet(id, groupId));
 

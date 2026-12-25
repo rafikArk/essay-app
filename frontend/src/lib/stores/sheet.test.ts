@@ -6,6 +6,7 @@ import {
   duplicate,
   editContent,
   editMeta,
+  locked,
   newSheet,
   openSheet,
   remove,
@@ -20,6 +21,8 @@ const state = vi.hoisted(() => ({
   save: false,
   trashed: new Set<number>(),
   gone: new Set<number>(),
+  /** Runs while a call that trashes essays is open. */
+  during: () => {},
 }));
 const sheet = vi.hoisted(() => (id: number) => ({
   id,
@@ -52,6 +55,7 @@ vi.mock('../api', () => ({
   updateMeta: async (id: number) => (state.calls.push(`meta ${id}`), { updatedAt: 50 }),
   trashSheet: async (id: number) => {
     state.calls.push(`trash ${id}`);
+    state.during();
     state.trashed.add(id);
   },
   restoreSheet: async (id: number) => {
@@ -68,6 +72,7 @@ vi.mock('../api', () => ({
   },
   deleteGroup: async (id: number) => {
     state.calls.push(`delete group ${id}`);
+    state.during();
     state.trashed.add(get(current)!.id);
   },
   setWindowTitle: async (title: string) => void state.calls.push(`window ${title}`),
@@ -169,4 +174,21 @@ it('closes the essay after a group delete or a permanent delete', async () => {
   await remove([5]);
   expect(state.calls).toEqual(['delete 5', 'get 5', 'window essayApp']);
   expect(get(current)).toBeNull();
+});
+
+// Text that the writer types during the call cannot be saved. The editor must not accept it.
+it('locks the open essay while a call can trash it', async () => {
+  const seen: boolean[] = [];
+  state.during = () => seen.push(get(locked));
+  await newSheet('en');
+  await trash(3);
+  state.trashed.clear();
+  await openSheet(2);
+  await removeGroup(7);
+  state.trashed.clear();
+  await openSheet(1);
+  await trash(2);
+  expect(seen).toEqual([true, true, false]);
+  expect(get(locked)).toBe(false);
+  state.during = () => {};
 });

@@ -19,6 +19,7 @@
     editContent,
     editMeta,
     flush,
+    locked,
     newSheet,
     openSheet,
     remove,
@@ -125,7 +126,7 @@
               title={$current.title}
               topic={$current.topic}
               lang={$current.lang}
-              readOnly={$current.trashed}
+              readOnly={$current.trashed || $locked}
               onchange={editMeta}
             />
             {#if editor && !$current.trashed}
@@ -135,7 +136,7 @@
               <Editor
                 content={JSON.parse($current.docJson) as JSONContent}
                 lang={$current.lang}
-                readOnly={$current.trashed}
+                readOnly={$current.trashed || $locked}
                 oneditor={(created) => (editor = created)}
                 onupdate={changed}
               />
