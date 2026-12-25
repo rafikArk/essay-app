@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import '../styles/editor.css';
   import type { EssayLang } from '../text/bidi';
-  import { createEditor, setEssayLang } from './createEditor';
+  import { createEditor, setEditable, setEssayLang } from './createEditor';
 
   // To show another essay, create a new component. Then the undo history starts empty.
   let {
@@ -41,7 +41,7 @@
   });
 
   $effect(() => {
-    editor?.setEditable(!readOnly, false);
+    if (editor) setEditable(editor, !readOnly);
   });
 </script>
 

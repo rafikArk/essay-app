@@ -5,10 +5,14 @@
   let { editor }: { editor: Editor } = $props();
 
   let foreign = $state(false);
+  let editable = $state(true);
 
   $effect(() => {
     const current = editor;
-    const update = () => (foreign = current.isActive('foreignTerm'));
+    const update = () => {
+      foreign = current.isActive('foreignTerm');
+      editable = current.isEditable;
+    };
     update();
     current.on('transaction', update);
     return () => current.off('transaction', update);
@@ -22,7 +26,7 @@
     aria-pressed={foreign}
     aria-keyshortcuts="Control+Shift+L"
     title="{$t('toolbar.foreignTerm')} (Ctrl+Shift+L)"
-    disabled={!editor.isEditable}
+    disabled={!editable}
     onmousedown={(event) => event.preventDefault()}
     onclick={() => editor.chain().focus().toggleForeignTerm().run()}
   >

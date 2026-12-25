@@ -59,6 +59,13 @@ export function setEssayLang(editor: Editor, lang: EssayLang): void {
   editor.view.dispatch(editor.state.tr.setMeta(essayLangKey, lang));
 }
 
+/** Makes the editor editable or view-only. */
+export function setEditable(editor: Editor, editable: boolean): void {
+  editor.setEditable(editable, false);
+  // An empty transaction tells the toolbar.
+  editor.view.dispatch(editor.state.tr);
+}
+
 // The paste hooks see the raw strings. An HTML entity gives a control only after parsing.
 function stripFragment(fragment: Fragment): Fragment {
   const nodes: ProseNode[] = [];
