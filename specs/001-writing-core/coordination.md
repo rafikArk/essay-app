@@ -114,3 +114,11 @@ State when the coordinator stopped at 120K:
 - User answers for the 005 open points: FR-005 parts stay visible but quiet while typing. FR-006 density is airy. FR-011 accent stays teal. An amender must write these into spec.md and remove the markers.
 - The 005 spec puts the `Mod-A` fix in scope (FR-033). The screen reader list item stays deferred.
 - 005 order: amender (open points), audit with screenshots (both languages, both themes), planner, tasker, implement phases with window checks.
+
+## App icon (2026-12-26, user request, outside tasks.md)
+
+- Source: `docs/assets/icon/essayapp-icon-source.jpeg` (1024 px, abstract pen nib, indigo-to-teal gradient, no text). All icon files come from this one image.
+- `python3 tools/icons/make_icons.py` makes `build/appicon.png` and `docs/assets/icon/essayapp-<N>.png` with the macOS icon grid (824 px body, radius 185, soft shadow). It needs Pillow.
+- `README.md` shows the icon.
+- Open (user decision): `main.go` sets no Linux window icon (`options.Linux{Icon: ...}`). The running window shows no icon until this change. Packaging in 004 uses the derived sizes.
+- Not committed: `specs/001-writing-core/Gemini_Generated_Image_524d138ea58e167a.jpeg` (same as the source; deletion not approved).
