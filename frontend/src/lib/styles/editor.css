@@ -116,3 +116,9 @@
 .ProseMirror :is(.bidi-run, .bidi-quote, .foreign-term) {
   unicode-bidi: isolate;
 }
+
+/* The writer sees which terms have the mark (FR-032). */
+.ProseMirror .foreign-term {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}

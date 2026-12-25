@@ -7,6 +7,7 @@ import { stripBidiControls } from '../text/sanitize';
 import { essayLangKey } from './essayLang';
 import { BidiIsolation } from './extensions/bidi-isolation';
 import { fixBlockIds } from './extensions/block-ids';
+import { LogicalArrows } from './extensions/logical-arrows';
 import { SmartTypography } from './extensions/smart-typography';
 import { essayExtensions } from './schema';
 
@@ -83,6 +84,7 @@ export function createEditor(options: EditorOptions): Editor {
       essayLanguage(options.lang),
       SmartTypography,
       BidiIsolation.configure({ lang: options.lang }),
+      LogicalArrows,
     ],
     content: options.content,
     editable: !options.readOnly,

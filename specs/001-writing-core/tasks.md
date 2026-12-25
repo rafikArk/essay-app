@@ -120,9 +120,9 @@ description: "Task list for 001 writing-core"
 
 ## Phase 10: US1 walk
 
-- [ ] T067 [US1] Run the quickstart.md Story 1 steps 1 to 7 in the real window. Record results in `specs/001-writing-core/walk-log.md`. Fix failures.
-- [ ] T068 [US1] Run the quickstart.md "Mixed-direction set" for the 30 `en` and 30 `ar` sentences. If the caret fails at isolate edges, write a test and `frontend/src/lib/editor/extensions/logical-arrows.ts` (research R2).
-- [ ] T069 [US1] Check: run `make check`. Commit.
+- [x] T067 [US1] Run the quickstart.md Story 1 steps 1 to 7 in the real window. Record results in `specs/001-writing-core/walk-log.md`. Fix failures.
+- [x] T068 [US1] Run the quickstart.md "Mixed-direction set" for the 30 `en` and 30 `ar` sentences. If the caret fails at isolate edges, write a test and `frontend/src/lib/editor/extensions/logical-arrows.ts` (research R2).
+- [x] T069 [US1] Check: run `make check`. Commit.
 
 ---
 

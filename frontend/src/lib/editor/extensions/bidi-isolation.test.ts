@@ -49,6 +49,21 @@ describe('bidi isolation', () => {
     expect(found('bdi')[0].getAttribute('spellcheck')).toBe('false');
   });
 
+  // The two test vectors that the story 1 walk found in the wrong order.
+  it.each([
+    ['en', 'He said “أنا أحب Linux جدا” to me.', 'أنا أحب Linux جدا', 'rtl'],
+    ['ar', 'كتب «the word كتاب is old» هنا.', 'the word كتاب is old', 'ltr'],
+  ] as const)('keeps a mixed %s quote in one element', (lang, text, quoted, dir) => {
+    open(lang, text);
+    expect(texts('bdi')).toEqual([quoted]);
+    expect(found('bdi')[0].getAttribute('dir')).toBe(dir);
+  });
+
+  it('keeps a quote with an inner quote in one element', () => {
+    open('en', '“أنا ‘نور’ هنا”');
+    expect(texts('bdi')).toEqual(['أنا ‘نور’ هنا']);
+  });
+
   it('keeps the offsets after an inline node', () => {
     editor = createEditor({ lang: 'en' });
     editor.commands.insertContent([

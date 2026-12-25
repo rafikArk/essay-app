@@ -4,7 +4,7 @@ import { Extension } from '@tiptap/core';
 import type { Node as ProseNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { findBidiSpans, type EssayLang } from '../../text/bidi';
+import { findBidiSpans, type BidiSpan, type EssayLang } from '../../text/bidi';
 import { essayLangKey } from '../essayLang';
 
 interface State {
@@ -20,25 +20,19 @@ function decorate(node: ProseNode, pos: number, lang: EssayLang): Decoration[] {
   const spans = findBidiSpans(text, lang);
 
   // ProseMirror cannot keep one element around smaller decorations. It splits the quote,
-  // and the parts can change order. So a quote with no letters of the essay language is
-  // one element, which also has the attributes of its runs.
-  const whole = spans.filter(({ from, to, kind, dir }) => {
-    if (kind !== 'quote' || dir === (lang === 'ar' ? 'rtl' : 'ltr')) return false;
-    let rest = text.slice(from, to);
-    for (const run of [...spans].reverse()) {
-      if (run.kind === 'run' && run.from >= from && run.to <= to) {
-        rest = rest.slice(0, run.from - from) + rest.slice(run.to - from);
-      }
-    }
-    return rest !== text.slice(from, to) && !/\p{L}/u.test(rest);
-  });
+  // and the parts can change order. So a quote against the essay direction is one element.
+  // It has the attributes of a run, and the spans inside it get no element.
+  const essayDir = lang === 'ar' ? 'rtl' : 'ltr';
+  const whole = spans.filter((s) => s.kind === 'quote' && s.dir !== essayDir);
+  const inside = (s: BidiSpan) =>
+    whole.some((q) => q !== s && s.from >= q.from && s.to <= q.to);
 
   return spans
-    .filter((s) => s.kind !== 'run' || !whole.some((q) => s.from >= q.from && s.to <= q.to))
+    .filter((s) => !inside(s))
     .map((span) => {
       const { from, to, kind, dir } = span;
       const isRun = kind === 'run' || whole.includes(span);
-      // With `nodeName`, a run inside a quote gets its own element.
+      // `nodeName` gives the span its own element.
       return Decoration.inline(pos + 1 + from, pos + 1 + to, {
         nodeName: 'bdi',
         class: whole.includes(span) ? 'bidi-quote bidi-run' : `bidi-${kind}`,

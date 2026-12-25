@@ -66,3 +66,9 @@ describe('foreign term', () => {
     expect(terms()[0].getAttribute('lang')).toBe('ar');
   });
 });
+
+// jsdom applies no layout styles from the app, so the test reads the style sheet.
+it('gives a foreign term a visible style', async () => {
+  const css = (await import('../../styles/editor.css?raw')).default;
+  expect(css).toMatch(/\.ProseMirror \.foreign-term \{[^}]*text-decoration:/);
+});
