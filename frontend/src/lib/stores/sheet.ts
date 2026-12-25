@@ -1,5 +1,5 @@
 // The open essay, its saver, and the actions on essays.
-import { get, writable } from "svelte/store";
+import { get, writable } from 'svelte/store';
 import {
   createSheet,
   deleteForever,
@@ -11,10 +11,10 @@ import {
   setStarred,
   setWindowTitle,
   trashSheet,
-} from "../api";
-import type { Lang, MetaPatch, Sheet } from "../api";
-import { parseError } from "../api/errors";
-import { translate } from "../i18n";
+} from '../api';
+import type { Lang, MetaPatch, Sheet } from '../api';
+import { parseError } from '../api/errors';
+import { translate } from '../i18n';
 import {
   filter,
   keepLocal,
@@ -25,18 +25,13 @@ import {
   selectedGroupId,
   setScope,
   updateRow,
-} from "./library";
-import {
-  createSaver,
-  type ContentSnapshot,
-  type Saver,
-  type SaveState,
-} from "./saver";
-import { loadSettings, updateSettings } from "./settings";
+} from './library';
+import { createSaver, type ContentSnapshot, type Saver, type SaveState } from './saver';
+import { loadSettings, updateSettings } from './settings';
 
 /** The open essay. Its docJson is the text at the time of the open. */
 export const current = writable<Sheet | null>(null);
-export const saveState = writable<SaveState>({ status: "idle" });
+export const saveState = writable<SaveState>({ status: 'idle' });
 
 keepLocal(() => {
   const sheet = get(current);
@@ -97,7 +92,7 @@ async function show(load: () => Promise<Sheet>): Promise<void> {
     if (!sheet.trashed) await updateSettings({ lastSheetId: sheet.id });
   } catch (error) {
     // The banner already shows a save error.
-    if (get(saveState).status !== "error") report(error);
+    if (get(saveState).status !== 'error') report(error);
   }
 }
 
@@ -110,9 +105,9 @@ export function newSheet(lang: Lang): Promise<void> {
   return show(async () => {
     const sheet = await createSheet(selectedGroupId(), lang);
     // The new essay must be in the list.
-    filter.set("");
+    filter.set('');
     const { kind } = get(scope);
-    if (kind === "starred" || kind === "trash") await setScope({ kind: "all" });
+    if (kind === 'starred' || kind === 'trash') await setScope({ kind: 'all' });
     else await reload();
     return sheet;
   });
@@ -123,9 +118,9 @@ function close(): void {
   saver?.destroy();
   saver = null;
   unsubscribe();
-  saveState.set({ status: "idle" });
+  saveState.set({ status: 'idle' });
   current.set(null);
-  setWindowTitle(translate("app.name")).catch(report);
+  setWindowTitle(translate('app.name')).catch(report);
 }
 
 // Makes the open essay agree with the library after a change.
@@ -136,7 +131,7 @@ async function sync(): Promise<void> {
   try {
     next = await getSheet(open.id);
   } catch (error) {
-    if (parseError(error).code !== "not_found") throw error;
+    if (parseError(error).code !== 'not_found') throw error;
   }
   if (get(current)?.id !== open.id) return;
   if (!next || (next.trashed && !open.trashed)) {
@@ -157,7 +152,7 @@ async function act(change: () => Promise<unknown>): Promise<void> {
     await sync();
     await reload();
   } catch (error) {
-    if (get(saveState).status !== "error") report(error);
+    if (get(saveState).status !== 'error') report(error);
   }
 }
 
@@ -170,11 +165,9 @@ export const remove = (ids: number[]) => act(() => deleteForever(ids));
 
 export const removeGroup = (id: number) => act(() => deleteGroup(id));
 
-export const move = (id: number, groupId: number | null) =>
-  act(() => moveSheet(id, groupId));
+export const move = (id: number, groupId: number | null) => act(() => moveSheet(id, groupId));
 
-export const star = (id: number, starred: boolean) =>
-  act(() => setStarred(id, starred));
+export const star = (id: number, starred: boolean) => act(() => setStarred(id, starred));
 
 export async function duplicate(id: number, title: string): Promise<void> {
   let copy: number | undefined;

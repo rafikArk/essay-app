@@ -13,7 +13,12 @@ vi.mock('../wailsjs/runtime/runtime', () => ({
     state.handlers.set(name, callback),
 }));
 vi.mock('../wailsjs/go/settings/Service', () => ({
-  Get: async () => ({ resolvedLanguage: 'ar', lastSheetId: null }),
+  Get: async () => ({
+    resolvedLanguage: 'ar',
+    lastSheetId: null,
+    scope: { kind: 'all' },
+    sort: { field: 'updated', order: 'desc' },
+  }),
   Update: async () => ({ resolvedLanguage: 'ar' }),
 }));
 vi.mock('../wailsjs/go/app/App', () => ({
@@ -21,6 +26,7 @@ vi.mock('../wailsjs/go/app/App', () => ({
   CloseNow: async () => void state.calls.push('CloseNow'),
   CancelClose: async () => void state.calls.push('CancelClose'),
 }));
+vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
 vi.mock('../wailsjs/go/library/Sheets', () => ({
   List: async () => [],
   Create: async (_: null, lang: string) => {
@@ -55,7 +61,7 @@ it('creates an essay, shows a save failure, and runs the close flow', async () =
 
   state.fail = true;
   state.calls.length = 0;
-  const title = target.querySelector('input')!;
+  const title = target.querySelector<HTMLInputElement>('input.title')!;
   title.value = 'T';
   title.dispatchEvent(new Event('input', { bubbles: true }));
   state.handlers.get('app:flush-request')!({});

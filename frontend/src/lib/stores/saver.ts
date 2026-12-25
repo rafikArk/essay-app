@@ -1,8 +1,8 @@
 // Saves the open essay (research R3) and answers the close request.
-import { writable } from "svelte/store";
-import { getSheet, saveContent, updateMeta } from "../api";
-import type { MetaPatch, SaveResult, SheetSummary } from "../api";
-import { parseError, type AppError } from "../api/errors";
+import { writable } from 'svelte/store';
+import { getSheet, saveContent, updateMeta } from '../api';
+import type { MetaPatch, SaveResult, SheetSummary } from '../api';
+import { parseError, type AppError } from '../api/errors';
 
 const IDLE_MS = 400;
 const MAX_MS = 1200;
@@ -19,7 +19,7 @@ export interface ContentSnapshot {
 }
 
 export interface SaveState {
-  status: "idle" | "pending" | "saving" | "error";
+  status: 'idle' | 'pending' | 'saving' | 'error';
   /** The error of the last save, when status is "error". */
   error?: AppError;
 }
@@ -46,7 +46,7 @@ export function createSaver(options: SaverOptions) {
   const api = options.api ?? { saveContent, updateMeta, getSheet };
   let { revision } = options;
 
-  const state = writable<SaveState>({ status: "idle" });
+  const state = writable<SaveState>({ status: 'idle' });
   // The changes that no save has yet. The content is read at save time.
   let content: (() => ContentSnapshot) | null = null;
   let meta: MetaPatch | null = null;
@@ -60,9 +60,8 @@ export function createSaver(options: SaverOptions) {
   const dirty = () => content !== null || meta !== null;
 
   function publish(): void {
-    if (failed) state.set({ status: "error", error: failed });
-    else
-      state.set({ status: running ? "saving" : dirty() ? "pending" : "idle" });
+    if (failed) state.set({ status: 'error', error: failed });
+    else state.set({ status: running ? 'saving' : dirty() ? 'pending' : 'idle' });
   }
 
   function clearTimers(): void {
@@ -84,17 +83,11 @@ export function createSaver(options: SaverOptions) {
   async function sendContent(snapshot: ContentSnapshot): Promise<SaveResult> {
     const { docJson, wordCount, charCount } = snapshot;
     const send = () =>
-      api.saveContent({
-        id,
-        baseRevision: revision,
-        docJson,
-        wordCount,
-        charCount,
-      });
+      api.saveContent({ id, baseRevision: revision, docJson, wordCount, charCount });
     try {
       return await send();
     } catch (error) {
-      if (parseError(error).code !== "conflict") throw error;
+      if (parseError(error).code !== 'conflict') throw error;
       revision = (await api.getSheet(id)).revision;
       return send();
     }
@@ -188,12 +181,7 @@ export interface CloseFlowOptions {
 }
 
 /** Gives the handler of app:flush-request (contracts/events.md). */
-export function createCloseFlow({
-  flush,
-  closeNow,
-  cancelClose,
-  ask,
-}: CloseFlowOptions) {
+export function createCloseFlow({ flush, closeNow, cancelClose, ask }: CloseFlowOptions) {
   let asking = false;
 
   async function flushInTime(): Promise<boolean> {

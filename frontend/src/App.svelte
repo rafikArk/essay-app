@@ -7,26 +7,32 @@
   import ConfirmDialog from './lib/components/ConfirmDialog.svelte';
   import EssayHeader from './lib/components/EssayHeader.svelte';
   import SheetList from './lib/components/SheetList.svelte';
+  import Sidebar from './lib/components/Sidebar.svelte';
   import Toolbar from './lib/components/Toolbar.svelte';
   import Editor from './lib/editor/Editor.svelte';
   import { language, t } from './lib/i18n';
+  import { dialogOpen, isModKey } from './lib/shortcuts';
+  import { failure, filter, scope, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
   import {
     current,
     editContent,
     editMeta,
-    failure,
     flush,
     newSheet,
     openSheet,
+    remove,
+    restore,
     saveState,
-    sheets,
     start,
   } from './lib/stores/sheet';
 
   let editor = $state.raw<TipTap>();
   // Not null while the close dialog is open.
   let answer = $state.raw<((quit: boolean) => void) | null>(null);
+
+  // The trashed essay that waits for the delete confirmation.
+  let doomed = $state<number | null>(null);
 
   const create = () => void newSheet(get(language));
 
@@ -49,11 +55,14 @@
     answer = null;
   }
 
+  function confirmDelete(): void {
+    const id = doomed!;
+    doomed = null;
+    void remove([id]);
+  }
+
   function keydown(event: KeyboardEvent): void {
-    if (!event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || answer) return;
-    // With an Arabic keyboard layout, the key is not a Latin letter.
-    const latin = /^[a-z]$/i.test(event.key);
-    if (latin ? event.key.toLowerCase() !== 'n' : event.code !== 'KeyN') return;
+    if (!isModKey(event, 'n') || answer || dialogOpen()) return;
     event.preventDefault();
     if (!event.repeat) create();
   }
@@ -72,8 +81,10 @@
     const offStorage = onEvent('storage:error', ({ code, detail }) =>
       failure.set({ code: code === 'storage_full' ? code : 'storage', detail }),
     );
+    const offLibrary = watchLibrary();
     void start();
     return () => {
+      offLibrary();
       offClose();
       offStorage();
     };
@@ -87,30 +98,50 @@
 
   {#if $sheets}
     <div class="panes">
-      <SheetList sheets={$sheets} openId={$current?.id} onopen={openSheet} onnew={create} />
+      <Sidebar />
+      <SheetList
+        sheets={$sheets}
+        openId={$current?.id}
+        onopen={openSheet}
+        onnew={create}
+        ondeleteforever={(id) => (doomed = id)}
+      />
 
       <section class="essay">
         {#if $current}
+          {#if $current.trashed}
+            <div class="notice" role="status">
+              <p>{$t('trash.notice')}</p>
+              <button type="button" onclick={() => restore($current.id)}>
+                {$t('trash.restore')}
+              </button>
+              <button type="button" class="danger" onclick={() => (doomed = $current.id)}>
+                {$t('trash.delete')}
+              </button>
+            </div>
+          {/if}
           {#key $current.id}
             <EssayHeader
               title={$current.title}
               topic={$current.topic}
               lang={$current.lang}
+              readOnly={$current.trashed}
               onchange={editMeta}
             />
-            {#if editor}
+            {#if editor && !$current.trashed}
               <Toolbar {editor} />
             {/if}
             <div class="scroll">
               <Editor
                 content={JSON.parse($current.docJson) as JSONContent}
                 lang={$current.lang}
+                readOnly={$current.trashed}
                 oneditor={(created) => (editor = created)}
                 onupdate={changed}
               />
             </div>
           {/key}
-        {:else if $sheets.length === 0}
+        {:else if $sheets.length === 0 && $scope.kind === 'all' && !$filter}
           <div class="empty">
             <p>{$t('list.empty')}</p>
             <button type="button" onclick={create}>{$t('list.first')}</button>
@@ -118,6 +149,17 @@
         {/if}
       </section>
     </div>
+  {/if}
+
+  {#if doomed !== null}
+    <ConfirmDialog
+      title={$t('trash.confirmTitle')}
+      message={$t('trash.confirmMessage')}
+      confirmLabel={$t('trash.delete')}
+      cancelLabel={$t('dialog.cancel')}
+      onconfirm={confirmDelete}
+      oncancel={() => (doomed = null)}
+    />
   {/if}
 
   {#if answer}
@@ -142,7 +184,9 @@
   .panes {
     display: grid;
     flex: 1;
-    grid-template-columns: var(--pane-sheet-list-width) minmax(0, 1fr);
+    grid-template-columns:
+      var(--pane-library-width) var(--pane-sheet-list-width)
+      minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     min-block-size: 0;
   }
@@ -157,6 +201,20 @@
     flex: 1;
     overflow-y: auto;
     min-block-size: 0;
+  }
+
+  .notice {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+    background: var(--color-raised);
+  }
+
+  .danger {
+    color: var(--color-danger);
   }
 
   .empty {

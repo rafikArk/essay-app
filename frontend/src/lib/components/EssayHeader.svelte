@@ -10,11 +10,13 @@
     title,
     topic,
     lang,
+    readOnly = false,
     onchange,
   }: {
     title: string;
     topic: string;
     lang: Lang;
+    readOnly?: boolean;
     onchange: (patch: MetaPatch) => void;
   } = $props();
 
@@ -64,6 +66,7 @@
       {dir}
       {lang}
       maxlength="500"
+      readonly={readOnly}
       spellcheck="true"
       placeholder={$t('header.title')}
       aria-label={$t('header.title')}
@@ -74,6 +77,7 @@
     <select
       aria-label={$t('header.lang')}
       value={lang}
+      disabled={readOnly}
       onchange={(event) => onchange({ lang: event.currentTarget.value as Lang })}
     >
       <option value="en" lang="en">{$t('lang.en')}</option>
@@ -86,6 +90,7 @@
     {dir}
     {lang}
     maxlength="1000"
+    readonly={readOnly}
     spellcheck="true"
     placeholder={$t('header.topic')}
     aria-label={$t('header.topic')}
