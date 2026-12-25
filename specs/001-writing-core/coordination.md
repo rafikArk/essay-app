@@ -120,5 +120,5 @@ State when the coordinator stopped at 120K:
 - Source: `docs/assets/icon/essayapp-icon-source.jpeg` (1024 px, abstract pen nib, indigo-to-teal gradient, no text). All icon files come from this one image.
 - `python3 tools/icons/make_icons.py` makes `build/appicon.png` and `docs/assets/icon/essayapp-<N>.png` with the macOS icon grid (824 px body, radius 185, soft shadow). It needs Pillow.
 - `README.md` shows the icon.
-- Open (user decision): `main.go` sets no Linux window icon (`options.Linux{Icon: ...}`). The running window shows no icon until this change. Packaging in 004 uses the derived sizes.
+- `main.go` embeds `build/appicon.png` as the Linux window icon (user approved). Not checked in a running window yet. Packaging in 004 uses the derived sizes.
 - Not committed: `specs/001-writing-core/Gemini_Generated_Image_524d138ea58e167a.jpeg` (same as the source; deletion not approved).

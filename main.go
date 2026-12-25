@@ -11,6 +11,7 @@ import (
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/linux"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"essayapp/internal/app"
@@ -22,6 +23,11 @@ import (
 
 //go:embed all:frontend/dist
 var assets embed.FS
+
+// icon is the window icon. tools/icons/make_icons.py makes it.
+//
+//go:embed build/appicon.png
+var icon []byte
 
 func main() {
 	dataDir, err := app.DataDir(os.Getenv)
@@ -82,7 +88,8 @@ func main() {
 				}
 			}
 		},
-		Bind: []interface{}{application, prefs, sheets, groups, speller},
+		Linux: &linux.Options{Icon: icon},
+		Bind:  []interface{}{application, prefs, sheets, groups, speller},
 	})
 	if err != nil {
 		log.Fatal(err)
