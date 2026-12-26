@@ -222,6 +222,7 @@
   "shortcuts.leaveItem": "Leave the item field",
   "shortcuts.linkBlock": "Link the block to an outline item",
   "shortcuts.goToItem": "Go to the outline item of the block",
+  "shortcuts.rewrite": "Rewrite the sentence",
   "rewrite.version": "Version {number}",
   "rewrite.inEssay": "In the essay",
   "rewrite.choose": "Choose",

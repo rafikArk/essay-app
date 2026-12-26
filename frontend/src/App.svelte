@@ -42,7 +42,8 @@
   } from './lib/stores/sheet';
   import { BLOCK_MENU } from './lib/editor/extensions/drag-handle';
   import { isLinkedType } from './lib/editor/extensions/outline-link';
-  import { itemOfBlock } from './lib/method/query';
+  import { mergeSentenceIds } from './lib/method/commands';
+  import { itemOfBlock, sentenceAt, sentenceIds } from './lib/method/query';
   import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
   import {
@@ -147,6 +148,29 @@
     if (item) openOutline(item.id);
   }
 
+  /** Shows the versions of the sentence at the cursor (FR-023). */
+  function openRewrite(): void {
+    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
+    const { state } = editor;
+    if (!state.selection.$from.parent.isTextblock) return;
+    const found = sentenceAt(state);
+    if (!found) return;
+    const lang = essayLangKey.getState(state)!;
+    // A join gives one sentence two ids. Rewrite shows one version list.
+    const merged = mergeSentenceIds(
+      state,
+      sentenceIds(state.doc, found.blockPos, found.range, lang),
+    );
+    if (merged) editor.view.dispatch(merged);
+    editorMode.set('rewrite');
+  }
+
+  /** True in the essay text. The footnote field is not a part of it. */
+  const inEssayText = (target: EventTarget | null): boolean =>
+    target instanceof Element &&
+    target.closest('.essay-editor > .ProseMirror') !== null &&
+    target.closest('.footnote-popover') === null;
+
   function keydown(event: KeyboardEvent): void {
     if (stopsSelectAll(event)) event.preventDefault();
     if (answer || dialogOpen()) return;
@@ -165,6 +189,10 @@
     } else if (isModCode(event, 'Digit3', '3')) {
       event.preventDefault();
       if ($current) toggleMethodPane();
+    } else if (isModCode(event, 'Enter', 'Enter')) {
+      if (!inEssayText(event.target) || event.isComposing) return;
+      event.preventDefault();
+      openRewrite();
     } else if (isModAltKey(event, 'k')) {
       event.preventDefault();
       if ($current) openItemMenu();
@@ -250,6 +278,7 @@
           editor={$current && !$current.trashed && $editorMode === 'write' ? editor : undefined}
           {scrolled}
           method={!!$current}
+          onrewrite={$current && $editorMode === 'write' ? openRewrite : undefined}
           onsettings={() => (settingsOpen = true)}
           onshortcuts={() => (shortcutsOpen = true)}
         />

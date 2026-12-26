@@ -1,7 +1,11 @@
+import type { Editor } from '@tiptap/core';
 import { flushSync, mount, unmount } from 'svelte';
+import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import App from './App.svelte';
+import { sentenceAt } from './lib/method/query';
 import { failure } from './lib/stores/library';
+import { editorMode } from './lib/stores/ui';
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
@@ -44,6 +48,12 @@ vi.mock('../wailsjs/go/library/Sheets', () => ({
     return { updatedAt: 2 };
   },
 }));
+
+// jsdom has no layout. The focus of a version card scrolls to its cursor.
+const noRects = () => [] as unknown as DOMRectList;
+Range.prototype.getClientRects ??= noRects;
+(Text.prototype as unknown as Range).getClientRects = noRects;
+Range.prototype.getBoundingClientRect ??= () => new DOMRect();
 
 const settle = async () => {
   await vi.waitFor(() => new Promise((resolve) => setTimeout(resolve)));
@@ -186,5 +196,52 @@ it('opens the item menu with Mod-Alt-K and from the drag handle', async () => {
   essay.focus();
   await press('KeyJ');
   expect(document.activeElement).toBe(field);
+  unmount(app);
+});
+
+it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  const press = () => {
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', ctrlKey: true, bubbles: true }),
+    );
+    flushSync();
+  };
+  const button = () => target.querySelector<HTMLButtonElement>('.icon-button[aria-keyshortcuts="Control+Enter"]');
+  // With no sentence at the cursor, nothing opens.
+  press();
+  button()!.click();
+  flushSync();
+  expect(get(editorMode)).toBe('write');
+
+  // The sentence has two ids, as after a join. They become one.
+  const part = (text: string, id: string) => ({
+    type: 'text',
+    text,
+    marks: [{ type: 'sentenceRef', attrs: { id } }],
+  });
+  field.editor.commands.setContent({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [part('One and ', 'a'), part('two.', 'b')] }],
+  });
+  field.editor.commands.setTextSelection(3);
+  press();
+  expect(get(editorMode)).toBe('rewrite');
+  expect(sentenceAt(field.editor.state)?.id).toBe('a');
+  expect(field.editor.state.doc.attrs.versions.a.aliases).toEqual(['b']);
+  expect(button()).toBeNull();
+
+  editorMode.set('write');
+  flushSync();
+  button()!.click();
+  flushSync();
+  expect(get(editorMode)).toBe('rewrite');
   unmount(app);
 });

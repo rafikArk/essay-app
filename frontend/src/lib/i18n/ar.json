@@ -222,6 +222,7 @@
   "shortcuts.leaveItem": "الخروج من حقل البند",
   "shortcuts.linkBlock": "ربط الكتلة ببند من المخطط",
   "shortcuts.goToItem": "الانتقال إلى بند الكتلة",
+  "shortcuts.rewrite": "إعادة صياغة الجملة",
   "rewrite.version": "الصيغة {number}",
   "rewrite.inEssay": "في المقال",
   "rewrite.choose": "اختيار",

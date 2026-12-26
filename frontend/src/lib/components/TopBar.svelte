@@ -14,12 +14,14 @@
     scrolled?: boolean;
     /** True when an essay is open, so the method pane can show. */
     method?: boolean;
+    /** Opens Rewrite. The button shows only with this. */
+    onrewrite?: () => void;
     onsettings: () => void;
     /** Opens the shortcut list. The button shows only with this. */
     onshortcuts?: () => void;
   }
 
-  let { editor, scrolled, method, onsettings, onshortcuts }: Props = $props();
+  let { editor, scrolled, method, onrewrite, onsettings, onshortcuts }: Props = $props();
 </script>
 
 <div class={['top-bar', { scrolled }]}>
@@ -45,6 +47,14 @@
       {/key}
     {/if}
   </div>
+  {#if onrewrite}
+    <IconButton
+      icon="rewrite"
+      label={$t(labelOf('editor.rewrite'))}
+      shortcut="editor.rewrite"
+      onclick={onrewrite}
+    />
+  {/if}
   {#if method}
     <IconButton
       icon="method-pane"
