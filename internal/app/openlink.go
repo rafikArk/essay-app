@@ -3,7 +3,6 @@ package app
 import (
 	"net/netip"
 	"net/url"
-	"os/exec"
 	"strings"
 
 	"essayapp/internal/apperr"
@@ -15,13 +14,9 @@ func (a *App) OpenLink(link string) error {
 	if !hasIPv6Host(link) {
 		return apperr.New(apperr.InvalidInput, "link: not a web address with an IPv6 host")
 	}
-	// The link is one argument, and no shell reads it.
-	cmd := exec.Command("xdg-open", link)
-	if err := cmd.Start(); err != nil {
+	if err := openInBrowser(link); err != nil {
 		return apperr.From(err)
 	}
-	// xdg-open can run as long as the browser. Do not wait for it here.
-	go func() { _ = cmd.Wait() }()
 	return nil
 }
 

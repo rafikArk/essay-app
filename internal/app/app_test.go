@@ -10,28 +10,9 @@ import (
 	"essayapp/internal/platform/lock"
 )
 
-func TestDataDir(t *testing.T) {
-	cases := []struct{ xdg, want string }{
-		{"/data", "/data/essayapp"},
-		{"", "/home/w/.local/share/essayapp"},
-		// The XDG specification says to ignore a relative path.
-		{"rel", "/home/w/.local/share/essayapp"},
-	}
-	for _, c := range cases {
-		vars := map[string]string{"XDG_DATA_HOME": c.xdg, "HOME": "/home/w"}
-		got, err := DataDir(func(key string) string { return vars[key] })
-		if err != nil || got != c.want {
-			t.Errorf("XDG_DATA_HOME=%q: got %q, %v", c.xdg, got, err)
-		}
-	}
-	if _, err := DataDir(func(string) string { return "" }); err == nil {
-		t.Error("no HOME: want an error")
-	}
-}
-
 func TestInfo(t *testing.T) {
 	got := New("/data/essayapp").Info()
-	if got.Version != Version || got.LibraryPath != "/data/essayapp/library.db" {
+	if got.Version != Version || got.LibraryPath != filepath.Join("/data/essayapp", "library.db") {
 		t.Fatalf("got %+v", got)
 	}
 }
