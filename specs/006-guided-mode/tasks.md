@@ -157,11 +157,11 @@
 
 ## Phase 9: Robustness
 
-- [ ] T063 [P] Write a test for 20 close-and-reopen cycles with skip, back, repeat, off, and on in `internal/guide/cycle_test.go`. No state or text is lost (SC-005).
+- [x] T063 [P] Write a test for 20 close-and-reopen cycles with skip, back, repeat, off, and on in `internal/guide/cycle_test.go`. No state or text is lost (SC-005).
 - [ ] T064 [P] Add crash cases during step 8 and during each trial kind to `internal/store/crash_test.go`.
 - [ ] T065 [P] Test in `frontend/src/lib/components/guide/viewOnly.test.ts` that all guide actions and keys are disabled for a trashed essay, and that earlier drafts open.
-- [ ] T066 [P] Test duplicate in `internal/guide/rebuild_test.go` through `library.Duplicate`: same step, marks, reading list, and copies.
-- [ ] T067 [P] Test a language change and a date moved back one week in `frontend/src/lib/guide/progress.test.ts`.
+- [x] T066 [P] Test duplicate in `internal/guide/rebuild_test.go` through `library.Duplicate`: same step, marks, reading list, and copies.
+- [x] T067 [P] Test a language change and a date moved back one week in `frontend/src/lib/guide/progress.test.ts`.
 - [ ] T068 Kill the app with `kill -9` during step 8 and during a trial, and check that the same view returns ([quickstart.md](quickstart.md) "Robustness"). Fix each defect.
 - [ ] T069 Run the other "Robustness" steps of `quickstart.md`. Fix each defect. Then run the gate.
 
@@ -169,10 +169,10 @@
 
 ## Phase 10: Polish
 
-- [ ] T070 [P] Write `frontend/src/lib/guide/originality.test.ts` with the banned-name list (SC-008).
+- [x] T070 [P] Write `frontend/src/lib/guide/originality.test.ts` with the banned-name list (SC-008).
 - [ ] T071 Compare each English step text with `docs/research/essay-guide-steps.md`. Ask the user to compare it with the source page. Record the result in `coordination.md` (SC-008).
 - [ ] T072 Run all US1 to US4 checks with the network disconnected for the app only, and record the result in `coordination.md` (SC-007, FR-018). If you cannot isolate the app, ask the user.
-- [ ] T073 [P] Test in `frontend/src/lib/shortcuts.test.ts` that the shortcut list shows the `guide` area after the 002 areas, with no key used twice. Add the rows to `specs/005-design-ux/contracts/ui-shortcuts.md`.
+- [x] T073 [P] Test in `frontend/src/lib/shortcuts.test.ts` that the shortcut list shows the `guide` area after the 002 areas, with no key used twice. Add the rows to `specs/005-design-ux/contracts/ui-shortcuts.md`.
 - [ ] T074 [P] Add the six new components to `specs/005-design-ux/contracts/components.md`.
 - [ ] T075 [P] (changes 002) Add the guide strip, the outline column prop, and the disabled tabs to `specs/002-method-tools/contracts/screens.md`.
 - [ ] T076 Ask the user to check the Arabic guide text in `frontend/src/lib/i18n/ar.json`. Record the open points and the SC-001 and SC-002 tests with a person in `coordination.md`.
