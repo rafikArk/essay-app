@@ -583,3 +583,6 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - Add to the user review list: 002 state 41, ar, 800x600: before a scroll, the toast covers part of the Close button. Default (D113): if a cut leaves the trailing footnote of a sentence, the pasted text loses its versions (rule R4).
 - 002 B3 is done (98f7af3, 1201 frontend tests). The coordinator started a B4 agent for TB023-TB028 (no TB029). Check the tasks-b.md ticks before you start B4 work.
 - Add to the user review list (B3 defaults): the sentences of one chosen version move as one Reorder row. A move adds no text, so a moved last sentence with no end mark joins the sentence after it.
+- 004 Phase 3 is done (f27038e). `make check` passes (824 frontend tests), and the `pdfit` test passes. The lam-alef PDF text is fixed. Window check ran in English only. Quickstart PDF steps 5-6 and export flow steps 3-7 are person checks (walk-log.md).
+- New session (after /clear): the B4 agent from before still runs (`ReorderRow.test.ts` exists, not committed). Do not start a second B4 agent.
+- The coordinator started a 004 Phase 5 agent for T040-T044. T045-T047 go to a second agent. The export part of T047 waits for Phase 4.
