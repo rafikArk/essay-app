@@ -180,7 +180,7 @@
               />
             </div>
             {#if editor}
-              <StatusBar {editor} />
+              <StatusBar {editor} save={$saveState} />
             {/if}
           {/key}
         {:else if $sheets.length === 0 && $scope.kind === 'all' && !$filter}

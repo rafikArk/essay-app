@@ -17,7 +17,6 @@ const baseline: string[] = [
   '/src/lib/components/LinkDialog.svelte',
   '/src/lib/components/Settings.svelte',
   '/src/lib/components/Sidebar.svelte',
-  '/src/lib/components/StatusBar.svelte',
   '/src/lib/styles/editor.css',
 ];
 

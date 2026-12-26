@@ -98,7 +98,7 @@ Restart the app. Menus, dialogs, and toasts show with no animation. Set the valu
 
 ### Typing latency (SC-009)
 
-`make sample-library`, then open the 20,000-word sample. Type for 30 seconds in the middle of the text. Characters show with no visible delay. The status bar shows "Saving…", then "Saved" about 1.5 seconds after typing stops. Nothing in the column moves.
+`make sample-library`, then open the 20,000-word sample. Type for 30 seconds in the middle of the text. Characters show with no visible delay. The status bar shows "Saving…", then "Saved" about 0.4 seconds after typing stops. Nothing in the column moves.
 
 ### First essay (SC-006)
 

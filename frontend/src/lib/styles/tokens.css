@@ -19,6 +19,7 @@
   --size-icon-large: 40px;
   --size-bar: 44px;
   --size-status: 28px;
+  --size-save-label: 104px;
   --size-row: 36px;
   --size-target-min: 24px;
   --pane-library-width: clamp(176px, 18vw, 240px);

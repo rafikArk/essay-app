@@ -140,10 +140,10 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 6b: Status bar (plan Phase 6)
 
-- [ ] T051 [US4] Write `frontend/src/lib/ui/saveLabel.test.ts`, then `saveLabel.ts` (data-model.md "SaveLabel").
-- [ ] T052 [US4] In `frontend/src/lib/components/StatusBar.svelte`, show the save state at the inline-start with its icon and a fixed minimum width, and the counts at the inline-end. Show no label with no open essay (P16).
-- [ ] T053 [US1] Run the typing latency check of quickstart.md in the 20,000-word sample (SC-009). Nothing in the column can move. Record the result in `coordination.md`.
-- [ ] T054 [US3] Window check: `01-main,20-banner-save-failure`. Check "Saved" and "Not saved" in both languages.
+- [X] T051 [US4] Write `frontend/src/lib/ui/saveLabel.test.ts`, then `saveLabel.ts` (data-model.md "SaveLabel").
+- [X] T052 [US4] In `frontend/src/lib/components/StatusBar.svelte`, show the save state at the inline-start with its icon and a fixed minimum width, and the counts at the inline-end. Show no label with no open essay (P16).
+- [X] T053 [US1] Run the typing latency check of quickstart.md in the 20,000-word sample (SC-009). Nothing in the column can move. Record the result in `coordination.md`.
+- [X] T054 [US3] Window check: `01-main,20-banner-save-failure`. Check "Saved" and "Not saved" in both languages.
 
 **Gate**: `make check` passes. Commit.
 

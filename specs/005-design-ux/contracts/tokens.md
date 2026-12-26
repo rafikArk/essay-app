@@ -118,6 +118,7 @@ A 4 px grid. Only these steps exist.
 | `--size-icon-large` | 40px | Empty-state icon |
 | `--size-bar` | 44px | Editor top bar and pane header height |
 | `--size-status` | 28px | Status bar height |
+| `--size-save-label` | 104px | Minimum width of the save state in the status bar |
 | `--size-row` | 36px | Minimum height of a library row and a menu item |
 | `--size-target-min` | 24px | The smallest pointer target |
 | `--pane-library-width` | `clamp(176px, 18vw, 240px)` | Library pane |

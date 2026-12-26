@@ -75,3 +75,8 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 6a: a disabled icon button uses `--color-border-control`, because a rest icon already uses `--color-text-muted`.
 - 6a: `.scroll` has `position: relative`, so the drag handle scrolls and clips with the text (P28). A new absolute part in the editor uses this area.
 - 6a: the window check also ran `07-link-cursor` for the drag handle. The Arabic type sizes did not change.
+- 6b, T053: latency check, 20,000-word essay, 1280x800, typing in the middle for 30 s. `en` essay: median 45 ms, p95 56 ms, max 70 ms. `ar` essay: median 53 ms, p95 72 ms, max 88 ms. The times include the screen grab. The status bar showed "Saving…", then "Saved" 0.4 s after the last key (`IDLE_MS`). The top bar, side panes, counts position, and text above the caret line did not change. quickstart.md said 1.5 s and now says 0.4 s.
+- 6b: `--size-save-label` (104 px) holds the counts in place. With a selection in a narrow pane, the status bar wraps to a second line and grows by a few pixels.
+- 6b: the footer name is now "Status" (`status.label`), not "Counts".
+- 6b: a view-only essay shows no toolbar. `11-panes-closed` at 1280x800 shows the disabled undo, redo, and move up buttons. They look lighter than the others, but the difference is small. The user review (10c) can check it.
+
