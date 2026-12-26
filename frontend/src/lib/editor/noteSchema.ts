@@ -67,6 +67,8 @@ export function createNoteEditor(options: NoteEditorOptions): Editor {
     editable: !options.readOnly,
     // The CSP blocks inline style elements. The rules are in styles/editor.css.
     injectCSS: false,
+    // View-only text must also take the keyboard focus (FR-034).
+    coreExtensionOptions: { tabindex: { value: '0' } },
     editorProps: {
       ...essayPasteProps,
       attributes: {
