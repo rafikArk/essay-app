@@ -1,7 +1,8 @@
 // The panes and the theme of the window (FR-001 to FR-004).
-import { get, writable } from 'svelte/store';
+import { derived, get, writable } from 'svelte/store';
 import { onEvent, type Panes, type Settings } from '../api';
 import { isModCode, isModKey } from '../shortcuts';
+import { isNarrow } from '../ui/methodPlace';
 import { report } from './library';
 import { settings, updateSettings } from './settings';
 import { undoNotice, undoTrash } from './sheet';
@@ -20,6 +21,54 @@ export function resolveTheme(
 
 /** The open side panes. */
 export const panes = writable<Panes>({ library: true, sheetList: true });
+
+export type MethodTab = 'outline' | 'notes' | 'setAside';
+
+/** The method pane. It is not saved: each start has it closed (plan D5). */
+export const methodPane = writable<{ open: boolean; tab: MethodTab }>({
+  open: false,
+  tab: 'outline',
+});
+
+const windowWidth = writable(globalThis.innerWidth ?? 1280);
+
+/** True when the method pane must take the place of the sheet list. */
+export const narrow = derived([windowWidth, panes], ([$width, $panes]) =>
+  isNarrow($width, $panes),
+);
+
+const covers = () => get(methodPane).open && get(narrow);
+
+/** A request to focus one outline item. A null id asks for the current item. */
+export const outlineFocus = writable<{ id: string | null } | null>(null);
+
+export function openMethodPane(tab: MethodTab = get(methodPane).tab): void {
+  methodPane.set({ open: true, tab });
+  // The sheet list goes away under the pane, so it must not keep the focus.
+  if (get(narrow) && paneNode('sheetList')?.contains(document.activeElement)) {
+    const editor = paneNode('editor');
+    if (editor) focusInto(editor);
+  }
+}
+
+export function closeMethodPane(): void {
+  if (!get(methodPane).open) return;
+  const hadFocus = paneNode('method')?.contains(document.activeElement);
+  methodPane.update((state) => ({ ...state, open: false }));
+  const editor = paneNode('editor');
+  if (hadFocus && editor) focusInto(editor);
+}
+
+export function toggleMethodPane(): void {
+  if (get(methodPane).open) closeMethodPane();
+  else openMethodPane();
+}
+
+/** Opens the outline tab and focuses the item. A null id asks for the current item. */
+export function openOutline(id: string | null = null): void {
+  openMethodPane('outline');
+  outlineFocus.set({ id });
+}
 
 /**
  * The panes in their order from the start side. The editor is always open.
@@ -41,8 +90,15 @@ function focusInto(pane: HTMLElement): void {
 /** Moves the focus to the next or the previous open pane. */
 export function focusPane(step: 1 | -1): void {
   const open = get(panes);
-  const nodes = paneNames
-    .filter((name) => name === 'editor' || name === 'toast' || open[name])
+  const method = get(methodPane).open;
+  // In a narrow window, the method pane is in the place of the sheet list.
+  const names = !method
+    ? paneNames
+    : get(narrow)
+      ? (['library', 'method', 'editor', 'toast'] as const)
+      : (['library', 'sheetList', 'editor', 'method', 'toast'] as const);
+  const nodes = names
+    .filter((name) => name !== 'library' && name !== 'sheetList' ? true : open[name])
     .map(paneNode)
     .filter((node) => node !== null);
   if (!nodes.length) return;
@@ -79,15 +135,23 @@ function setPanes(next: Panes): void {
 }
 
 export function togglePane(name: keyof Panes): void {
+  // The sheet list button and its key show the list that the method pane covers.
+  if (name === 'sheetList' && covers()) {
+    closeMethodPane();
+    if (get(panes).sheetList) return;
+  }
   const open = get(panes);
   setPanes({ ...open, [name]: !open[name] });
 }
 
 export function showPane(name: keyof Panes): void {
+  if (name === 'sheetList' && covers()) closeMethodPane();
   if (!get(panes)[name]) togglePane(name);
 }
 
 export function showAllPanes(): void {
+  // `Mod-0` also closes the method pane in a narrow window (plan D17).
+  if (covers()) closeMethodPane();
   setPanes({ library: true, sheetList: true });
 }
 
@@ -147,10 +211,14 @@ export function watchUi(): () => void {
     apply();
   });
   media?.addEventListener('change', apply);
+  const resized = () => windowWidth.set(window.innerWidth);
+  window.addEventListener('resize', resized);
+  resized();
   apply();
   return () => {
     offSettings();
     offScheme();
     media?.removeEventListener('change', apply);
+    window.removeEventListener('resize', resized);
   };
 }
