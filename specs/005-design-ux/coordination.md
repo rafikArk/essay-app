@@ -25,7 +25,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 9b Shortcut list and keyboard | Done | cdca833 | Gate pass. `make check` passes, with 798 frontend tests. Keyboard walk passes, `en` (light, 1280x800) and `ar` (dark, 800x600). Window check: `08`, `10`, `22`, `29`, en and ar, light and dark, both sizes, 0 failed. |
 | 10a "After" capture and English review | Done | 0ad00ff | Gate pass. `make check` passes. Capture: 240 images, 0 failed. Contrast: no failure. No app defect found in the `en` sample. |
 | 10b Arabic review and audit | Done | e34dce7 | Gate pass: no "After" cell is empty. `make check` passes. 60 of 120 `ar` images and the dark gallery viewed. One open item: the cut of a mixed-direction name. |
-| 10c Final checks and user review | In progress | 94a5d7d | T099 and T096 done. T095: checks measured, audit.md record left. `make check` passes, 806 tests. |
+| 10c Final checks and user review | In progress | aa68a2e | T099, T096, and T095 done. `make check` passes, 806 tests. 200% scale passes for all 8 states. Stopped before T097 (user review). USER checks are in `audit/audit.md`. |
 
 ## Notes for later phases
 
