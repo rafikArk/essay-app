@@ -546,3 +546,28 @@ What the next tasks need:
 User to check:
 
 - A trashed essay with the guide on: the disabled buttons and rows.
+
+## Checkpoint T069 (2026-12-27)
+
+T068 and T069 are done. The next tasks are T071, T072, T076, and T077. `make check` passes: 1628 frontend tests and all Go packages.
+
+Results (window checks on display `:99`):
+
+- Two defects fixed. A disabled list row now has muted text and no hover fill. After a restart during a rebuild, the guide shows again.
+- `kill -9` in both rebuild phases and in both trial kinds: the database is the same, and the same view returns.
+- 20 cycles of skip, back, repeat, off, and on, with a `kill -9` after each: no state or text is lost.
+- A trashed essay, a duplicate, and a language change pass. The duplicate has new block ids, as designed in 002.
+- Robustness step 6 (no network) is T072. It did not run here.
+
+Defaults:
+
+- After a restart during a rebuild, the app opens the Guide tab, as it does for a trial. default (D113)
+- The kill check waits 2 s after the last key. The autosave delay is 1.2 s or less. default (D113)
+
+What the next tasks need:
+
+- T077: `tools/audit/capture.py` has no state for a trashed essay or for a restart. Scratch scripts made these images.
+
+User to check:
+
+- A trashed essay with the guide on: the muted rows and buttons.
