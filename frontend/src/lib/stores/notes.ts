@@ -9,6 +9,7 @@ import {
 } from '../api';
 import type { Note, NoteTarget } from '../api';
 import { report } from './library';
+import { preview } from './preview';
 import { createSaver, type Saver, type SaverApi } from './saver';
 import { addFlusher, current, flush, locked } from './sheet';
 
@@ -19,8 +20,8 @@ export const notes = writable<Note[] | null>(null);
 
 /** True when the writer cannot change the notes. */
 export const notesReadOnly = derived(
-  [current, locked],
-  ([$current, $locked]) => !$current || $current.trashed || $locked,
+  [current, locked, preview],
+  ([$current, $locked, $preview]) => !$current || $current.trashed || $locked || !!$preview,
 );
 
 const EXCERPT = 120;
