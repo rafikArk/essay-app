@@ -45,7 +45,12 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 ### Links in the essay (US1)
 
 - A linked block shows nothing at rest. On hover or focus of the block, and when the cursor is in it, a small label with the item text shows in the inline-start margin of the column. The label uses `--text-caption` and `--color-text-muted`. It starts one line below the top of the block, so it does not cover the drag handle. It has at most 3 lines, and its width is `--link-label-width`.
-- A margin that is too narrow for the label (often 24px) has no rule yet. The user decides it.
+- The label fits when the margin (`--link-label-width`) is 5rem or more. That is an editor box of 47rem or more.
+- If the label does not fit, each linked block has a thin bar in the margin instead (D105). The bar is always visible.
+  - The bar has the section color. A section with no color uses `--color-text-muted`.
+  - It starts below the line of the drag handle. It is not taller than 3 body lines or the block, and not shorter than `--size-target-min`.
+  - It takes the keyboard focus, and its accessible name is the item text.
+  - On hover or focus, a tooltip shows the item text, and the outline highlights the item. A long text wraps in the tooltip.
 - `Mod-Alt-K` and the block drag handle menu open the item menu: each item with its level indent, and "No item".
 - The drag handle sends the DOM event `essay:block-menu` (`BLOCK_MENU` in `editor/extensions/drag-handle.ts`) to open that menu.
 - The token `--link-label-width` (`docs/design/tokens.md`) gives the label its largest width.

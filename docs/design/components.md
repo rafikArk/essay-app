@@ -68,6 +68,7 @@ Size: `--size-control` high, `--space-4` inline padding, `--radius-small`, `--te
 - `--color-surface-raised`, `--shadow-raised`, `--radius-small`, `--text-caption`, padding `--space-1` by `--space-2`.
 - Below the control. It flips up at the bottom edge. It mirrors in RTL. The shortcut stays in LTR order inside a bidi isolate.
 - `aria-hidden="true"`. The name is already in `aria-label`.
+- The name stays on one line. A long user text, such as the item of a link bar (002), wraps at `--tooltip-wrap-width`.
 
 ## Text field
 

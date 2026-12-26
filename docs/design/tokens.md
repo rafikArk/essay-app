@@ -136,8 +136,9 @@ A 4 px grid. Only these steps exist.
 | `--pane-sheet-list-width` | `clamp(216px, 24vw, 320px)` | Sheet list pane |
 | `--pane-method-width` | `clamp(240px, 24vw, 320px)` | Method pane (002) |
 | `--editor-measure` | 40rem | Maximum width of the text column (about 72 Latin characters at 18 px) |
-| `--link-label-width` | The inline-start margin of the column: `max(0px, (100cqi - var(--editor-measure)) / 2) + var(--column-padding)` | Link label (002) |
+| `--link-label-width` | The inline-start margin of the column: `max(0px, (100cqi - var(--editor-measure)) / 2) + var(--column-padding)` | Link label (002). Under 5rem, a link bar replaces the label (002 D105) |
 | `--column-padding` | `var(--space-6)` at all widths. The 24 px drag handle sits in this padding (FR-017) | Column padding |
+| `--tooltip-wrap-width` | 20rem | Largest width of a tooltip with a long user text (002) |
 | `--focus-ring-width` | 2px | Focus ring |
 | `--focus-ring-offset` | 2px | Outside offset; rows use `-2px` (inside) |
 | `--selected-bar-width` | 3px | Bar of a selected row |

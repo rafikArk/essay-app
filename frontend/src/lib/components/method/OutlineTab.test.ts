@@ -2,6 +2,7 @@ import type { Editor, JSONContent } from '@tiptap/core';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { blocks, open, para, shape } from '../../method/test-helpers';
+import { linkHover } from '../../stores/linkHover';
 import { openOutline } from '../../stores/ui';
 import OutlineTab from './OutlineTab.svelte';
 
@@ -48,6 +49,18 @@ const texts = (editor: Editor) =>
 const ctrl = { ctrlKey: true };
 
 describe('OutlineTab', () => {
+  it('highlights the item of the link bar under the pointer (D105)', async () => {
+    const { root } = show([para('p', 'b')], 'a1 b1');
+    const marked = () =>
+      [...root.querySelectorAll('.outline-row')].map((row) => row.classList.contains('highlighted'));
+    linkHover.set('item0000000b');
+    await settle();
+    expect(marked()).toEqual([false, true]);
+    linkHover.set(null);
+    await settle();
+    expect(marked()).toEqual([false, false]);
+  });
+
   it('takes 10 items with the keyboard only (SC-001)', async () => {
     const { editor } = show();
     openOutline();

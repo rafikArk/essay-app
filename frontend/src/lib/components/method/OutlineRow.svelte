@@ -26,6 +26,8 @@
     written?: boolean;
     /** The item of the block at the cursor. */
     current?: boolean;
+    /** The pointer or the focus is on a link bar of the item. */
+    highlighted?: boolean;
     readOnly?: boolean;
     menu?: MenuItem[];
     ontoggle?: () => void;
@@ -46,6 +48,7 @@
     hasChildren = false,
     written = false,
     current = false,
+    highlighted = false,
     readOnly = false,
     menu = [],
     ontoggle,
@@ -68,7 +71,7 @@
 <!-- The keys come from the controls inside. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-  class="outline-row"
+  class={['outline-row', { highlighted }]}
   role="group"
   aria-label={name}
   aria-current={current || undefined}
@@ -143,6 +146,11 @@
   }
 
   .outline-row:focus-within {
+    background: var(--color-selected);
+  }
+
+  /* A link bar in the essay points at this item (D105). */
+  .outline-row.highlighted {
     background: var(--color-selected);
   }
 

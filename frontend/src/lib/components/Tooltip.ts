@@ -9,6 +9,8 @@ export interface TooltipText {
   keys?: string;
   /** The tooltip shows only when a `.cut-name` in the control does not fit. */
   onlyIfCut?: boolean;
+  /** A long user text wraps. */
+  wrap?: boolean;
 }
 
 const DELAY = 500;
@@ -35,6 +37,7 @@ export function tooltip(node: HTMLElement, text: TooltipText) {
     if (name && name.scrollWidth <= name.clientWidth) return;
     tip = document.createElement('div');
     tip.className = 'tooltip';
+    tip.classList.toggle('wrap', !!text.wrap);
     // The name is already on the control.
     tip.setAttribute('aria-hidden', 'true');
     tip.popover = 'manual';

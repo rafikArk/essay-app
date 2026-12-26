@@ -31,6 +31,7 @@
     writtenItems,
   } from '../../method/query';
   import type { OutlineItem, SectionColor } from '../../method/types';
+  import { linkHover } from '../../stores/linkHover';
   import { outlineFocus } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import { showNotice, type UndoNotice } from '../../ui/undoNotice';
@@ -387,6 +388,7 @@
             hasChildren={row.hasChildren}
             written={written.has(row.item.id)}
             current={current === row.item.id}
+            highlighted={$linkHover === row.item.id}
             {readOnly}
             menu={menuOf(row.item)}
             ontoggle={() => keep(row.item.id, () => toggleCollapsed(editor.state, row.item.id))}

@@ -579,7 +579,19 @@ def act_block_link_label(c):
     click_box(c, lead(c))
     hover_box = lead(c)
     c.screen.move(hover_box.x + 2, hover_box.y + hover_box.height // 2)
-    item_text(c, 'Shade lowers the heat first', 'الظل يخفض الحرارة أولا')
+    part = essay_word(c, 'Shade lowers the heat first', 'الظل يخفض الحرارة أولا')
+
+    # A wide margin has the label. A narrow margin has a bar with the text as its name (002 D105).
+    def shows(n):
+        bar = part in (n.get_name() or '')
+        label = 'Text' in n.get_interfaces() and part in own_text(n)
+        return (bar or label) and c.box(n).height > 0 and c.state(n, 'SHOWING')
+
+    found = c.find(shows, part)
+    if part in (found.get_name() or ''):
+        box = c.box(found)
+        c.screen.move(box.x + box.width // 2, box.y + box.height // 2)
+        time.sleep(0.8)  # The tooltip shows after 500 ms.
 
 
 def gallery_ready(c):

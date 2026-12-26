@@ -7,6 +7,7 @@ import { Mapping } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { outlineItems } from '../../method/query';
 import type { SetAsideEntry } from '../../method/types';
+import { linkBars } from './link-bars';
 
 const LINKED_TYPES = ['paragraph', 'bulletList', 'orderedList', 'taskList', 'blockquote'];
 
@@ -200,6 +201,7 @@ export const OutlineLink = Extension.create<{ essayId?: number }>({
       }),
       pasteRule(this.options.essayId),
       new Plugin({ props: { decorations: linkLabels } }),
+      linkBars(),
     ];
   },
 });

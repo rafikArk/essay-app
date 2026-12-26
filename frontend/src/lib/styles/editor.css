@@ -242,31 +242,78 @@
 /*
  * The label of a linked block, in the inline-start margin (002 contracts/screens.md). It is out of
  * the flow, so the column does not move. It starts below the line of the drag handle.
+ * It fits when the margin is 5rem or more: an editor box of 47rem or more (D105).
  */
-.essay-editor > .ProseMirror > [data-link-label] {
+@container (min-width: 47rem) {
+  .essay-editor > .ProseMirror > [data-link-label] {
+    position: relative;
+  }
+
+  .essay-editor > .ProseMirror > [data-link-label]:hover::before,
+  .essay-editor > .ProseMirror-focused > [data-link-label].has-cursor::before {
+    content: attr(data-link-label);
+    position: absolute;
+    inset-block-start: var(--line-body);
+    inset-inline-end: 100%;
+    display: -webkit-box;
+    overflow: hidden;
+    inline-size: max-content;
+    max-inline-size: var(--link-label-width);
+    box-sizing: border-box;
+    padding-inline: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
+    font-weight: 400;
+    line-height: var(--line-caption);
+    white-space: normal;
+    text-align: end;
+    unicode-bidi: isolate;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .essay-editor > .link-bars {
+    display: none;
+  }
+}
+
+/*
+ * The bars that replace the label in a narrow margin (D105, link-bars.ts). The layer has the
+ * place of the text column, so each bar is in the padding of the column.
+ */
+.essay-editor {
   position: relative;
 }
 
-.essay-editor > .ProseMirror > [data-link-label]:hover::before,
-.essay-editor > .ProseMirror-focused > [data-link-label].has-cursor::before {
-  content: attr(data-link-label);
+.essay-editor > .link-bars {
   position: absolute;
-  inset-block-start: var(--line-body);
-  inset-inline-end: 100%;
-  display: -webkit-box;
-  overflow: hidden;
-  inline-size: max-content;
-  max-inline-size: var(--link-label-width);
-  box-sizing: border-box;
-  padding-inline: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--text-caption);
-  font-weight: 400;
-  line-height: var(--line-caption);
-  white-space: normal;
-  text-align: end;
-  unicode-bidi: isolate;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  inset-block-start: 0;
+  inset-inline: 0;
+  max-inline-size: var(--editor-measure);
+  margin-inline: auto;
+}
+
+.link-bar {
+  position: absolute;
+  /* The drag handle has the first line. */
+  inset-block-start: calc(var(--block-top) + var(--size-target-min));
+  inset-inline-start: 0;
+  inline-size: var(--column-padding);
+  block-size: clamp(
+    var(--size-target-min),
+    calc(var(--block-height) - var(--size-target-min)),
+    calc(3 * var(--line-body))
+  );
+}
+
+.link-bar::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+  inline-size: var(--selected-bar-width);
+  margin-inline: auto;
+  border-radius: var(--radius-small);
+  background: var(--bar-color);
 }

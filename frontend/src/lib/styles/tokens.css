@@ -40,6 +40,8 @@
   --link-label-width: calc(
     max(0px, (100cqi - var(--editor-measure)) / 2) + var(--column-padding)
   );
+  /* A tooltip with a long user text wraps at this width. */
+  --tooltip-wrap-width: 20rem;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --selected-bar-width: 3px;
