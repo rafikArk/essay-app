@@ -1,0 +1,74 @@
+name: windows
+
+# A push to main builds and tests. A manual start also keeps essayapp.exe.
+# A v* tag also makes a GitHub Release with essayapp.exe.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # The CLI version must match the Wails library version in go.mod.
+      - name: Install the Wails CLI
+        shell: bash
+        run: |
+          version=$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
+          go install "github.com/wailsapp/wails/v2/cmd/wails@$version"
+
+      - name: Install the frontend packages
+        working-directory: frontend
+        run: npm ci
+
+      # The build must run before the tests, because it writes frontend/dist/ and frontend/wailsjs/.
+      # Keep this command the same as the "windows" target of the Makefile.
+      - name: Build
+        run: wails build -platform windows/amd64 -webview2 browser
+
+      - name: Test
+        run: go test ./...
+
+      - if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: essayapp
+          path: build/bin/essayapp.exe
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: essayapp
+
+      - name: Make the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" essayapp.exe --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --verify-tag

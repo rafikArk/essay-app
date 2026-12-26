@@ -2,7 +2,8 @@
 
 <p align="center"><img src="docs/assets/icon/essayapp-256.png" width="128" alt="essayApp icon: a pen nib that draws a line"></p>
 
-essayApp is an offline writing app for Arabic and English essays. It runs on Linux.
+essayApp is an offline writing app for Arabic and English essays. It runs on Linux and Windows.
+To install the app on Windows, read [docs/install-windows.md](docs/install-windows.md).
 It uses Wails v2, Go, Svelte, and TipTap. The app keeps all essays in one SQLite file:
 `$XDG_DATA_HOME/essayapp/library.db`. The default folder is `~/.local/share/essayapp/`.
 
@@ -34,6 +35,8 @@ make build
 ```
 
 The program is `build/bin/essayapp`. To run it with live reload, use `make dev`.
+
+`make windows` builds `build/bin/essayapp.exe` for Windows 10 and 11 on x64. You can run it on Linux.
 
 ## Test
 
