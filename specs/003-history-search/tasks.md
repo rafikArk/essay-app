@@ -101,7 +101,7 @@
 - [x] T031 [US2] Write `Restore` in `internal/history/restore.go`: one transaction (research R12), `doc.Sanitize`, then the `OnSave` listeners and `library:changed`. A failed version save restores nothing.
 - [x] T032 [P] [US2] Write `TestRestoreCrash` in `internal/history/crash_test.go`: 50 forced stops during save, restore, and replace all. No lost version and no half-changed essay (SC-007).
 - [x] T033 [P] [US2] Write the speed test in `internal/history/bench_test.go`: list, get, and restore under 2 s with 100 versions of 20,000 words (SC-005).
-- [ ] T034 [US2] (changes 001) Bind `history.Service` in `main.go` and attach the store. Build the Wails bindings.
+- [x] T034 [US2] (changes 001) Bind `history.Service` in `main.go` and attach the store. Build the Wails bindings.
 
 **Checkpoint**: The history service is complete. The story window check is in Phases 6a and 6b.
 

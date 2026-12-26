@@ -14,7 +14,7 @@
 | 2 | T007-T012 | Foundation | done | 904076e | `make check` passes, 1441 frontend tests |
 | 3 | T013-T019 | US1a find logic | not started | | |
 | 4 | T020-T027 | US1b find screen | done | 6c7c706 and later | 1508 frontend tests, `make check` passes |
-| 5 | T028-T034 | US2a history service | T028-T033 done, T034 open | 6631068 | `make check` passes, 1508 frontend tests |
+| 5 | T028-T034 | US2a history service | done | 6631068 and later | `make check` passes, 1508 frontend tests |
 | 6a | T035-T042 | US2b History tab | not started | | |
 | 6b | T043-T049 | US2b preview and restore | not started | | |
 | 7 | T050-T056 | US3a search service | not started | | |
@@ -190,3 +190,13 @@ Notes for T034 and later:
 - `Restore` calls the `OnSave` listeners and sends `library:changed`. The frontend must reopen the sheet and drop its note savers.
 - `TestRestoreCrash` adds about 30 s to `go test`.
 - `doc.Sanitize` is not always stable: the cut of an outline item at 1,000 characters can leave a space. A second call removes it. This is old 002 behavior.
+
+### Checkpoint phase 5, part 2 (2026-12-26)
+
+Result: T034 is done. Phase 5 is complete. `main.go` binds `history.Service`. `make check` passes: 1508 frontend tests, all Go packages, `wails build`. Next: phase 6a (T035).
+
+Notes for phase 6a:
+
+- The bindings are in `frontend/wailsjs/go/history/Service`. Git ignores them, so `wails build` must run first.
+- T036 before T035 is easier, because the history store calls `flushAll()`.
+- `flush()` in `stores/sheet.ts` already saves the sheet saver and the note savers (`addFlusher`). Check it before you write `flushAll()` in `saver.ts`.
