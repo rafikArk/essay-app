@@ -88,6 +88,7 @@
   "group.color": "Color",
   "group.icon": "Icon",
   "group.delete": "Delete group",
+  "group.subgroups": "Subgroups",
   "group.deleteTitle": "Delete the group “{name}”?",
   "group.deleteMessage": "Subgroups to delete: {subgroups}. Essays to move to the trash: {sheets}.",
   "color.none": "No color",

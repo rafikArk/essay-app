@@ -11,6 +11,8 @@
     type Scope,
   } from '../api';
   import { tick } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
+  import { fromAction } from 'svelte/attachments';
   import { formatNumber, t, type MessageKey } from '../i18n';
   import { dialogOpen, isModKey } from '../shortcuts';
   import {
@@ -24,10 +26,18 @@
   } from '../stores/library';
   import { removeGroup } from '../stores/sheet';
   import { showPane } from '../stores/ui';
+  import Button from './Button.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
+  import './field.css';
+  import IconButton from './IconButton.svelte';
   import GroupIcon from './icons/GroupIcon.svelte';
   import { groupIcons } from './icons/groupIcons';
+  import UiIcon from './icons/UiIcon.svelte';
+  import './listRow.css';
+  import Name from './Name.svelte';
+  import PaneHeader from './PaneHeader.svelte';
   import Popover from './Popover.svelte';
+  import { tooltip } from './Tooltip';
 
   // The same set as in internal/library/styles.go.
   const colors = [
@@ -61,6 +71,23 @@
     opener?: HTMLElement;
   } | null>(null);
 
+  // The closed groups of this run. The app does not store them.
+  const closed = new SvelteSet<number>();
+  const parentOf = $derived(new Map($groups.map((group) => [group.id, group.parentId])));
+  const parents = $derived(new Set(parentOf.values()));
+
+  function hidden(id: number): boolean {
+    for (let at = parentOf.get(id); at != null; at = parentOf.get(at)) {
+      if (closed.has(at)) return true;
+    }
+    return false;
+  }
+
+  /** Opens a group and each group above it, so that a new or moved child shows. */
+  function reveal(id: number | null): void {
+    for (let at = id; at != null; at = parentOf.get(at) ?? null) closed.delete(at);
+  }
+
   async function change(run: () => Promise<unknown>): Promise<void> {
     try {
       await run();
@@ -74,6 +101,7 @@
     const parent = newParent;
     newParent = undefined;
     if (parent === undefined || !name.trim()) return;
+    reveal(parent);
     await change(async () => {
       const group = await createGroup(parent, name);
       await setScope({ kind: 'group', groupId: group.id });
@@ -81,7 +109,7 @@
   }
 
   function toggle(id: number, opener: HTMLElement): void {
-    const row = opener.parentElement!;
+    const row = opener.closest<HTMLElement>('.list-row')!;
     editing = editing?.id === id ? null : { id, opener, row };
   }
 
@@ -91,6 +119,7 @@
     const position = $groups.filter((group) => group.parentId === parent && group.id !== id).length;
     const opener = editing?.opener;
     editing = null;
+    reveal(parent);
     await change(() => moveGroup(id, parent, position));
     await tick();
     opener?.focus();
@@ -133,79 +162,99 @@
 
 <svelte:window onkeydown={keydown} />
 
-<nav class="sidebar" aria-label={$t('library.label')}>
-  <ul>
-    {#each views as view (view.kind)}
-      <li>
-        <button
-          type="button"
-          class="item"
-          data-view={view.kind}
-          aria-current={$scope.kind === view.kind}
-          onclick={() => setScope({ kind: view.kind })}
-        >
-          {$t(view.key)}
-        </button>
-      </li>
-    {/each}
-  </ul>
+<nav class="sidebar list-pane" aria-label={$t('library.label')}>
+  <PaneHeader title={$t('library.label')}>
+    <IconButton
+      icon="new-group"
+      label={$t('group.new')}
+      shortcut="app.newGroup"
+      onclick={() => (newParent = selectedGroupId())}
+    />
+  </PaneHeader>
 
-  <button
-    type="button"
-    class="new"
-    aria-keyshortcuts="Control+Shift+N"
-    onclick={() => (newParent = selectedGroupId())}
-  >
-    {$t('group.new')}
-  </button>
-  {#if newParent !== undefined}
-    <form
-      onsubmit={(event) => {
-        event.preventDefault();
-        void create(new FormData(event.currentTarget).get('name') as string);
-      }}
-    >
-      <input
-        name="name"
-        dir="auto"
-        maxlength="200"
-        aria-label={$t('group.name')}
-        placeholder={$t('group.name')}
-        {@attach focus}
-        onkeydown={(event) => event.key === 'Escape' && (newParent = undefined)}
-      />
-    </form>
-  {/if}
-
-  <ul>
-    {#each flattenGroups($groups) as { group, depth } (group.id)}
-      <li style:padding-inline-start="calc({depth} * var(--space-4))">
-        <div class="line">
+  <div class="scroll-area">
+    <ul>
+      {#each views as view (view.kind)}
+        <li class="list-row">
           <button
             type="button"
-            class="item group"
-            data-color={group.color}
-            data-icon={group.icon}
-            aria-current={$scope.kind === 'group' && $scope.groupId === group.id}
-            onclick={() => setScope({ kind: 'group', groupId: group.id })}
+            class="row-main item"
+            data-view={view.kind}
+            aria-current={$scope.kind === view.kind}
+            onclick={() => setScope({ kind: view.kind })}
           >
-            <span class="icon" style:color={colorOf(group.color)}>
-              <GroupIcon name={group.icon} />
-            </span>
-            <bdi>{group.name}</bdi>
+            {$t(view.key)}
           </button>
-          <button
-            type="button"
-            class="more"
-            aria-label="{$t('group.actions')}: {group.name}"
-            aria-haspopup="dialog"
-            aria-expanded={editing?.id === group.id}
-            onclick={(event) => toggle(group.id, event.currentTarget)}>⋯</button
-          >
-        </div>
-      </li>
-    {/each}
-  </ul>
+        </li>
+      {/each}
+    </ul>
+
+    {#if newParent !== undefined}
+      <form
+        onsubmit={(event) => {
+          event.preventDefault();
+          void create(new FormData(event.currentTarget).get('name') as string);
+        }}
+      >
+        <input
+          class="field"
+          name="name"
+          dir="auto"
+          maxlength="200"
+          aria-label={$t('group.name')}
+          placeholder={$t('group.name')}
+          {@attach focus}
+          onkeydown={(event) => event.key === 'Escape' && (newParent = undefined)}
+        />
+      </form>
+    {/if}
+
+    <ul>
+      {#each flattenGroups($groups) as { group, depth } (group.id)}
+        {#if !hidden(group.id)}
+          <li class="list-row" style:padding-inline-start="calc({depth} * var(--space-4))">
+            {#if parents.has(group.id)}
+              <button
+                type="button"
+                class="twisty"
+                aria-label="{$t('group.subgroups')}: {group.name}"
+                aria-expanded={!closed.has(group.id)}
+                onclick={() => {
+                  if (!closed.delete(group.id)) closed.add(group.id);
+                }}
+              >
+                <UiIcon name={closed.has(group.id) ? 'chevron-end' : 'chevron-down'} />
+              </button>
+            {:else}
+              <span class="twisty"></span>
+            {/if}
+            <button
+              type="button"
+              class="row-main item group"
+              data-color={group.color}
+              data-icon={group.icon}
+              aria-current={$scope.kind === 'group' && $scope.groupId === group.id}
+              onclick={() => setScope({ kind: 'group', groupId: group.id })}
+              {@attach fromAction(tooltip, () => ({ label: group.name, onlyIfCut: true }))}
+            >
+              <span class="icon" style:color={colorOf(group.color)}>
+                <GroupIcon name={group.icon} />
+              </span>
+              <Name text={group.name} />
+            </button>
+            <IconButton
+              class="row-action more"
+              icon="more"
+              label="{$t('group.actions')}: {group.name}"
+              aria-haspopup="dialog"
+              aria-expanded={editing?.id === group.id}
+              onclick={(event) => toggle(group.id, event.currentTarget as HTMLElement)}
+            />
+          </li>
+        {/if}
+      {/each}
+    </ul>
+  </div>
 
   {#if editing && edited}
     {#each [edited] as group (group.id)}
@@ -220,7 +269,7 @@
           <label>
             {$t('group.rename')}
             <input
-              class="rename"
+              class="field rename"
               dir="auto"
               maxlength="200"
               value={group.name}
@@ -234,7 +283,7 @@
           <label>
             {$t('group.move')}
             <select
-              class="parent"
+              class="field parent"
               value={String(group.parentId ?? '')}
               onchange={(event) => move(group.id, event.currentTarget.value)}
             >
@@ -276,9 +325,9 @@
               </button>
             {/each}
           </div>
-          <button type="button" class="danger" onclick={() => askDelete(group)}>
+          <Button variant="danger-quiet" class="delete-group" onclick={() => askDelete(group)}>
             {$t('group.delete')}
-          </button>
+          </Button>
         </div>
       </Popover>
     {/each}
@@ -303,12 +352,19 @@
   .sidebar {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    min-block-size: 0;
+    border-inline-end: 1px solid var(--color-separator);
+    background: var(--color-surface-sidebar);
+  }
+
+  .scroll-area {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
     min-block-size: 0;
     overflow-y: auto;
     padding: var(--space-2);
-    border-inline-end: 1px solid var(--color-separator);
-    background: var(--color-surface-sidebar);
   }
 
   ul {
@@ -317,49 +373,34 @@
     list-style: none;
   }
 
-  .line {
+  .twisty {
     display: flex;
-    gap: var(--space-1);
-  }
-
-  .item,
-  .more {
-    padding: var(--space-1) var(--space-2);
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--size-target-min);
+    block-size: var(--size-target-min);
+    padding: 0;
     border: 0;
     border-radius: var(--radius-small);
-    background: transparent;
-    color: inherit;
-    text-align: start;
+    background: none;
+    color: var(--color-text-muted);
   }
 
-  .item {
-    display: flex;
-    flex: 1;
-    gap: var(--space-2);
-    align-items: center;
-    inline-size: 100%;
-    min-inline-size: 0;
-  }
-
-  .item[aria-current='true'],
-  .swatch[aria-pressed='true'] {
-    background: var(--color-selected);
+  /* The chevron column already gives space before the icon. */
+  .list-row > .group {
+    padding-inline-start: var(--space-1);
   }
 
   .icon {
     display: flex;
-  }
-
-  bdi {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    flex: none;
   }
 
   .actions {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-3);
     inline-size: calc(var(--space-12) * 6);
   }
 
@@ -367,12 +408,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-  }
-
-  input,
-  select {
-    inline-size: 100%;
-    min-inline-size: 0;
   }
 
   .swatches {
@@ -385,8 +420,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 24px;
-    min-block-size: 24px;
+    min-inline-size: var(--size-target-min);
+    min-block-size: var(--size-target-min);
     padding: var(--space-1);
     border: 1px solid var(--color-border-control);
     border-radius: var(--radius-small);
@@ -394,7 +429,12 @@
     color: inherit;
   }
 
-  .danger {
-    color: var(--color-danger);
+  .swatch:hover {
+    background: var(--color-fill-hover);
+  }
+
+  .swatch[aria-pressed='true'] {
+    border-color: var(--color-selected-bar);
+    background: var(--color-selected);
   }
 </style>

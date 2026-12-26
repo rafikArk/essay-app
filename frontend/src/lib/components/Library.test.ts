@@ -69,6 +69,13 @@ it('shows groups, trashes with Delete, and keeps a trashed essay view-only', asy
   expect(inner.textContent).toContain('Inner');
   expect(inner.closest('li')!.getAttribute('style')).toContain('1 * var(--space-4)');
 
+  // The chevron closes and opens a group with subgroups.
+  await click('[aria-label="Subgroups: Outer"]');
+  expect(target.querySelector('.group[data-icon="folder"]')).toBeNull();
+  expect(find('[aria-label="Subgroups: Outer"]').getAttribute('aria-expanded')).toBe('false');
+  await click('[aria-label="Subgroups: Outer"]');
+  expect(target.querySelector('.group[data-icon="folder"]')).not.toBeNull();
+
   find('[aria-label="Group actions: Outer"]').click();
   flushSync();
   // The panel is not inside the list, so the list does not move (P23).
@@ -83,7 +90,7 @@ it('shows groups, trashes with Delete, and keeps a trashed essay view-only', asy
   expect(document.activeElement).toBe(find('[aria-label="Group actions: Outer"]'));
   find('[aria-label="Group actions: Outer"]').click();
   flushSync();
-  await click('.sidebar .danger');
+  await click('.sidebar .delete-group');
   expect(find('dialog').textContent).toContain('Subgroups to delete: 1.');
   expect(find('dialog').textContent).toContain('trash: 2.');
   await click('dialog button');

@@ -149,11 +149,11 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 7a: Pane headers and library (plan Phase 7)
 
-- [ ] T055 [US2] Create `frontend/src/lib/components/PaneHeader.svelte` (components.md "Pane header"), with a gallery section.
-- [ ] T056 [US2] In `frontend/src/lib/components/Sidebar.svelte`, add the header "Library" with `new-group`. Style the library rows with all "List row" states, focused and unfocused selection, chevrons, and child indent (P12).
-- [ ] T057 [US2] In `Sidebar.svelte`, cut a long group name with an ellipsis at its logical end, in a `BidiText` isolate. Put the full name in the tooltip and the accessible name. Restyle the rename field and the group popover with tokens (P33).
-- [ ] T058 [US2] In `frontend/src/lib/components/SheetList.svelte`, add `PaneHeader` with the scope name, `sort`, and `new-essay`. The `sort` button opens a `Menu` with the sort field and the sort order. Update `SheetList.test.ts` and `components.md` "Select".
-- [ ] T059 [US3] Window check: `01-main,13-group-actions,14-new-group,15-trash-view`.
+- [x] T055 [US2] Create `frontend/src/lib/components/PaneHeader.svelte` (components.md "Pane header"), with a gallery section.
+- [x] T056 [US2] In `frontend/src/lib/components/Sidebar.svelte`, add the header "Library" with `new-group`. Style the library rows with all "List row" states, focused and unfocused selection, chevrons, and child indent (P12).
+- [x] T057 [US2] In `Sidebar.svelte`, cut a long group name with an ellipsis at its logical end, in a `BidiText` isolate. Put the full name in the tooltip and the accessible name. Restyle the rename field and the group popover with tokens (P33).
+- [x] T058 [US2] In `frontend/src/lib/components/SheetList.svelte`, add `PaneHeader` with the scope name, `sort`, and `new-essay`. The `sort` button opens a `Menu` with the sort field and the sort order. Update `SheetList.test.ts` and `components.md` "Select".
+- [x] T059 [US3] Window check: `01-main,13-group-actions,14-new-group,15-trash-view`.
 
 **Gate**: `make check` passes. Commit.
 

@@ -331,6 +331,12 @@ def act_row_actions(c):
     c.find(lambda n: 'menu item' in n.get_role_name() and n.get_name() == name, name)
 
 
+def act_sort_menu(c):
+    c.activate(c.button('list.sort'))
+    name = c.text('list.sort.name')
+    c.find(lambda n: 'menu item' in n.get_role_name() and n.get_name() == name, name)
+
+
 def group_more(c):
     return c.button(name=f"{c.text('group.actions')}: Urban heat")
 
@@ -481,6 +487,7 @@ STATES = [
     ('25-empty-trash', {'variant': 'bare', 'scope': 'trash', 'open': 'none'}, None),
     ('26-no-filter-match', {}, act_filter),
     ('27-no-essay-open', {'open': 'none'}, None),
+    ('28-sort-menu', {}, act_sort_menu),
 ]
 
 

@@ -1,7 +1,13 @@
 import { flushSync, mount, unmount } from 'svelte';
-import { expect, it } from 'vitest';
+import { get } from 'svelte/store';
+import { expect, it, vi } from 'vitest';
 import type { SheetSummary } from '../api';
+import { sort } from '../stores/library';
 import SheetList from './SheetList.svelte';
+
+vi.mock('../../../wailsjs/go/settings/Service', () => ({
+  Update: async () => ({ resolvedLanguage: 'en' }),
+}));
 
 it('draws one page of rows, and more on scroll', () => {
   const sheets = Array.from({ length: 250 }, (_, i) => ({
@@ -64,6 +70,36 @@ it('keeps each row action in the menu of the row', async () => {
   flushSync();
   expect(forever).toEqual([2]);
   expect(target.querySelector('[role="menu"]')).toBeNull();
+  unmount(view);
+  target.remove();
+});
+
+it('has the scope name, the sort menu, and the new essay button in its header', () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const made: true[] = [];
+  const none = () => {};
+  const view = mount(SheetList, {
+    target,
+    props: { sheets: [], onopen: none, onnew: () => made.push(true), ondeleteforever: none },
+  });
+  flushSync();
+  expect(target.querySelector('header h2')!.textContent!.trim()).toBe('All essays');
+  target.querySelector<HTMLElement>('header [aria-label="New essay"]')!.click();
+  expect(made).toHaveLength(1);
+
+  const open = () => {
+    target.querySelector<HTMLElement>('header [aria-label="Sort by"]')!.click();
+    flushSync();
+  };
+  const checked = () =>
+    [...target.querySelectorAll('[aria-checked="true"]')].map((item) => item.textContent!.trim());
+  open();
+  expect(checked()).toEqual(['Last edit', 'Descending']);
+  [...target.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+    .find((item) => item.textContent!.trim() === 'Name')!
+    .click();
+  flushSync();
+  expect(get(sort).field).toBe('name');
   unmount(view);
   target.remove();
 });

@@ -8,6 +8,7 @@
   import Button from '../lib/components/Button.svelte';
   import IconButton from '../lib/components/IconButton.svelte';
   import Menu, { type MenuItem } from '../lib/components/Menu.svelte';
+  import PaneHeader from '../lib/components/PaneHeader.svelte';
   import Popover from '../lib/components/Popover.svelte';
   import TopBar from '../lib/components/TopBar.svelte';
   import UiIcon, { icons, type IconName } from '../lib/components/icons/UiIcon.svelte';
@@ -121,6 +122,17 @@
         <IconButton icon="undo" label={$t('toolbar.undo')} disabled />
         <IconButton icon="redo" label={$t('toolbar.redo')} aria-disabled="true" />
       </div>
+    </section>
+
+    <section>
+      <h2 dir="ltr">PaneHeader</h2>
+      <PaneHeader title={$t('library.label')}>
+        <IconButton icon="new-group" label={$t('group.new')} shortcut="app.newGroup" />
+      </PaneHeader>
+      <PaneHeader title="Urban heat and the shade of old streets · الحرارة في المدن">
+        <IconButton icon="sort" label={$t('list.sort')} />
+        <IconButton icon="new-essay" label={$t('list.new')} shortcut="app.newEssay" />
+      </PaneHeader>
     </section>
 
     <section>

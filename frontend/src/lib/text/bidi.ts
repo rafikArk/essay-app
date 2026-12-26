@@ -24,6 +24,15 @@ const OTHER_PUNCTUATION = /(?![،؛؟۔])\p{P}/u;
 
 const OPENERS: Record<string, string> = { '”': '“', '’': '‘', '»': '«' };
 
+/** The language of a name with no language of its own: its first letter with a direction. */
+export function langOfName(name: string): EssayLang {
+  for (const letter of name) {
+    if (RTL_LETTER.test(letter)) return 'ar';
+    if (LTR_LETTER.test(letter)) return 'en';
+  }
+  return 'en';
+}
+
 export function findBidiSpans(text: string, essayLang: EssayLang): BidiSpan[] {
   return [...findQuotes(text, essayLang), ...findRuns(text, essayLang)].sort(
     // A quote comes before a run that covers the same content.
@@ -83,7 +92,11 @@ function findQuotes(text: string, essayLang: EssayLang): BidiSpan[] {
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
     // A ’ between two letters is an apostrophe.
-    if (char === '’' && /\p{L}\p{M}*$/u.test(text.slice(0, i)) && /^\p{L}/u.test(text.slice(i + 1))) {
+    if (
+      char === '’' &&
+      /\p{L}\p{M}*$/u.test(text.slice(0, i)) &&
+      /^\p{L}/u.test(text.slice(i + 1))
+    ) {
       continue;
     }
     const opener = char === '"' ? '"' : OPENERS[char];
@@ -92,7 +105,12 @@ function findQuotes(text: string, essayLang: EssayLang): BidiSpan[] {
       const { from } = stack[match];
       stack.length = match;
       if (i > from) {
-        spans.push({ from, to: i, kind: 'quote', dir: firstStrong(text.slice(from, i), essayLang) });
+        spans.push({
+          from,
+          to: i,
+          kind: 'quote',
+          dir: firstStrong(text.slice(from, i), essayLang),
+        });
       }
     } else if (char === '"' || char === '“' || char === '‘' || char === '«') {
       stack.push({ char, from: i + 1 });

@@ -1,13 +1,16 @@
 <!-- The essays of the selected view, with filter, sort, and actions (FR-011 to FR-017). -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import type { SheetSummary, Sort } from '../api';
+  import type { SheetSummary } from '../api';
   import { t } from '../i18n';
   import { dialogOpen, isModKey } from '../shortcuts';
   import { filter, flattenGroups, groups, scope, setFilter, setSort, sort } from '../stores/library';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
   import BidiText from './BidiText.svelte';
+  import './field.css';
+  import IconButton from './IconButton.svelte';
   import Menu, { type MenuItem } from './Menu.svelte';
+  import PaneHeader from './PaneHeader.svelte';
 
   let {
     sheets,
@@ -104,6 +107,33 @@
     ];
   }
 
+  const title = $derived.by(() => {
+    const at = $scope;
+    if (at.kind !== 'group') return $t(`library.${at.kind}`);
+    return $groups.find((group) => group.id === at.groupId)?.name ?? $t('list.label');
+  });
+
+  const sortItems = $derived<MenuItem[]>([
+    ...(['updated', 'created', 'name'] as const).map(
+      (field): MenuItem => ({
+        label: $t(`list.sort.${field}`),
+        section: $t('list.sort'),
+        role: 'menuitemradio',
+        checked: $sort.field === field,
+        onselect: () => setSort({ ...$sort, field }),
+      }),
+    ),
+    ...(['asc', 'desc'] as const).map(
+      (order): MenuItem => ({
+        label: $t(`list.order.${order}`),
+        section: $t('list.order'),
+        role: 'menuitemradio',
+        checked: $sort.order === order,
+        onselect: () => setSort({ ...$sort, order }),
+      }),
+    ),
+  ]);
+
   function listKey(event: KeyboardEvent): void {
     if (!isModKey(event, 'f') || dialogOpen()) return;
     event.preventDefault();
@@ -113,13 +143,14 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Mod-F works from each control) -->
-<nav class="sheet-list" aria-label={$t('list.label')} onkeydown={listKey}>
-  <button type="button" class="new" aria-keyshortcuts="Control+N" onclick={onnew}>
-    {$t('list.new')}
-  </button>
+<nav class="sheet-list list-pane" aria-label={$t('list.label')} onkeydown={listKey}>
+  <PaneHeader {title}>
+    <Menu icon="sort" label={$t('list.sort')} items={sortItems} />
+    <IconButton icon="new-essay" label={$t('list.new')} shortcut="app.newEssay" onclick={onnew} />
+  </PaneHeader>
   <input
     bind:this={filterField}
-    class="filter"
+    class="field filter"
     type="search"
     dir="auto"
     aria-label={$t('list.filter')}
@@ -128,30 +159,6 @@
     value={$filter}
     oninput={(event) => setFilter(event.currentTarget.value)}
   />
-  <div class="sort">
-    <select
-      class="field"
-      aria-label={$t('list.sort')}
-      value={$sort.field}
-      onchange={(event) =>
-        setSort({ ...$sort, field: event.currentTarget.value as Sort['field'] })}
-    >
-      <option value="updated">{$t('list.sort.updated')}</option>
-      <option value="created">{$t('list.sort.created')}</option>
-      <option value="name">{$t('list.sort.name')}</option>
-    </select>
-    <select
-      class="order"
-      aria-label={$t('list.order')}
-      value={$sort.order}
-      onchange={(event) =>
-        setSort({ ...$sort, order: event.currentTarget.value as Sort['order'] })}
-    >
-      <option value="asc">{$t('list.order.asc')}</option>
-      <option value="desc">{$t('list.order.desc')}</option>
-    </select>
-  </div>
-
   {#if sheets.length === 0}
     <p class="none">{$t($filter ? 'list.noMatch' : 'list.empty')}</p>
   {/if}
@@ -204,20 +211,20 @@
     flex-direction: column;
     gap: var(--space-2);
     min-block-size: 0;
-    padding: var(--space-2);
+    padding-block-end: var(--space-2);
     border-inline-end: 1px solid var(--color-separator);
     background: var(--color-surface-pane);
   }
 
-  .sort,
+  .filter {
+    flex: none;
+    inline-size: auto;
+    margin-inline: var(--space-2);
+  }
+
   .line {
     display: flex;
     gap: var(--space-1);
-  }
-
-  .sort select {
-    flex: 1;
-    min-inline-size: 0;
   }
 
   .none {
@@ -228,7 +235,8 @@
   ul {
     overflow-y: auto;
     margin: 0;
-    padding: 0;
+    padding-block: 0;
+    padding-inline: var(--space-2);
     list-style: none;
   }
 

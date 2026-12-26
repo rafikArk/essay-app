@@ -7,6 +7,8 @@ export interface TooltipText {
   label: string;
   /** The aria-keyshortcuts value. The tooltip shows its first key. */
   keys?: string;
+  /** The tooltip shows only when a `.cut-name` in the control does not fit. */
+  onlyIfCut?: boolean;
 }
 
 const DELAY = 500;
@@ -14,7 +16,7 @@ const DELAY = 500;
 /** Puts the name and the first key into a tooltip element. The gallery uses it too. */
 export function fillTooltip(element: HTMLElement, text: TooltipText): void {
   element.replaceChildren(
-    Object.assign(document.createElement('span'), { textContent: text.label }),
+    Object.assign(document.createElement('span'), { textContent: text.label, dir: 'auto' }),
   );
   if (!text.keys) return;
   const keys = document.createElement('bdi');
@@ -29,6 +31,8 @@ export function tooltip(node: HTMLElement, text: TooltipText) {
 
   function show(): void {
     hide();
+    const name = text.onlyIfCut ? node.querySelector('.cut-name') : null;
+    if (name && name.scrollWidth <= name.clientWidth) return;
     tip = document.createElement('div');
     tip.className = 'tooltip';
     // The name is already on the control.

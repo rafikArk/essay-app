@@ -1,0 +1,72 @@
+/* A row of a list (contracts/components.md "List row"). The row has one `.row-main` button with
+   `aria-current`, and can have `.row-action` controls. The pane of the list is a `.list-pane`. */
+.list-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-row);
+  border-radius: var(--radius-medium);
+}
+
+.list-row:hover {
+  background: var(--color-fill-hover);
+}
+
+/* The pane has no focus. */
+.list-row:has(> [aria-current='true']) {
+  background: var(--color-selected-inactive);
+}
+
+.list-row:has(> [aria-current='true'])::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-1);
+  inset-inline-start: 0;
+  inline-size: var(--selected-bar-width);
+  border-radius: var(--radius-small);
+  background: var(--color-selected-bar-inactive);
+}
+
+.list-pane:focus-within .list-row:has(> [aria-current='true']) {
+  background: var(--color-selected);
+}
+
+.list-pane:focus-within .list-row:has(> [aria-current='true'])::before {
+  background: var(--color-selected-bar);
+}
+
+.list-row > .row-main {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  align-self: stretch;
+  align-items: center;
+  min-inline-size: 0;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+/* A scroll list clips an outside focus ring. */
+.list-row :focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+/* The action stays in the focus order while it does not show. It takes no space then, so the
+   name has more room. */
+.list-row > .row-action {
+  overflow: hidden;
+  inline-size: 0;
+  opacity: 0;
+}
+
+.list-row:is(:hover, :focus-within, :has(> [aria-current='true'])) > .row-action,
+.list-row > .row-action[aria-expanded='true'] {
+  inline-size: var(--size-icon-button);
+  opacity: 1;
+}

@@ -85,7 +85,7 @@ Size: `--size-control` high, `--space-4` inline padding, `--radius-small`, `--te
 
 ## Select (native)
 
-- Used in Settings and for sort. The closed control uses the text field style and the `chevron-down` icon. The open list keeps the system look (spec Edge Cases).
+- Used in Settings and for the move target of a group. The sort of the sheet list uses a menu. The closed control uses the text field style and the `chevron-down` icon. The open list keeps the system look (spec Edge Cases).
 
 ## List row
 
@@ -112,13 +112,14 @@ Used for groups in the library, essays in the sheet list, and later for 002 to 0
 
 Row padding: `--space-3` block, `--space-4` inline. Gap between rows: `--space-1`.
 
-**Library row**: height `--size-row`, icon, name, and the `more` button. Child groups indent by `--space-4` for each level.
+**Library row**: height `--size-row`, icon, name, and the `more` button. Child groups indent by `--space-4` for each level. A group with subgroups has a chevron that closes and opens it. The app does not store this state.
 
 ## Pane header
 
 - Height `--size-bar`. The pane name in `--text-ui`, bold, at the inline-start. Pane actions as icon buttons at the inline-end (FR-022).
 - Library header: "Library" and `new-group`. Sheet list header: the scope name ("All essays", group name, "Starred", "Trash"), `sort`, and `new-essay`.
 - The filter field sits under the sheet list header.
+- `sort` opens a menu with two sets: the sort field and the sort order.
 
 ## Editor top bar
 

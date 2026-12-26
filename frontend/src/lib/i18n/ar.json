@@ -88,6 +88,7 @@
   "group.color": "اللون",
   "group.icon": "الأيقونة",
   "group.delete": "حذف المجموعة",
+  "group.subgroups": "المجموعات الفرعية",
   "group.deleteTitle": "هل تريد حذف المجموعة «{name}»؟",
   "group.deleteMessage": "المجموعات الفرعية التي ستُحذف: {subgroups}. المقالات التي ستُنقل إلى سلة المهملات: {sheets}.",
   "color.none": "بلا لون",
