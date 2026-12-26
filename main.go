@@ -6,12 +6,14 @@ import (
 	"embed"
 	"log"
 	"os"
+	"path/filepath"
 	"sync/atomic"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/linux"
+	"github.com/wailsapp/wails/v2/pkg/options/windows"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"essayapp/internal/app"
@@ -90,7 +92,9 @@ func main() {
 			}
 		},
 		Linux: &linux.Options{Icon: icon},
-		Bind:  []interface{}{application, prefs, sheets, groups, speller},
+		// With no path, WebView2 makes a profile folder in %APPDATA%.
+		Windows: &windows.Options{WebviewUserDataPath: filepath.Join(dataDir, "webview2")},
+		Bind:    []interface{}{application, prefs, sheets, groups, speller},
 	})
 	if err != nil {
 		log.Fatal(err)

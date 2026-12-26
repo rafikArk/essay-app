@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	goruntime "runtime"
 	"sync/atomic"
 	"time"
 
@@ -86,7 +87,11 @@ func Startup(a *App, ctx context.Context) { a.ctx.Store(&ctx) }
 // Focus brings the window of a to the front.
 func Focus(a *App) {
 	if ctx := a.ctx.Load(); ctx != nil {
-		runtime.WindowUnminimise(*ctx) // gtk_window_present
+		// On Windows, unminimise also shrinks a maximized window.
+		// On Linux, it is gtk_window_present, which also raises the window.
+		if goruntime.GOOS != "windows" || runtime.WindowIsMinimised(*ctx) {
+			runtime.WindowUnminimise(*ctx)
+		}
 		runtime.Show(*ctx)
 	}
 }

@@ -28,7 +28,7 @@ func TestOpenLink(t *testing.T) {
 	for _, link := range []string{
 		"http://[::1]:8080/a",
 		"https://[2001:db8::1]/a?q=1&r=$(x);y#z",
-		"HTTP://[::1]/two words",
+		"HTTP://[::1]/two%20words",
 	} {
 		t.Run(link, func(t *testing.T) {
 			out := fakeOpener(t)

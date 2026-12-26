@@ -5,5 +5,11 @@
   "frontend:install": "npm ci",
   "frontend:build": "npm run build",
   "frontend:dev:watcher": "npm run dev",
-  "frontend:dev:serverUrl": "auto"
+  "frontend:dev:serverUrl": "auto",
+  "info": {
+    "productName": "essayApp",
+    "productVersion": "0.1.0",
+    "comments": "Offline writing app for Arabic and English essays",
+    "copyright": "License: see the project owner"
+  }
 }

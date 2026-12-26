@@ -4,6 +4,7 @@ import (
 	"net/netip"
 	"net/url"
 	"strings"
+	"unicode"
 
 	"essayapp/internal/apperr"
 )
@@ -25,10 +26,18 @@ func hasIPv6Host(link string) bool {
 	if strings.HasPrefix(link, "-") {
 		return false
 	}
+	// A browser command "%1" can split such a link into more arguments.
+	if strings.ContainsFunc(link, splitsArguments) {
+		return false
+	}
 	u, err := url.Parse(link)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || !strings.HasPrefix(u.Host, "[") {
 		return false
 	}
 	addr, err := netip.ParseAddr(u.Hostname())
 	return err == nil && addr.Is6()
+}
+
+func splitsArguments(r rune) bool {
+	return r == '"' || unicode.IsSpace(r) || unicode.IsControl(r)
 }

@@ -36,6 +36,8 @@ The app does not download the runtime.
 The app keeps all essays in one SQLite file, `%LOCALAPPDATA%\essayapp\library.db`.
 If you delete `essayapp.exe`, the library stays.
 
+WebView2 keeps its profile in `%LOCALAPPDATA%\essayapp\webview2`.
+
 ## Differences from Linux
 
 - The Windows version has no PDF export.

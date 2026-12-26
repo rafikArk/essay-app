@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -65,5 +66,24 @@ func TestStartErrorText(t *testing.T) {
 	_, other := StartErrorText(errors.New("disk fault"), "en")
 	if en == ar || en == other {
 		t.Fatalf("texts are not distinct: %q, %q, %q", en, ar, other)
+	}
+}
+
+// The version of essayapp.exe comes from wails.json.
+func TestWailsVersion(t *testing.T) {
+	data, err := os.ReadFile("../../wails.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config struct {
+		Info struct {
+			ProductVersion string `json:"productVersion"`
+		} `json:"info"`
+	}
+	if err := json.Unmarshal(data, &config); err != nil {
+		t.Fatal(err)
+	}
+	if config.Info.ProductVersion != Version {
+		t.Errorf("wails.json productVersion = %q, want %q", config.Info.ProductVersion, Version)
 	}
 }
