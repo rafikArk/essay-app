@@ -17,7 +17,7 @@
 | 5 | T028-T034 | US2a history service | done | 6631068 and later | `make check` passes, 1508 frontend tests |
 | 6a | T035-T042 | US2b History tab | not started | | |
 | 6b | T043-T049 | US2b preview and restore | not started | | |
-| 7 | T050-T056 | US3a search service | not started | | |
+| 7 | T050-T056 | US3a search service | in progress | e9cd935 and later | Part 1 (T050-T053) done, `make check` passes |
 | 8 | T057-T064 | US3b search screens | not started | | |
 | 9a | T065-T069 | Polish: test sets, contracts | not started | | |
 | 9b | T070-T072 | Polish: manual walk | not started | | |
@@ -303,3 +303,23 @@ User review list:
 - The danger banner of "Replace all" covers two to three lines of the essay until the writer closes it.
 - The window shows the Arabic text `find.replaceNotSaved` on two lines, with no cut. Read its words.
 - The History list does not mark the previewed row. The preview banner gives the name and date.
+
+### Checkpoint phase 7, part 1 (2026-12-26)
+
+T050 to T053 are done. `make check` passes, with 1568 frontend tests. Next: T054.
+
+Notes for T054 to T056:
+
+- `search.New()` makes the service in `service.go`. `Query` waits for `s.ready`. No `Attach` exists yet.
+- `Attach` sets `s.store` and closes `s.ready`. The start-up job and `OnSave` can call `reindexStale(st)` and `Reindex(tx, id)` in `index.go`.
+- The tests are in package `search`. `newFixture` in `index_test.go` does not attach a search service. `f.service()` in `query_test.go` makes one.
+- `tick()` passes 2 ms before an edit, because the stale rule uses milliseconds.
+
+Defaults:
+
+- default (D113): `indexed_at` is the later of `sheets.updated_at` and the newest note time. A note save does not change the sheet. Without this, such a sheet stays stale. `data-model.md` now says this.
+- default (D113): `Extract` takes `[]NoteText` (id and plain text), not `notes.Note`.
+- default (D113): A quote with no end holds the rest of the query. Only `"` is a quote.
+- default (D113): `ParseQuery` removes direction controls from the query.
+- default (D113): A title match is a match of any term in the title.
+- default (D113): The 40 characters of a snippet do not count the combining marks.
