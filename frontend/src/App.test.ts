@@ -56,6 +56,7 @@ vi.mock('../wailsjs/go/library/Sheets', () => ({
     const docJson = '{"type":"doc","content":[{"type":"paragraph"}]}';
     return { id: 1, lang, title: '', topic: '', excerpt: '', revision: 0, updatedAt: 1, docJson };
   },
+  SaveContent: async () => ({ revision: 1, updatedAt: 2 }),
   UpdateMeta: async () => {
     state.calls.push('UpdateMeta');
     if (state.fail) throw 'ESSAY:storage_full:disk';

@@ -387,7 +387,7 @@ func setAside(v any) []asideEntry {
 			continue
 		}
 		if e.ID, _ = m["id"].(string); !ValidID(e.ID) {
-			e.ID = newID()
+			e.ID = NewID()
 		}
 		e.SavedAt, _ = m["savedAt"].(float64)
 		e.Slice.OpenStart = count(slice["openStart"])
