@@ -2,6 +2,10 @@
 
 <p align="center"><img src="docs/assets/icon/essayapp-256.png" width="128" alt="essayApp icon: a pen nib that draws a line"></p>
 
+![essayApp in the light theme: an English essay with an Arabic phrase](docs/assets/screenshots/essay-en-light.png)
+
+![essayApp in the dark theme with the Arabic interface: an Arabic essay](docs/assets/screenshots/essay-ar-dark.png)
+
 essayApp is an offline writing app for Arabic and English essays. It runs on Linux.
 It uses Wails v2, Go, Svelte, and TipTap. The app keeps all essays in one SQLite file:
 `$XDG_DATA_HOME/essayapp/library.db`. The default folder is `~/.local/share/essayapp/`.

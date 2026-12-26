@@ -244,7 +244,7 @@ description: "Task list for feature 005: essayApp Design and UX"
   - `30-block-type-menu_{en,ar}_{light,dark}_1280x800.png`
   - `31-primary-hover_{en,ar}_{light,dark}_1280x800.png`
   - Result: 20 images, 0 failed, and checked by eye. T100 found the gray on disabled buttons. So the run also has `32-danger-hover` and the gallery states `gallery-hover-primary-disabled` and `gallery-hover-danger-disabled`. The gallery states need their own run.
-- [ ] T098 After the user accepts the "after" set (SC-010), capture two 1280x800 README images with `tools/audit/capture.py` and the audit fixture (user request, 2026-12-26). Image 1: an `en` essay with Arabic phrases, light theme. Image 2: an `ar` essay, dark theme. Save them in `docs/assets/screenshots/`. Link them near the top of `README.md`, under the icon.
+- [X] T098 After the user accepts the "after" set (SC-010), capture two 1280x800 README images with `tools/audit/capture.py` and the audit fixture (user request, 2026-12-26). Image 1: an `en` essay with Arabic phrases, light theme. Image 2: an `ar` essay, dark theme. Save them in `docs/assets/screenshots/`. Link them near the top of `README.md`, under the icon.
 
 ## Dependencies and order
 
