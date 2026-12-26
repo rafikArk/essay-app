@@ -1,7 +1,11 @@
 import { get } from 'svelte/store';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { GuideState, StatePatch } from '../api';
+import { createEditor } from '../editor/createEditor';
+import { essayLangKey } from '../editor/essayLang';
 import { markDone } from '../guide/transitions';
+import { para } from '../method/test-helpers';
+import type { EssayLang } from '../text/bidi';
 import {
   changeGuide,
   dismissOffer,
@@ -11,6 +15,7 @@ import {
   guideReadOnly,
   offerGuide,
 } from './guide';
+import { guideProgress, watchGuideProgress } from './guideProgress';
 import { current, flush, locked } from './sheet';
 
 const fake = vi.hoisted(() => ({
@@ -196,4 +201,36 @@ it('does not offer the guide for a view-only essay', async () => {
   await open(1, true);
   offerGuide(1);
   expect(get(guideOffered)).toBe(false);
+});
+
+it('keeps all states when the essay language changes, and counts again (006 US3)', async () => {
+  // In English, a full stop before a small letter ends no sentence. In Arabic, it does.
+  const editor = createEditor({
+    lang: 'en',
+    content: { type: 'doc', content: [para('a', undefined, 'one. two. three.')] },
+  });
+  const stop = watchGuideProgress(editor);
+  const sheet = (lang: EssayLang) =>
+    current.set({ id: 1, trashed: false, topic: 'Why?', wordTarget: 1000, lang } as never);
+  const unsubscribe = guideProgress.subscribe(() => {});
+  sheet('en');
+  await vi.advanceTimersByTimeAsync(0);
+  void changeGuide(markDone);
+  editReadingList('A book');
+  await flush();
+  const before = get(guide);
+  const calls = [...fake.calls];
+  const counted = () => get(guideProgress)!.rewrite.lines[0].values.total;
+  expect(counted()).toBe(1);
+
+  editor.view.dispatch(editor.state.tr.setMeta(essayLangKey, 'ar'));
+  sheet('ar');
+  await vi.advanceTimersByTimeAsync(300);
+  expect(counted()).toBe(3);
+  expect(get(guide)).toBe(before);
+  expect(fake.calls).toEqual(calls);
+
+  unsubscribe();
+  stop();
+  editor.destroy();
 });

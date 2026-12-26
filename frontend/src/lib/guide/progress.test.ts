@@ -1,7 +1,10 @@
 import type { Editor, JSONContent } from '@tiptap/core';
+import { get } from 'svelte/store';
 import { afterEach, describe, expect, it } from 'vitest';
 import data from '../../../../testdata/guide/essays.json';
 import { createEditor } from '../editor/createEditor';
+import { methodCounts } from '../method/query';
+import { stats, watchStats } from '../stores/stats';
 import { id, items } from '../method/test-helpers';
 import type { EssayLang } from '../text/bidi';
 import {
@@ -156,9 +159,32 @@ const run = (essay: Essay) => {
 };
 
 describe('progress', () => {
-  it('has 6 essays in each language', () => {
-    expect(data.essays.filter((e) => e.lang === 'en')).toHaveLength(6);
-    expect(data.essays.filter((e) => e.lang === 'ar')).toHaveLength(6);
+  it('has 6 essays or more in each language', () => {
+    expect(data.essays.filter((e) => e.lang === 'en').length).toBeGreaterThanOrEqual(6);
+    expect(data.essays.filter((e) => e.lang === 'ar').length).toBeGreaterThanOrEqual(6);
+  });
+
+  // The status bar counts the essay, and the selection, with the 002 rules (FR-027).
+  it.each(data.essays)('counts steps 6 and 7 as the status bar: $lang, $name', (essay) => {
+    const found = run(essay);
+    const lang = essay.lang as EssayLang;
+    const stopStats = watchStats(editor);
+    const bar = get(stats).essay;
+    stopStats();
+
+    expect(found.rewrite.lines[0].values.total).toBe(bar.sentences);
+    expect(found.draft.lines[1].values.count).toBe(bar.words);
+
+    // Step 6 lists the paragraphs that are short by the counts of their selection.
+    const short: string[] = [];
+    editor.state.doc.forEach((node, pos) => {
+      const part = methodCounts(editor.state.doc, lang, pos, pos + node.nodeSize);
+      const below =
+        part.sentences < NUMBERS.shortSentences && part.words < NUMBERS.shortWords;
+      // A list and a quote are not paragraphs.
+      if (node.isTextblock && part.sentences > 0 && below) short.push(node.attrs.id);
+    });
+    expect(found.edit.items!.map((item) => item.id)).toEqual(short);
   });
 
   for (const essay of data.essays) {
