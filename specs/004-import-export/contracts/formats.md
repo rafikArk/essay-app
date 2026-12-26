@@ -7,9 +7,23 @@ Notation: `⁦` = U+2066 LRI, `⁧` = U+2067 RLI, `⁩` = U+2069 PDI, `‏` = U+
 
 1. Order: title, body, then the optional sections "Topic and outline" and "Notes" (FR-021), then the footnote list where the format has one.
 2. The title ranks above all body headings (FR-007). An empty title gives no title line. An empty essay gives a valid file with the title only.
-3. Generated numbers use the digits 0 to 9. Text digits stay as typed (FR-014).
+3. Generated numbers follow "Number digits". Text digits stay as typed (FR-014).
 4. Quote characters, dashes, and diacritics stay as stored (FR-014). No writer changes the text, other than escapes and the direction characters below.
 5. Every isolate of the export model (data-model "Isolate tree rules") gets the isolation of the format.
+
+## Number digits (plan D9)
+
+Generated numbers are list numbers, footnote numbers, and PDF page numbers. In an English essay, every format uses 0 to 9. In an Arabic essay, the formats use these digits:
+
+| Format | Arabic essay |
+|---|---|
+| HTML | ٠ to ٩. Ordered lists and the footnote list use `list-style-type: arabic-indic`. The footnote marker text is `١`. The `id` and `href` values keep 0 to 9. |
+| PDF | ٠ to ٩. Lists and footnotes as HTML. Page numbers as outlines (research R2). |
+| DOCX | `<w:numFmt w:val="hindiNumbers"/>` in each ordered level of `numbering.xml` and in `w:footnotePr` of `w:sectPr`. Not verified in Word. See the note under this table. |
+| TXT | ٠ to ٩ for list numbers, footnote markers, and footnote list labels. |
+| MD | 0 to 9. CommonMark accepts only these digits in an ordered list marker. Footnote labels `[^1]` are syntax and stay 0 to 9. |
+
+Note for DOCX: OOXML has no value with the name "Arabic-Indic". LibreOffice 24.2.7 reads `hindiNumbers` and shows 0 to 9 (measured 2026-12-26 with a small test file). No person checked Word. Record the result of each viewer in `walk-log.md`.
 
 ## MD
 
@@ -40,11 +54,11 @@ Example (Arabic paragraph that starts with an English word): `‏⁦iPhone 15⁩
 |---|---|
 | Title | First line, then a blank line |
 | Heading | The text as one line, with a blank line before and after |
-| List items | `- `, `1. `, `[ ] `, `[x] `. 4 spaces for each nesting level. |
+| List items | `- `, `1. `, `[ ] `, `[x] `. 4 spaces for each nesting level. Arabic essay: `١. ` (see "Number digits"). |
 | Quote | 4 spaces before each line |
 | Formats | None. Only the text. |
 | Link | `text (https://example.org)` |
-| Footnote | `[1]` in the text. At the end, a line `---`, then `[1] text` lines. |
+| Footnote | `[1]` in the text. At the end, a line `---`, then `[1] text` lines. Arabic essay: `[١]` (see "Number digits"). |
 | Direction and isolates | Same characters as MD |
 | Line ends, encoding | LF, UTF-8, no byte order mark |
 
@@ -70,11 +84,11 @@ Example (Arabic paragraph that starts with an English word): `‏⁦iPhone 15⁩
 | Content | Output |
 |---|---|
 | Heading 1, 2, 3 | `<h2>`, `<h3>`, `<h4>` |
-| Lists | `<ul>`, `<ol start>`. Checklist: `<ul class="tasks">` with `<input type="checkbox" disabled checked>`. |
+| Lists | `<ul>`, `<ol start>`. Arabic essay: `list-style-type: arabic-indic` on `ol`. Checklist: `<ul class="tasks">` with `<input type="checkbox" disabled checked>`. |
 | Quote | `<blockquote>` |
 | Formats | `<strong>`, `<em>`, `<s>`, `<mark>` |
 | Link | `<a href>`. Only `http`, `https`, `mailto` (001 sanitize). |
-| Footnote | `<sup><a href="#fn1" id="fnref1">1</a></sup>`. The list at the end has back links. |
+| Footnote | `<sup><a href="#fn1" id="fnref1">1</a></sup>`. Arabic essay: the link text is `١`. The list at the end has back links. |
 | Isolate | `<bdi dir="ltr">`. A foreign term: `<bdi dir="ltr" lang="en">`. |
 | Block direction | Each block gets `dir` from the essay language. |
 | Escapes | `&`, `<`, `>`, `"` as entities. |
@@ -85,7 +99,7 @@ The CSP meta element blocks every fetch (FR-015, FR-043). The file has no script
 ## PDF
 
 - Source: the HTML above with three changes: `@font-face` rules with data URLs of the needed faces, `@page { size: A4 | letter; margin: 20mm }`, and black text on white (research R3).
-- WebKit prints it (research R1). Go adds page numbers at the bottom center (research R2).
+- WebKit prints it (research R1). Go adds page numbers at the bottom center (research R2), in the digits of the essay language.
 - Footnotes are a list at the end of the essay (spec open question 3 default).
 - Checks: `pdffonts` shows only embedded fonts. `pdftotext` plus NFKC holds the title and each sentence. `pdfinfo` shows the paper size.
 
@@ -94,6 +108,7 @@ The CSP meta element blocks every fetch (FR-015, FR-043). The file has no script
 See research R7 for the part list and the element for each content kind.
 
 - Arabic essay: every body, title, list, quote, and footnote paragraph has `<w:bidi/>`. Each run with Arabic letters has `<w:rtl/>`.
+- List and footnote number formats follow "Number digits".
 - Isolate characters go into `w:t`, the same as MD. `xml:space="preserve"` is on each `w:t` with a space or a direction character at an end.
 - A foreign term run: `<w:lang w:val="en-US"/>` for English, `<w:lang w:bidi="ar-SA"/>` for Arabic.
 - The writer gives the same bytes for the same input.
@@ -126,5 +141,7 @@ All importers remove U+061C, U+200E, U+200F, U+202A to U+202E, and U+2066 to U+2
 | `testdata/export/input/` | Reference sheets as JSON: `ref-en.json`, `ref-ar.json` (every block, mark, footnote, link, quoted term, nested quote, term next to a link and a footnote, special characters `* # < _ [`), `empty.json`, `notes-outline-en.json`, `notes-outline-ar.json`, `long-en.json`, `long-ar.json` (20,000 words) |
 | `testdata/export/golden/` | `<input>.md`, `.txt`, `.html`, and `<input>.docx.d/` with the four XML parts |
 | `testdata/import/` | Source files: MD, TXT (UTF-8, UTF-8 BOM, UTF-16 LE, UTF-16 BE, Windows-1256), DOCX from LibreOffice and from essayApp, a DOCX with tracked changes, tables, images, comments, a protected DOCX, a renamed PNG, an empty file, and the expected JSON for each |
+
+The `ref-ar` golden files must show the Arabic number digits of "Number digits": ٠ to ٩ in `.txt` and `.html`, `hindiNumbers` in the DOCX parts, and 0 to 9 in `.md`. `ref-en` uses 0 to 9 and `decimal`.
 
 `go test ./internal/export/... -update` rewrites the golden files. A reviewer reads the diff.

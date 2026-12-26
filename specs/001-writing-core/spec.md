@@ -239,7 +239,7 @@ v1 does not include these items: citations and references, sync, sharing, commen
 - Sentence-splitting rules come with the features that need them (Outline, Rewrite, Reorder).
 - Word and character counts cover the body text, including headings, lists, and quotes. They exclude title, topic, and footnotes.
 - A word is a run of letters or digits between spaces or punctuation. Attached Arabic prefixes do not split a word.
-- The interface uses Western digits (0-9) in both languages.
+- The interface uses Western digits (0-9) in both languages. This rule covers the interface, not generated numbers in essay content (see 004 plan D9).
 - Spell check uses the dictionaries installed on the system. Unmarked words in the other script are not flagged.
 - Fonts are bundled with the app and have an open license.
 - Images and tables are not part of this feature.

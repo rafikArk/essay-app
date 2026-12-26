@@ -13,7 +13,8 @@
 | 0a | T073-T080 | Windows code and tests (US5, runs first) | done | 6879b63 | Gate passed on Linux. No Windows test ran yet. See walk-log.md. |
 | 0b | T081-T086 | Windows build, workflow, docs (US5) | done | 76200c4 | Gate passed. No `actionlint`. US5 is ready to merge into `main`. Person checks are open in walk-log.md. |
 | US5 review fixes | review findings 1-6 | Second start, IPv6 links, COM, WebView2 folder, exe info, Go version | done | faebaa0 | No Windows test ran yet. |
-| 1 | T001-T008 | Foundation | not started | | |
+| 1a | T001-T003, T088 | Bidi port, reference inputs, editor digits | not started | | |
+| 1b | T004-T008 | Export model and file writes | not started | | |
 | 2a | T009-T012 | DOCX writer | not started | | |
 | 2b | T013-T019 | Export service and dialog | not started | | |
 | 3a | T020-T023 | HTML writer | not started | | |
@@ -46,7 +47,7 @@
 | D6 | DOCX checklist | `w14:checkbox` content control. |
 | D7 | TXT details | Quote lines indented by 4 spaces. Import takes the title from the file name. |
 | D8 | Keys | `Control+Shift+E` export, `Control+O` import. 003 and 006 must not use them. |
-| D9 | Generated digits | 0 to 9 in both languages. |
+| D9 | Generated digits | Arabic essay: ٠ to ٩ for generated numbers. English essay: 0 to 9. MD markers and footnote labels: 0 to 9 (plan D9, D63). |
 | D10 | DOCX language marks on import | Only from the run's own `w:lang` of `en` or `ar` that differs from the essay language. |
 | D11 | Menu entry texts | `Name=essayApp`; Arabic generic name and comment as in contracts/package.md. |
 | D12 | Export result messages | Status bar text on success, error dialog on failure. |

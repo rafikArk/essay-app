@@ -12,6 +12,13 @@
 
 A writer must get a finished essay out of essayApp and bring existing text into it. A new user must install the app like other Linux apps. This feature adds export, import, and an installable Linux package. It also adds a Windows build. All of it works with no network.
 
+## Clarifications
+
+### Session 2026-12-26
+
+- D60: a DOCX export holds Unicode isolate characters in the text, plus `w:bidi`, `w:rtl`, and `w:lang`. D62: PDF footnotes are at the end of the essay (open question 3 is decided).
+- D63, D98: in an Arabic essay, generated numbers in essay content use ٠ to ٩. The interface keeps 0 to 9 (plan D9).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export a finished essay as a document to submit (Priority: P1)

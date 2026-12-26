@@ -194,7 +194,7 @@ The user is away. Each decision below uses the default. The user can change any 
 | D6 | DOCX checklist | `w14:checkbox` content control (R7). | Plain ☐ text cannot be toggled and does not import as a checklist. |
 | D7 | TXT details | Quote lines indented by 4 spaces. TXT import takes the title from the file name. | `> ` is Markdown syntax. A first-line title rule breaks TXT files that start with a sentence. |
 | D8 | Keys | `Control+Shift+E` export, `Control+O` import ([contracts/ui.md](contracts/ui.md)). | Registry entries only. 003 and 006 must not take these keys. |
-| D9 | Generated digits | 0 to 9 for list, footnote, and page numbers in both languages, as in the editor. | Arabic-Indic digits (٠ to ٩) need the same change in the editor lists and footnote markers. |
+| D9 | Generated digits (D63, D98) | In an Arabic essay, list, footnote, and PDF page numbers use ٠ to ٩, in the editor and every export. An English essay uses 0 to 9. The interface keeps 0 to 9. Typed digits stay. MD list markers and footnote labels stay 0 to 9 (syntax). | 0 to 9 in both languages needs no editor task. It does not match Arabic text. |
 | D10 | DOCX language marks on import | A run gets `foreignTerm` only with its own `w:lang` of `en` or `ar` that differs from the essay language (R8). | A wider rule marks most runs of a Word file. |
 | D11 | Menu entry texts | `Name=essayApp` in both languages. Arabic generic name "محرر المقالات" and comment as in [contracts/package.md](contracts/package.md). | Text change only. |
 | D12 | Export result messages | Status bar text on success. An error dialog on failure (R16). | A toast breaks the 005 rule that a toast offers Undo. |
@@ -211,7 +211,8 @@ At most 8 tasks in each phase. Phase 0 runs first. From Phase 1 on, Go code stay
 |---|---|---|---|
 | 0a. Windows code | Build-tagged files, test fixes, `make windows`, `build/windows/` | US5 | `make check`, `GOOS=windows go vet ./...`, `make windows` |
 | 0b. Windows build and docs | `.gitattributes`, workflow, install notes, person checks | US5 | The same three checks; then merge into `main` |
-| 1. Foundation | `internal/bidi` port (tests first on `cases.json`); reference inputs `ref-en.json`, `ref-ar.json`, `empty.json`; export model with isolate tree; `filename.go`; `atomic.go`; `apperr` codes; fonts `embed.FS` in `main.go`; `tools/exportref` | All | Model dumps of both references match the expected isolates |
+| 1a. Bidi port and editor digits | `internal/bidi` port (tests first on `cases.json`); reference inputs `ref-en.json`, `ref-ar.json`, `empty.json`; ٠ to ٩ in the editor for Arabic essays (D9) | All | Vitest and `go test` pass |
+| 1b. Export model | Export model with isolate tree and the digit function; `filename.go`; `atomic.go`; `apperr` codes; fonts `embed.FS` in `main.go`; `tools/exportref` | All | Model dumps of both references match the expected isolates |
 | 2. DOCX export | DOCX writer with golden parts; `export.Service` with the save dialog; export dialog, Checkbox (form) component, `app.export` key, row menu item, messages in en and ar | US1 | LibreOffice opens `ref-en.docx` and `ref-ar.docx` with no repair; quickstart US1 DOCX checks |
 | 3. HTML and PDF | HTML writer with golden files; PDF HTML variant; `platform/pdf` bridge; page-number stamper and `digits_gen.go`; paper default; PDF in the dialog | US1, US2 | Quickstart US1 PDF checks for both references: shaping, quote order, fonts, page numbers, black on white |
 | 4. MD, TXT, method material | MD and TXT writers with golden files; outline and notes sections with `labels.go`; FR-022 exclusion test; trashed-sheet export | US2 | Quickstart US2 checks for both references and `notes-outline-*` |

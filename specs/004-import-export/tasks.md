@@ -53,15 +53,21 @@
 ## Phase 1: Foundation (all stories)
 
 **Goal**: one export model with bidi isolates, safe file names and writes, and a tool that runs exports with no UI.
-**Ends with**: model dumps of `ref-en` and `ref-ar` match the expected isolates.
+**Ends with**: model dumps of `ref-en` and `ref-ar` match the expected isolates, and the editor shows the digits of the essay language.
 
 **Windows (D86)**: Use pure Go only, with no Linux-only call. The code and tests must pass `GOOS=windows go vet ./...`. `ProposeName` must also avoid Windows reserved names (`CON`, `NUL`, a trailing dot). `ERROR_DISK_FULL` also maps to `storage_full`.
+
+### Phase 1a: bidi port and editor digits
 
 - [ ] T001 [P] Make `testdata/export/input/ref-en.json`, `ref-ar.json`, and `empty.json`, with the content in contracts/formats.md "Golden files". Make each a sheet (`title`, `topic`, `lang`, `doc_json`). Use heading level 1 (see coordination.md). Make `ref-en.words` and `ref-ar.words` for the quickstart PDF search.
 - [ ] T002 [P] Write `internal/bidi/bidi_test.go`. It reads every case of `testdata/bidi/cases.json` and compares span text and `dir`.
 - [ ] T003 Port `findBidiSpans` of `frontend/src/lib/text/bidi.ts` to `internal/bidi/bidi.go` as `FindSpans(text, lang string) []Span` with byte offsets (research R5).
-- [ ] T004 Write `internal/export/model/model_test.go`. It compares a text dump of the model of each input of T001 with `internal/export/model/testdata/<input>.dump`. Cover the isolate tree rules (data-model.md), `LeadDir`, footnote numbers, and `empty.json`.
-- [ ] T005 Write `internal/export/model/model.go` and `build.go`: the types of data-model.md "Export model" and `Build(sheet, notes, opts)`. Leave `Outline` and `Notes` empty until Phase 4. Check the dumps by eye against the expected isolates.
+- [ ] T088 [P] In an Arabic essay, show ٠ to ٩ in the footnote marker (`frontend/src/lib/editor/extensions/footnote.ts`, now `String(number)`) and in ordered list markers (`frontend/src/lib/styles/editor.css`), by plan D9. Follow the essay language, not the interface language. Write the tests first: both essay languages, and Arabic text digits that stay as typed. Run the gate.
+
+### Phase 1b: export model
+
+- [ ] T004 Write `internal/export/model/model_test.go`. It compares a text dump of the model of each input of T001 with `internal/export/model/testdata/<input>.dump`. Cover the isolate tree rules (data-model.md), `LeadDir`, footnote numbers, the digit function (plan D9, both languages, two-digit numbers), and `empty.json`.
+- [ ] T005 Write `internal/export/model/model.go` and `build.go`: the types of data-model.md "Export model" and `Build(sheet, notes, opts)`. Add one function that gives a generated number in the digits of the essay language (plan D9, research R5). Leave `Outline` and `Notes` empty until Phase 4. Check the dumps by eye against the expected isolates.
 - [ ] T006 [P] Write `internal/export/filename.go` (`ProposeName`, research R12) and `atomic.go` (temporary file, `fsync`, rename; earlier file unchanged on error), each with a test. Map `ENOSPC` to `storage_full`.
 - [ ] T007 [P] Add codes `export_write` and `export_pdf` to `internal/apperr/apperr.go`. Add `error.export_write` and `error.export_pdf` to `frontend/src/lib/i18n/en.json` and `ar.json` (contracts/ui.md), and map them in `frontend/src/lib/api/errors.ts`. Embed `frontend/src/assets/fonts/*.ttf` and `OFL.txt` as a second `embed.FS` in `main.go`.
 - [ ] T008 Write `tools/exportref/main.go`: flags `-in`, `-format` (`dump` now; writers add formats later), `-out`, and `-load` (stores the input in the library of `XDG_DATA_HOME` through the public `library` methods). Run the gate. Dump `ref-en` and `ref-ar` and check the isolates.
@@ -78,9 +84,9 @@
 ### Phase 2a: DOCX writer (Go)
 
 - [ ] T009 [US1] Write `internal/export/docx/docx_test.go`: golden files for `document.xml`, `styles.xml`, `numbering.xml`, `footnotes.xml` under `testdata/export/golden/<input>.docx.d/` with an `-update` flag, well-formed XML for each part, and equal bytes for two runs.
-- [ ] T010 [US1] Write `internal/export/docx/docx.go`, `parts.go`, and `styles.go`: the part list of research R7, fixed zip times and order, title and heading styles, paragraphs, runs with bold, italic, strike, highlight, hard break, fonts, and the direction rules of research R6 (`w:bidi`, `w:rtl`, `w:lang`, isolate characters, `xml:space="preserve"`).
-- [ ] T011 [US1] Add `internal/export/docx/blocks.go`: bullet and numbered lists with `numbering.xml` and `w:startOverride`, checklist with `w14:checkbox`, quote and nested quote, hyperlinks, and footnotes with the separators `-1` and `0` (research R7). Update the golden files and read the diff.
-- [ ] T012 [US1] Add `docx` to `tools/exportref`. Write `ref-en.docx` and `ref-ar.docx` and run quickstart "US1: DOCX" steps 1, 2, 4, and 5. Use `soffice --headless --convert-to pdf`, then check the page images from `pdftoppm`. Run the gate.
+- [ ] T010 [US1] Write `internal/export/docx/docx.go`, `parts.go`, and `styles.go`: the part list of research R7, fixed zip times and order, title and heading styles, paragraphs, runs with bold, italic, strike, highlight, hard break, fonts, and the direction rules of research R6 (`w:bidi`, `w:rtl`, `w:lang`, isolate characters, `xml:space="preserve"`). Write `w:footnotePr` with the number format of the essay language (contracts/formats.md "Number digits").
+- [ ] T011 [US1] Add `internal/export/docx/blocks.go`: bullet and numbered lists with `numbering.xml` and `w:startOverride`, checklist with `w14:checkbox`, quote and nested quote, hyperlinks, and footnotes with the separators `-1` and `0` (research R7). Set `w:numFmt` of ordered levels by contracts/formats.md "Number digits". Update the golden files and read the diff.
+- [ ] T012 [US1] Add `docx` to `tools/exportref`. Write `ref-en.docx` and `ref-ar.docx` and run quickstart "US1: DOCX" steps 1, 2, 4, and 5. Use `soffice --headless --convert-to pdf`, then check the page images from `pdftoppm`. Record the list and footnote digits of `ref-ar` (contracts/formats.md "Number digits"). Run the gate.
 
 ### Phase 2b: export service and dialog
 
@@ -105,7 +111,7 @@
 ### Phase 3a: HTML writer (Go)
 
 - [ ] T020 [US2] Write `internal/export/html/html_test.go`: golden files `testdata/export/golden/<input>.html` for `ref-en`, `ref-ar`, `empty`; CSP present; no `<script>`; no `src=` or `url(` to the network.
-- [ ] T021 [US2] Write `internal/export/html/html.go` and `css.go` (contracts/formats.md "HTML"): `bdi` isolates, block `dir`, checklist inputs, footnote list with back links, escapes, font stacks of research R3.
+- [ ] T021 [US2] Write `internal/export/html/html.go` and `css.go` (contracts/formats.md "HTML"): `bdi` isolates, block `dir`, checklist inputs, footnote list with back links, escapes, font stacks of research R3, and the digits of contracts/formats.md "Number digits".
 - [ ] T022 [US1] Add `internal/export/pdf/printhtml.go` with a test: `@font-face` data URLs of only the needed faces from the font `embed.FS`, `@page` with A4 or Letter and `margin: 20mm`, black on white.
 - [ ] T023 [US2] Add `html` to `export.Render`, `tools/exportref`, and the dialog. Run the gate. Write `ref-en.html` and `ref-ar.html`, open each with the network off, and check direction, term order, and that the file makes no request.
 
@@ -113,8 +119,8 @@
 
 - [ ] T024 [US1] Write `internal/platform/pdf/bridge_webkit.go` (tag `webkit2_41`, research R1 and `spikes/pdf-print.c`): hidden view on the GTK main thread, no hardware acceleration, virtual PDF printer search, `finished` and `failed` signals, a timeout.
 - [ ] T025 [US1] Add `internal/platform/pdf/bridge_stub.go` (returns `export_pdf`) and `DefaultPaper()` from `gtk_paper_size_get_default()` (research R4).
-- [ ] T026 [P] [US1] Write `tools/pdfdigits/gen.py` and generate `internal/export/pdf/digits_gen.go` from `NotoSans-Regular.ttf` (research R2).
-- [ ] T027 [US1] Write `internal/export/pdf/pagenum_test.go` (a small classic-xref PDF; an xref stream gives an error) and `pagenum.go` (`StampPageNumbers`, incremental update).
+- [ ] T026 [P] [US1] Write `tools/pdfdigits/gen.py` and generate `internal/export/pdf/digits_gen.go`: 0 to 9 from `NotoSans-Regular.ttf` and ٠ to ٩ from `NotoNaskhArabic-Regular.ttf` (research R2, plan D9).
+- [ ] T027 [US1] Write `internal/export/pdf/pagenum_test.go` (a small classic-xref PDF; an xref stream gives an error) and `pagenum.go` (`StampPageNumbers`, incremental update). The essay language selects the digit set (plan D9). Test both sets and a two-digit number.
 - [ ] T028 [US1] Add the PDF path to `internal/export/service.go` (print to a temporary file in the target folder, stamp, rename, remove on any error), `Defaults()`, and the PDF format with the paper select in `ExportDialog.svelte` and its test.
 - [ ] T029 [US1] Add `pdf` to `tools/exportref` with a GTK main loop. Add `internal/export/pdf/print_pdfit_test.go` (tags `webkit2_41 pdfit`): real WebKit output of `ref-en` and `ref-ar`, page numbers stamped. Run it with `DISPLAY=:1`.
 - [ ] T030 [US1] Start the built app with a scratch library. Export one PDF through the dialog (use the AT-SPI helpers of `tools/audit/capture.py`). Check that the window keeps focus and draws correctly. If the hidden view conflicts, use the helper process fallback of research R1.
@@ -130,8 +136,8 @@
 **Windows (D86)**: Use pure Go only, with no Linux-only call. The code and tests must pass `GOOS=windows go vet ./...`. MD and TXT export must work on Windows.
 
 - [ ] T032 [P] [US2] Make `testdata/export/input/notes-outline-en.json` and `notes-outline-ar.json`: outline, notes of each target kind, a note with a missing target, sentence versions, set-aside material, a word target (002 data-model).
-- [ ] T033 [P] [US2] Write `internal/export/md/md.go` with `md_test.go` and golden files (contracts/formats.md "MD", research R6 and R9): all escapes, `LeadDir` marks, isolates, footnotes.
-- [ ] T034 [P] [US2] Write `internal/export/txt/txt.go` with `txt_test.go` and golden files (contracts/formats.md "TXT", research R10).
+- [ ] T033 [P] [US2] Write `internal/export/md/md.go` with `md_test.go` and golden files (contracts/formats.md "MD", research R6 and R9): all escapes, `LeadDir` marks, isolates, footnotes. List markers and footnote labels stay 0 to 9 (plan D9).
+- [ ] T034 [P] [US2] Write `internal/export/txt/txt.go` with `txt_test.go` and golden files (contracts/formats.md "TXT", research R10). List and footnote numbers use the digit function of the model (plan D9).
 - [ ] T035 [US2] Write `internal/export/labels.go` and `internal/export/model/method.go` with tests (research R13): outline, notes in `created_at` order with labels, missing target gives "Essay". One function reads all 002 data (risk K8). Test FR-022: no versions, set-aside, word target, or guide data in the model.
 - [ ] T036 [US2] Render `Outline` and `Notes` after the body in the MD, TXT, HTML, and DOCX writers (PDF follows HTML), before the footnote list. Add golden files for `notes-outline-*` with both options on and off.
 - [ ] T037 [US2] Pass `IncludeOutline` and `IncludeNotes` through `internal/export/service.go` and `tools/exportref` (`-outline`, `-notes`; `-load` also stores notes). Add `md` and `txt` to `Render` and `ExportDialog.svelte`.
@@ -222,7 +228,7 @@
 
 - Phase 0a → 0b → merge into `main`. Phase 0 runs before all other phases and before 005 merges.
 - T087 and T028: the export dialog offers PDF on Linux only.
-- Phase 1 → 2a → 2b → 3a → 3b. All need 005 on `main`.
+- Phase 1a → 1b → 2a → 2b → 3a → 3b. All need 005 on `main`.
 - Phase 4 needs Phase 3 and **002 on `main`**.
 - Phase 5 needs Phase 1. It does not need 002, but its MD round trip needs the MD writer of Phase 4. If 002 is late, do Phase 5 without T047 round trip, and run T047 after Phase 4.
 - Phase 6a needs Phases 2a and 5. Phase 6b needs 6a.
@@ -232,7 +238,7 @@
 
 ## Parallel examples
 
-- Phase 1: T001, T002; later T006, T007.
+- Phase 1a: T001, T002, T088. Phase 1b: T006, T007.
 - US1 (Phase 2b): T015 and T016. Phase 3b: T026 beside T024.
 - US2 (Phase 4): T032, T033, T034.
 - US3 (Phase 5): T040 to T043. Phase 6b: T054 and T055.
