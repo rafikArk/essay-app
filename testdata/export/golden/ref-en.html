@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Deep Work and Books</title>
+<style>
+body { font-family: "Noto Serif", "Noto Naskh Arabic", serif; }
+body { max-width: 40em; margin: 2em auto; padding: 0 1em; line-height: 1.7; color: #000; background: #fff; }
+h1, h2, h3, h4 { line-height: 1.35; }
+h1, h2, h3, h4, p { white-space: pre-wrap; overflow-wrap: break-word; }
+bdi { unicode-bidi: isolate; }
+blockquote { margin: 1em 0; margin-inline: 0; padding-inline-start: 1em; border-inline-start: 3px solid #888; }
+mark { background: #ffef8a; color: inherit; }
+a { color: inherit; text-decoration: underline; }
+ul.tasks { list-style: none; }
+ul.tasks > li > p:first-of-type { display: inline; }
+.footnotes { border-top: 1px solid #888; margin-top: 2em; font-size: 0.9em; }
+.back { text-decoration: none; }
+@media print { .back { display: none; } body { max-width: none; margin: 0; padding: 0; } }
+</style>
+</head>
+<body>
+<h1 class="title" dir="ltr">Deep Work and Books</h1>
+<h2 dir="ltr">Deep work</h2>
+<p dir="ltr">He wrote “<bdi dir="rtl">كتاب</bdi>”. The word <bdi dir="rtl" lang="ar">قلم</bdi> means pen.</p>
+<p dir="ltr">Some <strong>bold</strong>, <em>italic</em>, <s>struck</s>, and <mark>marked</mark> words, with <strong><em>both</em></strong>.</p>
+<p dir="ltr">Read <a href="https://example.org/guide">the guide</a> about <bdi dir="rtl">مكتبة</bdi><sup><a href="#fn1" id="fnref1">1</a></sup>, then <bdi dir="rtl"><a href="https://example.org/a(b)">دفتر</a></bdi><sup><a href="#fn2" id="fnref2">2</a></sup>.</p>
+<p dir="ltr">She said “<bdi dir="ltr">the word ‘<bdi dir="rtl">كتاب</bdi>’ is old</bdi>” and left.</p>
+<h3 dir="ltr">Special characters</h3>
+<p dir="ltr">2 * 3 # tag &lt; more _under_ [bracket]<br># not a heading, 2019 iPhone 15.</p>
+<h4 dir="ltr">Lists</h4>
+<ul dir="ltr">
+<li dir="ltr">
+<p dir="ltr">First item with <bdi dir="rtl">قلم</bdi></p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Second item</p>
+<ol dir="ltr">
+<li dir="ltr">
+<p dir="ltr">Nested one</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Nested two</p>
+</li>
+</ol>
+</li>
+</ul>
+<ol start="3" dir="ltr">
+<li dir="ltr">
+<p dir="ltr">Third step</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Fourth step</p>
+</li>
+</ol>
+<ul class="tasks" dir="ltr">
+<li dir="ltr"><input type="checkbox" disabled checked><p dir="ltr">Done task</p>
+</li>
+<li dir="ltr"><input type="checkbox" disabled><p dir="ltr">Open task: <bdi dir="rtl">اقرأ</bdi></p>
+</li>
+</ul>
+<blockquote dir="ltr">
+<p dir="ltr">A quoted paragraph with “<bdi dir="rtl">كتاب جديد</bdi>”.</p>
+<blockquote dir="ltr">
+<p dir="ltr">A nested quote.</p>
+</blockquote>
+</blockquote>
+<p dir="ltr"><br></p>
+<p dir="ltr">The end.</p>
+<section class="footnotes">
+<ol dir="ltr">
+<li id="fn1" dir="ltr"><p dir="ltr">The word <bdi dir="rtl">مكتبة</bdi> means library. <a class="back" href="#fnref1">↩</a></p></li>
+<li id="fn2" dir="ltr"><p dir="ltr">See “<bdi dir="rtl">كتاب</bdi>” on page 12. <a class="back" href="#fnref2">↩</a></p></li>
+</ol>
+</section>
+</body>
+</html>
