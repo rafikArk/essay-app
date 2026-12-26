@@ -156,7 +156,7 @@
 - [x] T053 [US3] Write `Query` tests in `query_test.go`, then `internal/search/service.go`: `MATCH` and the short-term `instr` path, all terms, no trash, title matches first, 3 places, `morePlaces`, 200 limit, `total`, safe quoting of FTS characters.
 - [x] T054 [US3] Write `Attach` in `internal/search/service.go`: start-up job, `OnSave` reindex after 1 s with no save, and `Query` waits for the job. Test first, with `go test -race`.
 - [x] T055 [P] [US3] Write the speed test in `internal/search/bench_test.go`: 1,000 essays, under 1 s, with one query of short terms only (SC-006). If it fails, record the plan fallback in `coordination.md`.
-- [ ] T056 [US3] (changes 001) Bind `search.Service` in `main.go` and call `search.Attach` before the app starts. Build the Wails bindings.
+- [x] T056 [US3] (changes 001) Bind `search.Service` in `main.go` and call `search.Attach` before the app starts. Build the Wails bindings.
 
 **Checkpoint**: The search service is complete. The story window check is in Phase 8.
 
