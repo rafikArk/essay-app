@@ -643,3 +643,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 002 TC032-TC034 done (last 2b34199, 1319 frontend tests). One Escape closes the note editor and focuses the note row. Default (D113): the "Where" column of `docs/design/icons.md` agrees with the code. Arabic mirror states 33-51 show no defect.
 - Add to the user review list: the 002 Arabic strings in `specs/002-method-tools/coordination.md`, section "TC034".
 - The coordinator started a 002 agent for TC031 and TC035 (window runs). Left after it: TC036, TC037, then merge 002 into main (local).
+- 002 TC031 is done (2491e2b): 94 runs, 0 failed, no network attempt. Default (D113): a seccomp filter cut the network (namespaces are blocked).
+- 002 TC035 is open (checkpoint 3d6ca90). All 800x600 images of states 33-51 are checked, no code fix yet. Left: 1280x800 sample, gallery, reruns of capture failures (41, 40, 43 "application no longer exists"; 34 `_other` in Arabic), link bar tooltip probe, `make check`. At save, `/tmp/claude-1000/s/321242687304/scratchpad/p031/matrix.sh` still runs on `:99` (check `pgrep -f matrix.sh`). Start the TC035 finisher only after it ends. Then TC036, TC037, merge 002.
+- Add to the user review list: check that the Arabic target "2,000 / 1,295" reads as 1,295 of 2,000.
