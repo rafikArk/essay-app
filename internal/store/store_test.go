@@ -44,7 +44,7 @@ func TestPragmas(t *testing.T) {
 		"synchronous":  "2", // FULL
 		"foreign_keys": "1",
 		"busy_timeout": "5000",
-		"user_version": "1",
+		"user_version": "2",
 	} {
 		if got := scalar(t, s, "PRAGMA "+pragma); got != want {
 			t.Errorf("%s = %s, want %s", pragma, got, want)
@@ -57,7 +57,7 @@ func TestPragmas(t *testing.T) {
 
 func TestSchema(t *testing.T) {
 	s := newStore(t)
-	for _, name := range []string{"groups", "sheets", "settings"} {
+	for _, name := range []string{"groups", "sheets", "settings", "notes"} {
 		if got := scalar(t, s, "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='"+name+"'"); got != "1" {
 			t.Errorf("table %s is missing", name)
 		}
@@ -65,6 +65,7 @@ func TestSchema(t *testing.T) {
 	for table, columns := range map[string]string{
 		"groups": "parent_id,position",
 		"sheets": "group_id,trashed_at|name_fold|starred,trashed_at|trashed_at",
+		"notes":  "sheet_id,created_at|sheet_id,target_kind,target_ref",
 	} {
 		got := scalar(t, s, `SELECT group_concat(cols, '|') FROM (
 			SELECT (SELECT group_concat(name) FROM pragma_index_info(i.name)) AS cols
@@ -110,7 +111,7 @@ func TestSecondOpenIsNoOp(t *testing.T) {
 		t.Fatal(err)
 	}
 	s = open(t, path)
-	if got := scalar(t, s, "PRAGMA user_version"); got != "1" {
+	if got := scalar(t, s, "PRAGMA user_version"); got != "2" {
 		t.Errorf("user_version = %s", got)
 	}
 	if got := scalar(t, s, "SELECT count(*) FROM settings"); got != "1" {
@@ -204,5 +205,68 @@ func TestFullDatabase(t *testing.T) {
 	var e *apperr.Error
 	if !errors.As(err, &e) || e.Code != apperr.StorageFull {
 		t.Errorf("got %v, want storage_full", err)
+	}
+}
+
+// A library of 001 gets the 002 schema, and its rows stay.
+func TestMigrateFrom0001(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "library.db")
+	script, err := migrations.ReadFile("migrations/0001_init.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db, err := sql.Open("sqlite", fileURI(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.Exec(string(script) + `;
+		INSERT INTO sheets (id, lang, doc_json, created_at, updated_at) VALUES (1, 'ar', '{}', 0, 0);
+		PRAGMA user_version = 1;`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s := open(t, path)
+	if got := scalar(t, s, "PRAGMA user_version"); got != "2" {
+		t.Errorf("user_version = %s", got)
+	}
+	if got := scalar(t, s, "SELECT count(*) FROM sheets WHERE id = 1 AND word_target IS NULL"); got != "1" {
+		t.Error("the old row must have a NULL word_target")
+	}
+}
+
+func TestNotes(t *testing.T) {
+	s := newStore(t)
+	got := scalar(t, s, `SELECT group_concat(name || ' ' || type || ' ' || "notnull" || ' ' || pk || ' ' ||
+		coalesce(dflt_value, '-'), '|') FROM pragma_table_info('notes')`)
+	want := "id INTEGER 0 1 -|sheet_id INTEGER 1 0 -|target_kind TEXT 1 0 -|target_ref TEXT 0 0 -|" +
+		"doc_json TEXT 1 0 -|plain_text TEXT 1 0 ''|revision INTEGER 1 0 0|" +
+		"created_at INTEGER 1 0 -|updated_at INTEGER 1 0 -"
+	if got != want {
+		t.Errorf("columns = %q, want %q", got, want)
+	}
+	if _, err := s.DB.Exec(`INSERT INTO sheets (id, lang, doc_json, created_at, updated_at)
+		VALUES (1, 'en', '{}', 0, 0)`); err != nil {
+		t.Fatal(err)
+	}
+	insert := `INSERT INTO notes (sheet_id, target_kind, doc_json, created_at, updated_at) VALUES (?, ?, '{}', 0, 0)`
+	for _, kind := range []string{"essay", "item", "sentence"} {
+		if _, err := s.DB.Exec(insert, 1, kind); err != nil {
+			t.Errorf("%s: %v", kind, err)
+		}
+	}
+	if _, err := s.DB.Exec(insert, 1, "block"); err == nil {
+		t.Error("target_kind 'block' must fail the CHECK")
+	}
+	if _, err := s.DB.Exec(insert, 2, "essay"); err == nil {
+		t.Error("a note with no sheet must fail")
+	}
+	if _, err := s.DB.Exec("DELETE FROM sheets WHERE id = 1"); err != nil {
+		t.Fatal(err)
+	}
+	if got := scalar(t, s, "SELECT count(*) FROM notes"); got != "0" {
+		t.Errorf("notes must cascade, %s left", got)
 	}
 }

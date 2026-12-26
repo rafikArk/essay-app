@@ -64,7 +64,7 @@ The last task of each phase runs these commands. All MUST pass.
 - [ ] TB013 [US3] Add the Rewrite mode keys of `contracts/ui-shortcuts.md` in `RewriteMode.svelte`, and add the entries to `frontend/src/lib/shortcuts.ts`. `Escape` puts the cursor back in the sentence. Test the keys in `frontend/src/lib/components/method/RewriteMode.test.ts`.
 - [ ] TB014 [US3] After a choice, show the 005 toast with what changed, and the `footnotesMoved` and `linkKept` notices.
 - [ ] TB015 [US3] Add all Rewrite strings to `frontend/src/lib/i18n/en.json` and `frontend/src/lib/i18n/ar.json`, with plural forms for the version count.
-- [ ] TB016 [US3] Run the common gate. Add states `37-rewrite-versions`, `38-rewrite-chosen-toast`, and `39-rewrite-foreign-term` to `tools/audit/capture.py`. Run the window check in the background with a log: essays `en` and `ar`, interface `en` and `ar`, themes `light` and `dark`, sizes 800x600 and 1280x800. Check each image and the US3 steps of quickstart.md section 3.
+- [ ] TB016 [US3] Run the common gate. Add states `40-rewrite-versions`, `41-rewrite-chosen-toast`, and `42-rewrite-foreign-term` to `tools/audit/capture.py`. Run the window check in the background with a log: essays `en` and `ar`, interface `en` and `ar`, themes `light` and `dark`, sizes 800x600 and 1280x800. Check each image and the US3 steps of quickstart.md section 3.
 
 **Checkpoint**: US3 works alone.
 
@@ -100,7 +100,7 @@ The last task of each phase runs these commands. All MUST pass.
 - [ ] TB026 [US4] Add the Reorder mode keys of `contracts/ui-shortcuts.md`, `Ctrl+PageUp` and `Ctrl+PageDown` for the level, and a live region "Moved to position {n} of {total}". Mod-Z undoes one move. Test in `frontend/src/lib/components/method/ReorderMode.test.ts`.
 - [ ] TB027 [US4] Open Reorder with `Mod-Alt-R`, the editor menu (`frontend/src/lib/editor/contextMenu.ts`), and the top bar button. It opens at the sentences of the current paragraph. Add the entries to `frontend/src/lib/shortcuts.ts`.
 - [ ] TB028 [US4] Add all Reorder strings to `frontend/src/lib/i18n/en.json` and `frontend/src/lib/i18n/ar.json`.
-- [ ] TB029 [US4] Run the common gate. Add states `40-reorder-sentences`, `41-reorder-paragraphs`, `42-reorder-sections`, and `43-reorder-dragging` to `tools/audit/capture.py`. Run the window check in the background with a log: essays `en` and `ar`, interface `en` and `ar`, themes `light` and `dark`, sizes 800x600 and 1280x800. Check each image and the US4 steps of quickstart.md section 3.
+- [ ] TB029 [US4] Run the common gate. Add states `43-reorder-sentences`, `44-reorder-paragraphs`, `45-reorder-sections`, and `46-reorder-dragging` to `tools/audit/capture.py`. Run the window check in the background with a log: essays `en` and `ar`, interface `en` and `ar`, themes `light` and `dark`, sizes 800x600 and 1280x800. Check each image and the US4 steps of quickstart.md section 3.
 
 **Checkpoint**: US4 works alone.
 

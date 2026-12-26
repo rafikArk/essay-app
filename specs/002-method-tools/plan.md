@@ -2,7 +2,7 @@
 
 **Branch**: `002-method-tools` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `specs/002-method-tools/spec.md`. Stack and storage from `specs/001-writing-core/plan.md`. Screens on the 005 design reference (branch `005-design-ux`, not merged yet).
+**Input**: Feature specification from `specs/002-method-tools/spec.md`. Stack and storage from `specs/001-writing-core/plan.md`. Screens on the 005 design reference (`docs/design/`).
 
 ## Summary
 
@@ -106,8 +106,8 @@ frontend/src/lib/
 ├── i18n/en.json, ar.json                 # new strings
 └── styles/tokens.css                     # --pane-method-width
 frontend/src/gallery/                     # new component sections (005 gallery)
-tools/audit/capture.py                    # states 30 to 48 (005 tool)
-specs/005-design-ux/contracts/            # rows for new icons, the token, and the section color use
+tools/audit/capture.py                    # states 33 to 51 (005 tool)
+docs/design/                              # rows for new icons, the token, and the section color use
 ```
 
 **Structure Decision**: the 001 layout with one Go module and a Wails `frontend/`. Go gets one new package (`internal/notes`). The frontend keeps pure logic (`lib/text`, `lib/method`) apart from the components, so Vitest tests it with no DOM. The 001 plan guessed tables and four Go packages for 002. Research R1 replaces that guess: most data lives in the document, so Go needs only `notes`.

@@ -1,6 +1,6 @@
 # Contract: shortcuts added by 002
 
-The 001 and 005 lists stay in force: [001 ui-shortcuts.md](../../001-writing-core/contracts/ui-shortcuts.md) and the 005 contract `specs/005-design-ux/contracts/ui-shortcuts.md`. No key of 001 or 005 changes (FR-042).
+The 001 and 005 lists stay in force: [001 ui-shortcuts.md](../../001-writing-core/contracts/ui-shortcuts.md) and the 005 contract [ui-shortcuts.md](../../../docs/design/ui-shortcuts.md). No key of 001 or 005 changes (FR-042).
 Each entry goes into the 005 registry `frontend/src/lib/shortcuts.ts` with `id`, `keys`, `area`, and `label`. The shortcut list dialog shows it. Each command has a menu or button path too.
 `Ctrl+Enter` has one meaning in all tools: "next" in a list, and "open Rewrite" in the essay text (research R13).
 `Ctrl+Alt+L`, `Ctrl+Alt+T`, `Ctrl+Alt+D`, and `Ctrl+Alt+Arrow` keys are not used, because desktops use them.

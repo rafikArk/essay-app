@@ -1,7 +1,7 @@
 # Contract: 002 screens on the 005 design reference
 
 Status: layout and component rules for the method tools (FR-041 to FR-043). Decision: [research.md](../research.md) R12.
-The 005 contracts are the reference. Read them on branch `005-design-ux` until it merges: `specs/005-design-ux/contracts/tokens.md`, `components.md`, `patterns.md`, `icons.md`. This file names what 002 adds. It does not repeat 005 rules.
+The 005 contracts are the reference. They are in `docs/design/`: `tokens.md`, `components.md`, `patterns.md`, `icons.md`. This file names what 002 adds. It does not repeat 005 rules.
 Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 
 ## Layout
@@ -125,14 +125,14 @@ The section colors reuse `--color-group-*`. 002 changes the "Use" text of those 
 
 ## Window checks (005 capture tool)
 
-Add these states to `STATES` in `tools/audit/capture.py`, numbered after the last 005 state (`29-shortcut-list`). Each action proves its state with an AT-SPI node before the screenshot (005 research R1).
+Add these states to `STATES` in `tools/audit/capture.py`, numbered after the last 005 state (`32-danger-hover`). Each action proves its state with an AT-SPI node before the screenshot (005 research R1).
 Each story phase ends with a window check of its states: `--lang en,ar`, `--theme light,dark`, `--size 800x600,1280x800`. Each state has an essay in English and one in Arabic. A person checks each image against this file and the 005 contracts.
 
 | Story | States |
 |---|---|
-| US1 | `30-outline-empty`, `31-outline-items` (10 items, 3 levels, colors), `32-outline-narrow` (800x600, method pane in the sheet list place), `33-block-link-label` |
-| US2 | `34-status-counts`, `35-target-popover`, `36-status-selection-counts` |
-| US3 | `37-rewrite-versions`, `38-rewrite-chosen-toast`, `39-rewrite-foreign-term` |
-| US4 | `40-reorder-sentences`, `41-reorder-paragraphs`, `42-reorder-sections`, `43-reorder-dragging` |
-| US5 | `44-notes-list`, `45-note-editor`, `46-sentence-note-marker`, `47-set-aside-list`, `48-set-aside-delete-dialog` |
+| US1 | `33-outline-empty`, `34-outline-items` (10 items, 3 levels, colors), `35-outline-narrow` (800x600, method pane in the sheet list place), `36-block-link-label` |
+| US2 | `37-status-counts`, `38-target-popover`, `39-status-selection-counts` |
+| US3 | `40-rewrite-versions`, `41-rewrite-chosen-toast`, `42-rewrite-foreign-term` |
+| US4 | `43-reorder-sentences`, `44-reorder-paragraphs`, `45-reorder-sections`, `46-reorder-dragging` |
+| US5 | `47-notes-list`, `48-note-editor`, `49-sentence-note-marker`, `50-set-aside-list`, `51-set-aside-delete-dialog` |
 | Gallery | `gallery` (005 state, with the new components) |

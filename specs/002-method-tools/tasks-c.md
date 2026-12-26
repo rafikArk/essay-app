@@ -71,7 +71,7 @@
 - [ ] TC012 [US5] Add the add-note paths: `Mod-Alt-N` on a sentence and on an item, the editor menu, the outline item `more` menu, and the essay note action. Show the `note` icon in `OutlineRow.svelte`. In `ReorderMode.svelte`, set the note marker prop of each sentence row in `ReorderRow.svelte` from the notes store, with aliases (contracts/screens.md, "Reorder mode"). Test it in `ReorderMode.test.ts`. Update `frontend/src/lib/shortcuts.ts`.
 - [ ] TC013 [P] [US5] Add the note strings to `frontend/src/lib/i18n/en.json` and `ar.json`. Add the note row and note editor, all states, to `frontend/src/gallery/`.
 - [ ] TC014 [US5] Add component tests in `frontend/src/lib/components/method/NotesTab.test.ts`. Cover item delete then undo, sentence delete then undo, split, join, copy, and unchanged essay counts (FR-034, FR-038). Run the common gate.
-- [ ] TC015 [US5] Add states `44-notes-list`, `45-note-editor`, and `46-sentence-note-marker` to `tools/audit/capture.py`, with note seed data in `tools/audit/seed/`. Run the window check in both essay languages and both themes. Fix each defect.
+- [ ] TC015 [US5] Add states `47-notes-list`, `48-note-editor`, and `49-sentence-note-marker` to `tools/audit/capture.py`, with note seed data in `tools/audit/seed/`. Run the window check in both essay languages and both themes. Fix each defect.
 
 **Checkpoint**: notes work alone in both languages.
 
@@ -96,7 +96,7 @@
 - [ ] TC020 [US5] Add the group "In set-aside material" and its test to `frontend/src/lib/components/method/NotesTab.svelte`. A deleted entry moves its notes under "Essay".
 - [ ] TC021 [P] [US5] Add the set-aside strings to `frontend/src/lib/i18n/en.json` and `ar.json`. Add the set-aside row, all states, to `frontend/src/gallery/`.
 - [ ] TC022 [US5] Add a test in `frontend/src/lib/method/setAside.test.ts`: cut and paste of a sentence whose id is in `setAside` drops the mark. Run the common gate.
-- [ ] TC023 [US5] Add states `47-set-aside-list` and `48-set-aside-delete-dialog` to `tools/audit/capture.py`, with seed data. Run the window check in both essay languages and both themes. Fix each defect.
+- [ ] TC023 [US5] Add states `50-set-aside-list` and `51-set-aside-delete-dialog` to `tools/audit/capture.py`, with seed data. Run the window check in both essay languages and both themes. Fix each defect.
 
 **Checkpoint**: US5 is complete.
 
@@ -128,9 +128,9 @@
 - [ ] TC030 Extend `tools/samplelib/main.go`: the 20,000-word essay gets 1,000 sentence versions, an outline, and notes. With a scratch `XDG_DATA_HOME`, measure typing under 100 ms and counts within 1 s (SC-005). Fix the cause of a slow result.
 - [ ] TC031 Run all five stories with no network, in both essay languages and both interface languages (SC-007, FR-044). Do not change the host network; start the app in an isolated network namespace. Check that the CSP log shows no blocked request.
 - [ ] TC032 [P] Check `frontend/src/lib/shortcuts.ts` against [contracts/ui-shortcuts.md](contracts/ui-shortcuts.md). Check that each action has a keyboard path, a menu or button path, and an accessible name (FR-042). Enter a 10-item outline and three versions by keyboard only (SC-001, SC-003).
-- [ ] TC033 [P] Add the 002 rows to `specs/005-design-ux/contracts/`: eight icons in `icons.md`, `--pane-method-width` and "Group and section color" in `tokens.md`.
+- [ ] TC033 [P] Add the 002 rows to `docs/design/`: eight icons in `icons.md`, `--pane-method-width` and "Group and section color" in `tokens.md`.
 - [ ] TC034 [P] List each new Arabic string with its English text for the user review, in the phase report. Check i18n parity and the mirrored screens (FR-041). The user does the review. Do not mark it as done for the user.
-- [ ] TC035 Run the full window check: states `30` to `48` and `gallery`, both essay languages, both themes, both sizes. Check that no pane closes on its own and that the column keeps about 40 characters at 800x600 (FR-043, D5). Fix each defect.
+- [ ] TC035 Run the full window check: states `33` to `51` and `gallery`, both essay languages, both themes, both sizes. Check that no pane closes on its own and that the column keeps about 40 characters at 800x600 (FR-043, D5). Fix each defect.
 - [ ] TC036 Check each of FR-001 to FR-045 against the code, a test, or a window image. Report one result for each FR. Fix each gap, or report it with its reason.
 - [ ] TC037 Check each of SC-001 to SC-007 with the results of TC024, TC025, TC030 to TC032, and `testdata/text/sentences.json` (SC-002). Run `make check` and the common gate. Report the items that only the user can check: Arabic text, and SC-001 and SC-003 with a person.
 
