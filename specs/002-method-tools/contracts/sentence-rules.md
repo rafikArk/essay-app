@@ -29,7 +29,7 @@ export function sentencesOfBlock(block: ProseNode, lang: 'en' | 'ar'): Sentence[
 | End of the block | ends | ends |
 
 A run of end marks (`?!`, `!!`, `؟!`) is one end.
-After the end marks, closing quotes and brackets stay with the sentence: `"` `”` `’` `»` `›` `)` `]` `}` (edge case `؟»`).
+After the end marks, closing quotes and brackets stay with the sentence: `"` `”` `’` `»` `›` `)` `]` `}` (edge case `؟»`). A `'` that closes an open `'` span stays too.
 A footnote (U+FFFC) directly after the end marks, or after those closing quotes and brackets, also stays with the sentence. It is not white space.
 
 ## A mark ends a sentence only when all these are true
@@ -38,17 +38,20 @@ A footnote (U+FFFC) directly after the end marks, or after those closing quotes 
 2. For `.`: the word before it is not an abbreviation of the essay language (table below), and it is not one Latin capital letter (an initial, `J. K.`).
 3. For `.`: it is not between two digits (`3.5`, `٣٫٥` does not use `.`). Latin digits and Arabic-Indic digits count.
 4. The mark is not inside an inner quoted span (next section).
-5. In an `en` essay: the next letter after the white space is not a lowercase Latin letter (`“Why?” he asked.` is one sentence).
+5. In an `en` essay: the next letter or digit after the white space is not a lowercase Latin letter (`“Why?” he asked.` is one sentence).
 
 A web address or an e-mail address has no white space after its inner dots, so rule 1 keeps it whole.
 
 ## Inner quoted spans (FR-021, spec edge cases)
 
 - Opening marks: `“` `‘` `«` `‹` `(` `[`, and a `"` or `'` with white space or the block start before it. Each closing mark closes the nearest open mark of its pair.
-- An end mark inside a span that opened **after** the start of the current sentence does not end the sentence (`He said “Stop!” and left.`).
-- An end mark inside a span that opened **at** the start of the sentence can end it, when the span closes right after the end marks (`«هل نكتب؟» سأل الكاتب.` gives two sentences in `ar`).
+- An end mark inside a span that stays open after the end marks and closers does not end the sentence.
+- In an `ar` essay, an end mark inside a span that opened **after** the start of the current sentence does not end the sentence (`قال: «هل نكتب؟» ثم سكت.`).
+- In an `en` essay, such a span can end the sentence when it closes right after the end marks. Rule 5 then decides (`He said “no.” She left.` gives two sentences).
+- In both languages, an end mark inside a span that opened **at** the start of the sentence can end it, when the span closes right after the end marks (`«هل نكتب؟» سأل الكاتب.` gives two sentences in `ar`).
 - A quoted term in the other language (`foreignTerm`) follows the same rule. Its own end mark does not split the outer sentence.
 - A span that never closes ends at the end of the block.
+- A `’` or `'` between two letters is an apostrophe. It does not close a span.
 
 ## Abbreviations
 

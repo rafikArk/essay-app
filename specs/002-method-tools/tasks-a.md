@@ -53,13 +53,13 @@
 
 **Goal**: one splitter and one count function for all tools (FR-019 to FR-022, SC-002).
 
-- [ ] TA015 [P] Create `testdata/text/sentences.json` with at least 50 sentences for each language. Each case has `lang`, `text`, and the expected sentence strings. Include each example and each rule of contracts/sentence-rules.md and each sentence edge case of spec.md. In both languages, include a footnote (U+FFFC) directly after an end mark and after a closing quote. Include a `hardBreak` (`\n`). Include at least 3 Arabic cases with `؛` that do not split, such as `لماذا نكتب؟ لأننا نفكر؛ ونفهم.` (2 sentences).
-- [ ] TA016 Write failing tests in `frontend/src/lib/text/sentences.test.ts`. They read the vectors and check boundaries, U+FFFC for `footnote`, `\n` for `hardBreak`, a footnote that stays with the sentence before it, ProseMirror offsets, and the per-node cache.
-- [ ] TA017 Implement `splitSentences` and `sentencesOfBlock` in `frontend/src/lib/text/sentences.ts` with a `WeakMap` for each language. TA016 must match 100% of the vectors.
-- [ ] TA018 Write failing tests in `frontend/src/lib/method/query.test.ts` for `methodCounts`, `paragraphs`, and `sentenceAt`. One test walks a full document with a title level heading, lists, a quote, a task list, and footnotes. Its sentence count must equal the vector numbers. Versions, set-aside material, and the outline must not count (FR-038). Test the `id` of `sentenceAt`: no mark, one mark, and one id in two sentences (the first sentence owns it, research R4).
-- [ ] TA019 Implement `methodCounts`, `paragraphs`, and `sentenceAt` in `frontend/src/lib/method/query.ts`. Words and characters come from `countDoc` in `stores/stats.ts`, so the 001 rules stay. Return `characters`, as contracts/method-api.md says. `sentenceAt` returns the `id` by the ownership rule of research R4.
-- [ ] TA020 Add a test in `query.test.ts` with a generated 20,000-word essay in each language. The first count must take under 1 s. A count after a one-block edit must split that block only (SC-005).
-- [ ] TA021 Gate.
+- [x] TA015 [P] Create `testdata/text/sentences.json` with at least 50 sentences for each language. Each case has `lang`, `text`, and the expected sentence strings. Include each example and each rule of contracts/sentence-rules.md and each sentence edge case of spec.md. In both languages, include a footnote (U+FFFC) directly after an end mark and after a closing quote. Include a `hardBreak` (`\n`). Include at least 3 Arabic cases with `؛` that do not split, such as `لماذا نكتب؟ لأننا نفكر؛ ونفهم.` (2 sentences).
+- [x] TA016 Write failing tests in `frontend/src/lib/text/sentences.test.ts`. They read the vectors and check boundaries, U+FFFC for `footnote`, `\n` for `hardBreak`, a footnote that stays with the sentence before it, ProseMirror offsets, and the per-node cache.
+- [x] TA017 Implement `splitSentences` and `sentencesOfBlock` in `frontend/src/lib/text/sentences.ts` with a `WeakMap` for each language. TA016 must match 100% of the vectors.
+- [x] TA018 Write failing tests in `frontend/src/lib/method/query.test.ts` for `methodCounts`, `paragraphs`, and `sentenceAt`. One test walks a full document with a title level heading, lists, a quote, a task list, and footnotes. Its sentence count must equal the vector numbers. Versions, set-aside material, and the outline must not count (FR-038). Test the `id` of `sentenceAt`: no mark, one mark, and one id in two sentences (the first sentence owns it, research R4).
+- [x] TA019 Implement `methodCounts`, `paragraphs`, and `sentenceAt` in `frontend/src/lib/method/query.ts`. Words and characters come from `countDoc` in `stores/stats.ts`, so the 001 rules stay. Return `characters`, as contracts/method-api.md says. `sentenceAt` returns the `id` by the ownership rule of research R4.
+- [x] TA020 Add a test in `query.test.ts` with a generated 20,000-word essay in each language. The first count must take under 1 s. A count after a one-block edit must split that block only (SC-005).
+- [x] TA021 Gate.
 
 ---
 
