@@ -122,8 +122,8 @@ Each key has an Arabic text of the same meaning in `ar.json`. The user checks th
 | `outline` | Outline (lines with indents) | yes | Method pane tab, top bar |
 | `note` | Note (page with a folded corner) | no | Method pane tab, sentence marker, item row |
 | `set-aside` | Set aside (tray with an arrow into it) | no | Method pane tab, editor menu |
-| `rewrite` | Rewrite (stacked lines with a pencil) | no | Editor menu, top bar |
-| `reorder` | Reorder (two arrows up and down) | no | Editor menu, top bar |
+| `rewrite` | Rewrite (stacked lines with a pencil) | no | Top bar |
+| `reorder` | Reorder (two arrows up and down) | no | Top bar |
 | `target` | Word target (concentric circles) | no | Status bar, popover |
 | `grip` | Drag grip (two columns of dots) | no | Reorder rows, outline rows |
 | `method-pane` | Show or hide the method pane | yes | Editor top bar, at the end before `keyboard` |

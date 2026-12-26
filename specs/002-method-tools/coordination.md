@@ -140,15 +140,11 @@
 
 TB009, TB010 (47b2fc6), and TB011 are done. Next is TB012 to TB016. `make check` passes: 1172 frontend tests, 0 `svelte-check` errors. No window check yet.
 
-### Open question for the user (TB012, and TB027 in B4)
+### Decided by D112 (user, 2026-12-26)
 
-FR-023 and TB012 name an "editor menu". The app has none. `contextMenu.ts` only allows or blocks the native WebKit menu.
-Do the other paths first. Do not tick TB012 before the user answers.
+"No menu entry, just the top bar button and keys." Rewrite and Reorder open from the top bar buttons and the keys only. There is no editor menu entry. The native WebKit menu with spelling suggestions stays.
 
-- A: The top bar button and the key are enough. No menu entry.
-- B: An app menu replaces the native menu on the essay text. The writer loses the spelling suggestions.
-- C: Go and GTK code adds the items to the native menu.
-- D: The items go in the toolbar "More formatting" menu, which then shows at each width.
+The `set-aside` row of `contracts/screens.md` also names an editor menu. D112 does not cover it. The Save for Later phase must ask the user.
 
 ### What exists now
 

@@ -200,7 +200,7 @@ A writer attaches notes to the essay, an outline item, or a sentence. The writer
 
 **Rewrite**
 
-- **FR-023**: `Ctrl+Enter` in the editor, and a menu command, MUST open Rewrite for the current sentence.
+- **FR-023**: `Ctrl+Enter` in the editor, and a top bar button, MUST open Rewrite for the current sentence. There is no editor menu entry (D112).
 - **FR-024**: The writer MUST be able to add, edit, and delete versions, see all versions together, and choose one. The original is the first version.
 - **FR-025**: A chosen version MUST replace the sentence in the text. All other versions MUST stay.
 - **FR-026**: A version MUST hold the formatting, links, and foreign-term marks of a sentence, with the direction, quotes, and spell check of the essay language.
