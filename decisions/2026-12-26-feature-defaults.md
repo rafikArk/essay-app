@@ -430,10 +430,10 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 
 ## Next session (saved 2026-12-26, coordinator context at 126K)
 
-1. D99 is decided (A, see the log). Spawn one `speckit-lean:amender` in the 004 worktree: replace `hindiNumbers` with `decimal` for Arabic DOCX lists and footnotes in `contracts/formats.md`, research, plan D9, and tasks T010/T011. State the DOCX exception next to the MD exception. Commit on `004-import-export`.
+1. DONE 2026-12-26: D99 applied, commit `53edef3` on `004-import-export` (formats.md, plan D9, research, spec, tasks T010-T012, coordination). Was: spawn one `speckit-lean:amender` in the 004 worktree: replace `hindiNumbers` with `decimal` for Arabic DOCX lists and footnotes in `contracts/formats.md`, research, plan D9, and tasks T010/T011. State the DOCX exception next to the MD exception. Commit on `004-import-export`.
 2. 005 question asked, no answer yet: which control showed the gray hover text? A block type menu (`Toolbar.svelte:245-251`: width about 104 px, `--color-text-muted`), B a primary button (name it), C unknown (T100 finds the source, stops if not found). Then one implementer for T100-T102, show the changed images, then T098, merge 005, start 002.
 3. 004 walk done except D78, D79 (public release). 003 and 006 items wait until those features start.
-4. Not committed: this ledger (main). Suggested: `git add decisions/2026-12-26-feature-defaults.md && git commit -m "Record the 004 walk decisions D60-D77, D98, and D99"`. Pre-existing and not ours: `specs/001-writing-core/coordination.md`.
+4. Ledger committed on main: `aedf5f7` and the D99 apply record. Pre-existing and not ours: `specs/001-writing-core/coordination.md`.
 
 ### D99 DOCX Arabic digits — decided 2026-12-26
 - Answer (user, verbatim): "Accept the word format exception"
@@ -441,3 +441,4 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - Rejected: B `hindiNumbers` plus literal footnote marks (LibreOffice shows 0 to 9; Word can show Devanagari); C literal list markers (no real Word lists); D defer. Matches Claude's lean.
 - Undo: easy (spec text only, no DOCX code yet).
 - Conflicts: none (D98 already allows a syntax exception for MD). Cascade: 004 `contracts/formats.md`, research, plan D9, and T010/T011 drop `hindiNumbers`. Not applied yet: see "Next session" item 1.
+- Applied: commit `53edef3` on `004-import-export`. `hindiNumbers` stays only as a rejected option (formats.md:26, plan.md:197, research.md:115) [measured: grep].
