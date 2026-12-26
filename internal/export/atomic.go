@@ -3,6 +3,7 @@ package exporter
 import (
 	"errors"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 
@@ -20,9 +21,23 @@ func WriteFile(path string, write func(io.Writer) error) error {
 		case errors.Is(err, errDiskFull):
 			return apperr.New(apperr.StorageFull, err.Error())
 		}
-		return apperr.New(apperr.ExportWrite, err.Error())
+		return apperr.New(apperr.ExportWrite, reason(err))
 	}
 	return nil
+}
+
+// reason drops the file names of an error. They name the temporary file, which the writer
+// does not know.
+func reason(err error) string {
+	var onePath *fs.PathError
+	var twoPaths *os.LinkError
+	switch {
+	case errors.As(err, &onePath):
+		return onePath.Err.Error()
+	case errors.As(err, &twoPaths):
+		return twoPaths.Err.Error()
+	}
+	return err.Error()
 }
 
 func replace(path string, write func(io.Writer) error) (err error) {
