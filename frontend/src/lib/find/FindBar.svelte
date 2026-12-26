@@ -1,0 +1,227 @@
+<!-- The find bar of the open essay (contracts/screens.md "Find bar"). The plugin holds its state. -->
+<script lang="ts">
+  import type { Editor } from '@tiptap/core';
+  import Button from '../components/Button.svelte';
+  import IconButton from '../components/IconButton.svelte';
+  import '../components/field.css';
+  import { formatNumber, t } from '../i18n';
+  import { replaceNotice } from '../stores/ui';
+  import type { EssayLang } from '../text/bidi';
+  import { showNotice } from '../ui/undoNotice';
+  import { FIND_REPLACE_ALL, replaceAll, replaceOne } from './commands';
+  import { findKey, nextMatch, setFind, type FindState } from './plugin';
+
+  let {
+    editor,
+    lang,
+    viewOnly = false,
+  }: {
+    editor: Editor;
+    /** The essay language gives the direction of the fields. */
+    lang: EssayLang;
+    /** A trashed essay or a preview: find works, replace does not. */
+    viewOnly?: boolean;
+  } = $props();
+
+  let find = $state.raw<FindState>();
+  let replaceField = $state<HTMLInputElement>();
+
+  $effect(() => {
+    const current = editor;
+    const update = () => (find = current.isDestroyed ? undefined : findKey.getState(current.state));
+    update();
+    current.on('transaction', update);
+    return () => current.off('transaction', update);
+  });
+
+  const dir = $derived(lang === 'ar' ? 'rtl' : 'ltr');
+  const total = $derived(find?.matches.length ?? 0);
+  const replacing = $derived(!!find?.replace && !viewOnly);
+  const position = $derived(
+    !find?.query
+      ? ''
+      : total
+        ? $t('find.position', {
+            current: formatNumber(find.current + 1),
+            total: formatNumber(total),
+          })
+        : $t('find.noResults'),
+  );
+
+  const set = (patch: Partial<FindState>) => editor.view.dispatch(setFind(editor.state.tr, patch));
+  const now = () => findKey.getState(editor.state)!;
+
+  function move(step: 1 | -1): void {
+    const tr = nextMatch(editor.state, step);
+    if (tr) editor.view.dispatch(tr);
+  }
+
+  function toggleOption(name: keyof FindState['options']): void {
+    const { options } = now();
+    set({ options: { ...options, [name]: !options[name] } });
+  }
+
+  function close(): void {
+    set({ open: false });
+    editor.view.focus();
+  }
+
+  function replaceCurrent(): void {
+    const { matches, current, replacement } = now();
+    const match = matches[current];
+    if (!match) return;
+    const tr = replaceOne(editor.state, match, replacement, editor.isEditable);
+    if (tr) editor.view.dispatch(tr);
+    // The button can become disabled. A disabled button loses the focus.
+    replaceField?.focus();
+  }
+
+  function replaceEvery(): void {
+    // The list can be 100 ms old, and the count must be the true count (FR-008).
+    set({ matches: [] });
+    const { matches, replacement } = now();
+    const tr = replaceAll(editor.state, matches, replacement, editor.isEditable);
+    if (!tr) return;
+    editor.view.dispatch(tr);
+    // After the dispatch: a change of the essay removes an old notice.
+    replaceNotice.set({ ...showNotice(0, ''), count: tr.getMeta(FIND_REPLACE_ALL) });
+    replaceField?.focus();
+  }
+
+  function keydown(event: KeyboardEvent): void {
+    if (event.isComposing) return;
+    const alt = event.altKey && !event.ctrlKey && !event.metaKey;
+    if (event.key === 'Escape') close();
+    // The code is the physical key, for each keyboard layout.
+    else if (alt && event.code === 'KeyC') toggleOption('matchCase');
+    else if (alt && event.code === 'KeyD') toggleOption('ignoreDiacritics');
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  function findKeys(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.isComposing || event.ctrlKey || event.altKey) return;
+    event.preventDefault();
+    move(event.shiftKey ? -1 : 1);
+  }
+
+  function replaceKeys(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.isComposing || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (event.ctrlKey) replaceEvery();
+    else replaceCurrent();
+  }
+</script>
+
+{#if find?.open}
+  <!-- The keys of the whole bar. Each control in it can have the focus. -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <div class="find-bar" role="search" aria-label={$t('find.bar')} onkeydown={keydown}>
+    <div class="row">
+      <input
+        class="field"
+        data-find="query"
+        aria-label={$t('find.field')}
+        placeholder={$t('find.field')}
+        {dir}
+        {lang}
+        value={find.query}
+        oninput={(event) => set({ query: event.currentTarget.value })}
+        onkeydown={findKeys}
+      />
+      <span class="count" role="status">{position}</span>
+      <IconButton
+        icon="chevron-up"
+        label={$t('find.previous')}
+        shortcut="find.previous"
+        disabled={!total}
+        onclick={() => move(-1)}
+      />
+      <IconButton
+        icon="chevron-down"
+        label={$t('find.next')}
+        shortcut="find.next"
+        disabled={!total}
+        onclick={() => move(1)}
+      />
+      <IconButton
+        icon="match-case"
+        label={$t('find.matchCase')}
+        shortcut="find.matchCase"
+        pressed={find.options.matchCase}
+        onclick={() => toggleOption('matchCase')}
+      />
+      <IconButton
+        icon="ignore-diacritics"
+        label={$t('find.ignoreDiacritics')}
+        shortcut="find.diacritics"
+        pressed={find.options.ignoreDiacritics}
+        onclick={() => toggleOption('ignoreDiacritics')}
+      />
+      <IconButton
+        icon="replace"
+        label={$t('find.toggleReplace')}
+        tip={viewOnly ? $t('find.viewOnly') : undefined}
+        pressed={replacing}
+        aria-disabled={viewOnly}
+        onclick={() => set({ replace: !now().replace })}
+      />
+      <IconButton icon="close" label={$t('find.close')} shortcut="find.close" onclick={close} />
+    </div>
+    {#if replacing}
+      <div class="row">
+        <input
+          bind:this={replaceField}
+          class="field"
+          aria-label={$t('find.replaceField')}
+          placeholder={$t('find.replaceField')}
+          {dir}
+          {lang}
+          value={find.replacement}
+          oninput={(event) => set({ replacement: event.currentTarget.value })}
+          onkeydown={replaceKeys}
+        />
+        <Button disabled={!total} onclick={replaceCurrent}>{$t('find.replace')}</Button>
+        <Button disabled={!total} onclick={replaceEvery}>
+          {$t('find.replaceAll', { count: formatNumber(total) })}
+        </Button>
+      </div>
+    {/if}
+  </div>
+{/if}
+
+<style>
+  .find-bar {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: calc(var(--editor-measure) + var(--space-16));
+    margin-inline: auto;
+    padding-inline: var(--space-2);
+    border-block-end: 1px solid var(--color-separator);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-text);
+    font-size: var(--text-ui);
+    line-height: var(--line-ui);
+  }
+
+  .row {
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    block-size: var(--size-bar);
+  }
+
+  .field {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .count {
+    flex: none;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+</style>

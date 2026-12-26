@@ -40,6 +40,9 @@ export const editorMode = writable<EditorMode>('write');
 /** The toast after a chosen version (FR-025). Its title is the number of the version. */
 export const choiceNotice = writable<(UndoNotice & { notes: VersionNotice[] }) | null>(null);
 
+/** The toast after "replace all". */
+export const replaceNotice = writable<(UndoNotice & { count: number }) | null>(null);
+
 // A different essay starts in the essay text.
 let shownEssay: number | undefined;
 current.subscribe((sheet) => {
@@ -47,6 +50,7 @@ current.subscribe((sheet) => {
   shownEssay = sheet?.id;
   editorMode.set('write');
   choiceNotice.set(null);
+  replaceNotice.set(null);
 });
 
 const windowWidth = writable(globalThis.innerWidth ?? 1280);

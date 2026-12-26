@@ -14,6 +14,7 @@
     inline = false,
     message = 'toast.trashed',
     notes = [],
+    values = {},
   }: {
     store?: Writable<UndoNotice | null>;
     onundo?: () => void;
@@ -23,6 +24,8 @@
     message?: MessageKey;
     /** More lines below the message. */
     notes?: MessageKey[];
+    /** More parameters of the message. */
+    values?: Record<string, string>;
   } = $props();
 
   const STEP = 200;
@@ -97,7 +100,7 @@
 >
   {#if last}
     <div class="text">
-      <p>{$t(message, { title: isolate(last.title.trim() || $t('list.untitled')) })}</p>
+      <p>{$t(message, { title: isolate(last.title.trim() || $t('list.untitled')), ...values })}</p>
       {#each lastNotes as note (note)}<p>{$t(note)}</p>{/each}
     </div>
     <Button variant="link" onclick={undo}>{$t('toast.undo')}</Button>

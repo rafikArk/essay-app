@@ -76,7 +76,7 @@
 
 **Independent test**: Quickstart US1, steps 1 to 3 and 5 to 8. Step 4 needs Phase 6b for the automatic version.
 
-- [ ] T020 [US1] Build `frontend/src/lib/find/FindBar.svelte` (`contracts/screens.md`): two rows, "n of m", "No results", toggles, disabled states, `Enter`, `Shift+Enter`, `Enter` and `Ctrl+Enter` in the replace field, `Alt+C`, `Alt+D`, `Escape`, accessible names, `BidiText` direction, toast "Replaced n matches." with "Undo". "Replace all (n)" shows the count.
+- [x] T020 [US1] Build `frontend/src/lib/find/FindBar.svelte` (`contracts/screens.md`): two rows, "n of m", "No results", toggles, disabled states, `Enter`, `Shift+Enter`, `Enter` and `Ctrl+Enter` in the replace field, `Alt+C`, `Alt+D`, `Escape`, accessible names, `BidiText` direction, toast "Replaced n matches." with "Undo". "Replace all (n)" shows the count.
 - [ ] T021 [P] [US1] (changes 005) Add a find bar section with all its states to `frontend/src/gallery/Gallery.svelte`.
 - [ ] T022 [US1] (changes 001) Add `findPlugin` and `find.css` to `frontend/src/lib/editor/createEditor.ts`. Mount `FindBar` in `frontend/src/lib/editor/Editor.svelte`. Read and save the options through the settings store in `frontend/src/lib/stores/settings.ts`. Disable replace in the trash with the tooltip "This essay is view-only".
 - [ ] T023 [US1] (changes 001) Open the footnote popover with the match marked when a footnote match is current, in `frontend/src/lib/editor/extensions/footnote.ts`. Test first in `footnote.test.ts`.

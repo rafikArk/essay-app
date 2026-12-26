@@ -1,0 +1,176 @@
+// The find bar: the count, the states, and the keys (contracts/screens.md "Find bar").
+import type { Editor } from '@tiptap/core';
+import { flushSync, mount, unmount } from 'svelte';
+import { get } from 'svelte/store';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createEditor } from '../editor/createEditor';
+import { replaceNotice } from '../stores/ui';
+import FindBar from './FindBar.svelte';
+import { findKey, findPlugin, setFind, type FindState } from './plugin';
+
+vi.mock('../../../wailsjs/runtime/runtime', () => ({ EventsOn: () => () => {} }));
+
+let editor: Editor;
+let element: HTMLElement;
+let target: HTMLElement;
+let bar: ReturnType<typeof mount>;
+
+beforeEach(() => replaceNotice.set(null));
+afterEach(() => {
+  unmount(bar);
+  editor.destroy();
+  element.remove();
+  target.remove();
+});
+
+function start(content: string, patch: Partial<FindState> = {}, viewOnly = false): void {
+  element = document.body.appendChild(document.createElement('div'));
+  target = document.body.appendChild(document.createElement('div'));
+  editor = createEditor({ element, lang: 'en', content, readOnly: viewOnly });
+  editor.registerPlugin(findPlugin());
+  bar = mount(FindBar, { target, props: { editor, lang: 'en', viewOnly } });
+  set({ open: true, ...patch });
+}
+
+function set(patch: Partial<FindState>): void {
+  editor.view.dispatch(setFind(editor.state.tr, patch));
+  flushSync();
+}
+
+const state = () => findKey.getState(editor.state)!;
+const field = (name: string) => target.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`);
+const button = (name: string) =>
+  target.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
+const textButton = (text: string) =>
+  [...target.querySelectorAll('button')].find((b) => b.textContent!.trim().startsWith(text))!;
+const count = () => target.querySelector('.count')!.textContent!.trim();
+
+function type(input: HTMLInputElement, value: string): void {
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  flushSync();
+}
+
+function press(from: Element, key: string, init: KeyboardEventInit = {}): KeyboardEvent {
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+  from.dispatchEvent(event);
+  flushSync();
+  return event;
+}
+
+describe('find row', () => {
+  it('does not show while find is closed', () => {
+    start('<p>a</p>', { open: false });
+    expect(target.querySelector('input')).toBeNull();
+  });
+
+  it('hides the count and disables the moves with no query', () => {
+    start('<p>a</p>');
+    expect(count()).toBe('');
+    expect(button('Previous match').disabled).toBe(true);
+    expect(button('Next match').disabled).toBe(true);
+  });
+
+  it('shows "No results" and no error look', () => {
+    start('<p>a</p>');
+    type(field('Find')!, 'zz');
+    expect(count()).toBe('No results');
+    expect(field('Find')!.getAttribute('aria-invalid')).toBeNull();
+    expect(button('Next match').disabled).toBe(true);
+  });
+
+  it('shows the position, and Enter and Shift+Enter move', () => {
+    start('<p>cat cat cat</p>');
+    type(field('Find')!, 'cat');
+    expect(count()).toBe('1 of 3');
+    press(field('Find')!, 'Enter');
+    expect(count()).toBe('2 of 3');
+    press(field('Find')!, 'Enter', { shiftKey: true });
+    press(field('Find')!, 'Enter', { shiftKey: true });
+    expect(count()).toBe('3 of 3');
+    button('Next match').click();
+    flushSync();
+    expect(count()).toBe('1 of 3');
+  });
+
+  it('toggles the options with the buttons and with Alt+C and Alt+D', () => {
+    start('<p>Cat cat</p>', { query: 'cat' });
+    expect(button('Ignore diacritics').getAttribute('aria-pressed')).toBe('true');
+    button('Match case').click();
+    flushSync();
+    expect(count()).toBe('1 of 1');
+    press(field('Find')!, 'c', { code: 'KeyC', altKey: true });
+    expect(count()).toBe('2 of 2');
+    // An Arabic keyboard layout gives another key with the same code.
+    press(field('Find')!, 'ي', { code: 'KeyD', altKey: true });
+    expect(state().options.ignoreDiacritics).toBe(false);
+  });
+
+  it('gives the fields the direction of the essay', () => {
+    start('<p>a</p>', { replace: true });
+    expect(field('Find')!.getAttribute('dir')).toBe('ltr');
+    expect(field('Replace with')!.getAttribute('dir')).toBe('ltr');
+  });
+
+  it('closes with Escape and with the button, and gives the focus to the essay', () => {
+    start('<p>a</p>');
+    const focus = vi.spyOn(editor.view, 'focus');
+    const event = press(field('Find')!, 'Escape');
+    expect(event.defaultPrevented).toBe(true);
+    expect(state().open).toBe(false);
+    expect(focus).toHaveBeenCalled();
+    set({ open: true });
+    button('Close find').click();
+    expect(state().open).toBe(false);
+  });
+});
+
+describe('replace row', () => {
+  it('shows with the disclosure button', () => {
+    start('<p>a</p>');
+    expect(field('Replace with')).toBeNull();
+    button('Show or hide replace').click();
+    flushSync();
+    expect(field('Replace with')).not.toBeNull();
+    expect(textButton('Replace all (0)').disabled).toBe(true);
+  });
+
+  it('is off for a view-only essay, with the reason', () => {
+    start('<p>a</p>', { replace: true, query: 'a' }, true);
+    expect(field('Replace with')).toBeNull();
+    const toggle = button('Show or hide replace');
+    expect(toggle.getAttribute('aria-disabled')).toBe('true');
+    expect(toggle.getAttribute('aria-description')).toBe('This essay is view-only');
+  });
+
+  it('replaces the current match with Enter and with the button', () => {
+    start('<p>a a a</p>', { replace: true, query: 'a' });
+    type(field('Replace with')!, 'b');
+    press(field('Replace with')!, 'Enter');
+    expect(editor.getText()).toBe('b a a');
+    textButton('Replace').click();
+    flushSync();
+    expect(editor.getText()).toBe('b b a');
+    expect(get(replaceNotice)).toBeNull();
+  });
+
+  it('replaces all with Ctrl+Enter and gives the notice', () => {
+    start('<p>a a a</p>', { replace: true, query: 'a' });
+    expect(textButton('Replace all').textContent!.trim()).toBe('Replace all (3)');
+    type(field('Replace with')!, 'b');
+    press(field('Replace with')!, 'Enter', { ctrlKey: true });
+    expect(editor.getText()).toBe('b b b');
+    expect(get(replaceNotice)!.count).toBe(3);
+  });
+
+  it('updates an old match list before it replaces all', () => {
+    start('<p>a a</p>', { replace: true, query: 'a', replacement: 'b' });
+    // The list is up to 100 ms old. It does not hold the new match.
+    editor.view.dispatch(editor.state.tr.insertText('a ', 1));
+    flushSync();
+    textButton('Replace all').click();
+    flushSync();
+    expect(editor.getText()).toBe('b b b');
+    expect(get(replaceNotice)!.count).toBe(3);
+  });
+});
