@@ -6,6 +6,7 @@
   import Banner from './lib/components/Banner.svelte';
   import Button from './lib/components/Button.svelte';
   import ConfirmDialog from './lib/components/ConfirmDialog.svelte';
+  import EmptyState from './lib/components/EmptyState.svelte';
   import EssayHeader from './lib/components/EssayHeader.svelte';
   import SheetList from './lib/components/SheetList.svelte';
   import Settings from './lib/components/Settings.svelte';
@@ -20,7 +21,7 @@
   import { guardDrops } from './lib/dropGuard';
   import { language, t } from './lib/i18n';
   import { dialogOpen, isModCode, isModKey } from './lib/shortcuts';
-  import { failure, filter, scope, sheets, watchLibrary } from './lib/stores/library';
+  import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
   import {
     current,
@@ -59,6 +60,8 @@
   });
 
   const create = () => void newSheet(get(language));
+  // The message of the editor pane with no essay (005 P09, P10).
+  const empty = $derived($libraryEmpty ? 'library' : 'noEssay');
 
   function changed(changedEditor: TipTap): void {
     editContent(() => {
@@ -205,11 +208,16 @@
               <StatusBar {editor} save={$saveState} />
             {/if}
           {/key}
-        {:else if $sheets.length === 0 && $scope.kind === 'all' && !$filter}
-          <div class="empty">
-            <p>{$t('list.empty')}</p>
-            <button type="button" onclick={create}>{$t('list.first')}</button>
-          </div>
+        {:else}
+          <EmptyState
+            title={$t(`empty.${empty}.title`)}
+            reason={$t(`empty.${empty}.reason`)}
+            action={{
+              label: $libraryEmpty ? $t('empty.library.action') : $t('list.new'),
+              shortcut: 'app.newEssay',
+              onclick: create,
+            }}
+          />
         {/if}
       </section>
     </div>
@@ -297,10 +305,5 @@
     flex: 1;
     overflow-y: auto;
     min-block-size: 0;
-  }
-
-  .empty {
-    margin: auto;
-    text-align: center;
   }
 </style>

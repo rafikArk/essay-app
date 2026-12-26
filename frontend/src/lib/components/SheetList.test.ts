@@ -2,7 +2,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import type { SheetSummary } from '../api';
-import { filter, setFilter, sort } from '../stores/library';
+import { filter, libraryEmpty, scope, setFilter, sort } from '../stores/library';
 import SheetList from './SheetList.svelte';
 
 vi.mock('../../../wailsjs/go/settings/Service', () => ({
@@ -133,6 +133,50 @@ it('shows the date of the sort field, and clears the filter with Escape', () => 
   const field = target.querySelector<HTMLInputElement>('input[type="search"]')!;
   field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   expect(get(filter)).toBe('');
+  unmount(view);
+  target.remove();
+});
+
+it('shows the reason and the next action of an empty list', () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const made: true[] = [];
+  const none = () => {};
+  const view = mount(SheetList, {
+    target,
+    props: { sheets: [], onopen: none, onnew: () => made.push(true), ondeleteforever: none },
+  });
+  const title = () => target.querySelector('.empty .title')?.textContent;
+  const action = () => target.querySelector<HTMLElement>('.empty button');
+  for (const [kind, want, button] of [
+    ['group', 'This group is empty', 'New essay'],
+    ['starred', 'No starred essays', undefined],
+    ['trash', 'The trash is empty', undefined],
+  ] as const) {
+    scope.set({ kind, groupId: kind === 'group' ? 1 : null });
+    flushSync();
+    expect(title()).toBe(want);
+    expect(action()?.textContent!.trim()).toBe(button);
+  }
+  scope.set({ kind: 'group', groupId: 1 });
+  flushSync();
+  action()!.click();
+  expect(made).toHaveLength(1);
+
+  filter.set('qq');
+  flushSync();
+  expect(title()).toBe('No essay matches “\u2068qq\u2069”');
+  expect(target.querySelector('.empty bdi')!.textContent).toBe('Escape');
+  action()!.click();
+  expect(get(filter)).toBe('');
+  expect(document.activeElement).toBe(target.querySelector('input[type="search"]'));
+
+  // The editor pane has the message of the empty library.
+  libraryEmpty.set(true);
+  flushSync();
+  expect(target.querySelector('.empty')).toBeNull();
+  expect(target.querySelector('.none')!.textContent).toBe('No essays');
+  libraryEmpty.set(false);
+  scope.set({ kind: 'all', groupId: null });
   unmount(view);
   target.remove();
 });

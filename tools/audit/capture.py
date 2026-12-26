@@ -409,7 +409,7 @@ def act_filter(c):
     entry = focus_filter(c)
     c.type('qqqq')
     c.find(lambda n: own_text(entry) == 'qqqq', 'qqqq in the filter')
-    empty = c.text('list.noMatch')
+    empty = c.text('empty.filter.title').replace('{text}', '\u2068qqqq\u2069')
     c.find(lambda n: n.get_name() == empty or ('Text' in n.get_interfaces() and own_text(n) == empty), empty)
 
 

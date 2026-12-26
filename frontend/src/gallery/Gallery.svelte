@@ -8,6 +8,7 @@
   import { writable } from 'svelte/store';
   import Banner from '../lib/components/Banner.svelte';
   import ConfirmDialog from '../lib/components/ConfirmDialog.svelte';
+  import EmptyState from '../lib/components/EmptyState.svelte';
   import Button from '../lib/components/Button.svelte';
   import Toast from '../lib/components/Toast.svelte';
   import { showNotice } from '../lib/ui/undoNotice';
@@ -270,6 +271,20 @@
   </section>
 
   <div class="samples" bind:this={samples}>
+    <section>
+      <h2 dir="ltr">EmptyState</h2>
+      <EmptyState
+        title={$t('empty.library.title')}
+        reason={$t('empty.library.reason')}
+        action={{ label: $t('empty.library.action'), shortcut: 'app.newEssay', onclick: none }}
+      />
+    </section>
+
+    <section>
+      <h2 dir="ltr">EmptyState: no action</h2>
+      <EmptyState icon="trash" title={$t('empty.trash.title')} reason={$t('empty.trash.reason')} />
+    </section>
+
     <section>
       <h2 dir="ltr">Menu</h2>
       <Menu label={$t('list.actions')} {items} open />

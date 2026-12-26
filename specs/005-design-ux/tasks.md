@@ -193,11 +193,11 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 9a: Empty states (plan Phase 9)
 
-- [ ] T079 [US2] Create `frontend/src/lib/components/EmptyState.svelte` (components.md "Empty state"), with a gallery section.
-- [ ] T080 [P] [US2] Add the `empty.*` keys of patterns.md "Empty states" to `en.json` and `ar.json`, with "No essays" for the short list line.
-- [ ] T081 [US2] In `App.svelte`, show the empty library or "No essay open" state in the editor pane. It is never blank (P09, P10).
-- [ ] T082 [US2] In `SheetList.svelte`, show the empty group, starred, trash, and filter states. For an empty library, show only the short line (P08, P09). Update `SheetList.test.ts`.
-- [ ] T083 [US3] Window check: `22-empty-library,23-empty-group,24-empty-starred,25-empty-trash,26-no-filter-match,27-no-essay-open`.
+- [x] T079 [US2] Create `frontend/src/lib/components/EmptyState.svelte` (components.md "Empty state"), with a gallery section.
+- [x] T080 [P] [US2] Add the `empty.*` keys of patterns.md "Empty states" to `en.json` and `ar.json`, with "No essays" for the short list line.
+- [x] T081 [US2] In `App.svelte`, show the empty library or "No essay open" state in the editor pane. It is never blank (P09, P10).
+- [x] T082 [US2] In `SheetList.svelte`, show the empty group, starred, trash, and filter states. For an empty library, show only the short line (P08, P09). Update `SheetList.test.ts`.
+- [x] T083 [US3] Window check: `22-empty-library,23-empty-group,24-empty-starred,25-empty-trash,26-no-filter-match,27-no-essay-open`.
 
 **Gate**: `make check` passes. Commit.
 

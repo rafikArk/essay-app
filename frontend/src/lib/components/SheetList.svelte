@@ -4,8 +4,19 @@
   import type { SheetSummary } from '../api';
   import { t } from '../i18n';
   import { dialogOpen, isModKey } from '../shortcuts';
-  import { filter, flattenGroups, groups, scope, setFilter, setSort, sort } from '../stores/library';
+  import { isolate } from '../text/isolate';
+  import {
+    filter,
+    flattenGroups,
+    groups,
+    libraryEmpty,
+    scope,
+    setFilter,
+    setSort,
+    sort,
+  } from '../stores/library';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
+  import EmptyState from './EmptyState.svelte';
   import './field.css';
   import IconButton from './IconButton.svelte';
   import UiIcon from './icons/UiIcon.svelte';
@@ -45,6 +56,12 @@
     if (event.key !== 'Escape' || !$filter) return;
     event.preventDefault();
     setFilter('');
+  }
+
+  // The button goes away with the empty state, so the focus goes to the field.
+  function clearFilter(): void {
+    filterField.focus();
+    void setFilter('');
   }
 
   function more(): void {
@@ -175,7 +192,35 @@
     />
   </div>
   {#if sheets.length === 0}
-    <p class="none">{$t($filter ? 'list.noMatch' : 'list.empty')}</p>
+    {#if $libraryEmpty}
+      <!-- The editor pane shows the message of the empty library. -->
+      <p class="none">{$t('empty.library.list')}</p>
+    {:else if $filter}
+      <EmptyState
+        icon="search"
+        title={$t('empty.filter.title', { text: isolate($filter) })}
+        reason={$t('empty.filter.reason')}
+        action={{
+          label: $t('empty.filter.action'),
+          shortcut: 'library.clearFilter',
+          onclick: clearFilter,
+        }}
+      />
+    {:else if $scope.kind === 'starred'}
+      <EmptyState
+        icon="star"
+        title={$t('empty.starred.title')}
+        reason={$t('empty.starred.reason')}
+      />
+    {:else if $scope.kind === 'trash'}
+      <EmptyState icon="trash" title={$t('empty.trash.title')} reason={$t('empty.trash.reason')} />
+    {:else if $scope.kind === 'group'}
+      <EmptyState
+        title={$t('empty.group.title')}
+        reason={$t('empty.group.reason')}
+        action={{ label: $t('list.new'), shortcut: 'app.newEssay', onclick: onnew }}
+      />
+    {/if}
   {/if}
   <ul bind:this={list} onscroll={more}>
     {#each sheets.slice(0, limit) as sheet (sheet.id)}

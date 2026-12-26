@@ -8,6 +8,8 @@ import { updateSettings } from './settings';
 export const groups = writable<Group[]>([]);
 /** The sheet list. The value is null before the first load. */
 export const sheets = writable<SheetSummary[] | null>(null);
+/** True when no essay is outside the trash. */
+export const libraryEmpty = writable(false);
 export const scope = writable<Scope>({ kind: 'all', groupId: null });
 export const filter = writable('');
 export const sort = writable<Sort>({ field: 'updated', order: 'desc' });
@@ -45,9 +47,19 @@ export async function reload(): Promise<void> {
       sort: field,
       order,
     });
+    // Only a view with rows outside the trash shows that the library has essays.
+    const known = rows.length > 0 && get(scope).kind !== 'trash';
+    const all = get(scope).kind === 'all' && !get(filter);
+    const none =
+      !known &&
+      (all
+        ? rows
+        : await listSheets({ scope: 'all', groupId: null, filter: '', sort: field, order })
+      ).length === 0;
     if (mine !== turn) return;
     const draft = local();
     groups.set(found);
+    libraryEmpty.set(none);
     sheets.set(rows.map((row) => (row.id === draft?.id ? { ...row, ...draft } : row)));
   } catch (error) {
     report(error);
