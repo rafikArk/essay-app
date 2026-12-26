@@ -44,7 +44,7 @@
 
 **Goal**: pure guide logic with tests and no DOM. T009 to T015 can run in parallel with Phase 1. T016 needs T007.
 
-- [ ] T009 [P] (changes 002) Add `sentenceById(doc, lang, id)` to `frontend/src/lib/method/query.ts`, tests first in `frontend/src/lib/method/query.test.ts` (both languages, unknown id gives null). Add its row to `specs/002-method-tools/contracts/method-api.md` (plan D6).
+- [x] T009 [P] (changes 002) Add `sentenceById(doc, lang, id)` to `frontend/src/lib/method/query.ts`, tests first in `frontend/src/lib/method/query.test.ts` (both languages, unknown id gives null). Add its row to `specs/002-method-tools/contracts/method-api.md` (plan D6).
 - [ ] T010 [P] Create `frontend/src/lib/guide/types.ts` and `frontend/src/lib/guide/steps.ts` with the nine `STEPS` ([contracts/guide-api.md](contracts/guide-api.md), [data-model.md](data-model.md) "Fixed step table").
 - [ ] T011 [P] Create `testdata/guide/essays.json` with 6 English and 6 Arabic essays and the expected `progress` result for all nine steps (SC-003). Include a target of 200, a null target, 16 outline items, and a heading, list, and quote for step 6.
 - [ ] T012 Write failing tests in `frontend/src/lib/guide/progress.test.ts`: `readingRange`, `readingEntries`, `shortParagraphs`, `unplacedBlocks`, `daysSince` (date moved back gives 0), the advice ids, and each essay of T011. Include step 8 after "Mark done": the phase is null, step 8 is `d`, and `met` stays true while the counts hold.

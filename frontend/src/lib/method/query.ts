@@ -145,6 +145,18 @@ export function sentenceAtPos(
   return { blockPos, index, range, id: ids[0] ?? null };
 }
 
+/** The sentence that owns the id, or null. `range` is the range of `sentenceAtPos`. */
+export function sentenceById(
+  doc: ProseNode,
+  lang: EssayLang,
+  id: string,
+): { blockPos: number; index: number; range: Sentence } | null {
+  const owner = ownerOf(doc, id, lang);
+  if (!owner) return null;
+  const found = sentenceAtPos(doc, owner.blockPos + 1 + owner.range.from, lang)!;
+  return { blockPos: found.blockPos, index: found.index, range: found.range };
+}
+
 /** The sentence at the cursor, or null. See `sentenceAtPos`. */
 export const sentenceAt = (state: EditorState) =>
   sentenceAtPos(state.doc, state.selection.from, essayLangKey.getState(state)!);
