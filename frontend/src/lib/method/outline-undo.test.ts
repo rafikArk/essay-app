@@ -293,5 +293,13 @@ describe('joined paragraphs (D102)', () => {
     expect(links()).toEqual(['a', null]);
   });
 
-  it.todo('D102: the first paragraph has no link and a later one has a link (user decides)');
+  it.each(LISTS)('gives %s the link of a later paragraph (D104)', (_, type, toggle) => {
+    start([para('1'), para('2', 'b'), para('3', 'a')]);
+    selectText();
+    toggle();
+    expect(types()[0]).toBe(type);
+    expect(links()[0]).toBe('b');
+    editor.commands.undo();
+    expect(links()).toEqual([null, 'b', 'a']);
+  });
 });

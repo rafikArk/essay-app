@@ -14,7 +14,7 @@ export const isLinkedType = (name: string): boolean => LINKED_TYPES.includes(nam
 
 /**
  * When a block changes between a paragraph, a list, and a quote, its link goes to the new
- * block (D100). A joined block takes the link of its first paragraph (D102).
+ * block (D100). A joined block takes the first link among its paragraphs (D102, D104).
  */
 function carryLinks(
   transactions: readonly Transaction[],
@@ -45,18 +45,16 @@ function carryLinks(
 
   tr.doc.forEach((top, offset) => {
     if (!isLinkedType(top.type.name) || top.attrs.outlineItem) return;
-    let block = top.isTextblock ? top : undefined;
-    let at = offset;
-    top.descendants((node, pos) => {
-      if (!block && node.isTextblock) [block, at] = [node, offset + 1 + pos];
-      return !block;
-    });
-    if (!block) return;
-    const origin = origins.get(at) ?? origins.get(block.attrs.id) ?? origins.get(block);
-    // The same type is the same kind of block, so an unlink stays.
-    if (origin?.attrs.outlineItem && origin.type !== top.type) {
-      tr.setNodeAttribute(offset, 'outlineItem', origin.attrs.outlineItem);
-    }
+    let link: unknown;
+    const visit = (node: ProseNode, at: number) => {
+      if (link || !node.isTextblock) return !link;
+      const origin = origins.get(at) ?? origins.get(node.attrs.id) ?? origins.get(node);
+      // The same type is the same kind of block, so an unlink stays.
+      if (origin && origin.type !== top.type) link = origin.attrs.outlineItem;
+      return false;
+    };
+    if (visit(top, offset)) top.descendants((node, pos) => visit(node, offset + 1 + pos));
+    if (link) tr.setNodeAttribute(offset, 'outlineItem', link);
   });
 }
 
