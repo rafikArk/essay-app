@@ -42,6 +42,7 @@ Size: `--size-control` high, `--space-4` inline padding, `--radius-small`, `--te
 - An icon button with `aria-pressed`.
 - Pressed: `--color-accent-subtle` fill and `--color-accent` icon. This is the active state of US2 scenario 6 (P20). The highlight color is not used for it.
 - The block type menu button shows the current type as text ("Paragraph", "Heading 1") and the `chevron-down` icon.
+- The block type menu items show the name and the shortcut of each type, with no type icon. The `check` mark shows the current type (D91).
 
 ## Menu button and menu
 

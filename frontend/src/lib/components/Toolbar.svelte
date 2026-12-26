@@ -241,8 +241,9 @@
     margin-inline-start: var(--space-1);
   }
 
-  /* A fixed width, so that the current type does not move the other buttons. */
-  .block-type :global(button) {
+  /* A fixed width, so that the current type does not move the other buttons. These rules are for
+     the menu button only. The menu items are buttons too (D91). */
+  .block-type :global([aria-haspopup='menu']) {
     gap: var(--space-1);
     inline-size: calc(var(--space-12) * 2 + var(--space-2));
     padding-inline: var(--space-1);
@@ -250,11 +251,11 @@
     color: var(--color-text-muted);
   }
 
-  .block-type :global(button:hover) {
+  .block-type :global([aria-haspopup='menu']:hover) {
     color: var(--color-text);
   }
 
-  .block-type :global(bdi) {
+  .block-type :global([aria-haspopup='menu'] bdi) {
     overflow: hidden;
     text-overflow: ellipsis;
   }

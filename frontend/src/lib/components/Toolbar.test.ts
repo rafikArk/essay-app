@@ -69,6 +69,26 @@ it('has a button for each block type, format, undo, and redo', () => {
   editor.destroy();
 });
 
+it('shows the name and the shortcut of each block type, with no type icon (D91)', () => {
+  const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
+  const target = document.createElement('div');
+  const toolbar = mount(Toolbar, { target, props: { editor } });
+  flushSync();
+  target.querySelector<HTMLButtonElement>('[aria-label^="Block type"]')!.click();
+  flushSync();
+  const items = [...target.querySelectorAll('[role="menuitemradio"]')];
+  expect(items.map((item) => [...item.querySelectorAll('bdi')].map((b) => b.textContent!.trim()))).toEqual([
+    ['Paragraph', 'Ctrl+Alt+0'],
+    ['Heading 1', 'Ctrl+Alt+1'],
+    ['Heading 2', 'Ctrl+Alt+2'],
+    ['Heading 3', 'Ctrl+Alt+3'],
+  ]);
+  // The one icon is the check mark of the current type.
+  expect(items.map((item) => item.querySelectorAll('svg').length)).toEqual([1, 0, 0, 0]);
+  unmount(toolbar);
+  editor.destroy();
+});
+
 it('adds a link from the dialog, and refuses another scheme (FR-024)', () => {
   const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
   // A form that is not in the document does not submit.
