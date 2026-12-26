@@ -24,7 +24,7 @@ export function resolveTheme(
 /** The open side panes. */
 export const panes = writable<Panes>({ library: true, sheetList: true });
 
-export type MethodTab = 'outline' | 'notes' | 'setAside';
+export type MethodTab = 'guide' | 'outline' | 'notes' | 'setAside';
 
 /** The method pane. It is not saved: each start has it closed (plan D5). */
 export const methodPane = writable<{ open: boolean; tab: MethodTab }>({

@@ -152,6 +152,8 @@ it('opens the method pane with its keys, and F6 goes to it', async () => {
   await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
   expect(tab()).toMatch(/-tab-outline$/);
   await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
+  expect(tab()).toMatch(/-tab-guide$/);
+  await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
   expect(tab()).toMatch(/-tab-setAside$/);
 
   await press({ key: 'F6', shiftKey: true });

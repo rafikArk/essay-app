@@ -5,6 +5,7 @@
   import { t } from '../../i18n';
   import { closeMethodPane, methodPane, type MethodTab } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
+  import GuideTab from '../guide/GuideTab.svelte';
   import IconButton from '../IconButton.svelte';
   import PaneHeader from '../PaneHeader.svelte';
   import NotesTab from './NotesTab.svelte';
@@ -16,6 +17,7 @@
 
   const id = $props.id();
   const tabs = $derived<(Tab & { id: MethodTab })[]>([
+    { id: 'guide', name: $t('guide.title'), icon: 'guide' },
     { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
     { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
     { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
@@ -58,7 +60,9 @@
       aria-labelledby="{id}-tab-{tab.id}"
       hidden={$methodPane.tab !== tab.id}
     >
-      {#if tab.id === 'outline' && $methodPane.tab === 'outline'}
+      {#if tab.id === 'guide' && $methodPane.tab === 'guide'}
+        <GuideTab />
+      {:else if tab.id === 'outline' && $methodPane.tab === 'outline'}
         <OutlineTab {editor} {topic} {lang} />
       {:else if tab.id === 'notes' && $methodPane.tab === 'notes'}
         <NotesTab {editor} {lang} />
