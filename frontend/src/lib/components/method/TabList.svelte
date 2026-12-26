@@ -131,8 +131,7 @@
 
   button:disabled {
     background: none;
-    color: var(--color-text-muted);
-    opacity: 0.5;
+    color: var(--color-icon-disabled);
   }
 
   /* The list clips an outside focus ring. */
