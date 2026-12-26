@@ -78,11 +78,11 @@ The last task of each phase runs these commands. All MUST pass.
 
 **Depends on**: Part A results. B3 can run in parallel with B2.
 
-- [ ] TB017 [P] [US4] Write failing tests in `frontend/src/lib/method/reorder-sentence.test.ts` for `moveSentence` in `en` and `ar`: marks, links, footnotes (also a footnote directly after the end mark), `sentenceRef`, and versions go with the sentence; one space between sentences; `hardBreak` stays valid; a paragraph in a list item or quote; one undo; `null` when not editable.
-- [ ] TB018 [P] [US4] Write failing tests in `frontend/src/lib/method/reorder-block.test.ts` for `moveBlock`: a move to each index, links and footnotes go with the block, an essay with no outline, one undo, and `null` when not editable. `moveSection` and its tests exist from TA044.
-- [ ] TB019 [US4] Add `moveSentence` to `frontend/src/lib/method/reorder.ts` (the file exists from TA044). Use `sentencesOfBlock`.
-- [ ] TB020 [US4] Add `moveBlock` to `frontend/src/lib/method/reorder.ts`. Use the logic of `frontend/src/lib/editor/extensions/block-move.ts` with a target index.
-- [ ] TB022 [US4] Run the common gate. TB017 and TB018 MUST pass.
+- [x] TB017 [P] [US4] Write failing tests in `frontend/src/lib/method/reorder-sentence.test.ts` for `moveSentence` in `en` and `ar`: marks, links, footnotes (also a footnote directly after the end mark), `sentenceRef`, and versions go with the sentence; one space between sentences; `hardBreak` stays valid; a paragraph in a list item or quote; one undo; `null` when not editable.
+- [x] TB018 [P] [US4] Write failing tests in `frontend/src/lib/method/reorder-block.test.ts` for `moveBlock`: a move to each index, links and footnotes go with the block, an essay with no outline, one undo, and `null` when not editable. `moveSection` and its tests exist from TA044.
+- [x] TB019 [US4] Add `moveSentence` to `frontend/src/lib/method/reorder.ts` (the file exists from TA044). Use `sentencesOfBlock`.
+- [x] TB020 [US4] Add `moveBlock` to `frontend/src/lib/method/reorder.ts`. Use the logic of `frontend/src/lib/editor/extensions/block-move.ts` with a target index.
+- [x] TB022 [US4] Run the common gate. TB017 and TB018 MUST pass.
 
 ---
 

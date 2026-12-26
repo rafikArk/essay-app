@@ -16,7 +16,7 @@
 | D106-D108 | Done | 688eba4, b12076b | `make check` passes: 1127 frontend tests, all Go packages. Window check of the link bar: rest, hover, cursor, en and ar, light and dark. |
 | D109-D111 | Done | 8a8851e, e678abc, 9d07ecf | `make check` passes: 1165 frontend tests, all Go packages. `svelte-check`: 0 errors. No window check, because no screen changes. |
 | B2 | Done | 89f87e9, 3a90498, and the TB016 commit | TB009 to TB016. `make check` passes: 1180 frontend tests, all Go packages, 0 `svelte-check` errors. Window check and quickstart US3 steps 1 to 7 pass. Step 8 is for the user. |
-| B3 | Not started | | |
+| B3 | Done | the TB017 to TB022 commit | `make check` passes: 1201 frontend tests, all Go packages, 0 `svelte-check` errors. |
 | B4 | Not started | | |
 | C1 | Not started | | |
 | C2 | Not started | | |
@@ -193,3 +193,12 @@ Probe script (scratch): `/tmp/claude-1000/s/352405712530/scratchpad/probe.py`. I
 - Cut and paste edge case, default (D113): the paste rule of research.md R4 stays. If a cut leaves the trailing footnote of a sentence, the footnote keeps the id. The pasted text then has no versions.
 - State 42 has an Arabic word before the quoted term. Without it, the bidi rules join the two English phrases.
 
+## Notes from B3
+
+- `reorder.ts` exports `moveSentence(state, blockPos, fromIndex, toIndex)`, `moveBlock(state, blockId, toIndex)`, and `sentenceUnits(block, lang)`.
+- B4: each Sentences row is one range of `sentenceUnits`, not of `sentencesOfBlock`. The indexes of `moveSentence` are unit indexes.
+- Default (D113): the sentences of one chosen version move as one row (D108, D109). A split would let the next choice replace the text between them.
+- Default (D113): white space between two moved sentences becomes one space. A gap with a hard break stays at its place. So no line break gets lost.
+- Default (D113): a move adds no text. A last sentence with no end mark then joins the sentence after it. B4 must read the rows again after each move.
+- B4: `toIndex` of `moveBlock` is an index among all top-level blocks, headings included. Change the row index of the Paragraphs level to this index.
+- B4: `moveBlock` keeps the cursor in its block. `moveSentence` does not keep the cursor. `Enter` must set it.
