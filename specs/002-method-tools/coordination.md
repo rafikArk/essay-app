@@ -12,7 +12,7 @@
 | A4 | Done | 2cd8c4f, decce89 | TA022 to TA028. The window check (24/24), `gallery`, and `make check` pass (957 frontend tests, all Go packages). |
 | A5 | Done | 46bd6f0 | TA029 to TA034 and TA044. `make check` passes: 1051 frontend tests, 1 todo, all Go packages. |
 | A6 | Done | f1bef2d, e04bb1f, daddc61, 82084c6, 53095c1, 62eee98 | TA036 to TA043. `make check` passes: 1070 frontend tests, 1 todo, all Go packages. The window check, `gallery`, and quickstart US1 items 4 to 10 pass. |
-| B1 | Not started | | |
+| B1 | Done | e6d0f98 | TB001 to TB008. `make check` passes: 1118 frontend tests, all Go packages. |
 | B2 | Not started | | |
 | B3 | Not started | | |
 | B4 | Not started | | |
@@ -108,3 +108,13 @@
 
 - Fixed: a cut of all the text of a linked paragraph, then a paste into an empty paragraph, lost the link (quickstart US1 item 10).
 - D103 (user, 2026-12-26), commit 859e429: an opening `(` or `[` with no closing mark is plain text.
+
+## Notes from B1
+
+- Contract changes: see "Version commands" in `contracts/method-api.md`. `query.ts` also exports `sentenceIds`, `versionsOf`, `ownerOf`, and `refsIn`.
+- B2 (TB012): get the ids with `sentenceIds`, because `sentenceAt` gives the first id only. Call `mergeSentenceIds` when there are two or more.
+- B2 (TB010): pass `join` to `editVersion` for each later send of one field edit. Without it, a chosen text with no end mark can take the next sentence.
+- B2 (TB010): the chosen card can send the footnote nodes of the body. Disable Choose on an empty version, because the command returns `null`.
+- B2: `ensureSentenceId` is one undo step with no visible change. Call it at the first add or edit, not when Rewrite opens.
+- Open question (user): a chosen version with two sentences. The sentence that owns the id is the first one only (research R4). So the next choice replaces the first sentence, and the second stays in the text. One undo reverses it. Decide before B2 builds the cards.
+
