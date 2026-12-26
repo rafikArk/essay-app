@@ -213,3 +213,10 @@ The inputs `long-en.json` and `long-ar.json` have 20,000 words. The computer is 
 | `exportref` PDF, three later runs | 2.1 s | 3.7 s | 10 s |
 
 The first Arabic PDF run is over the 5 s budget of research R17. SC-004 (10 s) passes. The PDF files have 65 and 56 pages.
+
+### Gate and golden files (T068)
+
+- `make check` passes with 1,354 frontend tests. `GOOS=windows go vet ./...` passes.
+- `ref-en` and `ref-ar` in MD, TXT, and HTML are equal to the golden files.
+- In the DOCX files, `document.xml`, `styles.xml`, `numbering.xml`, and `footnotes.xml` are equal to the golden files.
+- PDF has no golden file. `make pdf-check` passes on Xephyr `:97`, and all fonts are embedded Noto fonts.

@@ -348,3 +348,16 @@ T054 to T057 are done. `make check` passes (1,354 frontend tests) and `GOOS=wind
 - default (D113): `Escape` in the report does the same as "Close". The new key is `import.report.close`.
 - default (D113): the icon row is in `docs/design/icons.md`, which holds the 005 contract.
 - For Phase 8: the capture states of contracts/ui.md are not in `tools/audit/capture.py` yet.
+
+## Checkpoint Phase 8a (2026-12-26)
+
+T058 and T066 to T068 are done. `make check` passes (1,354 frontend tests) and `GOOS=windows go vet ./...` passes. Next: T069.
+
+- T069 needs new states in `tools/audit/capture.py` (export dialog with PDF, error dialog, import report). Run only these states.
+- T070 and T071 are window runs. "Network off" needs `unshare`, which is not permitted here. Record those parts as person checks.
+- T071 needs two viewers for DOCX and HTML. LibreOffice 24.2.7 and headless Chrome worked in Phase 4.
+- T072 writes SC-001 to SC-007. The SC-004 times are in walk-log.md "Phase 8".
+- Window scripts: scratchpad `004/p6b/` has `session.sh <LANG>`, `d.py`, and `imp.sh <shot> <file>`. Start Xephyr `:97` first. In `d.py`, write `key('Ctrl+a')` with a capital `C`.
+- The speed benchmarks use `for i := 0; i < b.N; i++`, because this Go version has no `b.Loop`.
+- For the user review list: the `tracked.docx` report row reads "Left out: tracked changes (accepted)".
+- For the user review list: the first Arabic PDF of a 20,000-word essay took 5.4 s (R17 says 5 s, SC-004 says 10 s).
