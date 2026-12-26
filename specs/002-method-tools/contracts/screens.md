@@ -47,6 +47,10 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 - A linked block shows nothing at rest. On hover or focus of the block, and when the cursor is in it, a small label with the item text shows in the inline-start margin of the column. The label uses `--text-caption` and `--color-text-muted`. It starts one line below the top of the block, so it does not cover the drag handle. It has at most 3 lines, and its width is `--link-label-width`.
 - A margin that is too narrow for the label (often 24px) has no rule yet. The user decides it.
 - `Mod-Alt-K` and the block drag handle menu open the item menu: each item with its level indent, and "No item".
+- The drag handle sends the DOM event `essay:block-menu` (`BLOCK_MENU` in `editor/extensions/drag-handle.ts`) to open that menu.
+- The token `--link-label-width` (`docs/design/tokens.md`) gives the label its largest width.
+- The method pane puts its tabs in the place of the `PaneHeader` title. So `title` is optional (`components/PaneHeader.svelte`).
+- `Toast` takes an optional `message` key. The toast of a deleted item uses it.
 
 ### Target popover (US2)
 
