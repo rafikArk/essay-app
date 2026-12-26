@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"embed"
+	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
@@ -34,7 +35,7 @@ var assets embed.FS
 //go:embed build/appicon.png
 var icon []byte
 
-// fonts are the faces of the PDF export (004 research R3). Phase 3 reads them.
+// fonts are the faces of the PDF export (004 research R3).
 //
 //go:embed frontend/src/assets/fonts/*.ttf frontend/src/assets/fonts/OFL.txt
 var fonts embed.FS
@@ -52,6 +53,11 @@ func main() {
 	notebook := notes.New()
 	library.OnDuplicate(sheets, notes.CopyNotes)
 	exportService := exporter.NewService(sheets)
+	faces, err := fs.Sub(fonts, "frontend/src/assets/fonts")
+	if err != nil {
+		log.Fatal(err)
+	}
+	exporter.SetFonts(exportService, faces)
 	var opened atomic.Pointer[app.Library]
 
 	err = wails.Run(&options.App{

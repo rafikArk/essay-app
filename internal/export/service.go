@@ -2,7 +2,10 @@ package exporter
 
 import (
 	"bytes"
+	"errors"
 	"io"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"slices"
 	"sync"
@@ -11,13 +14,13 @@ import (
 	"essayapp/internal/export/docx"
 	"essayapp/internal/export/html"
 	"essayapp/internal/export/model"
+	"essayapp/internal/export/pdf"
 	"essayapp/internal/library"
+	printer "essayapp/internal/platform/pdf"
 )
 
-// pdfAvailable is false until the PDF writer exists. Phase 3b sets it from the build tags.
-const pdfAvailable = false
-
-// writers holds one writer for each export format.
+// writers holds one writer for each export format. PDF is not here, because it needs
+// the print of the platform.
 var writers = map[string]func(io.Writer, model.Document) error{
 	"docx": docx.Write,
 	"html": html.Write,
@@ -54,6 +57,9 @@ type SaveOptions struct {
 // SaveDialog asks for the target file. An empty path means that the writer closed the dialog.
 type SaveDialog func(SaveOptions) (string, error)
 
+// Printer writes an HTML page as a PDF file. The platform bridge is one.
+type Printer func(html, path, paper string) error
+
 // SheetReader reads one sheet. library.Sheets is one.
 type SheetReader interface {
 	Get(id int64) (library.Sheet, error)
@@ -65,6 +71,9 @@ type Service struct {
 	dialog SaveDialog
 	ready  chan struct{}
 	pdf    bool
+	print  Printer
+	paper  func() string
+	fonts  fs.FS
 
 	mu     sync.Mutex
 	folder string // the folder of the last export, for this run only
@@ -72,8 +81,12 @@ type Service struct {
 
 // NewService makes a service with no dialog. Export waits for Attach.
 func NewService(sheets SheetReader) *Service {
-	return &Service{sheets: sheets, pdf: pdfAvailable, ready: make(chan struct{})}
+	return &Service{sheets: sheets, ready: make(chan struct{}),
+		pdf: printer.Available, print: printer.Print, paper: printer.DefaultPaper}
 }
+
+// SetFonts gives the service the font files of the app, for PDF. Call it before Attach.
+func SetFonts(s *Service, fonts fs.FS) { s.fonts = fonts }
 
 // Attach gives the save dialog to the service. Call it one time.
 // It is not a method, because Wails binds each exported method.
@@ -84,13 +97,13 @@ func Attach(s *Service, dialog SaveDialog) {
 
 // Defaults gives the paper size and tells if the app can make a PDF.
 func (s *Service) Defaults() Defaults {
-	return Defaults{Paper: "a4", PDFAvailable: s.pdf}
+	return Defaults{Paper: s.paper(), PDFAvailable: s.pdf}
 }
 
 // ProposeName gives the file name that the save dialog shows.
 func (s *Service) ProposeName(sheetID int64, format, fallbackName string) (string, error) {
-	if writers[format] == nil {
-		return "", apperr.New(apperr.InvalidInput, "format")
+	if err := s.check(format); err != nil {
+		return "", err
 	}
 	sheet, err := s.sheets.Get(sheetID)
 	if err != nil {
@@ -102,8 +115,8 @@ func (s *Service) ProposeName(sheetID int64, format, fallbackName string) (strin
 // Export writes the sheet to the file that the writer chooses. It does not change the sheet.
 func (s *Service) Export(r Request) (Result, error) {
 	<-s.ready
-	if writers[r.Format] == nil {
-		return Result{}, apperr.New(apperr.InvalidInput, "format")
+	if err := s.check(r.Format); err != nil {
+		return Result{}, err
 	}
 	if !slices.Contains([]string{"", "a4", "letter"}, r.Paper) {
 		return Result{}, apperr.New(apperr.InvalidInput, "paper")
@@ -131,8 +144,16 @@ func (s *Service) Export(r Request) (Result, error) {
 	if err != nil {
 		return Result{}, apperr.New(apperr.InvalidInput, err.Error())
 	}
-	data, err := Render(document, r.Format)
-	if err != nil {
+	var data []byte
+	if r.Format == "pdf" {
+		paper := r.Paper
+		if paper == "" {
+			paper = s.paper()
+		}
+		if data, err = PDF(document, paper, s.fonts, filepath.Dir(path), s.print); err != nil {
+			return Result{}, err
+		}
+	} else if data, err = Render(document, r.Format); err != nil {
 		return Result{}, apperr.New(apperr.ExportWrite, err.Error())
 	}
 	if err := WriteFile(path, func(w io.Writer) error {
@@ -146,6 +167,50 @@ func (s *Service) Export(r Request) (Result, error) {
 	s.folder = filepath.Dir(path)
 	s.mu.Unlock()
 	return Result{Path: path}, nil
+}
+
+// check tells if the service can make the format.
+func (s *Service) check(format string) error {
+	switch {
+	case format == "pdf" && !s.pdf:
+		return apperr.New(apperr.ExportPDF, "this build cannot make a PDF")
+	case format != "pdf" && writers[format] == nil:
+		return apperr.New(apperr.InvalidInput, "format")
+	}
+	return nil
+}
+
+// PDF gives the bytes of the document as a PDF file with page numbers. print writes to
+// a temporary file in folder, which PDF removes.
+func PDF(d model.Document, paper string, fonts fs.FS, folder string, print Printer) ([]byte, error) {
+	page, err := pdf.PrintHTML(d, paper, fonts)
+	if err != nil {
+		return nil, apperr.New(apperr.ExportPDF, err.Error())
+	}
+	temp, err := os.CreateTemp(folder, ".essayapp-print-*.pdf")
+	if err != nil {
+		return nil, apperr.New(apperr.ExportWrite, err.Error())
+	}
+	defer os.Remove(temp.Name())
+	if err := temp.Close(); err != nil {
+		return nil, apperr.New(apperr.ExportWrite, err.Error())
+	}
+	if err := print(page, temp.Name(), paper); err != nil {
+		var app *apperr.Error
+		if errors.As(err, &app) {
+			return nil, app
+		}
+		return nil, apperr.New(apperr.ExportPDF, err.Error())
+	}
+	printed, err := os.ReadFile(temp.Name())
+	if err != nil {
+		return nil, apperr.New(apperr.ExportPDF, err.Error())
+	}
+	data, err := pdf.StampPageNumbers(printed, d.Lang)
+	if err != nil {
+		return nil, apperr.New(apperr.ExportPDF, err.Error())
+	}
+	return data, nil
 }
 
 // Render gives the bytes of the document in a format.
