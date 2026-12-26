@@ -5,13 +5,16 @@
   import Name from './Name.svelte';
   import { tooltip } from './Tooltip';
 
-  let { title, children }: { title: string; children: Snippet } = $props();
+  /** With no title, the children fill the header, for example with a tab list. */
+  let { title, children }: { title?: string; children: Snippet } = $props();
 </script>
 
 <header class="pane-header">
-  <h2 {@attach fromAction(tooltip, () => ({ label: title, onlyIfCut: true }))}>
-    <Name text={title} />
-  </h2>
+  {#if title !== undefined}
+    <h2 {@attach fromAction(tooltip, () => ({ label: title, onlyIfCut: true }))}>
+      <Name text={title} />
+    </h2>
+  {/if}
   {@render children()}
 </header>
 

@@ -1,6 +1,7 @@
 package doc
 
 import (
+	"slices"
 	"strings"
 
 	"essayapp/internal/apperr"
@@ -9,8 +10,11 @@ import (
 // MaxSize is the size limit of a stored document, in bytes.
 const MaxSize = 20 << 20
 
-// maxFootnote is the limit of the footnote text, in characters.
-const maxFootnote = 2000
+// The limits of the footnote text and of an outline item, in characters.
+const (
+	maxFootnote = 2000
+	maxItem     = 1000
+)
 
 // StripBidi removes the bidi control characters.
 func StripBidi(s string) string {
@@ -32,6 +36,7 @@ func Sanitize(docJSON string) (string, error) {
 		return "", err
 	}
 	root.Marks, root.Text = nil, ""
+	root.Attrs = methodAttrs(root.Attrs)
 	root.Content = blocks(root.Content)
 	if len(root.Content) == 0 {
 		root.Content = []*Node{{Type: "paragraph"}}
@@ -67,6 +72,9 @@ func blocks(nodes []*Node) []*Node {
 		}
 	}
 	for _, n := range nodes {
+		if n != nil {
+			cleanOutlineItem(n)
+		}
 		switch {
 		case n == nil:
 		case isInline(n.Type):
@@ -200,6 +208,10 @@ func marks(in []Mark) []Mark {
 		switch m.Type {
 		case "bold", "italic", "strike", "highlight", "foreignTerm":
 			out = append(out, m)
+		case "sentenceRef":
+			if id, _ := m.Attrs["id"].(string); ValidID(id) {
+				out = append(out, m)
+			}
 		case "link":
 			href, _ := m.Attrs["href"].(string)
 			href = StripBidi(href)
@@ -219,4 +231,207 @@ func allowedLink(href string) bool {
 		return found
 	}
 	return false
+}
+
+// cleanOutlineItem sets a bad item link of a block to null.
+func cleanOutlineItem(n *Node) {
+	if v, ok := n.Attrs["outlineItem"]; ok {
+		if id, _ := v.(string); !ValidID(id) {
+			n.Attrs["outlineItem"] = nil
+		}
+	}
+}
+
+// methodAttrs keeps the clean method data of the document. An empty part goes away,
+// so a document of 001 stays unchanged.
+func methodAttrs(attrs map[string]any) map[string]any {
+	out := map[string]any{}
+	if list := outline(attrs["outline"]); len(list) > 0 {
+		out["outline"] = list
+	}
+	if m := versions(attrs["versions"]); len(m) > 0 {
+		out["versions"] = m
+	}
+	if list := setAside(attrs["setAside"]); len(list) > 0 {
+		out["setAside"] = list
+	}
+	return out
+}
+
+type outlineEntry struct {
+	ID        string  `json:"id"`
+	Text      string  `json:"text"`
+	Level     int     `json:"level"`
+	Color     *string `json:"color"`
+	Collapsed bool    `json:"collapsed"`
+}
+
+var sectionColors = map[string]bool{
+	"red": true, "orange": true, "yellow": true, "green": true,
+	"teal": true, "blue": true, "purple": true, "gray": true,
+}
+
+var oneLine = strings.NewReplacer("\r\n", " ", "\n", " ", "\r", " ", "\u2028", " ", "\u2029", " ")
+
+// outline drops the bad items and repairs the levels.
+func outline(v any) []outlineEntry {
+	list, _ := v.([]any)
+	var out []outlineEntry
+	seen := map[string]bool{}
+	level := 0
+	for _, v := range list {
+		m, _ := v.(map[string]any)
+		id, _ := m["id"].(string)
+		want, _ := m["level"].(float64)
+		if !ValidID(id) || seen[id] || (want != 1 && want != 2 && want != 3) {
+			continue
+		}
+		seen[id] = true
+		level = min(int(want), level+1)
+		text, _ := m["text"].(string)
+		e := outlineEntry{ID: id, Level: level, Text: cut(strings.TrimSpace(oneLine.Replace(StripBidi(text))), maxItem)}
+		if color, _ := m["color"].(string); level == 1 && sectionColors[color] {
+			e.Color = &color
+		}
+		e.Collapsed, _ = m["collapsed"].(bool)
+		out = append(out, e)
+	}
+	return out
+}
+
+type versionEntry struct {
+	List    []*[]*Node `json:"list"` // the nil slot is the chosen version
+	Aliases []string   `json:"aliases"`
+}
+
+// versions cleans the entries of the sentences. Each entry gets one nil slot.
+func versions(v any) map[string]versionEntry {
+	m, _ := v.(map[string]any)
+	out := map[string]versionEntry{}
+	for id, v := range m {
+		entry, ok := v.(map[string]any)
+		if !ok || !ValidID(id) {
+			continue
+		}
+		e := versionEntry{Aliases: []string{}}
+		chosen := false
+		list, _ := entry["list"].([]any)
+		for _, slot := range list {
+			switch slot.(type) {
+			case nil:
+				if !chosen {
+					chosen = true
+					e.List = append(e.List, nil)
+				}
+			case []any:
+				content := versionInlines(nodesOf(slot))
+				e.List = append(e.List, &content)
+			}
+		}
+		if !chosen {
+			e.List = append([]*[]*Node{nil}, e.List...)
+		}
+		aliases, _ := entry["aliases"].([]any)
+		for _, a := range aliases {
+			if alias, _ := a.(string); ValidID(alias) && !slices.Contains(e.Aliases, alias) {
+				e.Aliases = append(e.Aliases, alias)
+			}
+		}
+		out[id] = e
+	}
+	return out
+}
+
+// versionInlines cleans one version. A version has no footnote and no sentenceRef.
+// The result is not nil, so an empty version stays a list.
+func versionInlines(nodes []*Node) []*Node {
+	out := []*Node{}
+	for _, n := range inlines(nodes) {
+		if n.Type == "footnote" {
+			continue
+		}
+		n.Marks = slices.DeleteFunc(n.Marks, func(m Mark) bool { return m.Type == "sentenceRef" })
+		out = append(out, n)
+	}
+	return out
+}
+
+type asideEntry struct {
+	ID      string  `json:"id"`
+	SavedAt float64 `json:"savedAt"`
+	Slice   struct {
+		Content   []*Node `json:"content"`
+		OpenStart int     `json:"openStart"`
+		OpenEnd   int     `json:"openEnd"`
+	} `json:"slice"`
+	Origin struct {
+		BlockID     *string `json:"blockId"`
+		Offset      *int    `json:"offset"`
+		PrevBlockID *string `json:"prevBlockId"`
+		NextBlockID *string `json:"nextBlockId"`
+		OutlineItem *string `json:"outlineItem"`
+	} `json:"origin"`
+}
+
+// setAside cleans the slices and drops the empty ones.
+// An entry with a bad id gets a new one, because it holds text of the writer.
+func setAside(v any) []asideEntry {
+	list, _ := v.([]any)
+	var out []asideEntry
+	for _, v := range list {
+		m, _ := v.(map[string]any)
+		slice, _ := m["slice"].(map[string]any)
+		var e asideEntry
+		if e.Slice.Content = sliceContent(nodesOf(slice["content"])); len(e.Slice.Content) == 0 {
+			continue
+		}
+		if e.ID, _ = m["id"].(string); !ValidID(e.ID) {
+			e.ID = newID()
+		}
+		e.SavedAt, _ = m["savedAt"].(float64)
+		e.Slice.OpenStart = count(slice["openStart"])
+		e.Slice.OpenEnd = count(slice["openEnd"])
+		origin, _ := m["origin"].(map[string]any)
+		str := func(key string) *string {
+			if s, ok := origin[key].(string); ok {
+				s = StripBidi(s)
+				return &s
+			}
+			return nil
+		}
+		o := &e.Origin
+		o.BlockID, o.PrevBlockID, o.NextBlockID = str("blockId"), str("prevBlockId"), str("nextBlockId")
+		if n, ok := origin["offset"].(float64); ok && n >= 0 {
+			offset := int(n)
+			o.Offset = &offset
+		}
+		if id := str("outlineItem"); id != nil && ValidID(*id) {
+			o.OutlineItem = id
+		}
+		out = append(out, e)
+	}
+	return out
+}
+
+// sliceContent cleans inline nodes, list items, or blocks. It keeps the depth of the slice.
+func sliceContent(nodes []*Node) []*Node {
+	nodes = slices.DeleteFunc(nodes, func(n *Node) bool { return n == nil })
+	if len(nodes) == 0 {
+		return nil
+	}
+	if allInline(nodes) {
+		return inlines(nodes)
+	}
+	for _, itemType := range []string{"listItem", "taskItem"} {
+		if !slices.ContainsFunc(nodes, func(n *Node) bool { return n.Type != itemType }) {
+			return items(nodes, itemType)
+		}
+	}
+	return blocks(nodes)
+}
+
+// count reads a whole number that is not negative.
+func count(v any) int {
+	n, _ := v.(float64)
+	return max(int(n), 0)
 }

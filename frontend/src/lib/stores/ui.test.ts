@@ -1,9 +1,21 @@
 import { get } from 'svelte/store';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { showNotice } from '../ui/undoNotice';
 import { loadSettings } from './settings';
-import { undoNotice } from './sheet';
-import { focusPane, paneKey, panes, resolveTheme, restoreFocus, watchUi } from './ui';
+import { current, undoNotice } from './sheet';
+import {
+  closeMethodPane,
+  editorMode,
+  focusPane,
+  methodPane,
+  openMethodPane,
+  paneKey,
+  panes,
+  resolveTheme,
+  restoreFocus,
+  togglePane,
+  watchUi,
+} from './ui';
 
 const state = vi.hoisted(() => ({
   updates: [] as unknown[],
@@ -183,4 +195,77 @@ it('gives the focus back to a pane when the focused part is gone', () => {
   panes.set({ library: true, sheetList: false });
   restoreFocus('sheetList');
   expect(at()!.id).toBe('bar');
+});
+
+describe('the method pane (plan D5, D17)', () => {
+  const width = (value: number) => {
+    vi.stubGlobal('innerWidth', value);
+    return watchUi();
+  };
+  const saved = () => state.updates.length;
+  let stop = () => {};
+
+  beforeEach(() => {
+    panes.set({ library: true, sheetList: true });
+    methodPane.set({ open: false, tab: 'outline' });
+  });
+  afterEach(() => stop());
+
+  it('does not change the saved panes when it opens or closes', () => {
+    stop = width(800);
+    openMethodPane('notes');
+    expect(get(methodPane)).toEqual({ open: true, tab: 'notes' });
+    closeMethodPane();
+    expect(get(methodPane)).toEqual({ open: false, tab: 'notes' });
+    expect(saved()).toBe(0);
+  });
+
+  it('closes on the sheet list button in a narrow window, and the list stays open', () => {
+    stop = width(800);
+    openMethodPane();
+    togglePane('sheetList');
+    expect(get(methodPane).open).toBe(false);
+    expect(get(panes).sheetList).toBe(true);
+    expect(saved()).toBe(0);
+  });
+
+  it('closes on Mod-0 in a narrow window', () => {
+    stop = width(800);
+    openMethodPane();
+    paneKey(key('0', 'Digit0'));
+    expect(get(methodPane).open).toBe(false);
+  });
+
+  it('stays open on the sheet list key and on Mod-0 in a wide window', () => {
+    stop = width(1600);
+    openMethodPane();
+    paneKey(key('2', 'Digit2'));
+    paneKey(key('0', 'Digit0'));
+    expect(get(methodPane).open).toBe(true);
+    expect(get(panes).sheetList).toBe(true);
+  });
+});
+
+describe('the editor mode', () => {
+  const sheet = (id: number) => ({ id, wordTarget: null }) as never;
+
+  it('starts in write and is not saved', () => {
+    expect(get(editorMode)).toBe('write');
+    editorMode.set('rewrite');
+    expect(state.updates).toEqual([]);
+    editorMode.set('write');
+  });
+
+  it('goes back to write at a change of essay', () => {
+    current.set(sheet(1));
+    editorMode.set('rewrite');
+    // A change of the open essay, for example of its title, keeps the mode.
+    current.set(sheet(1));
+    expect(get(editorMode)).toBe('rewrite');
+    current.set(sheet(2));
+    expect(get(editorMode)).toBe('write');
+    editorMode.set('reorder');
+    current.set(null);
+    expect(get(editorMode)).toBe('write');
+  });
 });

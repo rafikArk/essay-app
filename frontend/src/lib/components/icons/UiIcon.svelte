@@ -51,6 +51,14 @@
     error: same('M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0M8 4.500V9M8 11.500h.01'),
     sort: same('M5 3v10M2.500 10.500L5 13l2.500-2.500M11 13V3M8.500 5.500L11 3l2.500 2.500'),
     language: same('M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0M2 8h12M8 2c-4 3.500-4 8.500 0 12 4-3.500 4-8.500 0-12'),
+    outline: flips('M2 3.500h12M5 8h9M8 12.500h6'),
+    note: same('M3 2h7l3 3v9H3zM10 2v3h3'),
+    'set-aside': same('M2 9v5h12V9M2 9h3l1 2h4l1-2h3M8 2v6M5.500 5.500L8 8l2.500-2.500'),
+    rewrite: same('M2 3h12M2 6.500h8M2 10h4M13 8l1.500 1.500-5 5H8V13z'),
+    reorder: same('M5 5.500l3-3 3 3M3 8h10M5 10.500l3 3 3-3'),
+    target: same('M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0M5 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8 8h.01'),
+    grip: same('M6 4h.01M6 8h.01M6 12h.01M10 4h.01M10 8h.01M10 12h.01'),
+    'method-pane': flips('M2 3h12v10H2zM10 3v10M11.500 5.500h1M11.500 7.500h1'),
   } satisfies Record<string, Icon>;
 
   export type IconName = keyof typeof icons;

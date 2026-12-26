@@ -31,6 +31,7 @@ import {
 import { showNotice, type UndoNotice } from '../ui/undoNotice';
 import { createSaver, type ContentSnapshot, type Saver, type SaveState } from './saver';
 import { loadSettings, updateSettings } from './settings';
+import { wordTarget } from './stats';
 
 /** The open essay. Its docJson is the text at the time of the open. */
 export const current = writable<Sheet | null>(null);
@@ -39,6 +40,8 @@ export const saveState = writable<SaveState>({ status: 'idle' });
 export const locked = writable(false);
 /** The missing dictionary that the writer must see, or null. */
 export const spellNotice = writable<SpellStatus | null>(null);
+
+current.subscribe((sheet) => wordTarget.set(sheet?.wordTarget ?? null));
 
 // A missing dictionary shows one notice in each session.
 const noticed = new Set<Lang>();
@@ -65,9 +68,16 @@ let unsubscribe = () => {};
 // Only the newest open request shows its essay.
 let turn = 0;
 
+const flushers: (() => Promise<void>)[] = [];
+
+/** Adds a save that each essay switch and app close must wait for, such as the note savers. */
+export function addFlusher(extra: () => Promise<void>): void {
+  flushers.push(extra);
+}
+
 /** Saves all changes of the open essay. Rejects when a save fails. */
-export function flush(): Promise<void> {
-  return saver?.flush() ?? Promise.resolve();
+export async function flush(): Promise<void> {
+  await Promise.all([saver?.flush(), ...flushers.map((extra) => extra())]);
 }
 
 export function editContent(read: () => ContentSnapshot): void {
@@ -77,8 +87,10 @@ export function editContent(read: () => ContentSnapshot): void {
 export function editMeta(patch: MetaPatch): void {
   if (!saver) return;
   const { id } = saver;
-  current.update((sheet) => sheet && { ...sheet, ...patch });
-  updateRow(id, patch);
+  const { clearWordTarget, ...fields } = patch;
+  const change = clearWordTarget ? { ...fields, wordTarget: null } : fields;
+  current.update((sheet) => sheet && { ...sheet, ...change });
+  updateRow(id, change);
   saver.changeMeta(patch);
   if (patch.lang) checkSpelling(patch.lang);
 }

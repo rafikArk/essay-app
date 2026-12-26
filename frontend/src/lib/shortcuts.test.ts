@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ar from './i18n/ar.json';
 import en from './i18n/en.json';
-import { displayKeys, keysOf, shortcuts, stopsSelectAll } from './shortcuts';
+import { areas, displayKeys, isModAltKey, keysOf, shortcuts, stopsSelectAll } from './shortcuts';
 
 const sources = import.meta.glob<string>('/src/**/*.svelte', {
   query: '?raw',
@@ -27,16 +27,36 @@ describe('the shortcut registry', () => {
     }
   });
 
+  it('has the areas of the method tools after the editor blocks', () => {
+    expect(areas.slice(areas.indexOf('editor-blocks') + 1)).toEqual([
+      'method-pane',
+      'set-aside',
+      'rewrite',
+      'reorder',
+    ]);
+    for (const area of areas) {
+      expect(en[`shortcuts.area.${area}`], area).toBeTruthy();
+      expect(ar[`shortcuts.area.${area}`], area).toBeTruthy();
+    }
+  });
+
   it('gives each id and each key to one command', () => {
     const ids = shortcuts.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
-    // Escape and Mod-Z have one command for each place of the focus.
-    const global = listed.filter((keys) => keys !== 'Escape' && keys !== 'Control+Z');
-    expect(new Set(global).size).toBe(global.length);
-  });
-
-  it('keeps Ctrl+Enter free for feature 002', () => {
-    expect(listed).not.toContain('Control+Enter');
+    // A key can have one command for each place of the focus.
+    for (const area of areas) {
+      const inArea = shortcuts
+        .filter((entry) => entry.area === area)
+        .flatMap((entry) => entry.keys.split(' '))
+        // In the library and in the text, one area has one command for each of these.
+        .filter((keys) => keys !== 'Escape' && keys !== 'Control+Z');
+      expect(new Set(inArea).size, area).toBe(inArea.length);
+    }
+    // An app key works in all places, so no other command has it.
+    for (const app of shortcuts.filter((entry) => entry.area === 'app')) {
+      if (app.keys === 'Escape') continue;
+      expect(listed.filter((keys) => keys === app.keys), app.id).toHaveLength(1);
+    }
   });
 
   it('gives the keys of an id, and their display form', () => {
@@ -71,5 +91,25 @@ describe('stopsSelectAll (FR-033)', () => {
     expect(press('<div class="ProseMirror" data-at></div>')).toBe(false);
     expect(press('<div contenteditable="true"><p data-at></p></div>')).toBe(false);
     expect(press('<button data-at></button>', { key: 'a' })).toBe(false);
+  });
+});
+
+describe('the word target key', () => {
+  const event = (init: KeyboardEventInit) => new KeyboardEvent('keydown', init);
+
+  it('is Mod-Alt-G, with each keyboard layout', () => {
+    expect(keysOf('app.wordTarget')).toBe('Control+Alt+G');
+    expect(isModAltKey(event({ key: 'g', ctrlKey: true, altKey: true }), 'g')).toBe(true);
+    expect(isModAltKey(event({ key: '\u0644', code: 'KeyG', ctrlKey: true, altKey: true }), 'g')).toBe(
+      true,
+    );
+    expect(isModAltKey(event({ key: 'g', ctrlKey: true }), 'g')).toBe(false);
+  });
+});
+
+describe('Save for Later (FR-035)', () => {
+  it('is Mod-Alt-S in the essay text', () => {
+    const entry = shortcuts.find(({ id }) => id === 'editor.saveForLater');
+    expect(entry).toMatchObject({ keys: 'Control+Alt+S', area: 'editor-text' });
   });
 });

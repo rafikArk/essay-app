@@ -1,8 +1,7 @@
 import { get } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEditor, setEssayLang } from '../editor/createEditor';
-import * as counts from '../text/counts';
-import { countDoc, stats, watchStats } from './stats';
+import { stats, watchStats, wordTarget } from './stats';
 
 const paragraph = (text: string) => ({
   type: 'paragraph',
@@ -19,54 +18,22 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('countDoc', () => {
-  it('joins the blocks with one space, and skips an empty block', () => {
-    const editor = editorWith('one two', '', 'three');
-    expect(countDoc(editor.state.doc, 'en')).toEqual({ words: 3, chars: 13 });
-    editor.destroy();
-  });
-
-  it('counts the textblocks inside lists and quotes', () => {
-    const editor = createEditor({
-      lang: 'en',
-      content: {
-        type: 'doc',
-        content: [
-          { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Head' }] },
-          { type: 'blockquote', content: [paragraph('quoted')] },
-          {
-            type: 'bulletList',
-            content: [{ type: 'listItem', content: [paragraph('item')] }],
-          },
-        ],
-      },
-    });
-    expect(countDoc(editor.state.doc, 'en')).toEqual({ words: 3, chars: 16 });
-    editor.destroy();
-  });
-
-  it('counts only the changed block again', () => {
-    const editor = editorWith('first block', 'second block');
-    countDoc(editor.state.doc, 'en');
-    const spy = vi.spyOn(counts, 'countText');
-    editor.commands.insertContentAt(1, 'x');
-    countDoc(editor.state.doc, 'en');
-    expect(spy).toHaveBeenCalledTimes(1);
-    editor.destroy();
-  });
-});
-
 describe('watchStats', () => {
   it('counts at once, then at most each 150 ms', () => {
     const editor = editorWith('one');
     const stop = watchStats(editor);
-    expect(get(stats)).toEqual({ essay: { words: 1, chars: 3 }, selection: null });
+    expect(get(stats)).toEqual({
+      essay: { words: 1, characters: 3, sentences: 1, paragraphs: 1 },
+      selection: null,
+      wordTarget: null,
+      draftTarget: null,
+    });
 
     editor.commands.insertContentAt(4, ' two');
     vi.advanceTimersByTime(100);
     expect(get(stats).essay.words).toBe(1);
     vi.advanceTimersByTime(100);
-    expect(get(stats).essay).toEqual({ words: 2, chars: 7 });
+    expect(get(stats).essay).toMatchObject({ words: 2, characters: 7 });
 
     stop();
     editor.commands.insertContentAt(8, ' three');
@@ -81,7 +48,12 @@ describe('watchStats', () => {
     // From "two" to the end of "three".
     editor.commands.setTextSelection({ from: 5, to: 15 });
     vi.advanceTimersByTime(200);
-    expect(get(stats).selection).toEqual({ words: 2, chars: 9 });
+    expect(get(stats).selection).toEqual({
+      words: 2,
+      characters: 9,
+      sentences: 2,
+      paragraphs: 2,
+    });
     editor.commands.setTextSelection(1);
     vi.advanceTimersByTime(200);
     expect(get(stats).selection).toBeNull();
@@ -90,13 +62,29 @@ describe('watchStats', () => {
   });
 
   it('counts again when the essay language changes', () => {
-    const editor = editorWith('one');
+    // An English essay does not split before a small letter.
+    const editor = editorWith('Wait. then go.');
     const stop = watchStats(editor);
-    const spy = vi.spyOn(counts, 'countText');
+    expect(get(stats).essay.sentences).toBe(1);
     setEssayLang(editor, 'ar');
     vi.advanceTimersByTime(200);
-    expect(spy).toHaveBeenCalledWith('one', 'ar');
+    expect(get(stats).essay.sentences).toBe(2);
     stop();
     editor.destroy();
+  });
+
+  it('counts sentences and top-level paragraphs', () => {
+    const editor = editorWith('One. Two.', 'Three.');
+    const stop = watchStats(editor);
+    expect(get(stats).essay).toMatchObject({ sentences: 3, paragraphs: 2 });
+    stop();
+    editor.destroy();
+  });
+
+  it('has the target and the draft target of the essay', () => {
+    wordTarget.set(1001);
+    expect(get(stats)).toMatchObject({ wordTarget: 1001, draftTarget: 1252 });
+    wordTarget.set(null);
+    expect(get(stats)).toMatchObject({ wordTarget: null, draftTarget: null });
   });
 });

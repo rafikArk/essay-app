@@ -13,22 +13,24 @@
     icon?: IconName;
     title: string;
     reason: string;
-    action?: { label: string; shortcut: ShortcutId; onclick: () => void };
+    action?: { label: string; shortcut?: ShortcutId; onclick: () => void };
   } = $props();
 
-  const keys = $derived(action && keysOf(action.shortcut));
+  const keys = $derived(action?.shortcut && keysOf(action.shortcut));
 </script>
 
 <div class="empty">
   <UiIcon name={icon} />
   <p class="title">{title}</p>
   <p class="reason">{reason}</p>
-  {#if action && keys}
+  {#if action}
     <div class="action">
       <Button variant="primary" aria-keyshortcuts={keys} onclick={action.onclick}>
         {action.label}
       </Button>
-      <bdi class="keys" dir="ltr">{displayKeys(keys)}</bdi>
+      {#if keys}
+        <bdi class="keys" dir="ltr">{displayKeys(keys)}</bdi>
+      {/if}
     </div>
   {/if}
 </div>

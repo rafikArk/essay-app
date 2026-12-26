@@ -1,11 +1,23 @@
 // The keys of the app (001 contracts/ui-shortcuts.md and docs/design/ui-shortcuts.md).
 import type { MessageKey } from './i18n';
 
+/** The shortcut list shows the areas in this order. */
+export const areas = [
+  'app',
+  'library',
+  'editor-text',
+  'editor-blocks',
+  'method-pane',
+  'set-aside',
+  'rewrite',
+  'reorder',
+] as const;
+
 export interface Shortcut {
   id: string;
   /** The aria-keyshortcuts syntax. A space separates two keys for one command. */
   keys: string;
-  area: 'app' | 'library' | 'editor-text' | 'editor-blocks';
+  area: (typeof areas)[number];
   label: MessageKey;
 }
 
@@ -21,6 +33,9 @@ export const shortcuts = [
   { id: 'app.nextPane', keys: 'F6', area: 'app', label: 'shortcuts.nextPane' },
   { id: 'app.previousPane', keys: 'Shift+F6', area: 'app', label: 'shortcuts.previousPane' },
   { id: 'app.close', keys: 'Escape', area: 'app', label: 'shortcuts.close' },
+  { id: 'app.wordTarget', keys: 'Control+Alt+G', area: 'app', label: 'target.title' },
+  { id: 'app.methodPane', keys: 'Control+3', area: 'app', label: 'pane.method' },
+  { id: 'app.outline', keys: 'Control+Shift+O', area: 'app', label: 'shortcuts.outline' },
   { id: 'library.filter', keys: 'Control+F', area: 'library', label: 'list.filter' },
   { id: 'library.clearFilter', keys: 'Escape', area: 'library', label: 'shortcuts.clearFilter' },
   { id: 'library.trash', keys: 'Delete', area: 'library', label: 'list.trash' },
@@ -55,6 +70,10 @@ export const shortcuts = [
     area: 'editor-text',
     label: 'shortcuts.undoReplacement',
   },
+  { id: 'editor.rewrite', keys: 'Control+Enter', area: 'editor-text', label: 'shortcuts.rewrite' },
+  { id: 'editor.reorder', keys: 'Control+Alt+R', area: 'editor-text', label: 'shortcuts.reorder' },
+  { id: 'editor.note', keys: 'Control+Alt+N', area: 'editor-text', label: 'shortcuts.addNote' },
+  { id: 'editor.saveForLater', keys: 'Control+Alt+S', area: 'editor-text', label: 'shortcuts.saveForLater' },
   {
     id: 'editor.paragraph',
     keys: 'Control+Alt+0',
@@ -115,6 +134,61 @@ export const shortcuts = [
     area: 'editor-blocks',
     label: 'toolbar.moveDown',
   },
+  { id: 'editor.linkBlock', keys: 'Control+Alt+K', area: 'editor-blocks', label: 'shortcuts.linkBlock' },
+  { id: 'editor.goToItem', keys: 'Control+Alt+J', area: 'editor-blocks', label: 'shortcuts.goToItem' },
+  { id: 'method.previousTab', keys: 'Control+PageUp', area: 'method-pane', label: 'shortcuts.previousTab' },
+  { id: 'method.nextTab', keys: 'Control+PageDown', area: 'method-pane', label: 'shortcuts.nextTab' },
+  { id: 'outline.addItem', keys: 'Control+Enter', area: 'method-pane', label: 'shortcuts.addItem' },
+  { id: 'outline.previous', keys: 'ArrowUp', area: 'method-pane', label: 'shortcuts.previousItem' },
+  { id: 'outline.next', keys: 'ArrowDown', area: 'method-pane', label: 'shortcuts.nextItem' },
+  { id: 'outline.indent', keys: 'Tab', area: 'method-pane', label: 'shortcuts.indentItem' },
+  { id: 'outline.outdent', keys: 'Shift+Tab', area: 'method-pane', label: 'shortcuts.outdentItem' },
+  { id: 'outline.moveUp', keys: 'Alt+Shift+ArrowUp', area: 'method-pane', label: 'shortcuts.moveItemUp' },
+  { id: 'outline.moveDown', keys: 'Alt+Shift+ArrowDown', area: 'method-pane', label: 'shortcuts.moveItemDown' },
+  { id: 'outline.collapse', keys: 'Control+.', area: 'method-pane', label: 'shortcuts.collapseItem' },
+  { id: 'outline.delete', keys: 'Control+Shift+Backspace', area: 'method-pane', label: 'shortcuts.deleteItem' },
+  { id: 'outline.goToText', keys: 'Alt+Enter', area: 'method-pane', label: 'shortcuts.goToText' },
+  { id: 'outline.leave', keys: 'Escape', area: 'method-pane', label: 'shortcuts.leaveItem' },
+  { id: 'outline.addNote', keys: 'Control+Alt+N', area: 'method-pane', label: 'shortcuts.addItemNote' },
+  { id: 'notes.open', keys: 'Enter', area: 'method-pane', label: 'shortcuts.openNote' },
+  { id: 'notes.delete', keys: 'Delete', area: 'method-pane', label: 'shortcuts.deleteNote' },
+  { id: 'setAside.putBack', keys: 'Enter', area: 'set-aside', label: 'setAside.putBack' },
+  { id: 'setAside.putBackCursor', keys: 'Shift+Enter', area: 'set-aside', label: 'setAside.putBackCursor' },
+  { id: 'setAside.delete', keys: 'Delete', area: 'set-aside', label: 'setAside.delete' },
+  { id: 'rewrite.add', keys: 'Control+Enter', area: 'rewrite', label: 'rewrite.add' },
+  { id: 'rewrite.choose', keys: 'Control+Shift+Enter', area: 'rewrite', label: 'shortcuts.chooseVersion' },
+  { id: 'rewrite.previous', keys: 'ArrowUp', area: 'rewrite', label: 'shortcuts.previousVersion' },
+  { id: 'rewrite.next', keys: 'ArrowDown', area: 'rewrite', label: 'shortcuts.nextVersion' },
+  { id: 'rewrite.delete', keys: 'Control+Shift+Backspace', area: 'rewrite', label: 'shortcuts.deleteVersion' },
+  { id: 'rewrite.close', keys: 'Escape', area: 'rewrite', label: 'shortcuts.closeRewrite' },
+  { id: 'reorder.previous', keys: 'ArrowUp', area: 'reorder', label: 'shortcuts.previousRow' },
+  { id: 'reorder.next', keys: 'ArrowDown', area: 'reorder', label: 'shortcuts.nextRow' },
+  {
+    id: 'reorder.moveUp',
+    keys: 'Alt+Shift+ArrowUp',
+    area: 'reorder',
+    label: 'shortcuts.moveRowUp',
+  },
+  {
+    id: 'reorder.moveDown',
+    keys: 'Alt+Shift+ArrowDown',
+    area: 'reorder',
+    label: 'shortcuts.moveRowDown',
+  },
+  {
+    id: 'reorder.previousLevel',
+    keys: 'Control+PageUp',
+    area: 'reorder',
+    label: 'shortcuts.previousLevel',
+  },
+  {
+    id: 'reorder.nextLevel',
+    keys: 'Control+PageDown',
+    area: 'reorder',
+    label: 'shortcuts.nextLevel',
+  },
+  { id: 'reorder.cursor', keys: 'Enter', area: 'reorder', label: 'shortcuts.reorderCursor' },
+  { id: 'reorder.close', keys: 'Escape', area: 'reorder', label: 'shortcuts.closeReorder' },
 ] as const satisfies readonly Shortcut[];
 
 export type ShortcutId = (typeof shortcuts)[number]['id'];
@@ -132,6 +206,13 @@ export const displayKeys = (keys: string): string => keys.replaceAll('Control', 
 export function isModKey(event: KeyboardEvent, letter: string, shift = false): boolean {
   if (!event.ctrlKey || event.shiftKey !== shift || event.altKey || event.metaKey) return false;
   // With an Arabic keyboard layout, the key is not a Latin letter.
+  if (/^[a-z]$/i.test(event.key)) return event.key.toLowerCase() === letter;
+  return event.code === `Key${letter.toUpperCase()}`;
+}
+
+/** Checks for Mod-Alt plus a Latin letter. */
+export function isModAltKey(event: KeyboardEvent, letter: string): boolean {
+  if (!event.ctrlKey || !event.altKey || event.shiftKey || event.metaKey) return false;
   if (/^[a-z]$/i.test(event.key)) return event.key.toLowerCase() === letter;
   return event.code === `Key${letter.toUpperCase()}`;
 }

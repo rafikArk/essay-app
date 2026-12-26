@@ -42,14 +42,14 @@ Status: design reference for 005, and for 002 to 004 (FR-037). Decisions: [resea
 | `--color-warning` | Warning icon and text | `#8a5300` | `#e3b25c` |
 | `--color-warning-subtle` | Warning banner fill | `#fbf0dc` | `#352b1a` |
 | `--color-success` | "Saved" icon | `#3b7034` | `#8fc27a` |
-| `--color-group-red` | Group color | `#b3362b` | `#e8776c` |
-| `--color-group-orange` | Group color | `#b25a12` | `#e8995a` |
-| `--color-group-yellow` | Group color | `#8a6d00` | `#d9bc4a` |
-| `--color-group-green` | Group color | `#477a2f` | `#8fbf72` |
-| `--color-group-teal` | Group color | `#1f7a74` | `#63bfb8` |
-| `--color-group-blue` | Group color | `#2f62a8` | `#7fa9e6` |
-| `--color-group-purple` | Group color | `#7a4a9e` | `#bd93d8` |
-| `--color-group-gray` | Group color | `#736e65` | `#a6a197` |
+| `--color-group-red` | Group and section color | `#b3362b` | `#e8776c` |
+| `--color-group-orange` | Group and section color | `#b25a12` | `#e8995a` |
+| `--color-group-yellow` | Group and section color | `#8a6d00` | `#d9bc4a` |
+| `--color-group-green` | Group and section color | `#477a2f` | `#8fbf72` |
+| `--color-group-teal` | Group and section color | `#1f7a74` | `#63bfb8` |
+| `--color-group-blue` | Group and section color | `#2f62a8` | `#7fa9e6` |
+| `--color-group-purple` | Group and section color | `#7a4a9e` | `#bd93d8` |
+| `--color-group-gray` | Group and section color | `#736e65` | `#a6a197` |
 
 The accent marks only actions, selection, links, and focus (FR-011). A notice, a banner, or a pane must not use the accent as a fill.
 
@@ -134,8 +134,11 @@ A 4 px grid. Only these steps exist.
 | `--shape-check` | a `polygon()` | The check mark of a checklist box |
 | `--pane-library-width` | `clamp(176px, 18vw, 240px)` | Library pane |
 | `--pane-sheet-list-width` | `clamp(216px, 24vw, 320px)` | Sheet list pane |
+| `--pane-method-width` | `clamp(240px, 24vw, 320px)` | Method pane (002) |
 | `--editor-measure` | 40rem | Maximum width of the text column (about 72 Latin characters at 18 px) |
+| `--link-label-width` | The inline-start margin of the column: `max(0px, (100cqi - var(--editor-measure)) / 2) + var(--column-padding)` | Link label (002). Under 5rem, a link bar replaces the label (002 D105) |
 | `--column-padding` | `var(--space-6)` at all widths. The 24 px drag handle sits in this padding (FR-017) | Column padding |
+| `--tooltip-wrap-width` | 20rem | Largest width of a tooltip with a long user text (002) |
 | `--focus-ring-width` | 2px | Focus ring |
 | `--focus-ring-offset` | 2px | Outside offset; rows use `-2px` (inside) |
 | `--selected-bar-width` | 3px | Bar of a selected row |

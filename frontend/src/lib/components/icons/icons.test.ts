@@ -1,9 +1,13 @@
+// @ts-expect-error The project has no Node types.
+import { readFileSync } from 'node:fs';
 import { flushSync, mount, unmount } from 'svelte';
 import { describe, expect, it } from 'vitest';
-import contract from '../../../../../docs/design/icons.md?raw';
 import styles from '../../../../../internal/library/styles.go?raw';
 import { groupIcons } from './groupIcons';
 import UiIcon, { icons, type IconName } from './UiIcon.svelte';
+
+// Vitest refuses a `?raw` import of a larger file outside `frontend/`. It runs in `frontend/`.
+const contract: string = readFileSync('../docs/design/icons.md', 'utf8');
 
 const goList = (name: RegExp) =>
   [

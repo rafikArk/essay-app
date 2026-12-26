@@ -19,10 +19,15 @@ const emptyDocJSON = `{"type":"doc","content":[{"type":"paragraph"}]}`
 // SaveListener runs after each committed content save.
 type SaveListener func(sheetID int64)
 
+// DuplicateHook copies the rows of another table in the transaction of Duplicate.
+// An error stops the copy.
+type DuplicateHook func(tx *sql.Tx, fromID, toID int64) error
+
 // Sheets is the bound sheet API.
 type Sheets struct {
 	service
 	listeners []SaveListener
+	copyHooks []DuplicateHook
 }
 
 // NewSheets makes a service with no store. Its methods wait for AttachSheets.
@@ -38,9 +43,12 @@ func EmitSheets(s *Sheets, e Emitter) { s.emit = e }
 // OnSave adds a listener. Call it before the app starts.
 func OnSave(s *Sheets, l SaveListener) { s.listeners = append(s.listeners, l) }
 
+// OnDuplicate adds a hook. Call it before the app starts.
+func OnDuplicate(s *Sheets, h DuplicateHook) { s.copyHooks = append(s.copyHooks, h) }
+
 // The columns of scanSheet, in order.
 const sheetColumns = `id, group_id, title, topic, excerpt, lang, starred, trashed_at IS NOT NULL,
-	word_count, created_at, updated_at, doc_json, revision, char_count`
+	word_count, created_at, updated_at, word_target, doc_json, revision, char_count`
 
 // querier is a database or a transaction.
 type querier interface {
@@ -51,7 +59,7 @@ func scanSheet(q querier, id int64) (Sheet, error) {
 	var s Sheet
 	err := q.QueryRow(`SELECT `+sheetColumns+` FROM sheets WHERE id = ?`, id).Scan(
 		&s.ID, &s.GroupID, &s.Title, &s.Topic, &s.Excerpt, &s.Lang, &s.Starred, &s.Trashed,
-		&s.WordCount, &s.CreatedAt, &s.UpdatedAt, &s.DocJSON, &s.Revision, &s.CharCount)
+		&s.WordCount, &s.CreatedAt, &s.UpdatedAt, &s.WordTarget, &s.DocJSON, &s.Revision, &s.CharCount)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Sheet{}, apperr.New(apperr.NotFound, "sheet")
 	}
@@ -110,7 +118,7 @@ func (s *Sheets) List(q SheetQuery) ([]SheetSummary, error) {
 	}
 	// column and q.Order come from fixed sets.
 	rows, err := s.store.DB.Query(`SELECT id, group_id, title, topic, excerpt, lang, starred,
-		trashed_at IS NOT NULL, word_count, created_at, updated_at FROM sheets
+		trashed_at IS NOT NULL, word_count, created_at, updated_at, word_target FROM sheets
 		WHERE `+where+` ORDER BY `+column+` `+q.Order+`, id `+q.Order, args...)
 	if err != nil {
 		return nil, apperr.From(err)
@@ -120,7 +128,7 @@ func (s *Sheets) List(q SheetQuery) ([]SheetSummary, error) {
 	for rows.Next() {
 		var r SheetSummary
 		if err := rows.Scan(&r.ID, &r.GroupID, &r.Title, &r.Topic, &r.Excerpt, &r.Lang, &r.Starred,
-			&r.Trashed, &r.WordCount, &r.CreatedAt, &r.UpdatedAt); err != nil {
+			&r.Trashed, &r.WordCount, &r.CreatedAt, &r.UpdatedAt, &r.WordTarget); err != nil {
 			return nil, apperr.From(err)
 		}
 		out = append(out, r)
@@ -204,7 +212,7 @@ func (s *Sheets) SaveContent(r SaveRequest) (SaveResult, error) {
 	return out, nil
 }
 
-// UpdateMeta changes the title, topic, or language. It does not change the text.
+// UpdateMeta changes the title, topic, language, or word target. It does not change the text.
 func (s *Sheets) UpdateMeta(id int64, p MetaPatch) (SheetSummary, error) {
 	<-s.ready
 	var out SheetSummary
@@ -229,9 +237,15 @@ func (s *Sheets) UpdateMeta(id int64, p MetaPatch) (SheetSummary, error) {
 			}
 			sheet.Lang = *p.Lang
 		}
+		if err := checkTarget(p); err != nil {
+			return err
+		}
+		if p.WordTarget != nil || p.ClearWordTarget {
+			sheet.WordTarget = p.WordTarget
+		}
 		sheet.UpdatedAt = time.Now().UnixMilli()
-		_, err = tx.Exec(`UPDATE sheets SET title = ?, topic = ?, lang = ?, name_fold = ?, updated_at = ?
-			WHERE id = ?`, sheet.Title, sheet.Topic, sheet.Lang,
+		_, err = tx.Exec(`UPDATE sheets SET title = ?, topic = ?, lang = ?, word_target = ?, name_fold = ?,
+			updated_at = ? WHERE id = ?`, sheet.Title, sheet.Topic, sheet.Lang, sheet.WordTarget,
 			nameFold(sheet.Title, sheet.Topic, sheet.Excerpt), sheet.UpdatedAt, id)
 		out = sheet.SheetSummary
 		return err
@@ -325,8 +339,8 @@ func (s *Sheets) Duplicate(id int64, title string) (Sheet, error) {
 		}
 		now := time.Now().UnixMilli()
 		res, err := tx.Exec(`INSERT INTO sheets (group_id, title, topic, lang, doc_json, plain_text,
-			excerpt, name_fold, word_count, char_count, created_at, updated_at)
-			SELECT group_id, ?, topic, lang, ?, plain_text, excerpt, ?, word_count, char_count, ?, ?
+			excerpt, name_fold, word_count, char_count, word_target, created_at, updated_at)
+			SELECT group_id, ?, topic, lang, ?, plain_text, excerpt, ?, word_count, char_count, word_target, ?, ?
 			FROM sheets WHERE id = ?`,
 			title, docJSON, nameFold(title, old.Topic, old.Excerpt), now, now, id)
 		if err != nil {
@@ -335,6 +349,11 @@ func (s *Sheets) Duplicate(id int64, title string) (Sheet, error) {
 		newID, err := res.LastInsertId()
 		if err != nil {
 			return err
+		}
+		for _, hook := range s.copyHooks {
+			if err := hook(tx, id, newID); err != nil {
+				return err
+			}
 		}
 		out, err = scanSheet(tx, newID)
 		return err

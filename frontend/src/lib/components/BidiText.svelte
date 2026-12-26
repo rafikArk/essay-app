@@ -2,7 +2,12 @@
 <script lang="ts">
   import { findBidiSpans, type BidiSpan, type EssayLang } from '../text/bidi';
 
-  let { text, lang }: { text: string; lang: EssayLang } = $props();
+  /**
+   * `clamped` is for a text with a line clamp. WebKitGTK cuts the first letter of a right-to-left
+   * or left-to-right run that the ellipsis ends. A box around each word of a run stops that.
+   */
+  let { text, lang, clamped = false }: { text: string; lang: EssayLang; clamped?: boolean } =
+    $props();
 
   type Part = string | { dir: BidiSpan['dir']; parts: Part[] };
 
@@ -24,8 +29,18 @@
   const parts = $derived(split(findBidiSpans(text, lang), 0, text.length));
 </script>
 
-{#snippet show(list: Part[])}{#each list as part}{#if typeof part === 'string'}{part}{:else}<bdi
-        dir={part.dir}>{@render show(part.parts)}</bdi
-      >{/if}{/each}{/snippet}
+{#snippet words(run: string)}{#each run.split(/(\s+)/) as word}{#if word.trim()}<span class="word"
+        >{word}</span
+      >{:else}{word}{/if}{/each}{/snippet}
 
-{@render show(parts)}
+{#snippet show(list: Part[], inRun: boolean)}{#each list as part}{#if typeof part !== 'string'}<bdi
+        dir={part.dir}>{@render show(part.parts, true)}</bdi
+      >{:else if inRun && clamped}{@render words(part)}{:else}{part}{/if}{/each}{/snippet}
+
+{@render show(parts, false)}
+
+<style>
+  .word {
+    display: inline-block;
+  }
+</style>

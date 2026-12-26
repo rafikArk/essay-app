@@ -19,8 +19,16 @@ describe('message files', () => {
 
   it('use the same placeholders in both languages', () => {
     for (const [key, value] of Object.entries(en)) {
+      // Arabic says zero, one, and two with words, not with a number.
+      if (/\.count\.(zero|one|two)$/.test(key)) continue;
       expect(placeholders(files.ar[key] ?? ''), key).toEqual(placeholders(value));
     }
+  });
+
+  it('have the six Arabic forms of the version count', () => {
+    const forms = new Intl.PluralRules('ar').resolvedOptions().pluralCategories;
+    expect(forms).toHaveLength(6);
+    for (const form of forms) expect(files.ar[`rewrite.count.${form}`], form).toBeTruthy();
   });
 
   it('use Western digits only', () => {

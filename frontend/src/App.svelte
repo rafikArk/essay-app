@@ -1,8 +1,11 @@
 <script lang="ts">
   import type { Editor as TipTap, JSONContent } from '@tiptap/core';
+  import { undo } from '@tiptap/pm/history';
   import { onMount, tick } from 'svelte';
   import { get } from 'svelte/store';
   import { cancelClose, closeNow, onEvent } from './lib/api';
+  import ItemMenu from './lib/components/method/ItemMenu.svelte';
+  import MethodPane from './lib/components/method/MethodPane.svelte';
   import Banner from './lib/components/Banner.svelte';
   import Button from './lib/components/Button.svelte';
   import ConfirmDialog from './lib/components/ConfirmDialog.svelte';
@@ -21,7 +24,7 @@
   import { essayLangKey } from './lib/editor/essayLang';
   import { guardDrops } from './lib/dropGuard';
   import { language, t } from './lib/i18n';
-  import { dialogOpen, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
+  import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
   import {
@@ -38,9 +41,29 @@
     spellNotice,
     start,
   } from './lib/stores/sheet';
-  import { countDoc } from './lib/stores/stats';
+  import { BLOCK_MENU } from './lib/editor/extensions/drag-handle';
+  import { NOTE_OPEN } from './lib/editor/extensions/note-marker';
+  import { isLinkedType } from './lib/editor/extensions/outline-link';
+  import { addSentenceNote } from './lib/method/addNote';
+  import { saveForLater } from './lib/method/commands';
+  import { mergeSentenceIds } from './lib/method/commands';
+  import { itemOfBlock, sentenceAt, sentenceIds } from './lib/method/query';
+  import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
-  import { paneKey, panes, restoreFocus, watchUi } from './lib/stores/ui';
+  import {
+    choiceNotice,
+    editorMode,
+    methodPane,
+    narrow,
+    noteFocus,
+    openMethodPane,
+    openOutline,
+    paneKey,
+    panes,
+    restoreFocus,
+    toggleMethodPane,
+    watchUi,
+  } from './lib/stores/ui';
 
   let editor = $state.raw<TipTap>();
   // Not null while the close dialog is open.
@@ -53,12 +76,20 @@
   );
   let settingsOpen = $state(false);
   let shortcutsOpen = $state(false);
+  let targetOpen = $state(false);
+  // The block whose item menu is open.
+  let linking = $state.raw<{ editor: TipTap; blockId: string } | null>(null);
+  // The method pane needs the editor of the open essay.
+  const method = $derived($methodPane.open && !!$current && !!editor && !editor.isDestroyed);
+  // In a narrow window, it takes the place of the sheet list (plan D5).
+  const covered = $derived(method && $narrow);
 
   // True when the essay text scrolls under the top bar. A new essay starts at the top.
   let scrolled = $state(false);
   $effect(() => {
     void $current?.id;
     scrolled = false;
+    targetOpen = false;
   });
 
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
@@ -71,6 +102,8 @@
   const empty = $derived($libraryEmpty ? 'library' : 'noEssay');
 
   function changed(changedEditor: TipTap): void {
+    // Undo in the toast must reverse the choice, not a later change.
+    choiceNotice.set(null);
     editContent(() => {
       const { doc } = changedEditor.state;
       const counts = countDoc(doc, essayLangKey.getState(changedEditor.state)!);
@@ -104,6 +137,55 @@
     restoreFocus('sheetList');
   }
 
+  const cursorBlock = (at: TipTap) => at.state.doc.maybeChild(at.state.selection.$from.index(0));
+
+  /** Opens the item menu of a block that can have a link. */
+  function openItemMenu(blockId?: string): void {
+    if (!editor || editor.isDestroyed || !editor.isEditable || $editorMode !== 'write') return;
+    let block = blockId ? undefined : cursorBlock(editor);
+    editor.state.doc.forEach((node) => {
+      if (node.attrs.id === blockId) block = node;
+    });
+    if (block && isLinkedType(block.type.name)) linking = { editor, blockId: block.attrs.id };
+  }
+
+  /** Opens the outline at the item of the block at the cursor (FR-012). */
+  function goToItem(): void {
+    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
+    const block = cursorBlock(editor);
+    const item = block && itemOfBlock(editor.state.doc, block.attrs.id);
+    if (item) openOutline(item.id);
+  }
+
+  /** Shows the versions of the sentence at the cursor (FR-023). */
+  function openRewrite(): void {
+    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
+    const { state } = editor;
+    if (!state.selection.$from.parent.isTextblock) return;
+    const found = sentenceAt(state);
+    if (!found) return;
+    const lang = essayLangKey.getState(state)!;
+    // A join gives one sentence two ids. Rewrite shows one version list.
+    const merged = mergeSentenceIds(
+      state,
+      sentenceIds(state.doc, found.blockPos, found.range, lang),
+    );
+    if (merged) editor.view.dispatch(merged);
+    editorMode.set('rewrite');
+  }
+
+  /** Shows the sentences of the current paragraph as rows (FR-029). */
+  function openReorder(): void {
+    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
+    editorMode.set('reorder');
+  }
+
+  /** True in the essay text. The footnote field is not a part of it. */
+  const inEssayText = (target: EventTarget | null): boolean =>
+    target instanceof Element &&
+    target.closest('.essay-editor > .ProseMirror') !== null &&
+    target.closest('.footnote-popover') === null;
+
   function keydown(event: KeyboardEvent): void {
     if (stopsSelectAll(event)) event.preventDefault();
     if (answer || dialogOpen()) return;
@@ -116,6 +198,39 @@
     } else if (isModCode(event, 'Slash', '/')) {
       event.preventDefault();
       shortcutsOpen = true;
+    } else if (isModAltKey(event, 'g')) {
+      event.preventDefault();
+      if ($current) targetOpen = true;
+    } else if (isModCode(event, 'Digit3', '3')) {
+      event.preventDefault();
+      if ($current) toggleMethodPane();
+    } else if (isModCode(event, 'Enter', 'Enter')) {
+      if (!inEssayText(event.target) || event.isComposing) return;
+      event.preventDefault();
+      openRewrite();
+    } else if (isModAltKey(event, 'n')) {
+      if (!inEssayText(event.target) || event.isComposing) return;
+      event.preventDefault();
+      if (editor && !editor.isDestroyed) void addSentenceNote(editor);
+    } else if (isModAltKey(event, 's')) {
+      if (!inEssayText(event.target) || event.isComposing) return;
+      event.preventDefault();
+      if (editor && !editor.isDestroyed) {
+        const tr = saveForLater(editor.state);
+        if (tr) editor.view.dispatch(tr);
+      }
+    } else if (isModAltKey(event, 'r')) {
+      event.preventDefault();
+      if ($current) openReorder();
+    } else if (isModAltKey(event, 'k')) {
+      event.preventDefault();
+      if ($current) openItemMenu();
+    } else if (isModAltKey(event, 'j')) {
+      event.preventDefault();
+      if ($current) goToItem();
+    } else if (isModKey(event, 'o', true)) {
+      event.preventDefault();
+      if ($current) openOutline();
     } else {
       paneKey(event);
     }
@@ -136,8 +251,17 @@
     const offUi = watchUi();
     const offMenu = blockNativeMenu(window);
     const offDrop = guardDrops(window);
+    const blockMenu = (event: Event) => openItemMenu((event as CustomEvent<string>).detail);
+    window.addEventListener(BLOCK_MENU, blockMenu);
+    const openNotes = (event: Event) => {
+      openMethodPane('notes');
+      noteFocus.set({ sentence: (event as CustomEvent<string>).detail });
+    };
+    window.addEventListener(NOTE_OPEN, openNotes);
     void start();
     return () => {
+      window.removeEventListener(BLOCK_MENU, blockMenu);
+      window.removeEventListener(NOTE_OPEN, openNotes);
       offMenu();
       offUi();
       offLibrary();
@@ -174,7 +298,7 @@
       <div class="pane library" data-pane="library" hidden={!$panes.library}>
         <Sidebar />
       </div>
-      <div class="pane list" data-pane="sheetList" hidden={!$panes.sheetList}>
+      <div class="pane list" data-pane="sheetList" hidden={!$panes.sheetList || covered}>
         <SheetList
           sheets={$sheets}
           openId={$current?.id}
@@ -186,8 +310,11 @@
 
       <section class="essay" data-pane="editor" tabindex="-1" aria-label={$t('essay.label')}>
         <TopBar
-          editor={$current && !$current.trashed ? editor : undefined}
+          editor={$current && !$current.trashed && $editorMode === 'write' ? editor : undefined}
           {scrolled}
+          method={!!$current}
+          onrewrite={$current && $editorMode === 'write' ? openRewrite : undefined}
+          onreorder={$current && $editorMode === 'write' ? openReorder : undefined}
           onsettings={() => (settingsOpen = true)}
           onshortcuts={() => (shortcutsOpen = true)}
         />
@@ -208,25 +335,43 @@
             </Banner>
           {/if}
           {#key $current.id}
-            <div class="scroll" onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}>
-              <EssayHeader
-                title={$current.title}
-                topic={$current.topic}
-                lang={$current.lang}
-                readOnly={$current.trashed || $locked}
-                onchange={editMeta}
-                onenter={() => editor?.commands.focus('start')}
-              />
+            <!-- In Write, the scrollbar is at the end side of the essay. There it does not cover
+                 the handle and the link bars. Rewrite and Reorder keep the interface direction. -->
+            <div
+              class="scroll"
+              dir={$editorMode !== 'write' ? undefined : $current.lang === 'ar' ? 'rtl' : 'ltr'}
+              onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
+            >
+              <!-- Rewrite and Reorder show the topic. The header stays for the window title.
+                   It keeps the interface direction. -->
+              <div hidden={$editorMode !== 'write'} dir={$language === 'ar' ? 'rtl' : 'ltr'}>
+                <EssayHeader
+                  title={$current.title}
+                  topic={$current.topic}
+                  lang={$current.lang}
+                  readOnly={$current.trashed || $locked}
+                  onchange={editMeta}
+                  onenter={() => editor?.commands.focus('start')}
+                />
+              </div>
               <Editor
                 content={JSON.parse($current.docJson) as JSONContent}
+                essayId={$current.id}
                 lang={$current.lang}
+                topic={$current.topic}
                 readOnly={$current.trashed || $locked}
                 oneditor={(created) => (editor = created)}
                 onupdate={changed}
               />
             </div>
             {#if editor}
-              <StatusBar {editor} save={$saveState} />
+              <StatusBar
+                {editor}
+                save={$saveState}
+                readOnly={$current.trashed || $locked}
+                onchange={editMeta}
+                bind:targetOpen
+              />
             {/if}
           {/key}
         {:else}
@@ -241,6 +386,24 @@
           />
         {/if}
       </section>
+
+      {#if linking && linking.editor === editor && !linking.editor.isDestroyed}
+        {#key linking}
+          <ItemMenu
+            editor={linking.editor}
+            blockId={linking.blockId}
+            onclose={() => (linking = null)}
+          />
+        {/key}
+      {/if}
+
+      {#if method && editor && $current}
+        <div class={['pane', 'method', { covering: covered }]} data-pane="method">
+          {#key editor}
+            <MethodPane {editor} topic={$current.topic} lang={$current.lang} />
+          {/key}
+        </div>
+      {/if}
     </div>
   {:else}
     <!-- The library did not load. -->
@@ -248,6 +411,12 @@
   {/if}
 
   <Toast />
+  <Toast
+    store={choiceNotice}
+    message="rewrite.chosen"
+    notes={$choiceNotice?.notes.map((note) => `rewrite.${note}` as const)}
+    onundo={() => editor && undo(editor.state, editor.view.dispatch)}
+  />
 
   {#if settingsOpen}
     <Settings onclose={() => (settingsOpen = false)} />
@@ -291,7 +460,7 @@
     display: grid;
     flex: 1;
     /* A closed pane leaves its column with no width. */
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
     grid-template-rows: minmax(0, 1fr);
     min-block-size: 0;
   }
@@ -309,19 +478,36 @@
 
   .library {
     grid-column: 1;
+    grid-row: 1;
     inline-size: var(--pane-library-width);
   }
 
   .list {
     grid-column: 2;
+    grid-row: 1;
     inline-size: var(--pane-sheet-list-width);
   }
 
   .essay {
     display: flex;
     grid-column: 3;
+    grid-row: 1;
     flex-direction: column;
     min-block-size: 0;
+  }
+
+  .method {
+    grid-column: 4;
+    grid-row: 1;
+    inline-size: var(--pane-method-width);
+    border-inline-start: 1px solid var(--color-separator);
+  }
+
+  .method.covering {
+    grid-column: 2;
+    inline-size: var(--pane-sheet-list-width);
+    border-inline: 0 solid var(--color-separator);
+    border-inline-end-width: 1px;
   }
 
   /* `position` keeps the block drag handle inside this area, so it scrolls with its block. */

@@ -4,7 +4,7 @@
   Hover, press, and focus need a person or the keyboard walk.
 -->
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, type ComponentProps } from 'svelte';
   import { writable } from 'svelte/store';
   import Banner from '../lib/components/Banner.svelte';
   import ConfirmDialog from '../lib/components/ConfirmDialog.svelte';
@@ -16,10 +16,21 @@
   import type { SheetSummary } from '../lib/api';
   import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
   import '../lib/components/listRow.css';
+  import ItemMenu from '../lib/components/method/ItemMenu.svelte';
+  import NoteEditor from '../lib/components/method/NoteEditor.svelte';
+  import NoteRow from '../lib/components/method/NoteRow.svelte';
+  import OutlineRow from '../lib/components/method/OutlineRow.svelte';
+  import ReorderRow from '../lib/components/method/ReorderRow.svelte';
+  import SetAsideRow from '../lib/components/method/SetAsideRow.svelte';
+  import OutlineTab from '../lib/components/method/OutlineTab.svelte';
+  import TabList, { type Tab } from '../lib/components/method/TabList.svelte';
+  import TargetPopover from '../lib/components/method/TargetPopover.svelte';
+  import VersionCard from '../lib/components/method/VersionCard.svelte';
   import Name from '../lib/components/Name.svelte';
   import SheetRow from '../lib/components/SheetRow.svelte';
   import Menu, { type MenuItem } from '../lib/components/Menu.svelte';
   import PaneHeader from '../lib/components/PaneHeader.svelte';
+  import RewriteMode from '../lib/components/method/RewriteMode.svelte';
   import Popover from '../lib/components/Popover.svelte';
   import TopBar from '../lib/components/TopBar.svelte';
   import UiIcon, { icons, type IconName } from '../lib/components/icons/UiIcon.svelte';
@@ -39,6 +50,11 @@
   ];
 
   const none = () => {};
+  const tabs = $derived<Tab[]>([
+    { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
+    { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
+    { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
+  ]);
   // The sample does not time out.
   const notice = writable({ ...showNotice(1, 'How cities keep their cool'), remainingMs: Infinity });
   const items = $derived<MenuItem[]>([
@@ -70,6 +86,125 @@
   let focused: HTMLElement;
   const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
   let anchor = $state<HTMLElement>();
+  const version = (text: string) => [{ type: 'text', text }];
+  // Rewrite of the second sentence, with three versions.
+  const rewriteEditor = createEditor({
+    lang: 'en',
+    content: {
+      type: 'doc',
+      attrs: {
+        versions: {
+          s1: {
+            list: [version('The first try.'), null, version('The third try.')],
+            aliases: [],
+          },
+        },
+      },
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'One sentence before. ' },
+            { type: 'text', text: 'The chosen try.', marks: [{ type: 'sentenceRef', attrs: { id: 's1' } }] },
+          ],
+        },
+      ],
+    },
+  });
+  rewriteEditor.commands.setTextSelection(rewriteEditor.state.doc.content.size - 2);
+  let rewriteOpen = $state(false);
+  // The cards are: rest, chosen with a footnote, empty, view-only, and Arabic.
+  const versionCards: Array<Omit<ComponentProps<typeof VersionCard>, 'number'>> = [
+    { content: version('A rest version. Hover and focus it.'), lang: 'en' },
+    {
+      content: [
+        { type: 'text', text: 'The chosen version', marks: [{ type: 'bold' }] },
+        { type: 'footnote', attrs: { id: 'f1', text: 'A note' } },
+        { type: 'text', text: '.' },
+      ],
+      lang: 'en',
+      chosen: true,
+      footnotesBefore: 2,
+    },
+    { content: [], lang: 'en' },
+    { content: version('A view-only version.'), lang: 'en', readOnly: true },
+    {
+      content: [
+        { type: 'text', text: 'صيغة عربية مع ' },
+        { type: 'text', text: 'a term', marks: [{ type: 'foreignTerm' }] },
+        { type: 'text', text: ' أجنبي.' },
+      ],
+      lang: 'ar',
+    },
+  ];
+  // The rows are: rest, colored, sub-item, collapsed, written, current, view-only, and Arabic.
+  const outlineRows: (Partial<ComponentProps<typeof OutlineRow>> & { text: string })[] = [
+    { text: 'Rest' },
+    { text: 'Section color', color: 'blue', section: 2 },
+    { text: 'Sub-item', level: 2, color: 'blue', section: 2 },
+    { text: 'Collapsed item', hasChildren: true, collapsed: true },
+    { text: 'Written item', written: true, hasChildren: true },
+    { text: 'An item with notes', noted: true, written: true },
+    { text: 'The item of the block at the cursor', current: true },
+    { text: long, level: 3 },
+    { text: 'View-only', readOnly: true, hasChildren: true },
+    { text: 'المدن والحرارة: urban heat في الأحياء القديمة', lang: 'ar', color: 'green' },
+  ];
+  // Hover and focus-visible show on the rest row.
+  const reorderRows: ComponentProps<typeof ReorderRow>[] = [
+    { text: 'Rest.', lang: 'en' },
+    { text: 'Selected.', lang: 'en', selected: true },
+    { text: 'Dragging.', lang: 'en', dragging: true },
+    { text: 'The drop line is before this row.', lang: 'en', drop: 'before' },
+    { text: 'The drop line is after this row.', lang: 'en', drop: 'after' },
+    { text: 'A sentence with a note.', lang: 'en', noted: true },
+    { text: long, lang: 'en', label: long, oneLine: true },
+    { text: 'A section.', lang: 'en', meta: '2 sub-items · 3 blocks' },
+    { text: 'View-only.', lang: 'en', readOnly: true },
+    { text: 'المدن والحرارة: urban heat في الأحياء.', lang: 'ar', label: 'الأشجار والظل' },
+  ];
+  // Hover and focus-visible show on the rest row.
+  const noteRows: ComponentProps<typeof NoteRow>[] = [
+    { excerpt: 'Rest.', lang: 'en' },
+    { excerpt: 'Selected, with its editor open.', lang: 'en', open: true },
+    { excerpt: '', lang: 'en' },
+    { excerpt: long, lang: 'en' },
+    { excerpt: 'View-only.', lang: 'en', readOnly: true },
+    { excerpt: 'ملاحظة عن urban heat في الأحياء.', lang: 'ar' },
+  ];
+  // Hover, focus-visible, and the open menu show on the rest row.
+  const setAsideRows: ComponentProps<typeof SetAsideRow>[] = [
+    { excerpt: 'Rest.', lang: 'en', date: '12 Mar' },
+    { excerpt: 'Selected, with its origin item.', lang: 'en', date: 'Yesterday', selected: true, origin: 'Shade' },
+    { excerpt: `${long}. ${long}. ${long}.`, lang: 'en', date: '12 Mar 2020', origin: long },
+    { excerpt: 'View-only.', lang: 'en', date: '14:05', origin: 'Shade', readOnly: true },
+    { excerpt: 'نص عن urban heat في الأحياء.', lang: 'ar', date: '12 Mar', origin: 'الأشجار والظل' },
+  ];
+  const noteText = (text: string) =>
+    JSON.stringify({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+    });
+  const emptyOutline = createEditor({ lang: 'en', content: '<p></p>' });
+  const readOnlyOutline = createEditor({
+    lang: 'en',
+    readOnly: true,
+    content: {
+      type: 'doc',
+      attrs: {
+        outline: [
+          {
+            id: 'galleryitem1',
+            text: 'View-only outline',
+            level: 1,
+            color: 'red',
+            collapsed: false,
+          },
+        ],
+      },
+      content: [{ type: 'paragraph', attrs: { id: 'galleryblock1' } }],
+    },
+  });
   let main: HTMLElement;
   let samples: HTMLElement;
 
@@ -159,6 +294,25 @@
     </section>
 
     <section>
+      <h2 dir="ltr">TabList</h2>
+      {#each ['rest', 'hover', 'focus-visible', 'disabled', 'icons only'] as state (state)}
+        <div class="row">
+          <bdi class="name" dir="ltr">{state}</bdi>
+          <div class={['tab-sample', state === 'icons only' ? 'short' : state]}>
+            <TabList
+              tabs={state === 'disabled'
+                ? tabs.map((tab) => ({ ...tab, disabled: tab.id !== 'outline' }))
+                : tabs}
+              selected="outline"
+              label={state}
+              onselect={none}
+            />
+          </div>
+        </div>
+      {/each}
+    </section>
+
+    <section>
       <h2 dir="ltr">PaneHeader</h2>
       <PaneHeader title={$t('library.label')}>
         <IconButton icon="new-group" label={$t('group.new')} shortcut="app.newGroup" />
@@ -225,7 +379,7 @@
     <h2 dir="ltr">TopBar</h2>
     <TopBar {editor} scrolled onsettings={none} />
     <div class="small">
-      <TopBar {editor} onsettings={none} onshortcuts={none} />
+      <TopBar {editor} onrewrite={none} onreorder={none} onsettings={none} onshortcuts={none} />
     </div>
   </section>
 
@@ -300,6 +454,95 @@
         </Popover>
       {/if}
     </section>
+
+    <section>
+      <h2 dir="ltr">TargetPopover: no target, target, view-only</h2>
+      {#if anchor}
+        {#each [[null, false], [1000, false], [1000, true]] as const as [target, readOnly]}
+          <TargetPopover
+            opener={anchor}
+            {target}
+            words={640}
+            {readOnly}
+            onchange={none}
+            onclose={none}
+          />
+        {/each}
+      {/if}
+    </section>
+
+    <section>
+      <h2 dir="ltr">VersionCard</h2>
+      <div role="list">
+        {#each versionCards as card, index (index)}
+          <VersionCard number={index + 1} {...card} />
+        {/each}
+      </div>
+    </section>
+    <section>
+      <h2 dir="ltr">RewriteMode</h2>
+      <Button variant="secondary" onclick={() => (rewriteOpen = !rewriteOpen)}>
+        {$t('rewrite.label')}
+      </Button>
+      {#if rewriteOpen}
+        <RewriteMode editor={rewriteEditor} topic="The topic of the essay" lang="en" />
+      {/if}
+    </section>
+    <section>
+      <h2 dir="ltr">ReorderRow</h2>
+      <div class="list-pane" role="list">
+        {#each reorderRows as row (row.text)}
+          <ReorderRow {...row} />
+        {/each}
+      </div>
+    </section>
+    <section>
+      <h2 dir="ltr">NoteRow</h2>
+      <div class="list-pane">
+        {#each noteRows as row (row.excerpt)}
+          <NoteRow {...row} />
+        {/each}
+      </div>
+    </section>
+    <section>
+      <h2 dir="ltr">SetAsideRow</h2>
+      <div class="list-pane">
+        {#each setAsideRows as row (row.excerpt)}
+          <SetAsideRow {...row} />
+        {/each}
+      </div>
+    </section>
+    <section>
+      <h2 dir="ltr">NoteEditor</h2>
+      <NoteEditor id={-1} lang="en" docJson={noteText('A note that the writer can change.')} />
+      <NoteEditor id={-2} lang="ar" docJson={noteText('ملاحظة للعرض فقط.')} readOnly />
+    </section>
+    <section>
+      <h2 dir="ltr">OutlineRow</h2>
+      {#each outlineRows as row, index (row.text)}
+        <OutlineRow
+          id="row{index}"
+          number={index + 1}
+          level={1}
+          section={1}
+          color={null}
+          lang="en"
+          menu={items}
+          {...row}
+        />
+      {/each}
+    </section>
+
+    <section>
+      <h2 dir="ltr">OutlineTab: empty, view-only</h2>
+      <OutlineTab editor={emptyOutline} topic="" lang="en" />
+      <OutlineTab editor={readOnlyOutline} topic="Why do old streets stay cool?" lang="en" />
+    </section>
+
+    <section>
+      <h2 dir="ltr">ItemMenu</h2>
+      <ItemMenu editor={readOnlyOutline} blockId="galleryblock1" onclose={none} inline />
+    </section>
   </div>
 </main>
 
@@ -353,6 +596,28 @@
 
   .row {
     margin-block-end: var(--space-1);
+  }
+
+  .tab-sample {
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .tab-sample.short {
+    flex: none;
+    inline-size: calc(var(--space-12) * 3);
+  }
+
+  /* The second tab shows the state that needs a pointer or the keyboard. */
+  .tab-sample.hover :global([data-tab='notes']) {
+    background: var(--color-fill-hover);
+    color: var(--color-text);
+  }
+
+  .tab-sample.focus-visible :global([data-tab='notes']) {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
 
   .name {

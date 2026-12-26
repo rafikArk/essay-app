@@ -1,7 +1,12 @@
+import type { Editor } from '@tiptap/core';
 import { flushSync, mount, unmount } from 'svelte';
+import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import App from './App.svelte';
+import ar from './lib/i18n/ar.json';
+import { sentenceAt } from './lib/method/query';
 import { failure } from './lib/stores/library';
+import { editorMode } from './lib/stores/ui';
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
@@ -30,6 +35,14 @@ vi.mock('../wailsjs/go/app/App', () => ({
 vi.mock('../wailsjs/go/spell/Service', () => ({
   SetLanguage: async (lang: string) => ({ lang, dictionary: 'en_US', available: true }),
 }));
+vi.mock('../wailsjs/go/notes/Service', () => ({
+  List: async () => [],
+  Create: async (sheetId: number, target: { kind: string; ref: string }) => {
+    state.calls.push(`Note ${target.kind}`);
+    const docJson = '{"type":"doc","content":[{"type":"paragraph"}]}';
+    return { id: 7, sheetId, target, docJson, excerpt: '', revision: 0, createdAt: 1, updatedAt: 1 };
+  },
+}));
 vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
 vi.mock('../wailsjs/go/library/Sheets', () => ({
   List: async () => [],
@@ -44,6 +57,12 @@ vi.mock('../wailsjs/go/library/Sheets', () => ({
     return { updatedAt: 2 };
   },
 }));
+
+// jsdom has no layout. The focus of a version card scrolls to its cursor.
+const noRects = () => [] as unknown as DOMRectList;
+Range.prototype.getClientRects ??= noRects;
+(Text.prototype as unknown as Range).getClientRects = noRects;
+Range.prototype.getBoundingClientRect ??= () => new DOMRect();
 
 const settle = async () => {
   await vi.waitFor(() => new Promise((resolve) => setTimeout(resolve)));
@@ -63,6 +82,9 @@ it('creates an essay, shows a save failure, and runs the close flow', async () =
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
   expect(document.activeElement).toBe(target.querySelector('textarea.title'));
   expect(target.querySelector('.ProseMirror')?.getAttribute('dir')).toBe('rtl');
+  expect(target.querySelector('.ProseMirror')?.getAttribute('aria-label')).toBe(ar['essay.label']);
+  // The scrollbar is at the end side of the essay, away from the link bars.
+  expect(target.querySelector('.scroll')?.getAttribute('dir')).toBe('rtl');
   expect(target.querySelector('[role="toolbar"]')).not.toBeNull();
 
   state.fail = true;
@@ -101,5 +123,244 @@ it('moves the focus to the essay after a banner closes (FR-029)', async () => {
   await settle();
   expect(target.querySelector('[role="alert"]')).toBeNull();
   expect(document.activeElement?.closest('[data-pane="editor"]')).not.toBeNull();
+  unmount(app);
+});
+
+it('opens the method pane with its keys, and F6 goes to it', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  const press = async (keys: KeyboardEventInit, from: EventTarget = window) => {
+    from.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys }));
+    await settle();
+  };
+  await press({ code: 'KeyN', ctrlKey: true });
+  const pane = () => target.querySelector('[data-pane="method"]');
+  const tab = () => pane()!.querySelector('[role="tab"][aria-selected="true"]')!.id;
+
+  await press({ key: '3', code: 'Digit3', ctrlKey: true });
+  expect(pane()).not.toBeNull();
+  await press({ key: '3', code: 'Digit3', ctrlKey: true });
+  expect(pane()).toBeNull();
+
+  await press({ key: 'O', code: 'KeyO', ctrlKey: true, shiftKey: true });
+  expect(pane()!.contains(document.activeElement)).toBe(true);
+  expect(tab()).toMatch(/-tab-outline$/);
+  await press({ key: 'PageDown', ctrlKey: true }, document.activeElement!);
+  expect(tab()).toMatch(/-tab-notes$/);
+  await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
+  expect(tab()).toMatch(/-tab-outline$/);
+  await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
+  expect(tab()).toMatch(/-tab-setAside$/);
+
+  await press({ key: 'F6', shiftKey: true });
+  expect(pane()!.contains(document.activeElement)).toBe(false);
+  await press({ key: 'F6' });
+  expect(pane()!.contains(document.activeElement)).toBe(true);
+  unmount(app);
+});
+
+it('opens the item menu with Mod-Alt-K and from the drag handle', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  const press = async (code: string) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code, ctrlKey: true, altKey: true }));
+    await settle();
+  };
+  const menu = () => target.querySelector('.item-menu [role="menu"]');
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+  await press('KeyK');
+  expect(menu()!.textContent).toContain('بلا بند');
+  menu()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  expect(menu()).toBeNull();
+  // The block has no item, so Mod-Alt-J does not move the focus.
+  const focused = document.activeElement;
+  await press('KeyJ');
+  expect(document.activeElement).toBe(focused);
+
+  const essay = target.querySelector<HTMLElement>('.essay-editor > .ProseMirror')!;
+  const id = essay.querySelector('p')!.getAttribute('data-block-id');
+  essay.dispatchEvent(new CustomEvent('essay:block-menu', { bubbles: true, detail: id }));
+  await settle();
+  expect(menu()).not.toBeNull();
+  menu()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+
+  // With a linked block, Mod-Alt-J opens its item (FR-012).
+  window.dispatchEvent(
+    new KeyboardEvent('keydown', { code: 'KeyO', ctrlKey: true, shiftKey: true }),
+  );
+  await settle();
+  document.activeElement!.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }),
+  );
+  await settle();
+  const field = document.activeElement;
+  expect(field?.tagName).toBe('TEXTAREA');
+  await press('KeyK');
+  menu()!.querySelector<HTMLElement>('[role="menuitemradio"]')!.click();
+  await settle();
+  essay.focus();
+  await press('KeyJ');
+  expect(document.activeElement).toBe(field);
+  unmount(app);
+});
+
+it('opens Reorder with Mod-Alt-R and from the top bar button (FR-029, D112)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field.editor.commands.setContent('<p>One. Two.</p>');
+  field.editor.commands.setTextSelection(7);
+  field.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'r', ctrlKey: true, altKey: true, bubbles: true }),
+  );
+  await settle();
+  expect(get(editorMode)).toBe('reorder');
+  expect(target.querySelectorAll('.reorder-row')).toHaveLength(2);
+  const button = () =>
+    target.querySelector<HTMLButtonElement>('.icon-button[aria-keyshortcuts="Control+Alt+R"]');
+  expect(button()).toBeNull();
+
+  editorMode.set('write');
+  flushSync();
+  button()!.click();
+  await settle();
+  expect(get(editorMode)).toBe('reorder');
+  expect(target.querySelector('.reorder [aria-current]')!.textContent!.trim()).toBe('Two.');
+  editorMode.set('write');
+  unmount(app);
+});
+
+it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  const press = () => {
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', ctrlKey: true, bubbles: true }),
+    );
+    flushSync();
+  };
+  const button = () => target.querySelector<HTMLButtonElement>('.icon-button[aria-keyshortcuts="Control+Enter"]');
+  // With no sentence at the cursor, nothing opens.
+  press();
+  button()!.click();
+  flushSync();
+  expect(get(editorMode)).toBe('write');
+
+  // The sentence has two ids, as after a join. They become one.
+  const part = (text: string, id: string) => ({
+    type: 'text',
+    text,
+    marks: [{ type: 'sentenceRef', attrs: { id } }],
+  });
+  field.editor.commands.setContent({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [part('One and ', 'a'), part('two.', 'b')] }],
+  });
+  field.editor.commands.setTextSelection(3);
+  press();
+  expect(get(editorMode)).toBe('rewrite');
+  expect(sentenceAt(field.editor.state)?.id).toBe('a');
+  expect(field.editor.state.doc.attrs.versions.a.aliases).toEqual(['b']);
+  expect(button()).toBeNull();
+
+  editorMode.set('write');
+  flushSync();
+  button()!.click();
+  flushSync();
+  expect(get(editorMode)).toBe('rewrite');
+
+  // A choice shows the toast, with the notice of the kept link. Undo reverses the choice.
+  const card = (slot: number) =>
+    target.querySelectorAll<HTMLElement & { editor: Editor }>('.version-card .ProseMirror')[slot];
+  const click = async (name: string) => {
+    [...target.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!.click();
+    await settle();
+  };
+  const toast = () => target.querySelector('[data-pane="toast"]');
+  const link = { type: 'link', attrs: { href: 'https://example.com' } };
+  card(0).editor.commands.setContent({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Old.', marks: [link] }] }],
+  });
+  flushSync();
+  await click(ar['rewrite.add']);
+  card(1).editor.commands.setContent('<p>New.</p>', { emitUpdate: true });
+  flushSync();
+  await click(ar['rewrite.choose']);
+  expect(field.editor.state.doc.textContent).toBe('New.');
+  expect(toast()?.textContent).toContain(ar['rewrite.linkKept']);
+  expect(toast()?.textContent).not.toContain(ar['rewrite.footnotesMoved']);
+  [...toast()!.querySelectorAll('button')].find((b) => b.textContent!.trim() === ar['toast.undo'])!.click();
+  await settle();
+  expect(field.editor.state.doc.textContent).toBe('Old.');
+  expect(toast()).toBeNull();
+  unmount(app);
+});
+
+it('adds a sentence note with Mod-Alt-N, and opens it from its marker (FR-031)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field.editor.commands.setContent('<p>One. Two.</p>');
+  field.editor.commands.setTextSelection(2);
+  state.calls.length = 0;
+  field.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, altKey: true, bubbles: true }),
+  );
+  await settle();
+  expect(state.calls).toContain('Note sentence');
+  const note = () => target.querySelector('.note-editor .ProseMirror');
+  expect(note()).not.toBeNull();
+  const marker = field.querySelector<HTMLButtonElement>('.note-marker')!;
+
+  target.querySelector<HTMLButtonElement>('.method-pane .icon-button:last-child')!.click();
+  await settle();
+  expect(note()).toBeNull();
+  marker.click();
+  await settle();
+  expect(document.activeElement).toBe(target.querySelector('.note-row .row-main'));
+  unmount(app);
+});
+
+it('moves the sentence at the cursor out with Mod-Alt-S (FR-035, D13)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field.editor.commands.setContent('<p>One. Two.</p>');
+  field.editor.commands.setTextSelection(2);
+  field.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 's', ctrlKey: true, altKey: true, bubbles: true }),
+  );
+  await settle();
+  expect(field.editor.state.doc.textContent).toBe('Two.');
+  expect(field.editor.state.doc.attrs.setAside).toHaveLength(1);
   unmount(app);
 });

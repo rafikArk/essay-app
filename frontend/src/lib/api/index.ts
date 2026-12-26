@@ -3,7 +3,8 @@
 import * as App from '../../../wailsjs/go/app/App';
 import * as Groups from '../../../wailsjs/go/library/Groups';
 import * as Sheets from '../../../wailsjs/go/library/Sheets';
-import type { library, settings as models } from '../../../wailsjs/go/models';
+import * as Notes from '../../../wailsjs/go/notes/Service';
+import type { library, notes, settings as models } from '../../../wailsjs/go/models';
 import * as SettingsService from '../../../wailsjs/go/settings/Service';
 import * as Spell from '../../../wailsjs/go/spell/Service';
 import { BrowserOpenURL } from '../../../wailsjs/runtime/runtime';
@@ -91,6 +92,8 @@ export interface SheetSummary {
   wordCount: number;
   createdAt: number;
   updatedAt: number;
+  /** Null when the essay has no word target. */
+  wordTarget: number | null;
 }
 
 export interface Sheet extends SheetSummary {
@@ -120,11 +123,38 @@ export interface SaveResult {
   updatedAt: number;
 }
 
-/** A change to the title, topic, or language. An absent field stays unchanged. */
+/** A change to the title, topic, language, or word target. An absent field stays unchanged. */
 export interface MetaPatch {
   title?: string;
   topic?: string;
   lang?: Lang;
+  wordTarget?: number;
+  /** Removes the target. Do not give it with `wordTarget`. */
+  clearWordTarget?: boolean;
+}
+
+/** The part of the essay that a note belongs to. */
+export interface NoteTarget {
+  kind: 'essay' | 'item' | 'sentence';
+  /** Null for "essay". An item id or a sentence id otherwise. */
+  ref: string | null;
+}
+
+export interface Note {
+  id: number;
+  sheetId: number;
+  target: NoteTarget;
+  docJson: string;
+  excerpt: string;
+  revision: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface NoteSave {
+  id: number;
+  baseRevision: number;
+  docJson: string;
 }
 
 async function call<T>(bound: () => Promise<unknown>): Promise<T> {
@@ -194,6 +224,19 @@ export const previewGroupDelete = (id: number) =>
   call<GroupDeletePreview>(() => Groups.DeletePreview(id));
 
 export const deleteGroup = (id: number) => call<number>(() => Groups.Delete(id));
+
+export const listNotes = (sheetId: number) => call<Note[]>(() => Notes.List(sheetId));
+
+// The generated type is a class. Go reads the plain object.
+export const createNote = (sheetId: number, target: NoteTarget) =>
+  call<Note>(() => Notes.Create(sheetId, target as unknown as notes.Target));
+
+export const saveNote = (request: NoteSave) => call<SaveResult>(() => Notes.Save(request));
+
+export const retargetNote = (id: number, target: NoteTarget) =>
+  call<Note>(() => Notes.Retarget(id, target as unknown as notes.Target));
+
+export const deleteNote = (id: number) => call<void>(() => Notes.Delete(id));
 
 // The answers to the app:flush-request event.
 export const closeNow = () => call<void>(() => App.CloseNow());

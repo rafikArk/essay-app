@@ -3,7 +3,7 @@
   import type { Editor } from '@tiptap/core';
   import { t } from '../i18n';
   import { labelOf } from '../shortcuts';
-  import { panes, togglePane } from '../stores/ui';
+  import { methodPane, narrow, panes, toggleMethodPane, togglePane } from '../stores/ui';
   import IconButton from './IconButton.svelte';
   import Toolbar from './Toolbar.svelte';
 
@@ -12,12 +12,17 @@
     editor?: Editor;
     /** True when text scrolls under the bar. */
     scrolled?: boolean;
+    /** True when an essay is open, so the method pane can show. */
+    method?: boolean;
+    /** Opens Rewrite. The button shows only with this. */
+    onrewrite?: () => void;
+    onreorder?: () => void;
     onsettings: () => void;
     /** Opens the shortcut list. The button shows only with this. */
     onshortcuts?: () => void;
   }
 
-  let { editor, scrolled, onsettings, onshortcuts }: Props = $props();
+  let { editor, scrolled, method, onrewrite, onreorder, onsettings, onshortcuts }: Props = $props();
 </script>
 
 <div class={['top-bar', { scrolled }]}>
@@ -32,7 +37,7 @@
     icon="sheet-list-pane"
     label={$t(labelOf('app.sheetListPane'))}
     shortcut="app.sheetListPane"
-    pressed={$panes.sheetList}
+    pressed={$panes.sheetList && !(method && $methodPane.open && $narrow)}
     onclick={() => togglePane('sheetList')}
   />
   <span class="separator"></span>
@@ -43,6 +48,31 @@
       {/key}
     {/if}
   </div>
+  {#if onrewrite}
+    <IconButton
+      icon="rewrite"
+      label={$t(labelOf('editor.rewrite'))}
+      shortcut="editor.rewrite"
+      onclick={onrewrite}
+    />
+  {/if}
+  {#if onreorder}
+    <IconButton
+      icon="reorder"
+      label={$t(labelOf('editor.reorder'))}
+      shortcut="editor.reorder"
+      onclick={onreorder}
+    />
+  {/if}
+  {#if method}
+    <IconButton
+      icon="method-pane"
+      label={$t(labelOf('app.methodPane'))}
+      shortcut="app.methodPane"
+      pressed={$methodPane.open}
+      onclick={toggleMethodPane}
+    />
+  {/if}
   {#if onshortcuts}
     <IconButton
       icon="keyboard"

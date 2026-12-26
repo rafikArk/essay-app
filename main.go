@@ -18,6 +18,7 @@ import (
 
 	"essayapp/internal/app"
 	"essayapp/internal/library"
+	"essayapp/internal/notes"
 	"essayapp/internal/platform/locale"
 	"essayapp/internal/platform/spell"
 	"essayapp/internal/platform/theme"
@@ -42,6 +43,8 @@ func main() {
 	sheets := library.NewSheets()
 	groups := library.NewGroups()
 	speller := spell.NewService(os.Getenv)
+	notebook := notes.New()
+	library.OnDuplicate(sheets, notes.CopyNotes)
 	var opened atomic.Pointer[app.Library]
 
 	err = wails.Run(&options.App{
@@ -82,6 +85,7 @@ func main() {
 			library.EmitGroups(groups, emit)
 			library.AttachSheets(sheets, lib.Store)
 			library.AttachGroups(groups, lib.Store)
+			notes.Attach(notebook, lib.Store)
 		},
 		// The frontend saves before the window closes.
 		OnBeforeClose: func(context.Context) bool {
@@ -97,7 +101,7 @@ func main() {
 		Linux: &linux.Options{Icon: icon},
 		// With no path, WebView2 makes a profile folder in %APPDATA%.
 		Windows: &windows.Options{WebviewUserDataPath: filepath.Join(dataDir, "webview2")},
-		Bind:    []interface{}{application, prefs, sheets, groups, speller},
+		Bind:    []interface{}{application, prefs, sheets, groups, speller, notebook},
 	})
 	if err != nil {
 		log.Fatal(err)

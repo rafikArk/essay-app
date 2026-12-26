@@ -2,12 +2,16 @@
 """Captures each screen of the 005 inventory (FR-038).
 
 Usage: tools/audit/capture.py OUT_DIR [--only STATE,STATE] [--lang en] [--theme light] [--size 800x600]
+       [--essay same,other]
+
+--essay sets the language of the open essay, compared with the interface. "other" adds "_other"
+to the file name.
 
 The "gallery" states show the component gallery. They run only with --only, without app states.
 
 The script builds the app and the fixture seeder. Then it runs the app in Xephyr :99 on a
 private session bus, with a scratch XDG_DATA_HOME, and saves one PNG for each case.
-It needs: Xephyr, xinput, wails, nvm, python3-gi (Atspi), Pillow, libX11, and libXtst.
+It needs: Xephyr, xinput, xclip, wails, nvm, python3-gi (Atspi), Pillow, libX11, and libXtst.
 """
 import argparse
 import ctypes as C
@@ -95,8 +99,9 @@ class Screen:
         self.x.XSync(self.d, 0)
 
     def key(self, combo):
-        names = {'Ctrl': 0xffe3, 'Shift': 0xffe1, 'Tab': 0xff09, 'Return': 0xff0d, 'End': 0xff57,
-                 'Home': 0xff50, 'Escape': 0xff1b, 'Delete': 0xffff, ',': 0x2c}
+        names = {'Ctrl': 0xffe3, 'Shift': 0xffe1, 'Alt': 0xffe9, 'Tab': 0xff09, 'Return': 0xff0d, 'End': 0xff57,
+                 'BackSpace': 0xff08, 'Up': 0xff52, 'Down': 0xff54, 'Left': 0xff51, 'Right': 0xff53,
+                 'Home': 0xff50, 'PageUp': 0xff55, 'PageDown': 0xff56, 'Escape': 0xff1b, 'Delete': 0xffff, ',': 0x2c}
         codes = [self.x.XKeysymToKeycode(self.d, C.c_ulong(names.get(k) or ord(k)))
                  for k in combo.split('+')]
         for code, down in [(c, 1) for c in codes] + [(c, 0) for c in reversed(codes)]:
@@ -115,7 +120,13 @@ class Screen:
         self.x.XSync(self.d, 0)
         time.sleep(0.3 if button == 1 else 0.05)
 
+    def button1(self, down):
+        self.t.XTestFakeButtonEvent(self.d, 1, down, 0)
+        self.x.XSync(self.d, 0)
+        time.sleep(0.2)
+
     def release(self):
+        self.button1(0)
         keys = (C.c_char * 32)()
         self.x.XQueryKeymap(self.d, keys)
         for code in range(8, 256):
@@ -134,6 +145,7 @@ class Case:
 
     def __init__(self, screen, lang, size, data):
         self.screen, self.lang, self.data = screen, lang, data
+        self.essay = lang  # The language of the open essay.
         self.width, self.height = map(int, size.split('x'))
         self.db = None
 
@@ -141,12 +153,19 @@ class Case:
         return I18N[self.lang][key]
 
     def nodes(self):
-        from gi.repository import Atspi
+        from gi.repository import Atspi, GLib
 
         def walk(node):
             yield node
-            for i in range(node.get_child_count()):
-                child = node.get_child_at_index(i)
+            try:
+                count = node.get_child_count()
+            except GLib.Error:  # The node went away during the walk.
+                return
+            for i in range(count):
+                try:
+                    child = node.get_child_at_index(i)
+                except GLib.Error:
+                    return
                 if child:
                     yield from walk(child)
         desktop = Atspi.get_desktop(0)
@@ -272,7 +291,7 @@ class Case:
 
 
 def essay_word(c, en, ar):
-    return en if c.lang == 'en' else ar
+    return en if c.essay == 'en' else ar
 
 
 def lead(c):
@@ -323,10 +342,14 @@ def act_link(c):
     # The box of the first 3 characters. A link that wraps has no text at its box center.
     click_box(c, c.scroll_inside(lambda: c.range_box(link, 0), 'link', full=False))
     c.editor_with_focus('focus in the editor')
-    # The Link button is pressed only when the cursor is in a link.
-    name = c.text('toolbar.link')
-    c.find(lambda n: 'button' in n.get_role_name() and n.get_name() == name
-           and c.state(n, 'PRESSED'), 'cursor in the link')
+    # The link dialog has a "remove" button only when the cursor is in a link. The Link button
+    # of the toolbar is not a proof, because a narrow bar moves it into "More".
+    c.screen.key('Ctrl+k')
+    c.modal('link dialog')
+    c.button('link.remove')
+    c.screen.key('Escape')
+    time.sleep(0.5)
+    c.editor_with_focus('focus in the editor')
 
 
 def act_link_dialog(c):
@@ -504,6 +527,281 @@ def act_undo_toast(c):
            'undo toast')
 
 
+def status_text(c, key):
+    """Proof: the status bar has a count that starts with the text of this key."""
+    start = c.text(key).split('{')[0]
+    return c.find(lambda n: start in (n.get_name() or '')
+                  or ('Text' in n.get_interfaces() and start in own_text(n)), start)
+
+
+def act_status_counts(c):
+    lead(c)
+    status_text(c, 'status.sentences')
+    status_text(c, 'status.paragraphs')
+    # The seed gives the long essay a target of 2,000 words.
+    # WebKit gives a button with `aria-haspopup` the role "combo box".
+    c.find(lambda n: n.get_role_name() in ('button', 'combo box') and '2,000' in n.get_name(),
+           'target button')
+
+
+def act_target_popover(c):
+    lead(c)
+    c.screen.key('Ctrl+Alt+g')
+    name = c.text('target.title')
+    c.find(lambda n: n.get_role_name() == 'dialog' and n.get_name() == name, name)
+
+
+def act_selection_counts(c):
+    act_selection(c)
+    status_text(c, 'status.selection')
+
+
+def item_text(c, en, ar, shown=True):
+    """Proof: a field or a label shows this text. Without `shown`, the list can have it below."""
+    part = essay_word(c, en, ar)
+    return c.find(lambda n: 'Text' in n.get_interfaces() and part in own_text(n)
+                  and (not shown or c.box(n).height > 0 and c.state(n, 'SHOWING')), part)
+
+
+def open_outline(c):
+    lead(c)
+    c.screen.key('Ctrl+Shift+o')
+    item_text(c, 'Old trees beat young trees', 'الأشجار القديمة أفضل')
+
+
+def act_outline_empty(c):
+    # A new essay has no outline.
+    lead(c)
+    c.screen.key('Ctrl+n')
+    time.sleep(1)
+    c.screen.key('Ctrl+Shift+o')
+    c.button('empty.outline.action')
+
+
+def act_outline_items(c):
+    open_outline(c)
+    # At 800x600 the last item of a list with wrapped lines is below the pane.
+    item_text(c, 'What the records cannot show', 'ما لا تظهره السجلات', shown=False)
+
+
+def act_outline_narrow(c):
+    open_outline(c)
+    # At 800x600 the method pane takes the place of the sheet list (plan D5).
+    name = c.text('list.filter')
+    try:
+        c.find(lambda n: n.get_role_name() == 'entry' and n.get_name() == name
+               and c.state(n, 'SHOWING'), name, wait=1)
+        shown = True
+    except LookupError:
+        shown = False
+    if shown != (c.width > 800):
+        raise LookupError(f'the sheet list shows: {shown}')
+
+
+def act_block_link_label(c):
+    # The method pane is closed, so only the label has the text of the item.
+    click_box(c, lead(c))
+    hover_box = lead(c)
+    c.screen.move(hover_box.x + 2, hover_box.y + hover_box.height // 2)
+    part = essay_word(c, 'Shade lowers the heat first', 'الظل يخفض الحرارة أولا')
+
+    # A wide margin has the label. A narrow margin has a bar with the text as its name (002 D105).
+    def shows(n):
+        bar = part in (n.get_name() or '')
+        label = 'Text' in n.get_interfaces() and part in own_text(n)
+        return (bar or label) and c.box(n).height > 0 and c.state(n, 'SHOWING')
+
+    found = c.find(shows, part)
+    if part in (found.get_name() or ''):
+        box = c.box(found)
+        c.screen.move(box.x + box.width // 2, box.y + box.height // 2)
+        time.sleep(0.8)  # The tooltip shows after 500 ms.
+
+
+def versions_text(c, count):
+    """Proof: Rewrite shows this count of versions."""
+    plural = 'one' if count == 1 else ('two' if c.lang == 'ar' and count == 2 else
+                                       'few' if c.lang == 'ar' else 'other')
+    part = c.text(f'rewrite.count.{plural}').replace('{count}', str(count))
+    return c.find(lambda n: 'Text' in n.get_interfaces() and part in own_text(n), part)
+
+
+def open_rewrite(c):
+    """Opens Rewrite on the sentence at the cursor, which has one version."""
+    c.screen.key('Ctrl+Return')
+    versions_text(c, 1)
+
+
+def add_version(c, count, more):
+    """Adds a copy and types at its end, because identical versions do not count (FR-028)."""
+    c.screen.key('Ctrl+Return')
+    name = c.text('rewrite.version').replace('{number}', str(count))
+    c.find(lambda n: n.get_name() == name and c.state(n, 'FOCUSED'), f'focus in {name}')
+    c.type(more)
+    if more.strip():
+        versions_text(c, count)
+
+
+def act_rewrite_versions(c):
+    act_link(c)  # The sentence with the link also has a footnote.
+    open_rewrite(c)
+    add_version(c, 2, ' more.')
+    add_version(c, 3, ' again.')
+
+
+def act_rewrite_chosen_toast(c):
+    act_link(c)
+    open_rewrite(c)
+    add_version(c, 2, ' more.')
+    # The new text has no link. So the toast has the footnote line and the link line.
+    c.screen.key('Ctrl+a')
+    c.type('a short sentence.')
+    c.screen.key('Ctrl+Shift+Return')
+    part = c.text('rewrite.linkKept')
+    c.find(lambda n: 'Text' in n.get_interfaces() and part in own_text(n), part)
+
+
+def paste(c, text):
+    subprocess.run(['xclip', '-selection', 'clipboard'], input=text.encode(), check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    c.screen.key('Ctrl+v')
+    time.sleep(0.5)
+
+
+def act_rewrite_foreign_term(c):
+    part = 'وتسمى في المصادر'
+    c.scroll_to('يختزن شارع المدينة')
+    click_box(c, c.text_box(part))
+    open_rewrite(c)
+    add_version(c, 2, ' ')
+    # A quoted English term. The keyboard of the test display has no quote marks of this kind.
+    # The Arabic word keeps the two English phrases in separate left-to-right runs.
+    paste(c, 'أي «urban heat island».')
+    versions_text(c, 2)
+
+
+def reorder_level(c, level):
+    """Proof: Reorder shows this level."""
+    name = c.text(f'reorder.{level}')
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and c.state(n, 'SELECTED'), f'level {level}')
+
+
+def reorder_rows(c):
+    """The row buttons of Reorder, in the order of the screen. The first row can be out of view."""
+    def inside(n):
+        while n and n.get_name() != c.text('reorder.label'):
+            n = n.get_parent()
+        return n is not None
+
+    def row(n):
+        parent = n.get_parent()
+        return ('button' in n.get_role_name() and parent is not None
+                and parent.get_role_name() == 'list item' and inside(parent))
+
+    c.find(row, 'reorder row')
+    return [node for node in c.nodes() if row(node)]
+
+
+def open_reorder(c):
+    c.screen.key('Ctrl+Alt+r')
+    reorder_level(c, 'sentences')
+
+
+def grip(c, row):
+    """The point of the grip of a row, on its inline-start side. AT-SPI does not show the grip."""
+    box = c.box(row)
+    x = box.x + box.width + 12 if c.lang == 'ar' else box.x - 12
+    return x, box.y + box.height // 2
+
+
+def act_reorder_sentences(c):
+    act_rewrite_versions(c)  # The sentence has a link, a footnote, and versions.
+    c.screen.key('Escape')
+    c.editor_with_focus('focus in the editor')
+    open_reorder(c)
+
+
+def act_reorder_paragraphs(c):
+    click_box(c, lead(c))
+    open_reorder(c)
+    c.screen.key('Ctrl+PageDown')
+    reorder_level(c, 'paragraphs')
+
+
+def act_reorder_sections(c):
+    act_reorder_paragraphs(c)
+    c.screen.key('Ctrl+PageDown')
+    reorder_level(c, 'sections')
+
+
+def act_reorder_dragging(c):
+    """Holds the first paragraph below the third. The run releases the button after the image."""
+    act_reorder_paragraphs(c)
+    rows = reorder_rows(c)
+    c.screen.move(*grip(c, rows[0]))
+    c.screen.button1(1)
+    third = c.box(rows[2])
+    x = grip(c, rows[2])[0]
+    for y in (third.y, third.y + third.height - 4):
+        c.screen.move(x, y)
+        time.sleep(0.3)
+
+
+def open_notes(c):
+    """Opens the Notes tab. Proof: the last group of the notes seed shows."""
+    open_outline(c)  # The focus is in the pane, so the tab key works.
+    time.sleep(0.5)
+    c.screen.key('Ctrl+PageDown')
+    name = c.text('method.tab.notes')
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and c.state(n, 'SELECTED'), 'the Notes tab')
+    group = c.text('note.group.setAside')
+    c.find(lambda n: n.get_name() == group or ('Text' in n.get_interfaces() and group in own_text(n)), group)
+
+
+def note_row(c, en, ar):
+    """The row button of the note with this text."""
+    part = essay_word(c, en, ar)
+    return c.find(lambda n: 'button' in n.get_role_name() and part in (n.get_name() or ''), part)
+
+
+def act_note_editor(c):
+    open_notes(c)
+    # The note with the lists is the oldest note of the essay.
+    note_row(c, 'Before the second draft', 'قبل المسودة الثانية').get_component_iface().grab_focus()
+    time.sleep(0.3)
+    c.screen.key('Return')
+    name = c.text('note.field')
+    c.find(lambda n: n.get_name() == name and c.state(n, 'FOCUSED'), 'focus in the note')
+
+
+def act_sentence_note_marker(c):
+    """The markers in the essay text, and the note marks of the outline items."""
+    open_outline(c)
+    name = c.text('note.has')
+    c.find(lambda n: n.get_name() == name and c.box(n).height > 0, name)
+
+
+def open_set_aside(c):
+    """Opens the Set aside tab. Proof: the oldest row of the seed shows."""
+    open_notes(c)
+    c.screen.key('Ctrl+PageDown')
+    name = c.text('method.tab.setAside')
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and c.state(n, 'SELECTED'), 'the Set aside tab')
+    note_row(c, 'A fountain in a closed yard', 'النافورة في فناء مغلق')
+
+
+def act_set_aside_delete(c):
+    open_set_aside(c)
+    # The newest row has the longest material, so the dialog cuts it.
+    note_row(c, 'The old wind catchers', 'كانت ملاقف الهواء').get_component_iface().grab_focus()
+    time.sleep(0.3)
+    c.screen.key('Delete')
+    c.modal('set-aside delete dialog')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -579,12 +877,37 @@ STATES = [
     ('30-block-type-menu', {}, act_block_type_menu),
     ('31-primary-hover', {'variant': 'empty', 'open': 'none'}, act_primary_hover),
     ('32-danger-hover', {'scope': 'trash', 'open': 'none'}, act_danger_hover),
+    ('33-outline-empty', {}, act_outline_empty),
+    ('34-outline-items', {}, act_outline_items),
+    ('35-outline-narrow', {}, act_outline_narrow),
+    ('36-block-link-label', {}, act_block_link_label),
+    ('37-status-counts', {}, act_status_counts),
+    ('38-target-popover', {}, act_target_popover),
+    ('39-status-selection-counts', {}, act_selection_counts),
+    ('40-rewrite-versions', {}, act_rewrite_versions),
+    ('41-rewrite-chosen-toast', {}, act_rewrite_chosen_toast),
+    ('42-rewrite-foreign-term', {'essay': 'ar'}, act_rewrite_foreign_term),
+    ('43-reorder-sentences', {}, act_reorder_sentences),
+    ('44-reorder-paragraphs', {}, act_reorder_paragraphs),
+    ('45-reorder-sections', {}, act_reorder_sections),
+    ('46-reorder-dragging', {}, act_reorder_dragging),
+    ('47-notes-list', {'notes': 'true'}, open_notes),
+    ('48-note-editor', {'notes': 'true'}, act_note_editor),
+    ('49-sentence-note-marker', {'notes': 'true'}, act_sentence_note_marker),
+    ('50-set-aside-list', {'notes': 'true'}, open_set_aside),
+    ('51-set-aside-delete-dialog', {'notes': 'true'}, act_set_aside_delete),
 ]
 
 
-def run_case(screen, work, out, state, lang, theme, size):
+def run_case(screen, work, out, state, lang, theme, size, essay='same'):
     from PIL import ImageGrab
     name, seed, act = state
+    seed = dict(seed)
+    fixed = seed.pop('essay', None)  # A state can need the essay of one language.
+    if fixed:
+        essay = 'same' if fixed == lang else 'other'
+    if essay == 'other':
+        seed['open'] = 'other'
     case_dir = f'{work}/case'
     shutil.rmtree(case_dir, ignore_errors=True)
     for sub in ('data', 'config', 'cache'):
@@ -596,6 +919,8 @@ def run_case(screen, work, out, state, lang, theme, size):
     if seed.get('dictionary') == 'none':
         env['ESSAY_AUDIT_HUNSPELL'] = f'{case_dir}/none'
     case = Case(screen, lang, size, env['XDG_DATA_HOME'])
+    if seed.get('open') == 'other':
+        case.essay = 'ar' if lang == 'en' else 'en'
     with open(f'{work}/app.log', 'a') as log:
         app = subprocess.Popen([f'{work}/essayapp'], env=env, stdout=log, stderr=log)
     try:
@@ -617,6 +942,8 @@ def run_case(screen, work, out, state, lang, theme, size):
             act(case)
             time.sleep(0.8)
         path = f'{out}/{name}_{lang}_{theme}_{size}'
+        if essay == 'other' and not fixed:
+            path += '_other'
         if name == GALLERY[0]:
             grab_pages(screen, case, path)
         else:
@@ -662,13 +989,16 @@ def inner(args):
                     if (args.only and state[0] not in args.only.split(',')
                             or not args.only and state[0] in GALLERY_NAMES):
                         continue
-                    label = f'{state[0]}_{lang}_{theme}_{size}'
-                    try:
-                        run_case(screen, args.work, args.out, state, lang, theme, size)
-                        print('ok', label, flush=True)
-                    except Exception as error:  # Continue, and report at the end.
-                        failed.append(label)
-                        print('FAIL', label, repr(error), flush=True)
+                    for essay in args.essay.split(','):
+                        if essay == 'other' and 'essay' in state[1]:
+                            continue
+                        label = f'{state[0]}_{lang}_{theme}_{size}' + ('_other' if essay == 'other' else '')
+                        try:
+                            run_case(screen, args.work, args.out, state, lang, theme, size, essay)
+                            print('ok', label, flush=True)
+                        except Exception as error:  # Continue, and report at the end.
+                            failed.append(label)
+                            print('FAIL', label, repr(error), flush=True)
     fake.kill()
     print(f'capture: {len(failed)} failed', *failed)
     return 1 if failed else 0
@@ -681,6 +1011,7 @@ def main():
     parser.add_argument('--lang', default='en,ar')
     parser.add_argument('--theme', default='light,dark')
     parser.add_argument('--size', default=','.join(SIZES))
+    parser.add_argument('--essay', default='same')
     parser.add_argument('--work')
     parser.add_argument('--portal', action='store_true')
     args = parser.parse_args()
@@ -719,7 +1050,8 @@ def main():
             subprocess.run(['xinput', 'disable', device], env=env, check=False)
         subprocess.run(['xset', 'r', 'off'], env=env, check=False)
         command = ['dbus-run-session', '--', sys.executable, os.path.abspath(__file__), args.out,
-                   '--work', work, '--lang', args.lang, '--theme', args.theme, '--size', args.size]
+                   '--work', work, '--lang', args.lang, '--theme', args.theme, '--size', args.size,
+                   '--essay', args.essay]
         if args.only:
             command += ['--only', args.only]
         code = subprocess.run(command, env=env).returncode
