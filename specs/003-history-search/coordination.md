@@ -134,3 +134,19 @@ Notes for phase 4:
 - After an edit, the list can be up to 100 ms old. It drops changed matches, but it does not hold new ones. Before "replace all" shows its number, call `setFind(tr, { matches: [] })` to update the list.
 - A current footnote match only marks its marker. The popover is T023.
 - `find.css` holds `scroll-margin-block` for the current match. The window check must show that the bars do not cover it.
+
+### Checkpoint phase 4, part 1 (2026-12-26)
+
+Result: T020-T025 are done. `make check` passes: 1506 frontend tests, all Go packages, `wails build`. Next: T026 (top bar find button), then T027 (window check, own agent).
+
+Defaults:
+
+- default (D113): `FindBar` mounts in `App.svelte`, not in `Editor.svelte`, so it lies over the essay scroll area. The text gets a top padding while the bar shows.
+- default (D113): Find fields use the essay direction. `Escape` and `close` keep the cursor and focus the essay text.
+- default (D113): `F3` with the bar closed opens it. `Ctrl+F` keeps an open replace row.
+- default (D113): A current footnote match opens its popover without the focus. A press in the essay closes it.
+
+Notes for T026 and T027:
+
+- T026: call `openFind(false)` from `lib/stores/ui.ts`. No menu entry (D112).
+- T027: check that the find bar and the footnote popover do not cover the current match, at 800x600 with the replace row. jsdom has no layout.
