@@ -8,15 +8,16 @@ import os
 import re
 
 CSS = os.path.join(os.path.dirname(__file__), '../../frontend/src/lib/styles/themes.css')
-SURFACES = ['editor', 'sheet-list', 'library', 'raised']
+SURFACES = ['surface-page', 'surface-pane', 'surface-sidebar', 'surface-raised']
 PAIRS = (
     [(fg, bg, 4.5) for fg in ('text', 'text-muted', 'accent', 'danger') for bg in SURFACES]
-    + [(fg, bg, 4.5) for fg in ('text', 'text-muted', 'accent') for bg in ('selection', 'highlight')]
-    + [('accent-text', 'danger', 4.5), ('accent-text', 'accent', 4.5)]
-    + [('border', bg, 3) for bg in SURFACES]
-    + [('selection', bg, 3) for bg in SURFACES]
+    + [(fg, bg, 4.5) for fg in ('text', 'text-muted', 'accent')
+       for bg in ('selected', 'text-selection', 'highlight')]
+    + [('text-on-danger', 'danger', 4.5), ('text-on-accent', 'accent', 4.5)]
+    + [('border-control', bg, 3) for bg in SURFACES]
+    + [('selected-bar', 'selected', 3), ('selected-bar-inactive', 'selected-inactive', 3)]
     + [(f'group-{c}', bg, 3) for c in 'red orange yellow green teal blue purple gray'.split()
-       for bg in ('library', 'selection')]
+       for bg in ('surface-sidebar', 'selected')]
 )
 
 
@@ -36,4 +37,4 @@ for theme, block in zip(('light', 'dark'), blocks):
     tokens = dict(re.findall(r'--color-([\w-]+):\s*(#[0-9a-f]{6})', block))
     for fg, bg, minimum in PAIRS:
         value = ratio(tokens[fg], tokens[bg])
-        print(f'{theme:5} {fg:13} on {bg:10} {value:5.2f} min {minimum} {"ok" if value >= minimum else "FAIL"}')
+        print(f'{theme:5} {fg:22} on {bg:17} {value:5.2f} min {minimum} {"ok" if value >= minimum else "FAIL"}')

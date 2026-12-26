@@ -304,11 +304,11 @@
 
   .bar button:hover,
   .bar button:focus-visible {
-    border-color: var(--color-border);
+    border-color: var(--color-border-control);
   }
 
   .bar button[aria-pressed='true'] {
-    background: var(--color-selection);
+    background: var(--color-selected);
     color: var(--color-text);
   }
 
@@ -328,8 +328,8 @@
     align-items: center;
     justify-content: center;
     padding-inline: var(--space-4);
-    border-block-end: 1px solid var(--color-border);
-    background: var(--color-raised);
+    border-block-end: 1px solid var(--color-separator);
+    background: var(--color-surface-raised);
   }
 
   .danger {

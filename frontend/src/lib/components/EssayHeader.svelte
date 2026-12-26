@@ -135,13 +135,15 @@
 
   .title {
     min-inline-size: 0;
-    font-size: calc(var(--text-editor) * 1.5);
+    font-size: calc(var(--text-body) * 1.5);
+    line-height: var(--line-title);
     font-weight: 700;
   }
 
   .topic {
     color: var(--color-text-muted);
-    font-size: var(--text-editor);
+    font-size: var(--text-body);
+    line-height: var(--line-body);
   }
 
   /* A field cannot wrap its placeholder, so a narrow column makes it smaller (SC-008). */

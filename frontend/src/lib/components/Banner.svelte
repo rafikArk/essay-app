@@ -47,10 +47,11 @@
     padding-block: var(--space-2);
     padding-inline: var(--space-4);
     background: var(--color-danger);
-    color: var(--color-accent-text);
+    color: var(--color-text-on-danger);
   }
 
   .info {
     background: var(--color-accent);
+    color: var(--color-text-on-accent);
   }
 </style>

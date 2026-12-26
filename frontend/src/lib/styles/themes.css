@@ -1,47 +1,84 @@
+/* Color roles and shadows (specs/005-design-ux/contracts/tokens.md). contrast.test.ts checks the
+   contrast pairs. */
+
 /* Light theme. An original quiet, paper-like look (FR-007). */
 :root,
 [data-theme='light'] {
   color-scheme: light;
 
-  --color-editor: #fffefb;
-  --color-sheet-list: #f7f5f0;
-  --color-library: #ebe8e1;
-  --color-raised: #ffffff;
+  --color-surface-page: #fffefb;
+  --color-surface-pane: #f8f6f1;
+  --color-surface-sidebar: #f0ede6;
+  --color-surface-raised: #ffffff;
+  --color-fill-hover: rgb(36 34 30 / 6%);
+  --color-fill-pressed: rgb(36 34 30 / 10%);
   --color-text: #24221e;
-  --color-text-muted: #6b665d;
-  --color-border: #dcd7cc;
-  --color-accent: #2f6f6a;
-  --color-accent-text: #ffffff;
-  --color-selection: #cfe5e0;
-  --color-highlight: #fbe7a1;
-  --color-danger: #a8382c;
+  --color-text-muted: #625d54;
+  --color-accent: #2a6a65;
+  --color-accent-hover: #225752;
+  --color-accent-subtle: #e1efec;
+  --color-text-on-accent: #ffffff;
+  --color-focus: #2a6a65;
+  --color-selected: #d5e9e4;
+  --color-selected-bar: #2a6a65;
+  --color-selected-inactive: #e7e3da;
+  --color-selected-bar-inactive: #7a756b;
+  --color-text-selection: #c9e3dd;
+  --color-highlight: #fae7a5;
+  --color-separator: #e3dfd6;
+  --color-border-control: #8a8479;
+  --color-danger: #a3352a;
+  --color-danger-hover: #8a2c23;
+  --color-text-on-danger: #ffffff;
+  --color-danger-subtle: #fbebe8;
+  --color-warning: #8a5300;
+  --color-warning-subtle: #fbf0dc;
+  --color-success: #3b7034;
   --color-group-red: #b3362b;
-  --color-group-orange: #c0661a;
-  --color-group-yellow: #a8860a;
-  --color-group-green: #4a7d32;
+  --color-group-orange: #b25a12;
+  --color-group-yellow: #8a6d00;
+  --color-group-green: #477a2f;
   --color-group-teal: #1f7a74;
   --color-group-blue: #2f62a8;
   --color-group-purple: #7a4a9e;
-  --color-group-gray: #7b766d;
-  --shadow-raised: 0 6px 24px rgb(40 34 24 / 14%);
+  --color-group-gray: #736e65;
+  --color-backdrop: rgb(36 34 30 / 24%);
+  --shadow-raised: 0 4px 16px rgb(40 34 24 / 12%), 0 0 0 1px rgb(40 34 24 / 8%);
+  --shadow-dialog: 0 12px 40px rgb(40 34 24 / 20%), 0 0 0 1px rgb(40 34 24 / 8%);
 }
 
 /* Dark theme. It sets each variable of the light theme. */
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --color-editor: #1c1b19;
-  --color-sheet-list: #222120;
-  --color-library: #282624;
-  --color-raised: #2f2d2a;
+  --color-surface-page: #1c1b19;
+  --color-surface-pane: #21201e;
+  --color-surface-sidebar: #272523;
+  --color-surface-raised: #302e2b;
+  --color-fill-hover: rgb(231 227 218 / 7%);
+  --color-fill-pressed: rgb(231 227 218 / 12%);
   --color-text: #e7e3da;
-  --color-text-muted: #a8a296;
-  --color-border: #423f39;
+  --color-text-muted: #b4aea2;
   --color-accent: #7cc0b9;
-  --color-accent-text: #10211f;
-  --color-selection: #2e4a47;
-  --color-highlight: #685619;
+  --color-accent-hover: #95cfc9;
+  --color-accent-subtle: #1f3836;
+  --color-text-on-accent: #10211f;
+  --color-focus: #7cc0b9;
+  --color-selected: #22403d;
+  --color-selected-bar: #7cc0b9;
+  --color-selected-inactive: #34322e;
+  --color-selected-bar-inactive: #9a948a;
+  --color-text-selection: #25423e;
+  --color-highlight: #4a3d0f;
+  --color-separator: #3a3733;
+  --color-border-control: #827d74;
   --color-danger: #f08a7d;
+  --color-danger-hover: #f4a196;
+  --color-text-on-danger: #1f0d0a;
+  --color-danger-subtle: #3a2421;
+  --color-warning: #e3b25c;
+  --color-warning-subtle: #352b1a;
+  --color-success: #8fc27a;
   --color-group-red: #e8776c;
   --color-group-orange: #e8995a;
   --color-group-yellow: #d9bc4a;
@@ -50,14 +87,16 @@
   --color-group-blue: #7fa9e6;
   --color-group-purple: #bd93d8;
   --color-group-gray: #a6a197;
-  --shadow-raised: 0 6px 24px rgb(0 0 0 / 50%);
+  --color-backdrop: rgb(0 0 0 / 50%);
+  --shadow-raised: 0 4px 16px rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 8%);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 10%);
 }
 
 body {
-  background: var(--color-editor);
+  background: var(--color-surface-page);
   color: var(--color-text);
 }
 
 ::selection {
-  background: var(--color-selection);
+  background: var(--color-text-selection);
 }

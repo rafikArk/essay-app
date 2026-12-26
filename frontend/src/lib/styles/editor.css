@@ -6,8 +6,8 @@
   margin-inline: auto;
   padding-block: var(--space-6);
   padding-inline: var(--column-padding);
-  font-size: var(--text-editor);
-  line-height: var(--line-height-editor);
+  font-size: var(--text-body);
+  line-height: var(--line-body);
   text-align: start;
   outline: none;
   /* ProseMirror needs these rules. TipTap does not inject its CSS. */
@@ -17,10 +17,8 @@
   font-variant-ligatures: none;
 }
 
-/* Arabic letters are joined, and marks need more height. */
+/* Arabic letters are joined. tokens.css gives the Arabic size and line height. */
 .essay-editor > .ProseMirror:lang(ar) {
-  font-size: calc(var(--text-editor) * 1.1);
-  line-height: 2;
   font-variant-ligatures: normal;
 }
 
@@ -84,7 +82,7 @@
 
 .ProseMirror blockquote {
   padding-inline-start: var(--space-4);
-  border-inline-start: 3px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-separator);
   color: var(--color-text-muted);
 }
 
@@ -156,11 +154,11 @@
   display: block;
   inline-size: 18rem;
   padding: var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-separator);
   border-radius: var(--radius-medium);
-  background: var(--color-raised);
+  background: var(--color-surface-raised);
   color: var(--color-text);
-  font-size: var(--text-editor);
+  font-size: var(--text-body);
   font-style: normal;
   font-weight: 400;
   text-decoration: none;

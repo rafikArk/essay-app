@@ -1,26 +1,85 @@
-/* Sizes and spaces. Colors are in themes.css, fonts are in fonts.css. */
+/* Scales (specs/005-design-ux/contracts/tokens.md). Colors and shadows are in themes.css, fonts
+   are in fonts.css. */
 :root {
+  /* Space: a 4 px grid. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
 
-  --radius-small: 4px;
-  --radius-medium: 8px;
-
-  --text-small: 12px;
-  --text-ui: 14px;
-  --text-editor: 18px;
-  --line-height-ui: 1.5;
-  --line-height-editor: 1.8;
-
-  --pane-library-width: 220px;
-  --pane-sheet-list-width: 280px;
+  --size-control: 32px;
+  --size-icon-button: 32px;
+  --size-icon: 16px;
+  --size-icon-large: 40px;
+  --size-bar: 44px;
+  --size-status: 28px;
+  --size-row: 36px;
+  --size-target-min: 24px;
+  --pane-library-width: clamp(176px, 18vw, 240px);
+  --pane-sheet-list-width: clamp(216px, 24vw, 320px);
   /* The title, the toolbar, and the text use this column. A font-relative unit is not correct here. */
   --editor-measure: 40rem;
   --column-padding: var(--space-6);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --selected-bar-width: 3px;
+
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --radius-large: 12px;
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --layer-bar: 1;
+  --layer-toast: 10;
+}
+
+/* The type scale. `:lang(en)` gives an English part in an Arabic page the Latin values again. */
+:root,
+:lang(en) {
+  --text-caption: 12px;
+  --line-caption: 16px;
+  --text-ui: 14px;
+  --line-ui: 20px;
+  --text-body: 18px;
+  --line-body: 32px;
+  --text-heading-2: 22px;
+  --line-heading-2: 32px;
+  --text-heading-1: 26px;
+  --line-heading-1: 36px;
+  --text-title: 32px;
+  --line-title: 40px;
+}
+
+/* Arabic letters look smaller at the same size, and marks need more height. */
+:lang(ar) {
+  --text-caption: 13px;
+  --line-caption: 20px;
+  --text-ui: 15px;
+  --line-ui: 24px;
+  --text-body: 20px;
+  --line-body: 36px;
+  --text-heading-2: 24px;
+  --line-heading-2: 40px;
+  --text-heading-1: 28px;
+  --line-heading-1: 44px;
+  --text-title: 34px;
+  --line-title: 52px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
 }
 
 *,
@@ -38,5 +97,5 @@ body,
 body {
   margin: 0;
   font-size: var(--text-ui);
-  line-height: var(--line-height-ui);
+  line-height: var(--line-ui);
 }

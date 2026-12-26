@@ -51,16 +51,17 @@
   dialog {
     max-inline-size: 28rem;
     padding: var(--space-6);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-separator);
     border-radius: var(--radius-medium);
-    background: var(--color-raised);
+    background: var(--color-surface-raised);
     color: var(--color-text);
     box-shadow: var(--shadow-raised);
   }
 
   h2 {
     margin-block-start: 0;
-    font-size: var(--text-editor);
+    font-size: var(--text-body);
+    line-height: var(--line-body);
   }
 
   .actions {

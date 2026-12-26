@@ -8,7 +8,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 |---|---|---|---|
 | 1a Capture gaps | Done | e50cc2e | Gate pass. 24 "before" images captured again (G1 to G5 in audit.md). `20-banner-save-failure_en_light_800x600` failed its proof in 2 of 4 scratch runs: run it again if it fails. |
 | 1b Audit unopened states | Not started | | |
-| 2a Tokens | Not started | | |
+| 2a Tokens | Done | (this commit) | Gate pass. 702 frontend tests and `go test ./...` pass. Seven files are in the raw-value baseline. No window check: Phase 2b does it. |
 | 2b Global rules and window check | Not started | | |
 | 3a Shared parts | Not started | | |
 | 3b Gallery | Not started | | |
@@ -34,3 +34,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - `frontend/src/lib/editor/contextMenu.ts` selects `input.title` and `input.topic`. Phase 6a changes these fields to `textarea` (T046).
 - Q1, user decision (2026-12-26): accept about 40 characters per line at 800x600 with all three panes open. Do not close the library pane on its own. FR-003 states this exception, and T048 builds it.
 - The capture uses display `:99`. Run only one capture at a time.
+- 2a: `contrast.py` uses the new token names, for T091.
+- 2a: `editor.css` no longer sets the Arabic essay size. The `:lang(ar)` tokens set it (20/36 px, before 19.8 px and line 2).
+- 2a: `--column-padding` stays `--space-6`. T048 adds the `--space-4` value for a narrow editor pane.
+- 2a: the token scan covers CSS and SVG paint attributes. It does not check unitless `line-height` or `font-weight`.

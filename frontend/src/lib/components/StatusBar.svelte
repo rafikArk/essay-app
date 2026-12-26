@@ -27,7 +27,7 @@
     flex-wrap: wrap;
     gap: var(--space-4);
     padding: var(--space-1) var(--space-4);
-    border-block-start: 1px solid var(--color-border);
+    border-block-start: 1px solid var(--color-separator);
     color: var(--color-text-muted);
     font-size: 0.875rem;
   }

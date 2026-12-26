@@ -206,8 +206,8 @@
     gap: var(--space-2);
     min-block-size: 0;
     padding: var(--space-2);
-    border-inline-end: 1px solid var(--color-border);
-    background: var(--color-sheet-list);
+    border-inline-end: 1px solid var(--color-separator);
+    background: var(--color-surface-pane);
   }
 
   .sort,
@@ -250,7 +250,7 @@
   }
 
   .row[aria-current='true'] {
-    background: var(--color-selection);
+    background: var(--color-selected);
   }
 
   .buttons {
@@ -272,7 +272,8 @@
 
   .excerpt {
     color: var(--color-text-muted);
-    font-size: var(--text-small);
+    font-size: var(--text-caption);
+    line-height: var(--line-caption);
   }
 
   .actions {

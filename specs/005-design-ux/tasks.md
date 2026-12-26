@@ -54,11 +54,11 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 **Goal**: one token layer with checked contrast ([contracts/tokens.md](contracts/tokens.md)). Fixes P11 (token), P12 (token), P13, P14, P15.
 
-- [ ] T011 [P] Write `frontend/src/lib/styles/contrast.test.ts`: read both theme blocks of `themes.css`, blend alpha fills, and check each pair of "Required contrast pairs". See it fail.
-- [ ] T012 [P] Write `frontend/src/lib/styles/tokens.test.ts`: scan `.svelte` and `.css` files for raw colors, lengths, durations, and shadows. Allow only the values of tokens.md "Rules". Hold a baseline list of files that still have raw values. The test fails if a clean file stays in the list.
-- [ ] T013 [P] Set `frontend/src/lib/styles/tokens.css` to the scales of tokens.md: type with `:lang(ar)` values, space, sizes, radius, motion, and layers.
-- [ ] T014 [P] Set `frontend/src/lib/styles/themes.css` to the color roles, shadows, and backdrop of tokens.md, for both themes (P13, P14, P15).
-- [ ] T015 Rename each 001 color and text token to the new name in all files of `frontend/src/` (research R3, tokens.md "Renames from 001"). Keep no alias. Then `grep` must find no old name.
+- [x] T011 [P] Write `frontend/src/lib/styles/contrast.test.ts`: read both theme blocks of `themes.css`, blend alpha fills, and check each pair of "Required contrast pairs". See it fail.
+- [x] T012 [P] Write `frontend/src/lib/styles/tokens.test.ts`: scan `.svelte` and `.css` files for raw colors, lengths, durations, and shadows. Allow only the values of tokens.md "Rules". Hold a baseline list of files that still have raw values. The test fails if a clean file stays in the list.
+- [x] T013 [P] Set `frontend/src/lib/styles/tokens.css` to the scales of tokens.md: type with `:lang(ar)` values, space, sizes, radius, motion, and layers.
+- [x] T014 [P] Set `frontend/src/lib/styles/themes.css` to the color roles, shadows, and backdrop of tokens.md, for both themes (P13, P14, P15).
+- [x] T015 Rename each 001 color and text token to the new name in all files of `frontend/src/` (research R3, tokens.md "Renames from 001"). Keep no alias. Then `grep` must find no old name.
 
 **Gate**: `make check` passes, `themes.test.ts` and all contrast pairs included. The baseline only shrinks from here. Commit.
 

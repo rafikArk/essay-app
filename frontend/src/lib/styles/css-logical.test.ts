@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cssOf } from './cssOf';
 
 // Research R8: the Arabic interface mirrors, so CSS uses logical properties only.
 const sources = import.meta.glob<string>('/src/**/*.{css,svelte}', {
@@ -33,17 +34,6 @@ function findPhysical(css: string): string[] {
   return [...code.matchAll(declaration)]
     .filter(([, property, value]) => isPhysical(property.toLowerCase(), value))
     .map(([match]) => match.trim());
-}
-
-/** Gives the CSS of a file. A Svelte file has CSS in three places. */
-function cssOf(path: string, source: string): string[] {
-  if (path.endsWith('.css')) return [source];
-  const blocks = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
-  const attributes = [...source.matchAll(/\sstyle=(?:"([^"]*)"|'([^']*)')/g)].map(
-    (m) => m[1] ?? m[2],
-  );
-  const directives = [...source.matchAll(/\sstyle:([-a-z]+)/g)].map((m) => `${m[1]}: 0`);
-  return [...blocks, ...attributes, ...directives];
 }
 
 describe('the scanner', () => {

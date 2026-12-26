@@ -269,8 +269,8 @@
     min-block-size: 0;
     overflow-y: auto;
     padding: var(--space-2);
-    border-inline-end: 1px solid var(--color-border);
-    background: var(--color-library);
+    border-inline-end: 1px solid var(--color-separator);
+    background: var(--color-surface-sidebar);
   }
 
   ul {
@@ -305,7 +305,7 @@
 
   .item[aria-current='true'],
   .swatch[aria-pressed='true'] {
-    background: var(--color-selection);
+    background: var(--color-selected);
   }
 
   .icon {
@@ -350,7 +350,7 @@
     min-inline-size: 24px;
     min-block-size: 24px;
     padding: var(--space-1);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-control);
     border-radius: var(--radius-small);
     background: transparent;
     color: inherit;
