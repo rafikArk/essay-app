@@ -17,6 +17,8 @@
   import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
   import '../lib/components/listRow.css';
   import ItemMenu from '../lib/components/method/ItemMenu.svelte';
+  import NoteEditor from '../lib/components/method/NoteEditor.svelte';
+  import NoteRow from '../lib/components/method/NoteRow.svelte';
   import OutlineRow from '../lib/components/method/OutlineRow.svelte';
   import ReorderRow from '../lib/components/method/ReorderRow.svelte';
   import OutlineTab from '../lib/components/method/OutlineTab.svelte';
@@ -141,6 +143,7 @@
     { text: 'Sub-item', level: 2, color: 'blue', section: 2 },
     { text: 'Collapsed item', hasChildren: true, collapsed: true },
     { text: 'Written item', written: true, hasChildren: true },
+    { text: 'An item with notes', noted: true, written: true },
     { text: 'The item of the block at the cursor', current: true },
     { text: long, level: 3 },
     { text: 'View-only', readOnly: true, hasChildren: true },
@@ -159,6 +162,20 @@
     { text: 'View-only.', lang: 'en', readOnly: true },
     { text: 'المدن والحرارة: urban heat في الأحياء.', lang: 'ar', label: 'الأشجار والظل' },
   ];
+  // Hover and focus-visible show on the rest row.
+  const noteRows: ComponentProps<typeof NoteRow>[] = [
+    { excerpt: 'Rest.', lang: 'en' },
+    { excerpt: 'Selected, with its editor open.', lang: 'en', open: true },
+    { excerpt: '', lang: 'en' },
+    { excerpt: long, lang: 'en' },
+    { excerpt: 'View-only.', lang: 'en', readOnly: true },
+    { excerpt: 'ملاحظة عن urban heat في الأحياء.', lang: 'ar' },
+  ];
+  const noteText = (text: string) =>
+    JSON.stringify({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+    });
   const emptyOutline = createEditor({ lang: 'en', content: '<p></p>' });
   const readOnlyOutline = createEditor({
     lang: 'en',
@@ -469,6 +486,19 @@
           <ReorderRow {...row} />
         {/each}
       </div>
+    </section>
+    <section>
+      <h2 dir="ltr">NoteRow</h2>
+      <div class="list-pane">
+        {#each noteRows as row (row.excerpt)}
+          <NoteRow {...row} />
+        {/each}
+      </div>
+    </section>
+    <section>
+      <h2 dir="ltr">NoteEditor</h2>
+      <NoteEditor id={-1} lang="en" docJson={noteText('A note that the writer can change.')} />
+      <NoteEditor id={-2} lang="ar" docJson={noteText('ملاحظة للعرض فقط.')} readOnly />
     </section>
     <section>
       <h2 dir="ltr">OutlineRow</h2>
