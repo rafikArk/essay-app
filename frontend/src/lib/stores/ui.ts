@@ -148,13 +148,16 @@ const paneNode = (name: string) => document.querySelector<HTMLElement>(`[data-pa
 
 function focusInto(pane: HTMLElement): void {
   // Rewrite hides the essay text. A hidden element cannot take the focus.
-  const essay = '.essay-editor:not([hidden]) > .ProseMirror';
+  const essay = '.essay-editor > .ProseMirror';
+  // A preview hides the live essay. Only a part that shows can take the focus.
+  const find = (selector: string) =>
+    [...pane.querySelectorAll<HTMLElement>(selector)].find((node) => !node.closest('[hidden]'));
   const target =
-    pane.querySelector<HTMLElement>('[aria-current="true"]') ??
-    pane.querySelector<HTMLElement>(`${essay}[contenteditable="true"]`) ??
-    pane.querySelector<HTMLElement>(`${essay}[tabindex]`) ??
-    pane.querySelector<HTMLElement>('.version-card .ProseMirror') ??
-    pane.querySelector<HTMLElement>('button, input, select, [tabindex="0"]');
+    find('[aria-current="true"]') ??
+    find(`${essay}[contenteditable="true"]`) ??
+    find(`${essay}[tabindex]`) ??
+    find('.version-card .ProseMirror') ??
+    find('button, input, select, [tabindex="0"]');
   target?.focus();
 }
 

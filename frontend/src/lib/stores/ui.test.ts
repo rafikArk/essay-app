@@ -181,6 +181,17 @@ it('reaches the toast with F6 while it shows', () => {
   document.body.innerHTML = '';
 });
 
+it('reaches the preview editor and not the hidden live editor with F6', () => {
+  document.body.innerHTML = `
+    <div data-pane="editor">
+      <div><div class="essay-editor"><div class="ProseMirror" tabindex="0" id="preview"></div></div></div>
+      <div hidden><div class="essay-editor"><div class="ProseMirror" contenteditable="true" tabindex="0" id="live"></div></div></div>
+    </div>`;
+  focusPane(1);
+  expect(document.activeElement?.id).toBe('preview');
+  document.body.innerHTML = '';
+});
+
 it('gives the focus back to a pane when the focused part is gone', () => {
   document.body.innerHTML =
     '<div data-pane="sheetList"><button id="head"></button><button class="row"></button></div>' +

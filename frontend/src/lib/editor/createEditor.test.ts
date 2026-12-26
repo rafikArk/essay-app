@@ -116,6 +116,11 @@ describe('createEditor', () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
+  it('can take the focus when it is view-only', () => {
+    editor = createEditor({ content: '<p>one</p>', lang: 'en', readOnly: true });
+    expect(editor.view.dom.getAttribute('tabindex')).toBe('0');
+  });
+
   it('is view-only when asked', () => {
     editor = createEditor({ content: full, lang: 'en', readOnly: true });
     expect(editor.isEditable).toBe(false);

@@ -123,6 +123,8 @@ export function createEditor(options: EditorOptions): Editor {
     editable: !options.readOnly,
     // The CSP blocks inline style elements. The rules are in styles/editor.css.
     injectCSS: false,
+    // A view-only essay, for example a preview, must also take the keyboard focus (FR-034).
+    coreExtensionOptions: { tabindex: { value: '0' } },
     editorProps: essayPasteProps,
     onUpdate: ({ editor }) => options.onUpdate?.(editor),
   });
