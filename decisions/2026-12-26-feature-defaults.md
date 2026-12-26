@@ -570,3 +570,9 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
    - 002 US3 step 8 needs a person. B2 images: /tmp/claude-1000/s/352405712530/scratchpad/b2full.
    - 002: `sentenceVersionStats` counts the second sentence of a version as its own sentence. Lean: give it the version count (D109). Settle at 006 start.
    - 002 B2 agent choices: Rewrite button only in write mode. Toast "Version N is now in the essay". Arabic zero, one, two forms have no digit.
+
+### D114 Form of the guide and demo — decided 2026-12-26
+- Answer (user, verbatim): "The guide should be a step by step tour in the app itself."
+- Effect: the end-of-run guide (D113) is an in-app tour, step by step, over the real screens. It is not a docs page. It is separate from 006 guided mode (the writing method). The demo default stays: `make demo` opens the app with an en and ar demo library that uses each feature. The tour runs on that library.
+- Next: after the last feature, specify the tour as a small new feature (specifier, then planner). Running agents at save time: 002 TB016 second agent, 004 Phase 3 second agent (lam-alef PDF text defect).
+- The user restarts the session before going away. Resume from the "Next session" block above, with D113 and D114.
