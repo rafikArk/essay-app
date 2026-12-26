@@ -585,7 +585,7 @@
     <section>
       <h2 dir="ltr">StepView</h2>
       {#each stepViews as view, index (index)}
-        <StepView {...view} onmarkdone={none} onmarknotdone={none} onskip={none} onback={none} />
+        <StepView {...view} wordTarget={null} onmarkdone={none} onmarknotdone={none} onskip={none} onback={none} />
       {/each}
     </section>
 

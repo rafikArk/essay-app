@@ -1,12 +1,16 @@
 // The editor actions of the guide. Each one gives one transaction for one undo step, or null.
 // The method rules stay in the 002 commands.
-import { closeHistory } from '@tiptap/pm/history';
-import type { Node as ProseNode } from '@tiptap/pm/model';
-import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
-import { newId } from '../editor/extensions/block-ids';
-import { deleteItem, saveForLater } from '../method/commands';
-import { outlineItems } from '../method/query';
-import { isEditable } from '../method/reorder';
+import { closeHistory } from "@tiptap/pm/history";
+import type { Node as ProseNode } from "@tiptap/pm/model";
+import {
+  TextSelection,
+  type EditorState,
+  type Transaction,
+} from "@tiptap/pm/state";
+import { newId } from "../editor/extensions/block-ids";
+import { deleteItem, saveForLater } from "../method/commands";
+import { outlineItems } from "../method/query";
+import { isEditable } from "../method/reorder";
 
 /** The block ids of a paragraph trial. */
 export interface ParagraphTrial {
@@ -46,7 +50,10 @@ export function clearOutlineForRebuild(state: EditorState): Transaction | null {
 }
 
 /** The top-level block with the id, and its position. */
-function findBlock(doc: ProseNode, blockId: string): { node: ProseNode; pos: number } | null {
+function findBlock(
+  doc: ProseNode,
+  blockId: string,
+): { node: ProseNode; pos: number } | null {
   let found: { node: ProseNode; pos: number } | null = null;
   doc.forEach((node, pos) => {
     if (node.attrs.id === blockId) found = { node, pos };
@@ -61,16 +68,27 @@ export function startParagraphTrial(
 ): { tr: Transaction; trialBlockId: string } | null {
   if (!isEditable(state)) return null;
   const found = findBlock(state.doc, blockId);
-  if (!found || found.node.type.name !== 'paragraph' || !found.node.content.size) return null;
+  if (
+    !found ||
+    found.node.type.name !== "paragraph" ||
+    !found.node.content.size
+  )
+    return null;
   const { node, pos } = found;
   const trialBlockId = newId();
-  const copy = node.type.create({ ...node.attrs, id: trialBlockId }, node.content);
+  const copy = node.type.create(
+    { ...node.attrs, id: trialBlockId },
+    node.content,
+  );
   const tr = state.tr.insert(pos + node.nodeSize, copy);
   return { tr: closeHistory(tr).scrollIntoView(), trialBlockId };
 }
 
 /** Moves one whole top-level block to the set-aside material (FR-031). */
-export function setAsideBlock(state: EditorState, blockId: string): Transaction | null {
+export function setAsideBlock(
+  state: EditorState,
+  blockId: string,
+): Transaction | null {
   const found = findBlock(state.doc, blockId);
   if (!found) return null;
   const { node, pos } = found;
@@ -85,10 +103,10 @@ export function setAsideBlock(state: EditorState, blockId: string): Transaction 
 export function keepParagraph(
   state: EditorState,
   trial: ParagraphTrial,
-  keep: 'original' | 'trial',
+  keep: "original" | "trial",
 ): Transaction | null {
   const [kept, other] =
-    keep === 'original'
+    keep === "original"
       ? [trial.originalBlockId, trial.trialBlockId]
       : [trial.trialBlockId, trial.originalBlockId];
   // With no kept block, the other block is the only copy. It stays in the essay.

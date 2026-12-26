@@ -15,6 +15,7 @@
   import type { StepState } from '../../guide/types';
   import { changeGuide, guide, guideReadOnly } from '../../stores/guide';
   import { guideProgress } from '../../stores/guideProgress';
+  import { current } from '../../stores/sheet';
   import { closeMethodPane } from '../../stores/ui';
   import EmptyState from '../EmptyState.svelte';
   import Menu, { type MenuItem } from '../Menu.svelte';
@@ -64,6 +65,7 @@
         id={step.id}
         state={$guide.stepStates[step.n - 1] as StepState}
         readOnly={$guideReadOnly}
+        wordTarget={$current?.wordTarget ?? null}
         onmarkdone={() => void changeGuide(markDone)}
         onmarknotdone={() => void changeGuide((state) => markNotDone(state, state.currentStep))}
         onskip={() => void changeGuide(skip)}

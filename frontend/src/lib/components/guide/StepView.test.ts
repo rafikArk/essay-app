@@ -1,15 +1,29 @@
 // The step frame and its actions (006 contracts/screens.md "Guide tab content").
-import { flushSync, mount, unmount } from 'svelte';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import StepView from './StepView.svelte';
+import { flushSync, mount, unmount } from "svelte";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "../../i18n";
+import { STEPS } from "../../guide/steps";
+import StepView from "./StepView.svelte";
 
 let component: Record<string, unknown> | undefined;
-const actions = { onmarkdone: vi.fn(), onmarknotdone: vi.fn(), onskip: vi.fn(), onback: vi.fn() };
+const actions = {
+  onmarkdone: vi.fn(),
+  onmarknotdone: vi.fn(),
+  onskip: vi.fn(),
+  onback: vi.fn(),
+};
 
 function show(props: Partial<Record<string, unknown>> = {}): void {
   component = mount(StepView, {
     target: document.body,
-    props: { n: 4, id: 'outline', state: 'n', ...actions, ...props },
+    props: {
+      n: 4,
+      id: "outline",
+      state: "n",
+      wordTarget: null,
+      ...actions,
+      ...props,
+    },
   });
   flushSync();
 }
@@ -17,50 +31,116 @@ function show(props: Partial<Record<string, unknown>> = {}): void {
 afterEach(() => {
   if (component) void unmount(component);
   component = undefined;
-  document.body.innerHTML = '';
+  document.body.innerHTML = "";
   vi.clearAllMocks();
+  setLanguage("en");
 });
 
-const buttons = () => [...document.querySelectorAll('button')];
+const buttons = () => [...document.querySelectorAll("button")];
 const names = () => buttons().map((button) => button.textContent!.trim());
-const press = (name: string) => buttons().find((b) => b.textContent!.trim() === name)!.click();
+const press = (name: string) =>
+  buttons()
+    .find((b) => b.textContent!.trim() === name)!
+    .click();
 
-describe('step view', () => {
-  it('has the number and the name of the step as its heading', () => {
+describe("step view", () => {
+  it("has the number and the name of the step as its heading", () => {
     show();
-    expect(document.querySelector('h3')!.textContent).toBe('Step 4: Outline');
+    expect(document.querySelector("h3")!.textContent).toBe("Step 4: Outline");
   });
 
-  it('gives Mark done, Skip, and Back, with one primary button', () => {
+  it("gives Mark done, Skip, and Back, with one primary button", () => {
     show();
-    expect(names()).toEqual(['Mark done', 'Skip', 'Back']);
-    expect(document.querySelectorAll('button.primary')).toHaveLength(1);
-    press('Mark done');
-    press('Skip');
-    press('Back');
+    expect(names()).toEqual(["Mark done", "Skip", "Back"]);
+    expect(document.querySelectorAll("button.primary")).toHaveLength(1);
+    press("Mark done");
+    press("Skip");
+    press("Back");
     expect(actions.onmarkdone).toHaveBeenCalledOnce();
     expect(actions.onskip).toHaveBeenCalledOnce();
     expect(actions.onback).toHaveBeenCalledOnce();
   });
 
-  it.each(['d', 's'])('gives Mark as not done on a step with the state %s', (state) => {
-    show({ state });
-    expect(names()).toEqual(['Mark as not done', 'Skip', 'Back']);
-    press('Mark as not done');
-    expect(actions.onmarknotdone).toHaveBeenCalledOnce();
-  });
+  it.each(["d", "s"])(
+    "gives Mark as not done on a step with the state %s",
+    (state) => {
+      show({ state });
+      expect(names()).toEqual(["Mark as not done", "Skip", "Back"]);
+      press("Mark as not done");
+      expect(actions.onmarknotdone).toHaveBeenCalledOnce();
+    },
+  );
 
-  it('disables Back on step 1', () => {
-    show({ n: 1, id: 'topic' });
-    press('Back');
-    expect(buttons()[2].getAttribute('aria-disabled')).toBe('true');
+  it("disables Back on step 1", () => {
+    show({ n: 1, id: "topic" });
+    press("Back");
+    expect(buttons()[2].getAttribute("aria-disabled")).toBe("true");
     expect(actions.onback).not.toHaveBeenCalled();
   });
 
-  it('disables each action when the writer cannot change the guide', () => {
+  it("disables each action when the writer cannot change the guide", () => {
     show({ readOnly: true });
     for (const button of buttons()) button.click();
-    expect(buttons().map((b) => b.getAttribute('aria-disabled'))).toEqual(['true', 'true', 'true']);
-    for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
+    expect(buttons().map((b) => b.getAttribute("aria-disabled"))).toEqual([
+      "true",
+      "true",
+      "true",
+    ]);
+    for (const action of Object.values(actions))
+      expect(action).not.toHaveBeenCalled();
   });
+
+  const section = (label: string) =>
+    [...document.querySelectorAll("h4")].find((h) => h.textContent === label)!
+      .parentElement!;
+  const textOf = (label: string) =>
+    section(label).querySelector("p")!.textContent;
+
+  it("shows the goal, the actions, the numbers, and the done condition", () => {
+    show();
+    expect(textOf("Goal")).toBe("State your argument as a list of sentences.");
+    expect(
+      [...section("What to do").querySelectorAll("li")].map(
+        (li) => li.textContent,
+      ),
+    ).toEqual([
+      "Write one full sentence for each point of your answer.",
+      "Put the points in the order of the argument.",
+      "Above 1,000 words, add sub-items under the main items.",
+    ]);
+    expect(textOf("Numbers")).toBe("10 to 15 main items.");
+    expect(textOf("Done when")).toBe("The outline has at least 10 main items.");
+  });
+
+  it("fills the placeholders from the word target", () => {
+    show({ n: 2, id: "length", wordTarget: 2001 });
+    expect(textOf("Numbers")).toBe(
+      "Draft target: 2,502 words. This is the target of 2,001 words plus one quarter.",
+    );
+  });
+
+  it("proposes a word target when the essay has none", () => {
+    show({ n: 2, id: "length" });
+    expect(textOf("Numbers")).toBe(
+      "The essay has no word target. For {target} words, the draft target is {draft} words."
+        .replace("{target}", "1,000")
+        .replace("{draft}", "1,250"),
+    );
+  });
+
+  it.each(STEPS)(
+    "leaves no placeholder in step $n, in both languages",
+    ({ n, id }) => {
+      for (const lang of ["en", "ar"] as const) {
+        setLanguage(lang);
+        show({ n, id, wordTarget: 3000 });
+        const text = document.querySelector(".step-view")!.textContent!;
+        expect(document.querySelectorAll("h4")).toHaveLength(4);
+        expect(text).not.toMatch(/[{}]|guide\./);
+        void unmount(component!);
+        component = undefined;
+        document.body.innerHTML = "";
+      }
+    },
+  );
 });
