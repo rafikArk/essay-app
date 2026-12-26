@@ -64,8 +64,9 @@
     color: var(--color-accent);
   }
 
+  /* A lighter color than at rest, with 3:1 to the surface. */
   .icon-button:is(:disabled, [aria-disabled='true']) {
     background: none;
-    color: var(--color-text-muted);
+    color: var(--color-border-control);
   }
 </style>

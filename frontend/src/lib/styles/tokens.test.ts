@@ -14,7 +14,6 @@ const sources = import.meta.glob<string>(
 /** Files that still have raw values. This list only becomes shorter. */
 const baseline: string[] = [
   '/src/lib/components/ConfirmDialog.svelte',
-  '/src/lib/components/EssayHeader.svelte',
   '/src/lib/components/LinkDialog.svelte',
   '/src/lib/components/Settings.svelte',
   '/src/lib/components/Sidebar.svelte',

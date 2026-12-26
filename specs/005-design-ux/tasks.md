@@ -128,13 +128,13 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 6a: Essay page (plan Phase 6)
 
-- [ ] T044 [US1] Update `frontend/src/lib/components/EssayHeader.test.ts`, `Library.test.ts`, and `frontend/src/App.test.ts` for a `textarea` title and topic. Add tests: `Enter` moves focus and adds no break; pasted breaks become spaces; a read-only essay hides an empty topic.
-- [ ] T045 [US1] In `EssayHeader.svelte`, use growing `textarea` elements with the styles of components.md "Essay title and topic". Add the `language` icon. Keep the smart quotes (P04, P05, P26).
-- [ ] T046 [US1] In `frontend/src/lib/editor/contextMenu.ts`, update `TEXT_FIELDS` and `selectWord` for the `textarea` fields, so the spelling menu stays. Update `contextMenu.test.ts`.
-- [ ] T047 [US1] In `frontend/src/App.svelte`, move the header into the scroll area, inside the text column. The drag handle must not show over the top bar (P03, P28).
-- [ ] T048 [US1] Set pane widths, `--editor-measure`, and `--column-padding` as in research R8, in `App.svelte` and `tokens.css`. Update `frontend/src/lib/styles/column.test.ts`. At 800x600 with three panes, the text column holds about 40 characters (FR-003 exception; user answer to Q1, 2026-12-26). At 1100 px and wider, it holds 60 to 80. Do not close the library pane on its own (P06).
-- [ ] T049 [US1] In `frontend/src/lib/styles/editor.css`, apply the type scale and tokens to headings, lists, checklist box, quote, link, highlight, foreign term, text selection, and the drag handle (24 by 24 target). A handle of a block that scrolled out of view must not show (P28, P31, P32).
-- [ ] T050 [US3] Window check: `01-main,02-essay-other-language,03-blocks-lists,04-blocks-quote,16-view-only`. Check the height budget and line lengths of [contracts/patterns.md](contracts/patterns.md), and the Arabic type sizes by eye. Record size changes in `contracts/tokens.md`.
+- [x] T044 [US1] Update `frontend/src/lib/components/EssayHeader.test.ts`, `Library.test.ts`, and `frontend/src/App.test.ts` for a `textarea` title and topic. Add tests: `Enter` moves focus and adds no break; pasted breaks become spaces; a read-only essay hides an empty topic.
+- [x] T045 [US1] In `EssayHeader.svelte`, use growing `textarea` elements with the styles of components.md "Essay title and topic". Add the `language` icon. Keep the smart quotes (P04, P05, P26).
+- [x] T046 [US1] In `frontend/src/lib/editor/contextMenu.ts`, update `TEXT_FIELDS` and `selectWord` for the `textarea` fields, so the spelling menu stays. Update `contextMenu.test.ts`.
+- [x] T047 [US1] In `frontend/src/App.svelte`, move the header into the scroll area, inside the text column. The drag handle must not show over the top bar (P03, P28).
+- [x] T048 [US1] Set pane widths, `--editor-measure`, and `--column-padding` as in research R8, in `App.svelte` and `tokens.css`. Update `frontend/src/lib/styles/column.test.ts`. At 800x600 with three panes, the text column holds about 40 characters (FR-003 exception; user answer to Q1, 2026-12-26). At 1100 px and wider, it holds 60 to 80. Do not close the library pane on its own (P06).
+- [x] T049 [US1] In `frontend/src/lib/styles/editor.css`, apply the type scale and tokens to headings, lists, checklist box, quote, link, highlight, foreign term, text selection, and the drag handle (24 by 24 target). A handle of a block that scrolled out of view must not show (P28, P31, P32).
+- [x] T050 [US3] Window check: `01-main,02-essay-other-language,03-blocks-lists,04-blocks-quote,16-view-only`. Check the height budget and line lengths of [contracts/patterns.md](contracts/patterns.md), and the Arabic type sizes by eye. Record size changes in `contracts/tokens.md`.
 
 **Gate**: `make check` passes. The height budget holds at 800x600. Commit.
 

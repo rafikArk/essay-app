@@ -69,3 +69,9 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 5: `MenuItem` has `keys` and `priority`. The menu keys skip hidden items (`checkVisibility`).
 - 5: `capture.py` proves the tooltip by new pixels below the button. The writing area starts below the topic field until T047 moves the header into the scroll area.
 - 5: the block-end line of the bar shows when the scroll position of the text is above 0.
+- 6a: the language row is above the title, inside the 48 px space. A select next to the title made a long title wrap early.
+- 6a: `--column-padding` is 24 px at all widths, not 16 px in a narrow pane. The 24 px drag handle needs it. At 800x600 the column holds about 40 to 43 characters.
+- 6a: the space under the topic is `--space-6`, not `--space-8`. With one-line title and topic, the text area at 800x600 then holds 12 lines (`en`).
+- 6a: a disabled icon button uses `--color-border-control`, because a rest icon already uses `--color-text-muted`.
+- 6a: `.scroll` has `position: relative`, so the drag handle scrolls and clips with the text (P28). A new absolute part in the editor uses this area.
+- 6a: the window check also ran `07-link-cursor` for the drag handle. The Arabic type sizes did not change.

@@ -9,7 +9,7 @@ Four levels. Each screen keeps this order of visual weight.
 | Level | Parts | How it shows |
 |---|---|---|
 | 1. Essay text | Body, headings | `--color-text` on `--color-surface-page`, the largest sizes, the most free space |
-| 2. Essay header | Title, topic, language | `--text-title` title, muted topic, `--space-12` above the title, `--space-8` under the topic |
+| 2. Essay header | Title, topic, language | `--text-title` title, muted topic, `--space-12` above the title, with the language row inside it. `--space-6` under the topic |
 | 3. Navigation | Library, sheet list | Darker surfaces (`sidebar`, `pane`), `--text-ui` |
 | 4. Controls and status | Top bar, status bar, pane actions | Muted icons, `--text-caption` status, no boxes at rest |
 

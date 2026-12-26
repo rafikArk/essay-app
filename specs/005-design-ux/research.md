@@ -91,7 +91,7 @@ Each bar passes 3:1 on its fill and on the pane. Text on each fill passes 4.5:1.
 **Decision**:
 - `main.go` sets `MinWidth: 800` and `MinHeight: 600`. The default size stays 1100x720 (P18).
 - Pane widths use `clamp()`: library `clamp(176px, 18vw, 240px)`, sheet list `clamp(216px, 24vw, 320px)`.
-- The text column keeps `--editor-measure` (40rem, about 72 Latin characters at 18 px) as its maximum. Below that width, the column fills the editor pane, and `--column-padding` drops from 24 px to 16 px.
+- The text column keeps `--editor-measure` (40rem, about 72 Latin characters at 18 px) as its maximum. Below that width, the column fills the editor pane. `--column-padding` stays 24 px, so the drag handle fits (Phase 6a).
 - At 1100x720 and 1280x800 with three panes, the column is 60 to 80 characters (FR-003).
 - At 800x600 with three panes, the editor pane is about 408 px, so the column holds about 40 Latin characters (P06). FR-003 states this exception (user answer to Q1 in [plan.md](plan.md), 2026-12-26).
 

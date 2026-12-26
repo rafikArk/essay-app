@@ -15,8 +15,8 @@ function opens(html: string): boolean {
 it.each([
   ['editor', '<div class="essay-editor"><div class="ProseMirror"><p id="at">x</p></div></div>'],
   ['footnote editor', '<span class="footnote-popover"><span id="at">x</span></span>'],
-  ['title', '<input class="title" id="at">'],
-  ['topic', '<input class="topic" id="at">'],
+  ['title', '<textarea class="title" id="at"></textarea>'],
+  ['topic', '<textarea class="topic" id="at"></textarea>'],
 ])('keeps the native menu in the %s', (_, html) => {
   expect(opens(html)).toBe(true);
 });
@@ -58,8 +58,8 @@ it('keeps the caret when the pointer is not on a word', () => {
 });
 
 it('selects the word at the caret of the title', () => {
-  document.body.innerHTML = '<input class="title" id="at" value="one speling">';
-  const at = document.getElementById('at') as HTMLInputElement;
+  document.body.innerHTML = '<textarea class="title" id="at">one speling</textarea>';
+  const at = document.getElementById('at') as HTMLTextAreaElement;
   at.setSelectionRange(6, 6);
   at.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
   expect([at.selectionStart, at.selectionEnd]).toEqual([4, 11]);

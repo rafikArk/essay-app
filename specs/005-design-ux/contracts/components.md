@@ -12,7 +12,7 @@ Each interactive component has these states. A component type looks and acts the
 | Hover | Adds `--color-fill-hover`, or for filled buttons uses the `-hover` color. Change time: `--motion-fast`. The pointer is `default`, as in a desktop app. |
 | Active (pressed) | Adds `--color-fill-pressed`, or for filled buttons keeps the `-hover` color. |
 | Focus-visible | A `--focus-ring-width` outline in `--color-focus`, `--focus-ring-offset` outside. Rows and list items use an inside offset. Only `:focus-visible` shows the ring, never `:focus` alone. |
-| Disabled | The `disabled` attribute or `aria-disabled="true"`. Text and icon use `--color-text-muted`. No hover or pressed change. A disabled control does nothing (US2 scenario 2). It keeps 3:1 to its surface, so the writer can still see it. |
+| Disabled | The `disabled` attribute or `aria-disabled="true"`. Text uses `--color-text-muted`. An icon button uses `--color-border-control`, because it is muted at rest. No hover or pressed change. A disabled control does nothing (US2 scenario 2). It keeps 3:1 to its surface, so the writer can still see it. |
 | Selected | For rows and options only. See "List row". |
 | Error | For fields only. A `--color-danger` boundary and a message with the `error` icon under the field. |
 
@@ -79,6 +79,7 @@ Size: `--size-control` high, `--space-4` inline padding, `--radius-small`, `--te
 
 - `textarea` with one starting row. It grows with the text. No boundary at rest, so the page stays calm. On hover, a `--color-fill-hover` fill shows that it is editable. On focus, no ring: the caret marks it. The caret is the only exception to the focus ring rule, and it applies to the title, the topic, and the editor only.
 - `Enter` moves focus to the next field. Pasted line breaks become spaces.
+- The language row sits above the title, at the inline-end: the `language` icon and the select.
 - Title: `--text-title`, bold. Topic: `--text-body`, `--color-text-muted`.
 - In a view-only essay, both are read-only. An empty topic is not shown (P26).
 

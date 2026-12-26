@@ -162,14 +162,15 @@
             </div>
           {/if}
           {#key $current.id}
-            <EssayHeader
-              title={$current.title}
-              topic={$current.topic}
-              lang={$current.lang}
-              readOnly={$current.trashed || $locked}
-              onchange={editMeta}
-            />
             <div class="scroll" onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}>
+              <EssayHeader
+                title={$current.title}
+                topic={$current.topic}
+                lang={$current.lang}
+                readOnly={$current.trashed || $locked}
+                onchange={editMeta}
+                onenter={() => editor?.commands.focus('start')}
+              />
               <Editor
                 content={JSON.parse($current.docJson) as JSONContent}
                 lang={$current.lang}
@@ -263,7 +264,9 @@
     min-block-size: 0;
   }
 
+  /* `position` keeps the block drag handle inside this area, so it scrolls with its block. */
   .scroll {
+    position: relative;
     flex: 1;
     overflow-y: auto;
     min-block-size: 0;

@@ -1,7 +1,7 @@
 // The native WebKit menu gives the spelling suggestions (research.md R1).
 // Elsewhere it has browser items such as Reload, so the app blocks it.
 // On a link it has "Open Link", which loads the page in the webview (FR-024).
-const TEXT_FIELDS = '.essay-editor > .ProseMirror, .footnote-popover, input.title, input.topic';
+const TEXT_FIELDS = '.essay-editor > .ProseMirror, .footnote-popover, textarea.title, textarea.topic';
 
 const WORD = /[\p{L}\p{M}\p{N}'’]+/gu;
 
@@ -17,7 +17,7 @@ function wordAt(text: string, offset: number): [number, number] | null {
 // WebKitGTK enables "Learn Spelling" and "Ignore Spelling" only for a selection,
 // and a right click does not select. So select the word below the pointer.
 function selectWord(field: Element, event: MouseEvent): void {
-  if (field instanceof HTMLInputElement) {
+  if (field instanceof HTMLTextAreaElement) {
     if (field.selectionStart === null || field.selectionStart !== field.selectionEnd) return;
     const word = wordAt(field.value, field.selectionStart);
     if (word) field.setSelectionRange(...word);

@@ -103,7 +103,7 @@ it('shows groups, trashes with Delete, and keeps a trashed essay view-only', asy
   await click('[data-view="trash"]');
   await click('.row');
   expect(find('.ProseMirror').getAttribute('contenteditable')).toBe('false');
-  expect(find<HTMLInputElement>('input.title').readOnly).toBe(true);
+  expect(find<HTMLTextAreaElement>('textarea.title').readOnly).toBe(true);
   expect(target.querySelector('[role="toolbar"]')).toBeNull();
 
   await click('.notice .danger');

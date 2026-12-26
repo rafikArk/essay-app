@@ -37,26 +37,30 @@
 }
 
 .ProseMirror :is(h1, h2, h3) {
-  line-height: 1.4;
+  font-weight: 700;
 }
 
 .ProseMirror h1 {
-  font-size: 1.6em;
+  font-size: var(--text-heading-1);
+  line-height: var(--line-heading-1);
 }
 
 .ProseMirror h2 {
-  font-size: 1.35em;
+  font-size: var(--text-heading-2);
+  line-height: var(--line-heading-2);
 }
 
 .ProseMirror h3 {
-  font-size: 1.15em;
+  font-size: var(--text-body);
+  line-height: var(--line-body);
 }
 
 .ProseMirror :is(ul, ol) {
   padding-inline-start: var(--space-8);
 }
 
-.ProseMirror li > :is(p, ul, ol) {
+.ProseMirror li > :is(p, ul, ol),
+.ProseMirror ul[data-type='taskList'] li > div > :is(p, ul, ol) {
   margin-block-end: var(--space-1);
 }
 
@@ -70,9 +74,44 @@
   gap: var(--space-2);
 }
 
+/* The box is 16 px. The target is 24 px, at the center of the first line (FR-017). */
+.ProseMirror ul[data-type='taskList'] li > label {
+  flex: none;
+  block-size: var(--size-target-min);
+  margin-block-start: calc((var(--line-body) - var(--size-target-min)) / 2);
+}
+
 .ProseMirror ul[data-type='taskList'] input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  position: relative;
+  inline-size: var(--size-target-min);
+  block-size: var(--size-target-min);
   margin: 0;
-  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.ProseMirror ul[data-type='taskList'] input::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-1);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+}
+
+.ProseMirror ul[data-type='taskList'] input:checked::before {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+/* The check mark is a clip path, so it is the same shape in both directions. */
+.ProseMirror ul[data-type='taskList'] input:checked::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-1);
+  background: var(--color-text-on-accent);
+  clip-path: polygon(15% 52%, 27% 40%, 41% 54%, 73% 22%, 85% 34%, 41% 78%);
 }
 
 .ProseMirror ul[data-type='taskList'] li > div {
@@ -82,7 +121,7 @@
 
 .ProseMirror blockquote {
   padding-inline-start: var(--space-4);
-  border-inline-start: 3px solid var(--color-separator);
+  border-inline-start: var(--selected-bar-width) solid var(--color-separator);
   color: var(--color-text-muted);
 }
 
@@ -93,6 +132,7 @@
 
 .ProseMirror a {
   color: var(--color-accent);
+  text-underline-offset: 0.2em;
 }
 
 .ProseMirror-gapcursor {
@@ -178,9 +218,18 @@
 
 /* The handle is in the column padding, at the inline start of the block. */
 .essay-editor .drag-handle {
-  inline-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--size-target-min);
+  block-size: var(--size-target-min);
+  border-radius: var(--radius-small);
   color: var(--color-text-muted);
-  text-align: center;
   cursor: grab;
   user-select: none;
+}
+
+.essay-editor .drag-handle:hover {
+  background: var(--color-fill-hover);
+  color: var(--color-text);
 }

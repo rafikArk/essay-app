@@ -64,7 +64,7 @@ it('creates an essay, shows a save failure, and runs the close flow', async () =
 
   state.fail = true;
   state.calls.length = 0;
-  const title = target.querySelector<HTMLInputElement>('input.title')!;
+  const title = target.querySelector<HTMLTextAreaElement>('textarea.title')!;
   title.value = 'T';
   title.dispatchEvent(new Event('input', { bubbles: true }));
   state.handlers.get('app:flush-request')!({});

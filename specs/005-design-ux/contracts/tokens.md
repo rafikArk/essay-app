@@ -100,7 +100,7 @@ A 4 px grid. Only these steps exist.
 | `--space-1` | 4px | Icon to label gap, bar inset |
 | `--space-2` | 8px | Gap inside a control group |
 | `--space-3` | 12px | Row padding block |
-| `--space-4` | 16px | Row padding inline, pane padding, narrow column padding |
+| `--space-4` | 16px | Row padding inline, pane padding |
 | `--space-5` | 20px | Gap between toolbar groups |
 | `--space-6` | 24px | Column padding, dialog padding |
 | `--space-8` | 32px | Gap between header and text |
@@ -123,7 +123,7 @@ A 4 px grid. Only these steps exist.
 | `--pane-library-width` | `clamp(176px, 18vw, 240px)` | Library pane |
 | `--pane-sheet-list-width` | `clamp(216px, 24vw, 320px)` | Sheet list pane |
 | `--editor-measure` | 40rem | Maximum width of the text column (about 72 Latin characters at 18 px) |
-| `--column-padding` | `var(--space-6)`; `var(--space-4)` when the editor pane is under 560 px | Column padding |
+| `--column-padding` | `var(--space-6)` at all widths. The 24 px drag handle sits in this padding (FR-017) | Column padding |
 | `--focus-ring-width` | 2px | Focus ring |
 | `--focus-ring-offset` | 2px | Outside offset; rows use `-2px` (inside) |
 | `--selected-bar-width` | 3px | Bar of a selected row |
