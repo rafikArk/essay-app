@@ -6,7 +6,7 @@
 
 Linux cannot run the Windows tests. On Linux, the Windows files and tests only compile.
 
-The first CI run (Phase 0b) must check these items:
+The first CI run must check these items. It needs the GitHub repository of the user.
 
 - [ ] `go test ./...` passes on Windows.
 - [ ] A second `Acquire` of the library lock gives `ErrLocked` (`lock_windows.go`).
@@ -37,3 +37,35 @@ A person must check the menu items on Windows.
 - `internal/store/store.go`: the old data source gave `file://C:...` for a Windows path. SQLite reads `C:...` there as a host and refuses it. The new `fileURI` gives `file:///C:/...`.
 - `tools/samplelib`: the tool no longer calls `app.DataDir`. On Windows, `DataDir` ignores `XDG_DATA_HOME` and gives the real library.
 - `TestPathWithURICharacters`: on Windows, the folder name has no `?`, because Windows does not permit it.
+
+## Phase 0b: build, workflow, and docs (US5)
+
+### Gate results (2026-12-26, Linux)
+
+| Check | Result |
+|---|---|
+| `make check` | Passed. `svelte-check`: 0 errors, 2 warnings. Vitest: 512 tests passed. All Go packages passed (cached results). |
+| `GOOS=windows go vet ./...` | Passed. |
+| `make windows` | Passed. `build/bin/essayapp.exe` is PE32+ x86-64, 19,513,344 bytes (18.6 MiB). |
+| `git add --renormalize .` with `.gitattributes` | Changed no file. |
+
+### Gap: the workflow has no `actionlint` check
+
+`actionlint` is not installed on this machine. A YAML parser read `.github/workflows/windows.yml` without error.
+The parser does not check the GitHub Actions rules. The first workflow run is the real check.
+
+### Deviation: Go version in the workflow
+
+The plan gives Go 1.22.2. The workflow reads the version from `go.mod`, which says `go 1.22.0`.
+
+### Open: person checks of quickstart "US5"
+
+- [ ] Start `essayapp.exe` on real Windows 10 or 11 (steps 3 to 5).
+- [ ] SmartScreen warns for a downloaded file, and "More info", then "Run anyway" starts the app (step 1).
+- [ ] Without WebView2, the app opens the download page (step 2).
+- [ ] Write one essay in English and one in Arabic, with a quoted term, a footnote, and a link (step 3).
+- [ ] With the theme setting "system", the app follows a change of the Windows theme (step 6).
+- [ ] Record the Arabic speller result with and without the language pack, and its menu items (step 7).
+- [ ] With an Arabic display language, the interface is Arabic (step 8).
+- [ ] First workflow run, after the user creates the GitHub repository and pushes.
+- [ ] After the first run, a manual start gives the build file and a `v*` tag makes a release.

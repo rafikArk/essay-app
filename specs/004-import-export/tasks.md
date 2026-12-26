@@ -41,12 +41,12 @@
 
 ### Phase 0b: build, workflow, and docs
 
-- [ ] T081 [P] [US5] Add `.gitattributes` with `* text=auto eol=lf`. Check that `git add --renormalize .` changes no file.
-- [ ] T082 [P] [US5] Write `.github/workflows/windows.yml` (plan "Workflow").
-- [ ] T083 [US5] If `actionlint` is installed, run it on the workflow. If not, record the gap in `walk-log.md`.
-- [ ] T084 [P] [US5] Write `docs/install-windows.md` (plan "Install notes"). In `README.md`, say that the app runs on Linux and Windows, add `make windows`, and link to the file.
-- [ ] T085 [US5] List the person checks of quickstart "US5" in `specs/004-import-export/walk-log.md` as open: start on real Windows, SmartScreen, WebView2 download page, writing in both languages, theme change, Arabic speller and its menu items, first workflow run.
-- [ ] T086 [US5] Run the gate. Record the size of `essayapp.exe` and the results in `walk-log.md`. Update [coordination.md](coordination.md). Commit, then report that US5 is ready to merge into `main`.
+- [X] T081 [P] [US5] Add `.gitattributes` with `* text=auto eol=lf`. Check that `git add --renormalize .` changes no file.
+- [X] T082 [P] [US5] Write `.github/workflows/windows.yml` (plan "Workflow").
+- [X] T083 [US5] If `actionlint` is installed, run it on the workflow. If not, record the gap in `walk-log.md`.
+- [X] T084 [P] [US5] Write `docs/install-windows.md` (plan "Install notes"). In `README.md`, say that the app runs on Linux and Windows, add `make windows`, and link to the file.
+- [X] T085 [US5] List the person checks of quickstart "US5" in `specs/004-import-export/walk-log.md` as open: start on real Windows, SmartScreen, WebView2 download page, writing in both languages, theme change, Arabic speller and its menu items, first workflow run.
+- [X] T086 [US5] Run the gate. Record the size of `essayapp.exe` and the results in `walk-log.md`. Update [coordination.md](coordination.md). Commit, then report that US5 is ready to merge into `main`.
 
 ---
 
