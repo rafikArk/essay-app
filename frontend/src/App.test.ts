@@ -6,6 +6,8 @@ import App from './App.svelte';
 import ar from './lib/i18n/ar.json';
 import { addItem } from './lib/method/commands';
 import { sentenceAt } from './lib/method/query';
+import { turnOff, turnOn } from './lib/guide/transitions';
+import { changeGuide } from './lib/stores/guide';
 import { guideProgress } from './lib/stores/guideProgress';
 import { failure } from './lib/stores/library';
 import { editorMode, methodPane, targetPopover } from './lib/stores/ui';
@@ -520,5 +522,48 @@ it('copies the last typed keys before the rebuild clears the outline (FR-028)', 
   expect(state.copied).toContain('Old item');
   expect(editor.state.doc.attrs.outline).toBeNull();
   expect(editor.state.doc.textContent).toBe('Just typed.');
+  end();
+});
+
+it('hides the essay while the writer writes the new outline (FR-029)', async () => {
+  const at = await atRebuild(41);
+  const { target, editor, press, click, startRebuild, end } = at;
+  editor.commands.insertContent('Old words.');
+  await startRebuild();
+
+  const view = () => target.querySelector<HTMLElement>('.rebuild-view');
+  const scroll = () => target.querySelector<HTMLElement>('[data-pane="editor"] .scroll')!;
+  expect(view()).not.toBeNull();
+  expect(scroll().hidden).toBe(true);
+  expect(target.querySelector<HTMLElement>('.essay-editor')!.hidden).toBe(true);
+  // The toolbar has Undo and the text formats of the hidden essay.
+  expect(target.querySelector('[data-pane="editor"] [role="toolbar"]')).toBeNull();
+  // The first place of the writer is the new outline.
+  expect(view()!.contains(document.activeElement)).toBe(true);
+  expect(view()!.textContent).not.toContain('Old words.');
+
+  // Mod-Z does not bring back the old outline.
+  await click(ar['empty.outline.action'], view()!);
+  const undo = { key: 'z', code: 'KeyZ', ctrlKey: true };
+  await press(undo, document.activeElement!);
+  await press(undo, view()!.querySelector('.outline-tab')!);
+  await press(undo, view()!.querySelector('.outline-tab')!);
+  expect(editor.state.doc.attrs.outline).toBeNull();
+  expect(editor.state.doc.textContent).toBe('Old words.');
+
+  // Turn off shows the essay. Turn on gives the same view again, as a reopened essay does.
+  await changeGuide(turnOff);
+  await settle();
+  expect(view()).toBeNull();
+  expect(scroll().hidden).toBe(false);
+  await changeGuide(turnOn);
+  await settle();
+  expect(view()).not.toBeNull();
+
+  await click(ar['guide.rebuild.outlineDone'], view()!);
+  expect(view()).toBeNull();
+  expect(scroll().hidden).toBe(false);
+  expect(target.querySelector('[data-pane="editor"] [role="toolbar"]')).not.toBeNull();
+  expect(document.activeElement?.closest('[data-pane="editor"]')).not.toBeNull();
   end();
 });

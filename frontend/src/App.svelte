@@ -25,9 +25,16 @@
   import { guardDrops } from './lib/dropGuard';
   import { language, t } from './lib/i18n';
   import { turnOff, turnOn } from './lib/guide/transitions';
-  import { changeGuide, dismissOffer, guideOffered, offerGuide } from './lib/stores/guide';
+  import {
+    changeGuide,
+    dismissOffer,
+    guideOffered,
+    guideReadOnly,
+    offerGuide,
+  } from './lib/stores/guide';
   import { watchGuideProgress } from './lib/stores/guideProgress';
   import OfferBanner from './lib/components/guide/OfferBanner.svelte';
+  import RebuildOutlineView from './lib/components/guide/RebuildOutlineView.svelte';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
@@ -57,6 +64,7 @@
   import {
     choiceNotice,
     editorMode,
+    essayHidden,
     methodPane,
     targetPopover,
     narrow,
@@ -312,13 +320,15 @@
 
       <section class="essay" data-pane="editor" tabindex="-1" aria-label={$t('essay.label')}>
         <TopBar
-          editor={$current && !$current.trashed && $editorMode === 'write' ? editor : undefined}
+          editor={$current && !$current.trashed && $editorMode === 'write' && !$essayHidden
+            ? editor
+            : undefined}
           {scrolled}
           method={!!$current}
-          onrewrite={$current && $editorMode === 'write'
+          onrewrite={$current && $editorMode === 'write' && !$essayHidden
             ? () => editor && openRewrite(editor)
             : undefined}
-          onreorder={$current && $editorMode === 'write'
+          onreorder={$current && $editorMode === 'write' && !$essayHidden
             ? () => editor && openReorder(editor)
             : undefined}
           onsettings={() => (settingsOpen = true)}
@@ -351,6 +361,7 @@
                  the handle and the link bars. Rewrite and Reorder keep the interface direction. -->
             <div
               class="scroll"
+              hidden={$essayHidden}
               dir={$editorMode !== 'write' ? undefined : $current.lang === 'ar' ? 'rtl' : 'ltr'}
               onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
             >
@@ -376,6 +387,16 @@
                 onupdate={changed}
               />
             </div>
+            {#if $essayHidden && editor && !editor.isDestroyed}
+              {#key editor}
+                <RebuildOutlineView
+                  {editor}
+                  topic={$current.topic}
+                  lang={$current.lang}
+                  readOnly={$guideReadOnly}
+                />
+              {/key}
+            {/if}
             {#if editor}
               <StatusBar
                 {editor}

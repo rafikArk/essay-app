@@ -37,6 +37,9 @@ export type EditorMode = 'write' | 'rewrite' | 'reorder';
 /** What the editor pane shows in place of the essay column. It is not saved. */
 export const editorMode = writable<EditorMode>('write');
 
+/** True while a rebuild hides the essay text and the old material (006 FR-029). */
+export const essayHidden = writable(false);
+
 /** The toast after a chosen version (FR-025). Its title is the number of the version. */
 export const choiceNotice = writable<(UndoNotice & { notes: VersionNotice[] }) | null>(null);
 

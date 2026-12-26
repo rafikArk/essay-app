@@ -7,6 +7,7 @@ import { clearOutlineForRebuild, forgetHistory } from '../guide/actions';
 import { report } from './library';
 import { createSaver, type Saver, type SaverApi } from './saver';
 import { addFlusher, current, flush, locked } from './sheet';
+import { essayHidden, outlineFocus } from './ui';
 
 /** The guide of the open essay. Null during the load and with no essay. */
 export const guide = writable<GuideState | null>(null);
@@ -16,6 +17,18 @@ export const guideReadOnly = derived(
   [current, locked],
   ([$current, $locked]) => !$current || $current.trashed || $locked,
 );
+
+// The new outline of a rebuild takes the place of the essay. A guide that is off hides nothing,
+// and a trashed essay has no way to end the phase, so it also shows its text.
+derived([guide, current], ([$guide, $current]) =>
+  Boolean(
+    $current &&
+      !$current.trashed &&
+      $guide?.sheetId === $current.id &&
+      $guide.enabled &&
+      $guide.rebuildPhase === 'outline',
+  ),
+).subscribe((hidden) => essayHidden.set(hidden));
 
 // The new essay with an offer of the guide. The app does not store it (research R15).
 const offerId = writable<number | null>(null);
@@ -85,6 +98,8 @@ export async function startRebuild(editor: Editor): Promise<void> {
     editor.view.dispatch(forgetHistory(state, clearOutlineForRebuild(state) ?? state.tr));
     // The old outline is gone before the outline view shows.
     guide.update((old) => (old?.sheetId === id ? { ...old, rebuildPhase: 'outline' } : old));
+    // The writer starts in the new outline.
+    outlineFocus.set({ id: null });
   } catch (error) {
     report(error);
   } finally {
