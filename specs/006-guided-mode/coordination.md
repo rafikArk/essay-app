@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 1 Setup and Go foundation (T001 to T008) | Done. `make check` passes: 1322 frontend tests and all Go packages. | See `git log` | None. |
 | 2 Frontend logic (T009 to T016) | Done. 1384 frontend tests, all Go packages, and `wails build` pass. | See `git log` | See "Checkpoint P2b". |
-| 3 US1 guide shell (T017 to T024) | T017 to T023 done. T024: code done, window check open. `make check` passes: 1417 frontend tests and all Go packages. | See `git log` | See "Checkpoint P3b". |
+| 3 US1 guide shell (T017 to T024) | Done. `make check` passes: 1417 frontend tests and all Go packages. The window check passed. | See `git log` | See "Checkpoint T024". |
 | 4 US1 text and flows (T025 to T032) | Not started | | |
 | 5 US2 progress screens (T033 to T040) | Not started | | |
 | 6 US3 Arabic (T041 to T046) | Not started | | |
@@ -180,3 +180,30 @@ Coordinator override (T024, replaces the default above): `main` uses 50 and 51 f
 The 006 states are `52` to `69` and `90` to `93`. Feature 003 uses `70` and up.
 The block of `90` to `93` keeps the last four states of US4 clear of the 003 numbers. default (D113)
 - The gallery gives `StatusStepButton` a sample state through a prop. It does not set the `guide` store. default (D113)
+
+## Checkpoint T024 (2026-12-26)
+
+T024 is done. The next task is T025 (Phase 4).
+
+Results:
+
+- The five states `53-guide-off`, `54-guide-step1`, `56-guide-step-list-states`, `57-status-step-button`, and `59-guide-narrow` passed: 40 images, 0 failed. All AT-SPI proofs passed.
+- `gallery` passed: 8 cases, 0 failed.
+- All 20 state images at 800x600 and a sample at 1280x800 show no cut or overlapped guide text.
+- At 800x600, an essay line holds more than 40 characters. The method pane takes the place of the sheet list.
+- The Arabic pane mirrors. The step numbers use Western digits.
+- `make check` passes: 1417 frontend tests and all Go packages.
+
+Fixes: the new state numbers only. No defect in the app.
+
+User to check:
+
+- At 800x600, the name of step 7 takes two lines in the step list. No text is cut. default (D113)
+- At 800x600, the status bar takes two or three lines with the step button. No text is cut. default (D113)
+
+Notes for T025:
+
+- The step view shows only the heading and the actions. The step texts come with T025 and T026.
+- T032 adds `52-guide-offer`, `55-guide-intro`, and `58-guide-restart-dialog`.
+- Capture `56-guide-step-list-states` again after T034, for the "Met" marks.
+- The gallery has 10 or 11 pages at 800x600. The guide sections are on the last three or four pages.

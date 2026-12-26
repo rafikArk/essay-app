@@ -68,7 +68,7 @@
 - [x] T021 [US1] (changes 002) Add the fourth tab `guide`, first in order, to `frontend/src/lib/components/method/MethodPane.svelte` and `methodPane.tab` in `frontend/src/lib/stores/ui.ts`, tests first. Show icons with tooltips if the pane is narrow. Add the tab to `specs/002-method-tools/contracts/screens.md`.
 - [x] T022 [US1] Create `guide/StatusStepButton.svelte`, and show it in `frontend/src/lib/components/StatusBar.svelte`. Add `Mod-Shift-G`, `Mod-4`, `Alt-PageUp`, `Alt-PageDown` in the `guide` and `app` areas of `frontend/src/lib/shortcuts.ts`, with handlers and tests (FR-001, FR-010, plan D12).
 - [x] T023 [P] [US1] Add gallery sections for the step row, the step view section, and the status bar step button, all states, to `frontend/src/gallery/Gallery.svelte`.
-- [ ] T024 [US1] Add the states `53-guide-off`, `54-guide-step1`, `56-guide-step-list-states`, `57-status-step-button`, `59-guide-narrow` with AT-SPI proofs to `tools/audit/capture.py`, with guide rows in `tools/audit/seed/`. Window check these states and `gallery`. Check about 40 characters per line at 800x600. Then run the gate.
+- [x] T024 [US1] Add the states `53-guide-off`, `54-guide-step1`, `56-guide-step-list-states`, `57-status-step-button`, `59-guide-narrow` with AT-SPI proofs to `tools/audit/capture.py`, with guide rows in `tools/audit/seed/`. Window check these states and `gallery`. Check about 40 characters per line at 800x600. Then run the gate.
 
 ---
 
