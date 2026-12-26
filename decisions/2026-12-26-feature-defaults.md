@@ -679,3 +679,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 006 T023 is done (0b9148b). T024 code is done (40a741c, 1417 frontend tests); the T024 window check is open (plan in "Checkpoint P3b"). Default (D113): a new `sample` prop on `StatusStepButton` for the gallery.
 - Coordinator override: the 006 default "keep T024 state names 50/51" is wrong. 002 on main already uses states 50 and 51 in `tools/audit/capture.py`. The T024 window agent must renumber the 006 states to 52 and up (003 uses 70 and up). Tell it this.
 - The coordinator started a 003 Phase 4 agent (from T020). Running: 004 T039 and 003. The next free slot goes to the 006 T024 window check, then T025.
+- 004 Phase 4 is done, and T047 is done (412f593, 91bed4b, 1336 frontend tests, Windows vet passes). Fixed: Noto Naskh Bold lam-alef lost its alef in PDF text. Left in 004: Phase 6b (import UI) and Phase 8 (polish).
+- Add to the user review list (004 Phase 4): PDF vowel marks extract out of order. The Firefox network-off check did not run (Chrome replaced it). A white top third after the save dialog closed (Xephyr, no window manager). Person checks in walk-log.md "Phase 4".
+- The coordinator started the 006 T024 window agent (renumber states to 52 and up first). Running: 003 Phase 4 and 006 T024. The next free slot goes to 004 Phase 6b.
