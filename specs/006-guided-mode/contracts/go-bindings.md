@@ -65,7 +65,7 @@ type Rebuild struct {
 | `Save(sheetID int64, p StatePatch)` | `State` | Creates the row on first use. Checks the step range, the state string, the phase, and the trial shape, else `invalid_input`. When character 7 of `StepStates` changes to `d`, Go sets `step7_done_at` to now (research R13). `Restart` sets step 1, `nnnnnnnnn`, and NULL for `finished_at`, `rebuild_phase`, and `trial_json`, and keeps `enabled` and `reading_list`. `read_only` for a trashed sheet. |
 | `SaveReadingList(sheetID int64, text string)` | `int64` (`updated_at`) | Removes bidi controls, changes `\r\n` to `\n`, and cuts to 50,000 characters. Creates the row on first use. `read_only` for a trashed sheet. |
 | `StartRebuild(sheetID int64)` | `Rebuild` | One transaction: copies `title`, `topic`, `lang`, `doc_json`, and `word_count` of the stored sheet into `rebuilds`, and sets `rebuild_phase = 'outline'`. The frontend flushes the 001 saver first. `read_only` for a trashed sheet. |
-| `ListRebuilds(sheetID int64)` | `[]RebuildSummary` | Newest first. Works for trashed sheets. |
+| `ListRebuilds(sheetID int64)` | `[]RebuildSummary` | Newest first. Works for trashed sheets. `not_found` when the sheet does not exist. |
 | `GetRebuild(id int64)` | `Rebuild` | `not_found` for an unknown id. |
 
 The service emits no event. Each result returns through the Promise, as 001 `SaveContent` does.

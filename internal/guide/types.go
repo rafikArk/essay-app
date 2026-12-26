@@ -36,3 +36,20 @@ type StatePatch struct {
 	ClearTrial    bool    `json:"clearTrial"`
 	Restart       bool    `json:"restart"` // other fields must be empty
 }
+
+// RebuildSummary is one row of the list of copies.
+type RebuildSummary struct {
+	ID        int64 `json:"id"`
+	SheetID   int64 `json:"sheetId"`
+	CreatedAt int64 `json:"createdAt"`
+	WordCount int64 `json:"wordCount"`
+}
+
+// Rebuild is the read-only copy of an essay at the start of a rebuild.
+type Rebuild struct {
+	RebuildSummary
+	Title   string `json:"title"`
+	Topic   string `json:"topic"`
+	Lang    string `json:"lang"`
+	DocJSON string `json:"docJson"`
+}
