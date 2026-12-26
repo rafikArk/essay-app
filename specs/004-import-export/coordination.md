@@ -272,3 +272,21 @@ T052 and T053 are done, so Phase 6a is done. `make check` passes (824 frontend t
 
 - default (D113): the LibreOffice re-saves are test files in `testdata/import/resaved/`. The Go tests then do not need `soffice`.
 - default (D113): T053 compares the DOCX files in the Go test, not in the app. The app has no import command before Phase 6b.
+
+## Phase 7 results (2026-12-26)
+
+T059 to T065 are done. `make check` passes (824 frontend tests, Go tests), `GOOS=windows go vet ./...` passes, and `tools/package/docker-test.sh` passes. The person checks are in walk-log.md, "Phase 7". Phase 6b and Phase 8 did not start.
+
+- New: `make package`, `make pdf-check`, `tools/version`, `tools/package/`, `build/linux/`.
+- `main.go` and the i18n files did not change.
+- On this computer, a Docker container on the default network has no DNS. Use `DOCKER_NETWORK=host tools/package/docker-test.sh`.
+- The Docker daemon does not see `/tmp` of an agent. Put mounted folders in the tree.
+- `unshare` fails here without root. The T065 export ran in Docker with `--network none`, with Xvfb in the container.
+- After `remove`, dpkg has nothing to purge, because the package has no configuration files.
+
+### Defaults (D113)
+
+- default (D113): `StartupWMClass=Essayapp`, the class of the installed program. `main.go` sets no `ProgramName`, so a renamed program file gets another class.
+- default (D113): the higher version of the update test is `0.1.0+test1`. `VERSION` and `RELEASE` of `build-deb.sh` make it.
+- default (D113): T064 used Xephyr `:98`, not `DISPLAY=:1`, as the coordinator said.
+- default (D113): T065 used Xvfb inside Docker for the network-off export.
