@@ -40,6 +40,9 @@ export const editorMode = writable<EditorMode>('write');
 /** True while a rebuild hides the essay text and the old material (006 FR-029). */
 export const essayHidden = writable(false);
 
+/** The method pane tabs other than the guide show the old material. */
+export const tabHidden = (tab: MethodTab, hidden: boolean): boolean => hidden && tab !== 'guide';
+
 /** The toast after a chosen version (FR-025). Its title is the number of the version. */
 export const choiceNotice = writable<(UndoNotice & { notes: VersionNotice[] }) | null>(null);
 
@@ -61,6 +64,13 @@ export const narrow = derived([windowWidth, panes], ([$width, $panes]) =>
 
 const covers = () => get(methodPane).open && get(narrow);
 
+essayHidden.subscribe((hidden) => {
+  if (!hidden) return;
+  editorMode.set('write');
+  choiceNotice.set(null);
+  methodPane.update((pane) => (tabHidden(pane.tab, true) ? { ...pane, tab: 'guide' } : pane));
+});
+
 /** A request to show one note in its editor, or the notes of one sentence. */
 export const noteFocus = writable<{ note: number } | { sentence: string } | null>(null);
 
@@ -71,7 +81,7 @@ export const targetPopover = writable(false);
 export const outlineFocus = writable<{ id: string | null } | null>(null);
 
 export function openMethodPane(tab: MethodTab = get(methodPane).tab): void {
-  methodPane.set({ open: true, tab });
+  methodPane.set({ open: true, tab: tabHidden(tab, get(essayHidden)) ? 'guide' : tab });
   // The sheet list goes away under the pane, so it must not keep the focus.
   if (get(narrow) && paneNode('sheetList')?.contains(document.activeElement)) {
     const editor = paneNode('editor');
@@ -101,7 +111,8 @@ export function toggleGuideTab(): void {
 
 /** Opens the outline tab and focuses the item. A null id asks for the current item. */
 export function openOutline(id: string | null = null): void {
-  openMethodPane('outline');
+  // During a rebuild, the outline is in the essay column, not in the pane.
+  if (!get(essayHidden)) openMethodPane('outline');
   outlineFocus.set({ id });
 }
 

@@ -382,3 +382,25 @@ Defaults:
 User to check:
 
 - In the Arabic interface with an English essay, the reading list field aligns English lines to the right, and the reverse also occurs. This follows the essay direction (checkpoint P6a). default (D113)
+
+## Checkpoint T050 (2026-12-27)
+
+T047 to T050 are done. `make check` passes: 1533 frontend tests and all Go packages. There was no window check. The next task is T051.
+
+Notes for T051 to T054:
+
+- `essayHidden` (`stores/ui.ts`) is true in the outline phase. T052 must not open an earlier draft then, because the copy shows the old outline.
+- `startRebuild` (`stores/guide.ts`) flushes, copies, clears the outline, and empties the undo history (`forgetHistory`).
+- The "again" label of the start button reads the phase and the step 8 state. T052 can use the list of copies.
+
+Defaults:
+
+- After the clear, undo cannot go back past it in any phase. default (D113)
+- A guide that is off, or a trashed essay, hides no text in the outline phase. default (D113)
+- The top bar hides the toolbar, Rewrite, and Reorder in the outline phase, as in the modes. default (D113)
+- "Mark done" on step 8 in the outline phase keeps the phase. default (D113)
+- `shortcuts.ts` did not change. The guards are in `ui.ts`, `modes.ts`, and `App.svelte`. default (D113)
+
+User to check:
+
+- On reopen of an essay in the outline phase, the essay text can show for a moment, until the guide loads.

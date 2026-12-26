@@ -99,7 +99,9 @@
   {#if tools.length}
     <div class="actions">
       {#each tools as tool (tool.label)}
-        <Button aria-disabled={tool.disabled} onclick={tool.onclick}>{$t(tool.label)}</Button>
+        <Button aria-disabled={tool.disabled} onclick={() => !tool.disabled && tool.onclick()}>
+          {$t(tool.label)}
+        </Button>
       {/each}
     </div>
   {/if}

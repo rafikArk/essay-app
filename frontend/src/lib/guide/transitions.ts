@@ -20,7 +20,8 @@ export const turnOff = (_s: GuideState): StatePatch => ({ enabled: false });
 
 export const markDone = (s: GuideState): StatePatch => ({
   ...leave(s, 'd'),
-  ...(s.currentStep === 8 ? { clearRebuild: true } : {}),
+  // In the outline phase, the essay stays hidden until the writer ends the phase (FR-029).
+  ...(s.currentStep === 8 && s.rebuildPhase !== 'outline' ? { clearRebuild: true } : {}),
 });
 
 export const skip = (s: GuideState): StatePatch => leave(s, 's');

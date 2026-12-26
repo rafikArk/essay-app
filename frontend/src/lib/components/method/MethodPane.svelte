@@ -4,7 +4,13 @@
   import { tick } from 'svelte';
   import { t } from '../../i18n';
   import { guide } from '../../stores/guide';
-  import { closeMethodPane, methodPane, type MethodTab } from '../../stores/ui';
+  import {
+    closeMethodPane,
+    essayHidden,
+    methodPane,
+    tabHidden,
+    type MethodTab,
+  } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import GuideStrip from '../guide/GuideStrip.svelte';
   import GuideTab from '../guide/GuideTab.svelte';
@@ -18,12 +24,16 @@
   let { editor, topic, lang }: { editor: Editor; topic: string; lang: EssayLang } = $props();
 
   const id = $props.id();
-  const tabs = $derived<(Tab & { id: MethodTab })[]>([
-    { id: 'guide', name: $t('guide.title'), icon: 'guide' },
-    { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
-    { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
-    { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
-  ]);
+  const tabs = $derived<(Tab & { id: MethodTab })[]>(
+    (
+      [
+        { id: 'guide', name: $t('guide.title'), icon: 'guide' },
+        { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
+        { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
+        { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
+      ] as const
+    ).map((tab) => ({ ...tab, disabled: tabHidden(tab.id, $essayHidden) })),
+  );
   const select = (tab: string) => methodPane.set({ open: true, tab: tab as MethodTab });
 
   // The strip goes away with its button, so the tab takes the focus first.
@@ -38,8 +48,9 @@
     const step = { PageUp: -1, PageDown: 1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    const at = tabs.findIndex((tab) => tab.id === $methodPane.tab);
-    const next = tabs[(at + step + tabs.length) % tabs.length].id;
+    const enabled = tabs.filter((tab) => !tab.disabled);
+    const at = enabled.findIndex((tab) => tab.id === $methodPane.tab);
+    const next = enabled[(at + step + enabled.length) % enabled.length].id;
     // The focused field goes away with its panel, so the tab takes the focus first.
     document.getElementById(`${id}-tab-${next}`)?.focus();
     select(next);

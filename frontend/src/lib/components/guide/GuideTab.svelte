@@ -27,7 +27,7 @@
   import { guideProgress } from '../../stores/guideProgress';
   import { settings, updateSettings } from '../../stores/settings';
   import { current } from '../../stores/sheet';
-  import { closeMethodPane, openOutline, targetPopover } from '../../stores/ui';
+  import { closeMethodPane, essayHidden, openOutline, targetPopover } from '../../stores/ui';
   import Button from '../Button.svelte';
   import ConfirmDialog from '../ConfirmDialog.svelte';
   import Dialog from '../Dialog.svelte';
@@ -85,9 +85,11 @@
     const label = `guide.step.${step.id}.tool` as MessageKey;
     const view = editor;
     const readOnly = $guideReadOnly;
+    // During a rebuild, the topic field and the essay text are hidden (FR-029).
+    const hidden = $essayHidden;
     switch (step.tool) {
       case 'topicField':
-        return [tool(label, readOnly, focusTopic)];
+        return [tool(label, readOnly || hidden, focusTopic)];
       case 'targetPopover':
         return [tool(label, readOnly, () => targetPopover.set(true))];
       case 'readingListField':
@@ -98,16 +100,16 @@
         return [tool(label, false, () => openOutline())];
       case 'writeFromItem': {
         const next = $guideProgress?.draft.items?.[0];
-        return [tool(label, readOnly || !view || !next, () => writeItem(view!, next!.id))];
+        return [tool(label, readOnly || hidden || !view || !next, () => writeItem(view!, next!.id))];
       }
       case 'shortParagraph': {
         const next = $guideProgress?.edit.items?.[0];
-        return [tool(label, !view || !next, () => goToBlock(view!, next!.id))];
+        return [tool(label, hidden || !view || !next, () => goToBlock(view!, next!.id))];
       }
       case 'rewriteOrReorder':
         return [
-          tool(label, readOnly || !view, () => rewriteSentence(view!)),
-          tool('guide.step.rewrite.toolReorder', readOnly || !view, () => reorderSentences(view!)),
+          tool(label, readOnly || hidden || !view, () => rewriteSentence(view!)),
+          tool('guide.step.rewrite.toolReorder', readOnly || hidden || !view, () => reorderSentences(view!)),
         ];
       default:
         return [];
@@ -147,7 +149,7 @@
 
 <!-- Step 5 goes to the outline item, and writes nothing. Step 6 goes to the paragraph. -->
 {#snippet rows()}
-  {#if step?.id === 'draft' || step?.id === 'edit'}
+  {#if !$essayHidden && (step?.id === 'draft' || step?.id === 'edit')}
     <ProgressRows
       label="guide.list.{step.id}"
       items={$guideProgress?.[step.id].items ?? []}

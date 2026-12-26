@@ -2,13 +2,17 @@
 import type { Editor } from '@tiptap/core';
 import { get } from 'svelte/store';
 import { essayLangKey } from '../editor/essayLang';
-import { editorMode } from '../stores/ui';
+import { editorMode, essayHidden } from '../stores/ui';
 import { mergeSentenceIds } from './commands';
 import { sentenceAt, sentenceIds } from './query';
 
+/** A mode shows the essay text, so it cannot open while a rebuild hides it. */
+const canOpen = (editor: Editor): boolean =>
+  !editor.isDestroyed && get(editorMode) === 'write' && !get(essayHidden);
+
 /** Shows the versions of the sentence at the cursor (FR-023). */
 export function openRewrite(editor: Editor): void {
-  if (editor.isDestroyed || get(editorMode) !== 'write') return;
+  if (!canOpen(editor)) return;
   const { state } = editor;
   if (!state.selection.$from.parent.isTextblock) return;
   const found = sentenceAt(state);
@@ -25,6 +29,6 @@ export function openRewrite(editor: Editor): void {
 
 /** Shows the sentences of the current paragraph as rows (FR-029). */
 export function openReorder(editor: Editor): void {
-  if (editor.isDestroyed || get(editorMode) !== 'write') return;
+  if (!canOpen(editor)) return;
   editorMode.set('reorder');
 }

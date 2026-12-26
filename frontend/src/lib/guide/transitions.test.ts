@@ -48,6 +48,10 @@ describe('one step', () => {
       clearRebuild: true,
     });
     expect(t.skip(state({ currentStep: 8 }))).not.toHaveProperty('clearRebuild');
+    // In the outline phase, only "Outline done" and "Show essay" show the essay (FR-029).
+    expect(t.markDone(state({ currentStep: 8, rebuildPhase: 'outline' }))).not.toHaveProperty(
+      'clearRebuild',
+    );
     expect(t.markDone(state({ currentStep: 7 }))).not.toHaveProperty('clearRebuild');
   });
 

@@ -169,6 +169,7 @@
   /** Opens the item menu of a block that can have a link. */
   function openItemMenu(blockId?: string): void {
     if (!editor || editor.isDestroyed || !editor.isEditable || $editorMode !== 'write') return;
+    if ($essayHidden) return;
     let block = blockId ? undefined : cursorBlock(editor);
     editor.state.doc.forEach((node) => {
       if (node.attrs.id === blockId) block = node;
@@ -178,7 +179,7 @@
 
   /** Opens the outline at the item of the block at the cursor (FR-012). */
   function goToItem(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
+    if (!editor || editor.isDestroyed || $editorMode !== 'write' || $essayHidden) return;
     const block = cursorBlock(editor);
     const item = block && itemOfBlock(editor.state.doc, block.attrs.id);
     if (item) openOutline(item.id);
@@ -186,6 +187,7 @@
 
   /** True in the essay text. The footnote field is not a part of it. */
   const inEssayText = (target: EventTarget | null): boolean =>
+    !$essayHidden &&
     target instanceof Element &&
     target.closest('.essay-editor > .ProseMirror') !== null &&
     target.closest('.footnote-popover') === null;
@@ -420,7 +422,7 @@
         {/if}
       </section>
 
-      {#if linking && linking.editor === editor && !linking.editor.isDestroyed}
+      {#if linking && linking.editor === editor && !linking.editor.isDestroyed && !$essayHidden}
         {#key linking}
           <ItemMenu
             editor={linking.editor}

@@ -122,7 +122,7 @@ export function setAsideBlock(state: EditorState, blockId: string): Transaction 
 |---|---|
 | `guide` (new) | `GuideState` of the open essay, the reading list saver, the offer banner flag, and the rebuild list. Loads on essay open with `Guide.Get`. |
 | `guideProgress` (new, derived) | `progress(...)` result. Reads the editor state at most every 250 ms, only while the Guide tab or the strip is visible (research R17). |
-| `ui` (002) | `methodPane.tab` gets the value `guide`. |
+| `ui` (002) | `methodPane.tab` gets the value `guide`. `essayHidden` is true in the rebuild phase `outline` of a guide that is on, for an essay that is not in the trash. Then only the Guide tab, the outline view, and no essay mode can open. |
 
 ## Needs from 002 (plan decision D6)
 

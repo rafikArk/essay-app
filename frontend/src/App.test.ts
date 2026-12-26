@@ -7,10 +7,11 @@ import ar from './lib/i18n/ar.json';
 import { addItem } from './lib/method/commands';
 import { sentenceAt } from './lib/method/query';
 import { turnOff, turnOn } from './lib/guide/transitions';
+import { openReorder, openRewrite } from './lib/method/modes';
 import { changeGuide } from './lib/stores/guide';
 import { guideProgress } from './lib/stores/guideProgress';
 import { failure } from './lib/stores/library';
-import { editorMode, methodPane, targetPopover } from './lib/stores/ui';
+import { editorMode, methodPane, openMethodPane, targetPopover } from './lib/stores/ui';
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
@@ -565,5 +566,70 @@ it('hides the essay while the writer writes the new outline (FR-029)', async () 
   expect(scroll().hidden).toBe(false);
   expect(target.querySelector('[data-pane="editor"] [role="toolbar"]')).not.toBeNull();
   expect(document.activeElement?.closest('[data-pane="editor"]')).not.toBeNull();
+  end();
+});
+
+it('closes each way to the essay and the old material in the outline phase (FR-029)', async () => {
+  const at = await atRebuild(42);
+  const { target, editor, press, startRebuild, end } = at;
+  editor.commands.setContent('<p>One. Two.</p>', { emitUpdate: true });
+  editor.commands.setTextSelection(2);
+  const essay = target.querySelector<HTMLElement>('.essay-editor > .ProseMirror')!;
+  await startRebuild();
+
+  const pane = () => target.querySelector<HTMLElement>('[data-pane="method"]')!;
+  const tabs = () => [...pane().querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const tab = () => tabs().find((b) => b.getAttribute('aria-selected') === 'true')!.id;
+  const view = () => target.querySelector<HTMLElement>('.rebuild-view')!;
+  // Only the Guide tab stays: the other tabs show the old material.
+  expect(tabs().map((b) => b.disabled)).toEqual([false, true, true, true]);
+  await press({ key: 'PageDown', ctrlKey: true }, tabs()[0]);
+  await press({ key: 'PageUp', ctrlKey: true }, tabs()[0]);
+  expect(tab()).toMatch(/-tab-guide$/);
+  // The note marker asks for the notes.
+  window.dispatchEvent(new CustomEvent('essay:open-notes', { detail: 'a' }));
+  openMethodPane('setAside');
+  await settle();
+  expect(tab()).toMatch(/-tab-guide$/);
+  await press({ code: 'Digit3', key: '3', ctrlKey: true });
+  await press({ code: 'Digit3', key: '3', ctrlKey: true });
+  expect(tab()).toMatch(/-tab-guide$/);
+
+  // Mod-Shift-O goes to the new outline, which is in the essay column.
+  view().querySelector<HTMLButtonElement>('.empty-state button, button')!.click();
+  await settle();
+  tabs()[0].focus();
+  await press({ key: 'O', code: 'KeyO', ctrlKey: true, shiftKey: true });
+  expect(tab()).toMatch(/-tab-guide$/);
+  expect(view().contains(document.activeElement)).toBe(true);
+  expect(document.activeElement!.tagName).toBe('TEXTAREA');
+
+  // Rewrite, Reorder, and the item menu, also from an essay that still has the focus.
+  await press({ key: 'Enter', code: 'Enter', ctrlKey: true }, essay);
+  await press({ key: 'r', code: 'KeyR', ctrlKey: true, altKey: true }, essay);
+  await press({ key: 's', code: 'KeyS', ctrlKey: true, altKey: true }, essay);
+  await press({ key: 'k', code: 'KeyK', ctrlKey: true, altKey: true });
+  await press({ key: 'j', code: 'KeyJ', ctrlKey: true, altKey: true });
+  openRewrite(editor);
+  openReorder(editor);
+  essay.dispatchEvent(
+    new CustomEvent('essay:block-menu', {
+      bubbles: true,
+      detail: editor.state.doc.firstChild!.attrs.id,
+    }),
+  );
+  await settle();
+  expect(get(editorMode)).toBe('write');
+  expect(target.querySelector('.item-menu')).toBeNull();
+  expect(editor.state.doc.textContent).toBe('One. Two.');
+
+  // The other steps of the guide show no essay text and open no essay tool.
+  state.guide.currentStep = 6;
+  await changeGuide(() => ({}));
+  await settle();
+  expect(pane().textContent).not.toContain('One. Two.');
+  const tool = (name: string) =>
+    [...pane().querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
+  expect(tool(ar['guide.step.edit.tool']).getAttribute('aria-disabled')).toBe('true');
   end();
 });
