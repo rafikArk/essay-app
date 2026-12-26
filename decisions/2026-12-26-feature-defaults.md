@@ -666,3 +666,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - The coordinator started a 003 Phase 2 agent. Running: 006 and 003. The next free slot goes to 004 T034.
 - 003 Phase 2 is done (T007-T012, checkpoint d7ccd5f, 1441 frontend tests). Default (D113): tatweel does not stop the hamza/madda composition. Next: 003 Phase 3 (T013-T019).
 - The coordinator started a 004 agent: `make check`, then T034, T035 (and T036 if room). Running: 006 and 004. The next free slot goes to 003 Phase 3.
+- 006 Phase 2 is done (T011-T013, T016, checkpoint daa0861, 1384 frontend tests). Defaults (D113): `smallTarget` below 500 words; `subOutline` above 1,000; count advice at step 4 only; `؛` does not split a sentence.
+- Scratchpad clash: the 003 `gen.py` wrote over the 006 one. Tell each agent to use its own scratchpad folder (`006/`, `003/`, `004/`).
+- The coordinator started a 006 agent from T017 (006 is on the critical path: it merges before 003 and 007). Running: 006 and 004. The next free slot goes to 003 Phase 3 (T013-T019).
