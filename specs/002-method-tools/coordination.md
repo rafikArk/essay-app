@@ -14,6 +14,7 @@
 | A6 | Done | f1bef2d, e04bb1f, daddc61, 82084c6, 53095c1, 62eee98 | TA036 to TA043. `make check` passes: 1070 frontend tests, 1 todo, all Go packages. The window check, `gallery`, and quickstart US1 items 4 to 10 pass. |
 | B1 | Done | e6d0f98 | TB001 to TB008. `make check` passes: 1118 frontend tests, all Go packages. |
 | D106-D108 | Done | 688eba4, b12076b | `make check` passes: 1127 frontend tests, all Go packages. Window check of the link bar: rest, hover, cursor, en and ar, light and dark. |
+| D109-D111 | Done | 8a8851e, e678abc, 9d07ecf | `make check` passes: 1165 frontend tests, all Go packages. `svelte-check`: 0 errors. No window check, because no screen changes. |
 | B2 | Not started | | |
 | B3 | Not started | | |
 | B4 | Not started | | |
@@ -125,7 +126,12 @@
 - D107: `link-bars.ts` sets `has-hover` and `has-cursor` on the bar. `editor.css` hides the bar at rest.
 - D108: `query.ts` exports `markedRange(block, ids)`. It is the text of the chosen version.
 - B2 (TB010, TB012): pass the `markedRange` text to `versionCount` and to the chosen card, not the sentence text.
-- Open question (user): the second sentence of a two-sentence version owns no id. A Rewrite on it takes its text out of the first version.
-- Open question (user): a paragraph split inside a chosen version. A choice changes the first paragraph only, and the second keeps its text with no mark.
-- Open question (user): the writer retypes the end mark of a marked sentence. The new mark has no `sentenceRef`, so it stays after the next choice.
+- Decided by D109-D111 (user, 2026-12-26): see "Notes from D109-D111".
 
+## Notes from D109-D111
+
+- D109: each sentence in the marked text of a chosen version owns its id. `ensureSentenceId` returns `null` for it.
+- D109: `sentenceAt` gives a `range` that covers all the marked text. `index` is the sentence at the cursor. B2 (Rewrite) must show and use `range`.
+- D110: a plugin in `sentence-ref.ts` removes the mark from a new second block. Undo and redo do not run it.
+- D111: the same plugin adds the mark to end marks and closing quote marks typed at its end. Paste and drop do not.
+- `sentenceVersionStats` did not change. The second sentence of a chosen version still counts as a sentence with one version.
