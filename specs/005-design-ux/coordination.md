@@ -21,7 +21,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 7b Sheet rows and filter | Done | 7c9b9b8 | Gate pass. `make check` passes, with 771 frontend tests. Window check: `01-main`, `05`, `10`, `12`, `15`, `26`, and `gallery`, en and ar, light and dark, both sizes, 0 failed. |
 | 8a Banners and undo | Done | 079ac75, 0e84165 | Gate pass. `make check` passes, with 779 frontend tests and 0 svelte-check warnings. Window check: `16`, `20`, `21`, `28-undo-toast`, en and ar, light and dark, both sizes, 0 failed. |
 | 8b Dialogs | Done | 9748d7b | Gate pass. `make check` passes. Window check: `08`, `17`, `18`, `19`, en and ar, light and dark, both sizes, 0 failed. |
-| 9a Empty states | Not started | | |
+| 9a Empty states | Done | d54884c | Gate pass. `make check` passes, with 787 frontend tests. Window check: `22` to `27`, en and ar, light and dark, both sizes, 0 failed. `28-undo-toast` (en, light) shows "No essay open" after a move to the trash. |
 | 9b Shortcut list and keyboard | Not started | | |
 | 10a After capture, English review | Not started | | |
 | 10b Arabic review and audit | Not started | | |
@@ -101,3 +101,6 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 8b, T077: jsdom tests show that a language or theme change keeps the focus in an open dialog. The capture does not test `Escape`, focus return, or the `Tab` loop in the real window. It also has no state for the close dialog. The user review (10c) can check them.
 - 8b: after a confirmed delete, the opener can be gone. The focus then goes to the page, as before. 9b (T088) must check this in the keyboard walk.
 - 8b: the delete dialog title names the essay. The group dialog says that the writer can restore the essays, but cannot undo the group delete. The user review (10b, 10c) must check the new Arabic strings.
+- 9a: an empty library has no essay outside the trash (`libraryEmpty` in `stores/library.ts`). Each list view then shows only "No essays", also the trash view.
+- 9a: `list.empty`, `list.first`, and `list.noMatch` are removed. The `empty.*` keys replace them. The user review (10c) must check the new Arabic strings.
+- 9a: `EmptyState.svelte` takes `icon`, `title`, `reason`, and an optional `action`. No window check of its gallery section ran.
