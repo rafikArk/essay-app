@@ -39,7 +39,7 @@ export function setEditable(editor: Editor, editable: boolean): void {
 }
 
 // contracts/ui-shortcuts.md: strikethrough is Mod-Shift-X.
-const EssayShortcuts = Extension.create({
+export const EssayShortcuts = Extension.create({
   name: 'essayShortcuts',
   addKeyboardShortcuts() {
     return { 'Mod-Shift-x': () => this.editor.commands.toggleStrike() };
@@ -89,6 +89,14 @@ function textOfUnsupported(html: string): string {
   return parsed.body.innerHTML;
 }
 
+/** The paste hooks of each essay text editor. They remove hidden direction controls. */
+export const essayPasteProps = {
+  transformPastedText: stripBidiControls,
+  transformPastedHTML: (html: string) => textOfUnsupported(stripBidiControls(html)),
+  transformPasted: (slice: Slice) =>
+    new Slice(stripFragment(slice.content), slice.openStart, slice.openEnd),
+};
+
 export function createEditor(options: EditorOptions): Editor {
   const editor = new Editor({
     element: options.element ?? document.createElement('div'),
@@ -108,12 +116,7 @@ export function createEditor(options: EditorOptions): Editor {
     editable: !options.readOnly,
     // The CSP blocks inline style elements. The rules are in styles/editor.css.
     injectCSS: false,
-    editorProps: {
-      transformPastedText: stripBidiControls,
-      transformPastedHTML: (html) => textOfUnsupported(stripBidiControls(html)),
-      transformPasted: (slice) =>
-        new Slice(stripFragment(slice.content), slice.openStart, slice.openEnd),
-    },
+    editorProps: essayPasteProps,
     onUpdate: ({ editor }) => options.onUpdate?.(editor),
   });
 

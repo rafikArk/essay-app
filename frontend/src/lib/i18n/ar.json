@@ -221,5 +221,10 @@
   "shortcuts.goToText": "الانتقال إلى نص البند",
   "shortcuts.leaveItem": "الخروج من حقل البند",
   "shortcuts.linkBlock": "ربط الكتلة ببند من المخطط",
-  "shortcuts.goToItem": "الانتقال إلى بند الكتلة"
+  "shortcuts.goToItem": "الانتقال إلى بند الكتلة",
+  "rewrite.version": "الصيغة {number}",
+  "rewrite.inEssay": "في المقال",
+  "rewrite.choose": "اختيار",
+  "rewrite.more": "إجراءات الصيغة {number}",
+  "rewrite.delete": "حذف"
 }

@@ -21,6 +21,7 @@
   import OutlineTab from '../lib/components/method/OutlineTab.svelte';
   import TabList, { type Tab } from '../lib/components/method/TabList.svelte';
   import TargetPopover from '../lib/components/method/TargetPopover.svelte';
+  import VersionCard from '../lib/components/method/VersionCard.svelte';
   import Name from '../lib/components/Name.svelte';
   import SheetRow from '../lib/components/SheetRow.svelte';
   import Menu, { type MenuItem } from '../lib/components/Menu.svelte';
@@ -80,6 +81,31 @@
   let focused: HTMLElement;
   const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
   let anchor = $state<HTMLElement>();
+  const version = (text: string) => [{ type: 'text', text }];
+  // The cards are: rest, chosen with a footnote, empty, view-only, and Arabic.
+  const versionCards: Array<Omit<ComponentProps<typeof VersionCard>, 'number'>> = [
+    { content: version('A rest version. Hover and focus it.'), lang: 'en' },
+    {
+      content: [
+        { type: 'text', text: 'The chosen version', marks: [{ type: 'bold' }] },
+        { type: 'footnote', attrs: { id: 'f1', text: 'A note' } },
+        { type: 'text', text: '.' },
+      ],
+      lang: 'en',
+      chosen: true,
+      footnotesBefore: 2,
+    },
+    { content: [], lang: 'en' },
+    { content: version('A view-only version.'), lang: 'en', readOnly: true },
+    {
+      content: [
+        { type: 'text', text: 'صيغة عربية مع ' },
+        { type: 'text', text: 'a term', marks: [{ type: 'foreignTerm' }] },
+        { type: 'text', text: ' أجنبي.' },
+      ],
+      lang: 'ar',
+    },
+  ];
   // The rows are: rest, colored, sub-item, collapsed, written, current, view-only, and Arabic.
   const outlineRows: (Partial<ComponentProps<typeof OutlineRow>> & { text: string })[] = [
     { text: 'Rest' },
@@ -378,6 +404,14 @@
       {/if}
     </section>
 
+    <section>
+      <h2 dir="ltr">VersionCard</h2>
+      <div role="list">
+        {#each versionCards as card, index (index)}
+          <VersionCard number={index + 1} {...card} />
+        {/each}
+      </div>
+    </section>
     <section>
       <h2 dir="ltr">OutlineRow</h2>
       {#each outlineRows as row, index (row.text)}

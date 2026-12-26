@@ -30,7 +30,7 @@ const EssayOrderedList = OrderedList.extend({
 });
 
 // contracts/ui-shortcuts.md reserves Ctrl+Enter, so only Shift-Enter adds a line break.
-const EssayHardBreak = HardBreak.extend({
+export const EssayHardBreak = HardBreak.extend({
   addKeyboardShortcuts() {
     return { 'Shift-Enter': () => this.editor.commands.setHardBreak() };
   },

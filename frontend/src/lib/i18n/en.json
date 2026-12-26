@@ -221,5 +221,10 @@
   "shortcuts.goToText": "Go to the text of the item",
   "shortcuts.leaveItem": "Leave the item field",
   "shortcuts.linkBlock": "Link the block to an outline item",
-  "shortcuts.goToItem": "Go to the outline item of the block"
+  "shortcuts.goToItem": "Go to the outline item of the block",
+  "rewrite.version": "Version {number}",
+  "rewrite.inEssay": "In the essay",
+  "rewrite.choose": "Choose",
+  "rewrite.more": "Actions for version {number}",
+  "rewrite.delete": "Delete"
 }

@@ -1,7 +1,8 @@
 // The native WebKit menu gives the spelling suggestions (research.md R1).
 // Elsewhere it has browser items such as Reload, so the app blocks it.
 // On a link it has "Open Link", which loads the page in the webview (FR-024).
-const TEXT_FIELDS = '.essay-editor > .ProseMirror, .footnote-popover, textarea.title, textarea.topic';
+const TEXT_FIELDS =
+  '.essay-editor > .ProseMirror, .version-card .ProseMirror, .footnote-popover, textarea.title, textarea.topic';
 
 const WORD = /[\p{L}\p{M}\p{N}'’]+/gu;
 

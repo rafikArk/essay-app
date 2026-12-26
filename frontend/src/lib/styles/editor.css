@@ -329,3 +329,39 @@
   border-radius: var(--radius-small);
   background: var(--bar-color);
 }
+
+/* The version fields and the paragraph of Rewrite show the text at the essay sizes (002). */
+.version-card .ProseMirror,
+.rewrite-paragraph .ProseMirror {
+  font-family: var(--font-text);
+  font-size: var(--text-body);
+  line-height: var(--line-body);
+  text-align: start;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-variant-ligatures: none;
+}
+
+.version-card .ProseMirror:lang(ar),
+.rewrite-paragraph .ProseMirror:lang(ar) {
+  font-variant-ligatures: normal;
+}
+
+.version-card .ProseMirror {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-small);
+}
+
+.version-card .ProseMirror:focus {
+  background: var(--color-surface-page);
+}
+
+/* A footnote of a version does not open. */
+.version-card .ProseMirror sup[data-footnote],
+.rewrite-paragraph .ProseMirror sup[data-footnote] {
+  cursor: default;
+}
+
+.rewrite-paragraph .sentence-marked {
+  background: var(--color-text-selection);
+}
