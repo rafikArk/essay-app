@@ -40,9 +40,9 @@
 
 - [x] TC001 [P] [US5] Write failing tests for `SanitizeNote` in `internal/doc/note_test.go`. Cover allowed and removed nodes and marks, block ids, document attributes, bidi controls, and the size limit (data-model "Note document").
 - [x] TC002 [US5] Implement `doc.SanitizeNote` in `internal/doc/note.go` with the 001 cleaners.
-- [ ] TC003 [US5] Write failing tests in `internal/notes/notes_test.go` for `List`, `Create`, `Save`, `Retarget`, and `Delete`. Cover order, excerpt of 120 characters, bad target, stale revision, and `plain_text`.
-- [ ] TC004 [US5] Add failing tests to `internal/notes/notes_test.go` for the life cycle. Cover `read_only` in the trash, `List` in the trash with no move, the move of a missing target to `essay`, a kept alias or set-aside target, duplicate, and cascade delete (FR-034, FR-040).
-- [ ] TC005 [US5] Implement the types and methods in `internal/notes/notes.go`.
+- [x] TC003 [US5] Write failing tests in `internal/notes/notes_test.go` for `List`, `Create`, `Save`, `Retarget`, and `Delete`. Cover order, excerpt of 120 characters, bad target, stale revision, and `plain_text`.
+- [x] TC004 [US5] Add failing tests to `internal/notes/notes_test.go` for the life cycle. Cover `read_only` in the trash, `List` in the trash with no move, the move of a missing target to `essay`, a kept alias or set-aside target, duplicate, and cascade delete (FR-034, FR-040).
+- [x] TC005 [US5] Implement the types and methods in `internal/notes/notes.go`.
 - [ ] TC006 [US5] Implement the duplicate hook in `internal/notes/notes.go`. Bind `notes.Service` and register the hook with `library.OnDuplicate` in `main.go`.
 - [ ] TC007 [US5] Generate the Wails bindings. Add the typed notes calls and their tests in `frontend/src/lib/api/index.ts` and `frontend/src/lib/api/index.test.ts`. Run the common gate.
 

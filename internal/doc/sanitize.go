@@ -209,7 +209,7 @@ func marks(in []Mark) []Mark {
 		case "bold", "italic", "strike", "highlight", "foreignTerm":
 			out = append(out, m)
 		case "sentenceRef":
-			if id, _ := m.Attrs["id"].(string); validID(id) {
+			if id, _ := m.Attrs["id"].(string); ValidID(id) {
 				out = append(out, m)
 			}
 		case "link":
@@ -236,7 +236,7 @@ func allowedLink(href string) bool {
 // cleanOutlineItem sets a bad item link of a block to null.
 func cleanOutlineItem(n *Node) {
 	if v, ok := n.Attrs["outlineItem"]; ok {
-		if id, _ := v.(string); !validID(id) {
+		if id, _ := v.(string); !ValidID(id) {
 			n.Attrs["outlineItem"] = nil
 		}
 	}
@@ -283,7 +283,7 @@ func outline(v any) []outlineEntry {
 		m, _ := v.(map[string]any)
 		id, _ := m["id"].(string)
 		want, _ := m["level"].(float64)
-		if !validID(id) || seen[id] || (want != 1 && want != 2 && want != 3) {
+		if !ValidID(id) || seen[id] || (want != 1 && want != 2 && want != 3) {
 			continue
 		}
 		seen[id] = true
@@ -310,7 +310,7 @@ func versions(v any) map[string]versionEntry {
 	out := map[string]versionEntry{}
 	for id, v := range m {
 		entry, ok := v.(map[string]any)
-		if !ok || !validID(id) {
+		if !ok || !ValidID(id) {
 			continue
 		}
 		e := versionEntry{Aliases: []string{}}
@@ -333,7 +333,7 @@ func versions(v any) map[string]versionEntry {
 		}
 		aliases, _ := entry["aliases"].([]any)
 		for _, a := range aliases {
-			if alias, _ := a.(string); validID(alias) && !slices.Contains(e.Aliases, alias) {
+			if alias, _ := a.(string); ValidID(alias) && !slices.Contains(e.Aliases, alias) {
 				e.Aliases = append(e.Aliases, alias)
 			}
 		}
@@ -385,7 +385,7 @@ func setAside(v any) []asideEntry {
 		if e.Slice.Content = sliceContent(nodesOf(slice["content"])); len(e.Slice.Content) == 0 {
 			continue
 		}
-		if e.ID, _ = m["id"].(string); !validID(e.ID) {
+		if e.ID, _ = m["id"].(string); !ValidID(e.ID) {
 			e.ID = newID()
 		}
 		e.SavedAt, _ = m["savedAt"].(float64)
@@ -405,7 +405,7 @@ func setAside(v any) []asideEntry {
 			offset := int(n)
 			o.Offset = &offset
 		}
-		if id := str("outlineItem"); id != nil && validID(*id) {
+		if id := str("outlineItem"); id != nil && ValidID(*id) {
 			o.OutlineItem = id
 		}
 		out = append(out, e)

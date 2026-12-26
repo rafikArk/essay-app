@@ -17,7 +17,7 @@ func Refs(docJSON string) (RefSet, error) {
 	}
 	out := RefSet{Items: map[string]bool{}, Sentences: map[string]bool{}, Aliases: map[string]bool{}}
 	add := func(set map[string]bool, id any) {
-		if s, ok := id.(string); ok && validID(s) {
+		if s, ok := id.(string); ok && ValidID(s) {
 			set[s] = true
 		}
 	}

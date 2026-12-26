@@ -145,7 +145,7 @@ func TestSanitizeSetAsideBadID(t *testing.T) {
 	if len(list) != 1 || !strings.Contains(out, "keep") {
 		t.Fatalf("got %s", out)
 	}
-	if id, _ := list[0].(map[string]any)["id"].(string); !validID(id) {
+	if id, _ := list[0].(map[string]any)["id"].(string); !ValidID(id) {
 		t.Errorf("id = %q", id)
 	}
 }

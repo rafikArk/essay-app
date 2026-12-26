@@ -68,8 +68,8 @@ func ReassignIDs(docJSON string) (string, error) {
 	return encode(root)
 }
 
-// validID reports whether s has the form of an id: 12 characters, base 36.
-func validID(s string) bool {
+// ValidID reports whether s has the form of an id: 12 characters, base 36.
+func ValidID(s string) bool {
 	return len(s) == idLength && strings.Trim(s, idAlphabet) == ""
 }
 
