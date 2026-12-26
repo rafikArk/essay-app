@@ -20,6 +20,13 @@ const (
 	Storage      Code = "storage"
 	ExportWrite  Code = "export_write"
 	ExportPDF    Code = "export_pdf"
+
+	// The import of one file fails with one of these codes (004 data-model).
+	Unreadable          Code = "unreadable"
+	Empty               Code = "empty"
+	TooLarge            Code = "too_large"
+	UnsupportedType     Code = "unsupported_type"
+	UnsupportedEncoding Code = "unsupported_encoding"
 )
 
 // Error is an application error.
