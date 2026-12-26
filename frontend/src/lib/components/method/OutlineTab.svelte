@@ -7,7 +7,7 @@
   import type { Editor } from '@tiptap/core';
   import { redo, undo } from '@tiptap/pm/history';
   import { TextSelection, type Transaction } from '@tiptap/pm/state';
-  import { onMount, tick, untrack } from 'svelte';
+  import { flushSync, onMount, tick, untrack } from 'svelte';
   import { writable } from 'svelte/store';
   import { isLinkedType } from '../../editor/extensions/outline-link';
   import { t } from '../../i18n';
@@ -32,7 +32,7 @@
   } from '../../method/query';
   import type { OutlineItem, SectionColor } from '../../method/types';
   import { linkHover } from '../../stores/linkHover';
-  import { outlineFocus } from '../../stores/ui';
+  import { editorMode, outlineFocus } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import { showNotice, type UndoNotice } from '../../ui/undoNotice';
   import BidiText from '../BidiText.svelte';
@@ -200,6 +200,9 @@
 
   /** Puts the cursor at the first block of the item, or writes a new one (FR-009, FR-012). */
   function goToText(id: string): void {
+    // The essay text is hidden in Rewrite and Reorder.
+    editorMode.set('write');
+    flushSync();
     const state = editor.state;
     const [first] = linkedBlocks(state.doc, id, false);
     if (first === undefined) {

@@ -136,9 +136,9 @@
 - D111: the same plugin adds the mark to end marks and closing quote marks typed at its end. Paste and drop do not.
 - `sentenceVersionStats` did not change. The second sentence of a chosen version still counts as a sentence with one version.
 
-## Checkpoint B2 (2026-12-26, first agent)
+## Checkpoint B2 (2026-12-26, second agent)
 
-TB009 is done (b243db5). Next is TB010. No code for TB010 to TB016 exists yet.
+TB009, TB010 (47b2fc6), and TB011 are done. Next is TB012 to TB016. `make check` passes: 1172 frontend tests, 0 `svelte-check` errors. No window check yet.
 
 ### Open question for the user (TB012, and TB027 in B4)
 
@@ -150,11 +150,21 @@ Do the other paths first. Do not tick TB012 before the user answers.
 - C: Go and GTK code adds the items to the native menu.
 - D: The items go in the toolbar "More formatting" menu, which then shows at each width.
 
-### Design notes from reading the code (not yet built)
+### What exists now
 
-- Do not trust the essay selection in Rewrite, because undo moves it. Map the sentence start through each transaction. Prefer `ownerOf` when the sentence has an id.
-- Join the first add or edit to `ensureSentenceId`, so one undo reverses both. `editVersion` has `join` already. `addVersion` needs an optional `join`.
-- Commit each card change at once. One `join` session for each field edit, as in `OutlineTab`. Do not reset the content of the focused card after its own commit.
-- The essay toolbar and `openItemMenu`/`goToItem` in `App.svelte` must not act on the hidden essay. `goToText` in `OutlineTab.svelte` must set `write` mode.
-- Hide `EssayHeader` (`App.svelte`) in Rewrite. Add `.version-card .ProseMirror` to `TEXT_FIELDS` in `contextMenu.ts`.
-- `Ctrl+Enter` in `App.svelte` must skip the footnote popover.
+- `editor/createVersionEditor.ts`: the inline editor of the cards and of the read-only paragraph. It has no history.
+- `VersionCard.svelte` and `RewriteMode.svelte`. `Editor.svelte` shows Rewrite when `editorMode` is `rewrite`. The gallery opens it with a button.
+- `query.ts` has `sentenceAtPos`. `addVersion` has an optional `join`.
+- `App.svelte` hides the essay header and the toolbar outside `write`. `openItemMenu` and `goToItem` do nothing then. `goToText` in `OutlineTab` sets `write`.
+- The `rewrite.*` keys are in `en.json` and `ar.json`, with the six plural forms of the count. TB015 adds the strings of TB012 to TB014 and checks them.
+- `RewriteMode.test.ts` has 5 tests. TB013 adds the key tests there.
+
+### Left and traps
+
+- TB012: call `mergeSentenceIds` before `editorMode.set('rewrite')`. `RewriteMode` reads the sentence at the essay cursor when it mounts.
+- TB012: `Ctrl+Enter` in `App.svelte` must skip the footnote popover. Also check `focusPane` and `restoreFocus`: the essay editor is `hidden` in Rewrite.
+- TB013: `RewriteMode.close()` puts the cursor in the sentence. `VersionCard.focus()` and `focused` exist. `add()` adds after the focused version.
+- TB013: `Mod-K` in a card only sends `LINK_REQUEST` on its dom. Nothing listens yet, because the toolbar is hidden. Add a `LinkDialog` for the card.
+- TB013: the card menu shows `Ctrl+Shift+Backspace` for Delete. The key itself does not exist yet.
+- TB014: `choose()` drops `result.notice`. Show the toast there.
+- The topic in Rewrite is read-only text.

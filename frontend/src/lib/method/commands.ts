@@ -255,22 +255,22 @@ export function ensureSentenceId(
 
 /**
  * Adds a version after the slot `afterSlot`. -1 adds it first. The meta `slot` of the
- * transaction has its index.
+ * transaction has its index. `join` is the transaction of `ensureSentenceId`, so that one undo
+ * reverses both.
  */
 export function addVersion(
   state: EditorState,
   id: string,
   afterSlot: number,
   content: JSONContent[],
+  join?: Transaction,
 ): Transaction | null {
   const entry = entryOf(state, id);
   if (!entry || afterSlot < -1 || afterSlot >= entry.list.length) return null;
   const list = [...entry.list];
   list.splice(afterSlot + 1, 0, cleanContent(content));
-  return closeHistory(setEntry(state.tr, state, id, { ...entry, list })).setMeta(
-    'slot',
-    afterSlot + 1,
-  );
+  const tr = setEntry(state.tr, state, id, { ...entry, list }).setMeta('slot', afterSlot + 1);
+  return join ? tr.setMeta('appendedTransaction', join) : closeHistory(tr);
 }
 
 /** The chosen version in the body: all text with the mark (D108). Its range and its nodes. */

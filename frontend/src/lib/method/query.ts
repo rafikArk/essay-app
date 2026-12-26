@@ -117,24 +117,25 @@ export function sentenceIds(
 }
 
 /**
- * The sentence at the cursor, or null. Between two sentences it is the first one. `range` has
+ * The sentence at a position, or null. Between two sentences it is the first one. `range` has
  * offsets inside the block at `blockPos`. It covers the sentence and all the marked text of its
- * ids (D109). `index` is the index of the sentence at the cursor.
+ * ids (D109). `index` is the index of the sentence at the position.
  */
-export function sentenceAt(
-  state: EditorState,
+export function sentenceAtPos(
+  doc: ProseNode,
+  pos: number,
+  lang: EssayLang,
 ): { blockPos: number; index: number; range: Sentence; id: string | null } | null {
-  const lang = essayLangKey.getState(state)!;
-  const { $from } = state.selection;
-  const block = $from.parent;
+  const $pos = doc.resolve(pos);
+  const block = $pos.parent;
   const sentences = sentencesOfBlock(block, lang);
   if (sentences.length === 0) return null;
   // The sentences are in text order.
-  const started = sentences.filter((s) => s.from <= $from.parentOffset).length;
+  const started = sentences.filter((s) => s.from <= $pos.parentOffset).length;
   const index = Math.max(started - 1, 0);
   const sentence = sentences[index];
-  const blockPos = $from.before();
-  const ids = sentenceIds(state.doc, blockPos, sentence, lang);
+  const blockPos = $pos.before();
+  const ids = sentenceIds(doc, blockPos, sentence, lang);
   const marked = markedRange(block, ids) ?? sentence;
   const range = {
     from: Math.min(sentence.from, marked.from),
@@ -142,6 +143,10 @@ export function sentenceAt(
   };
   return { blockPos, index, range, id: ids[0] ?? null };
 }
+
+/** The sentence at the cursor, or null. See `sentenceAtPos`. */
+export const sentenceAt = (state: EditorState) =>
+  sentenceAtPos(state.doc, state.selection.from, essayLangKey.getState(state)!);
 
 export const versionsOf = (doc: ProseNode): Versions =>
   (doc.attrs.versions as Versions | null) ?? {};

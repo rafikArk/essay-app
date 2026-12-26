@@ -26,6 +26,7 @@
   import SheetRow from '../lib/components/SheetRow.svelte';
   import Menu, { type MenuItem } from '../lib/components/Menu.svelte';
   import PaneHeader from '../lib/components/PaneHeader.svelte';
+  import RewriteMode from '../lib/components/method/RewriteMode.svelte';
   import Popover from '../lib/components/Popover.svelte';
   import TopBar from '../lib/components/TopBar.svelte';
   import UiIcon, { icons, type IconName } from '../lib/components/icons/UiIcon.svelte';
@@ -82,6 +83,32 @@
   const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
   let anchor = $state<HTMLElement>();
   const version = (text: string) => [{ type: 'text', text }];
+  // Rewrite of the second sentence, with three versions.
+  const rewriteEditor = createEditor({
+    lang: 'en',
+    content: {
+      type: 'doc',
+      attrs: {
+        versions: {
+          s1: {
+            list: [version('The first try.'), null, version('The third try.')],
+            aliases: [],
+          },
+        },
+      },
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'One sentence before. ' },
+            { type: 'text', text: 'The chosen try.', marks: [{ type: 'sentenceRef', attrs: { id: 's1' } }] },
+          ],
+        },
+      ],
+    },
+  });
+  rewriteEditor.commands.setTextSelection(rewriteEditor.state.doc.content.size - 2);
+  let rewriteOpen = $state(false);
   // The cards are: rest, chosen with a footnote, empty, view-only, and Arabic.
   const versionCards: Array<Omit<ComponentProps<typeof VersionCard>, 'number'>> = [
     { content: version('A rest version. Hover and focus it.'), lang: 'en' },
@@ -411,6 +438,15 @@
           <VersionCard number={index + 1} {...card} />
         {/each}
       </div>
+    </section>
+    <section>
+      <h2 dir="ltr">RewriteMode</h2>
+      <Button variant="secondary" onclick={() => (rewriteOpen = !rewriteOpen)}>
+        {$t('rewrite.label')}
+      </Button>
+      {#if rewriteOpen}
+        <RewriteMode editor={rewriteEditor} topic="The topic of the essay" lang="en" />
+      {/if}
     </section>
     <section>
       <h2 dir="ltr">OutlineRow</h2>

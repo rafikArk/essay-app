@@ -226,5 +226,15 @@
   "rewrite.inEssay": "In the essay",
   "rewrite.choose": "Choose",
   "rewrite.more": "Actions for version {number}",
-  "rewrite.delete": "Delete"
+  "rewrite.delete": "Delete",
+  "rewrite.label": "Rewrite",
+  "rewrite.paragraph": "Paragraph of the sentence",
+  "rewrite.add": "Add version",
+  "rewrite.close": "Close",
+  "rewrite.count.zero": "{count} versions",
+  "rewrite.count.one": "{count} version",
+  "rewrite.count.two": "{count} versions",
+  "rewrite.count.few": "{count} versions",
+  "rewrite.count.many": "{count} versions",
+  "rewrite.count.other": "{count} versions"
 }

@@ -46,6 +46,7 @@
   import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
   import {
+    editorMode,
     methodPane,
     narrow,
     openOutline,
@@ -130,7 +131,7 @@
 
   /** Opens the item menu of a block that can have a link. */
   function openItemMenu(blockId?: string): void {
-    if (!editor || editor.isDestroyed || !editor.isEditable) return;
+    if (!editor || editor.isDestroyed || !editor.isEditable || $editorMode !== 'write') return;
     let block = blockId ? undefined : cursorBlock(editor);
     editor.state.doc.forEach((node) => {
       if (node.attrs.id === blockId) block = node;
@@ -140,7 +141,7 @@
 
   /** Opens the outline at the item of the block at the cursor (FR-012). */
   function goToItem(): void {
-    if (!editor || editor.isDestroyed) return;
+    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
     const block = cursorBlock(editor);
     const item = block && itemOfBlock(editor.state.doc, block.attrs.id);
     if (item) openOutline(item.id);
@@ -246,7 +247,7 @@
 
       <section class="essay" data-pane="editor" tabindex="-1" aria-label={$t('essay.label')}>
         <TopBar
-          editor={$current && !$current.trashed ? editor : undefined}
+          editor={$current && !$current.trashed && $editorMode === 'write' ? editor : undefined}
           {scrolled}
           method={!!$current}
           onsettings={() => (settingsOpen = true)}
@@ -270,18 +271,22 @@
           {/if}
           {#key $current.id}
             <div class="scroll" onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}>
-              <EssayHeader
-                title={$current.title}
-                topic={$current.topic}
-                lang={$current.lang}
-                readOnly={$current.trashed || $locked}
-                onchange={editMeta}
-                onenter={() => editor?.commands.focus('start')}
-              />
+              <!-- Rewrite shows the topic itself. The header stays for the window title. -->
+              <div hidden={$editorMode === 'rewrite'}>
+                <EssayHeader
+                  title={$current.title}
+                  topic={$current.topic}
+                  lang={$current.lang}
+                  readOnly={$current.trashed || $locked}
+                  onchange={editMeta}
+                  onenter={() => editor?.commands.focus('start')}
+                />
+              </div>
               <Editor
                 content={JSON.parse($current.docJson) as JSONContent}
                 essayId={$current.id}
                 lang={$current.lang}
+                topic={$current.topic}
                 readOnly={$current.trashed || $locked}
                 oneditor={(created) => (editor = created)}
                 onupdate={changed}

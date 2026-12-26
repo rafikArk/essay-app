@@ -226,5 +226,15 @@
   "rewrite.inEssay": "في المقال",
   "rewrite.choose": "اختيار",
   "rewrite.more": "إجراءات الصيغة {number}",
-  "rewrite.delete": "حذف"
+  "rewrite.delete": "حذف",
+  "rewrite.label": "إعادة الصياغة",
+  "rewrite.paragraph": "فقرة الجملة",
+  "rewrite.add": "إضافة صيغة",
+  "rewrite.close": "إغلاق",
+  "rewrite.count.zero": "{count} صيغة",
+  "rewrite.count.one": "{count} صيغة",
+  "rewrite.count.two": "{count} صيغة",
+  "rewrite.count.few": "{count} صيغ",
+  "rewrite.count.many": "{count} صيغة",
+  "rewrite.count.other": "{count} صيغة"
 }
