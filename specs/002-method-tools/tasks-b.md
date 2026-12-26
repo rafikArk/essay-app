@@ -20,6 +20,7 @@ Do not start a phase until its results exist.
 | Tab list component, icons `rewrite`, `reorder`, `grip`, `note`, registry areas `rewrite` and `reorder`, i18n key groups | A2 | B2, B4 |
 | `splitSentences`, `sentencesOfBlock` and its cache in `frontend/src/lib/text/sentences.ts`. `methodCounts`, `paragraphs`, `sentenceAt` in `frontend/src/lib/method/query.ts`. | A3 | B1 to B4 |
 | Outline commands, link commands, queries `outlineItems`, `sectionOf`, `linkedBlocks`, `itemOfBlock` in `frontend/src/lib/method/` | A5 | B3, B4 |
+| `moveSection` in `frontend/src/lib/method/reorder.ts` (TA044). Paste rule for `outlineItem` (TA034). | A5 | B3, B4 |
 
 Part B does not need Part C. Part C adds the note marker data to the Reorder rows (phase C2).
 
@@ -43,7 +44,7 @@ The last task of each phase runs these commands. All MUST pass.
 - [ ] TB004 [US3] Add `ensureSentenceId`, `addVersion`, `editVersion`, and `deleteVersion` to `frontend/src/lib/method/commands.ts`. Version content has no `footnote` and no `sentenceRef`. An edit of the chosen slot keeps the footnotes of the body sentence.
 - [ ] TB005 [US3] Add `chooseVersion` (returns `{ tr, notice }`, research R5) and `mergeSentenceIds` to `frontend/src/lib/method/commands.ts`.
 - [ ] TB006 [P] [US3] Add `versionCount` and `sentenceVersionStats` to `frontend/src/lib/method/query.ts`. Use `sentenceAt` from TA019. Do not add it again.
-- [ ] TB007 [P] [US3] Add the paste rule and the open-time cleanup to `frontend/src/lib/editor/extensions/sentence-ref.ts`. Register it in `frontend/src/lib/editor/createEditor.ts`. Keep the present `transformPasted` work.
+- [ ] TB007 [P] [US3] Add the paste rule and the open-time cleanup to `frontend/src/lib/editor/extensions/sentence-ref.ts`. Register it in `frontend/src/lib/editor/createEditor.ts`. Keep the present `transformPasted` work and the `outlineItem` paste rule of TA034.
 - [ ] TB008 [US3] Run the common gate. TB001 to TB003 MUST pass.
 
 ---
@@ -71,17 +72,16 @@ The last task of each phase runs these commands. All MUST pass.
 
 ## Phase B3: Reorder logic, tests first (US4)
 
-**Goal**: sentence, block, and section moves work as pure functions, with one undo step for each move.
+**Goal**: sentence and block moves work as pure functions, with one undo step for each move. The section move exists from TA044.
 
-**Independent test**: Vitest runs the three moves with no DOM.
+**Independent test**: Vitest runs the two new moves with no DOM.
 
 **Depends on**: Part A results. B3 can run in parallel with B2.
 
 - [ ] TB017 [P] [US4] Write failing tests in `frontend/src/lib/method/reorder-sentence.test.ts` for `moveSentence` in `en` and `ar`: marks, links, footnotes (also a footnote directly after the end mark), `sentenceRef`, and versions go with the sentence; one space between sentences; `hardBreak` stays valid; a paragraph in a list item or quote; one undo; `null` when not editable.
-- [ ] TB018 [P] [US4] Write failing tests in `frontend/src/lib/method/reorder-block.test.ts` for `moveBlock` and `moveSection`: the anchor rule of research R11; a heading before the first linked block moves too (D2); linked blocks that are apart come together; unlinked blocks stay; a section with no linked block; an essay with no outline; one undo restores text and outline.
-- [ ] TB019 [US4] Add `moveSentence` to `frontend/src/lib/method/reorder.ts`. Use `sentencesOfBlock`.
+- [ ] TB018 [P] [US4] Write failing tests in `frontend/src/lib/method/reorder-block.test.ts` for `moveBlock`: a move to each index, links and footnotes go with the block, an essay with no outline, one undo, and `null` when not editable. `moveSection` and its tests exist from TA044.
+- [ ] TB019 [US4] Add `moveSentence` to `frontend/src/lib/method/reorder.ts` (the file exists from TA044). Use `sentencesOfBlock`.
 - [ ] TB020 [US4] Add `moveBlock` to `frontend/src/lib/method/reorder.ts`. Use the logic of `frontend/src/lib/editor/extensions/block-move.ts` with a target index.
-- [ ] TB021 [US4] Add `moveSection` to `frontend/src/lib/method/reorder.ts`. One transaction moves the outline range and the blocks.
 - [ ] TB022 [US4] Run the common gate. TB017 and TB018 MUST pass.
 
 ---
@@ -96,7 +96,7 @@ The last task of each phase runs these commands. All MUST pass.
 
 - [ ] TB023 [P] [US4] Build `frontend/src/lib/components/method/ReorderRow.svelte`: `grip` on the inline-start side, text in a bidi isolate with its direction, optional item label, optional note marker (a prop, off until phase C2). Add all its states to `frontend/src/gallery/`.
 - [ ] TB024 [US4] Build `frontend/src/lib/components/method/ReorderMode.svelte`: topic, tab list (Sentences, Paragraphs, Sections), row list for each level as in `contracts/screens.md`, and the `empty.reorder` state. Show it in place of the essay column from `frontend/src/lib/editor/Editor.svelte`. In a trashed essay, no row moves.
-- [ ] TB025 [US4] Add drag to `ReorderMode.svelte`, with the drop line in `--color-accent`. Each drop calls one function of `reorder.ts`.
+- [ ] TB025 [US4] Add drag to `ReorderMode.svelte`, with the drop line in `--color-accent`. Each drop calls one function of `reorder.ts`. Sections use `moveSection` of TA044.
 - [ ] TB026 [US4] Add the Reorder mode keys of `contracts/ui-shortcuts.md`, `Ctrl+PageUp` and `Ctrl+PageDown` for the level, and a live region "Moved to position {n} of {total}". Mod-Z undoes one move. Test in `frontend/src/lib/components/method/ReorderMode.test.ts`.
 - [ ] TB027 [US4] Open Reorder with `Mod-Alt-R`, the editor menu (`frontend/src/lib/editor/contextMenu.ts`), and the top bar button. It opens at the sentences of the current paragraph. Add the entries to `frontend/src/lib/shortcuts.ts`.
 - [ ] TB028 [US4] Add all Reorder strings to `frontend/src/lib/i18n/en.json` and `frontend/src/lib/i18n/ar.json`.
@@ -123,7 +123,7 @@ The last task of each phase runs these commands. All MUST pass.
 | FR-026 | TB010 |
 | FR-027 | TB001, TB003, TB004, TB007, TB017 |
 | FR-028 | TB002, TB006 |
-| FR-029, FR-030 | TB017 to TB021, TB025, TB026 |
+| FR-029, FR-030 | TB017 to TB020, TA044, TB025, TB026 |
 | FR-041, FR-042, FR-043 | TB010, TB013, TB015, TB023, TB026 to TB028 |
 | FR-045 (versions) | TB001, TB004 |
 | SC-003 | TB016 |

@@ -25,8 +25,7 @@ export function sentencesOfBlock(block: ProseNode, lang: 'en' | 'ar'): Sentence[
 | `.` `?` `!` | ends | ends |
 | `…`, and `...` (three or more full stops) | ends | ends |
 | `؟` | ends | ends |
-| `؛` | does not end | ends (spec open question 1, default yes) |
-| `;` `:` `،` `,` | does not end | does not end |
+| `;` `؛` `:` `،` `,` | does not end | does not end |
 | End of the block | ends | ends |
 
 A run of end marks (`?!`, `!!`, `؟!`) is one end.
@@ -60,7 +59,7 @@ The check is on the word before the `.`, case-sensitive, after removing an openi
 | `en` | `e.g`, `i.e`, `etc`, `vs`, `cf`, `al` (in `et al.`), `Dr`, `Mr`, `Mrs`, `Ms`, `Prof`, `Sr`, `Jr`, `St`, `Mt`, `No`, `Fig`, `Vol`, `p`, `pp`, `ch`, `ed`, `eds`, `approx`, `Jan`, `Feb`, `Mar`, `Apr`, `Jun`, `Jul`, `Aug`, `Sep`, `Sept`, `Oct`, `Nov`, `Dec` |
 | `ar` | `د`, `أ`, `م`, `ص`, `ج`, `ه`, `هـ`, `ق`, `ت`, `ط` (one-letter Arabic abbreviations: doctor, professor, engineer or year, page, part, hijri, century, died, edition) |
 
-`etc.` at the end of a sentence is one known miss. The writer can change the punctuation (spec open question 4, default no manual boundary).
+`etc.` at the end of a sentence is one known miss. The writer can change the punctuation (user decision, 2026-12-26: no manual boundary).
 
 ## Examples (the vector file holds at least 50 sentences for each language)
 
@@ -72,7 +71,7 @@ The check is on the word before the `.`, case-sensitive, after removing an openi
 | en | `“Why?” he asked. Nobody knew…` | 2 |
 | en | `Wait... what? No!` | 2 (rule 5: `what` is lowercase) |
 | ar | `كتب د. أحمد مقالة. ثم نشرها.` | 2 |
-| ar | `لماذا نكتب؟ لأننا نفكر؛ ونفهم.` | 3 |
+| ar | `لماذا نكتب؟ لأننا نفكر؛ ونفهم.` | 2 (`؛` does not end a sentence) |
 | ar | `قال: «هل نكتب؟» ثم سكت.` | 1 |
 | ar | `«هل نكتب؟» سأل الكاتب.` | 2 |
 | ar | `استخدم مصطلح “working memory.” في النص.` | 1 |

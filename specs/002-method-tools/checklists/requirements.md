@@ -31,5 +31,5 @@
 
 ## Notes
 
-- The user was away. `/speckit-clarify` did not run. The spec lists 5 open questions with defaults.
+- The user was away. `/speckit-clarify` did not run. The spec lists 5 open questions with defaults. The user answered all of them on 2026-12-26 (see spec Clarifications).
 - "Common abbreviations" (FR-021) needs a fixed list for each language. The plan must define it.

@@ -5,7 +5,7 @@ Each entry goes into the 005 registry `frontend/src/lib/shortcuts.ts` with `id`,
 `Ctrl+Enter` has one meaning in all tools: "next" in a list, and "open Rewrite" in the essay text (research R13).
 `Ctrl+Alt+L`, `Ctrl+Alt+T`, `Ctrl+Alt+D`, and `Ctrl+Alt+Arrow` keys are not used, because desktops use them.
 
-The keys are defaults. The user can change them before the implementation (plan, decision D6).
+The user decided these keys on 2026-12-26 (plan, decision D6).
 
 ## Registry areas
 
@@ -34,7 +34,7 @@ The keys are defaults. The user can change them before the implementation (plan,
 | `Ctrl+Enter` | Save the item and add a new item after it, at the same level | FR-004 |
 | `ArrowUp`, `ArrowDown` | Previous or next visible item | FR-003 |
 | `Tab`, `Shift+Tab` | Indent or outdent the item | FR-003 |
-| `Alt-Shift-ArrowUp`, `Alt-Shift-ArrowDown` | Move the item and its sub-items up or down (outline only, FR-013) | FR-003 |
+| `Alt-Shift-ArrowUp`, `Alt-Shift-ArrowDown` | Move the item, its sub-items, and their linked text up or down | FR-003, FR-013 |
 | `Mod-.` | Collapse or expand the sub-items | FR-003 |
 | `Mod-Shift-Backspace` | Delete the item and its sub-items; a toast offers Undo | FR-007 |
 | `Alt-Enter` | Go to the text of the item, or write a new linked paragraph when it has none | FR-009, FR-012 |

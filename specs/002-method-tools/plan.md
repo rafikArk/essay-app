@@ -32,7 +32,7 @@ An own sentence splitter gives one rule set for counts, Rewrite, Reorder, and 00
 
 **Scale/Scope**: one writer, essays up to 20,000 words, up to 1,000 versions and about 200 notes for each essay. Five stories, 45 FRs, two content languages, two interface languages.
 
-No item is "NEEDS CLARIFICATION". [research.md](research.md) records each decision and its rejected options (R1 to R18). The spec open questions use their defaults (decision D1).
+No item is "NEEDS CLARIFICATION". [research.md](research.md) records each decision and its rejected options (R1 to R18). The user decided the spec open questions on 2026-12-26 (decision D1).
 
 ## Constitution Check
 
@@ -41,8 +41,8 @@ No item is "NEEDS CLARIFICATION". [research.md](research.md) records each decisi
 | Principle | Check | Status |
 |---|---|---|
 | I. Offline and private | No network code. Notes, versions, and the outline stay in the local library. No new runtime call leaves the machine. SC-007 runs with the network down. | Pass |
-| II. Arabic and English are equal | Sentence rules for each language, with `؛` in Arabic and an abbreviation list for each language ([contracts/sentence-rules.md](contracts/sentence-rules.md)). Versions, notes, and items use the essay direction, quotes, and spell check. Vectors of 50 or more sentences for each language. All new strings in `en.json` and `ar.json`. The method pane mirrors. Each window check and manual check runs in both languages. | Pass |
-| III. The writer writes | Rewrite shows only versions that the writer types. A new version starts as a copy of the writer's own text (D7). No tool generates, suggests, or changes text on its own. Reorder moves the writer's sentences and adds only one space between them. | Pass |
+| II. Arabic and English are equal | Sentence rules for each language, with `؟` in Arabic (`؛` does not end a sentence) and an abbreviation list for each language ([contracts/sentence-rules.md](contracts/sentence-rules.md)). Versions, notes, and items use the essay direction, quotes, and spell check. Vectors of 50 or more sentences for each language. All new strings in `en.json` and `ar.json`. The method pane mirrors. Each window check and manual check runs in both languages. | Pass |
+| III. The writer writes | Rewrite shows only versions that the writer types. A new version starts as a copy of the writer's own text (D7). No tool generates, suggests, or changes text on its own. Reorder moves the writer's sentences and adds only one space between them. An outline move moves the writer's blocks and changes no text. | Pass |
 | IV. Test-first for logic | Tests first for migration `0002`, the `doc` attribute rules, `doc.Refs`, `notes.Service`, the sentence splitter, method commands, reorder, the paste rule, and bidi in versions. 002 has no export, so no golden file. Each phase ends with `go test ./...`, `npm run test`, and `wails build -tags webkit2_41`. | Pass |
 | V. Simple and self-contained | No new dependency. `DocAttrStep` is in the existing `prosemirror-transform`. Own splitter instead of a package or `Intl.Segmenter` (R6). No cgo. | Pass |
 | VI. Original design | Eight new original icons on the 005 drawing rules. No names, assets, or trade dress of essay.app or Ulysses. The screen terms (Outline, Rewrite, Reorder, Set aside) are common words of the method. | Pass |
@@ -112,29 +112,29 @@ specs/005-design-ux/contracts/            # rows for new icons, the token, and t
 
 **Structure Decision**: the 001 layout with one Go module and a Wails `frontend/`. Go gets one new package (`internal/notes`). The frontend keeps pure logic (`lib/text`, `lib/method`) apart from the components, so Vitest tests it with no DOM. The 001 plan guessed tables and four Go packages for 002. Research R1 replaces that guess: most data lives in the document, so Go needs only `notes`.
 
-## Open decisions (defaults in use)
+## Decisions
 
-The user is away. Each decision below uses the default. The user can change any of them before the tasks of its phase start.
+The user decided each row on 2026-12-26.
 
-| # | Decision | Default | Effect of the other choice |
-|---|---|---|---|
-| D1 | Spec open questions 1 to 5 | Spec defaults. `؛` ends an Arabic sentence. There are no library notes. The outline view moves the outline only. There is no manual sentence boundary. A sentence delete also deletes its versions. | Each change touches [contracts/sentence-rules.md](contracts/sentence-rules.md) or the notes target set. |
-| D2 | A heading directly before the first linked block of a section | Moves with the section in Reorder. | Without it, a section move leaves its heading behind. |
-| D3 | Copy and paste of a linked block | The copy keeps the link. | The paste rule then also clears `outlineItem` on a copy. |
-| D4 | Cut and paste of a sentence from one essay to another | The paste drops the versions. Notes stay in the source essay. | Versions travel only with a copy of the entry, which needs a cross-essay clipboard store. |
-| D5 | Method pane at a narrow window (changed to follow 005 Q1) | The writer opens the method pane, and it covers the sheet list place while it is open. No pane closes on its own. The essay column keeps about 40 characters. | An overlay on the essay hides text that the writer works on. A fourth column makes the essay column too narrow. |
-| D6 | Keys | [contracts/ui-shortcuts.md](contracts/ui-shortcuts.md). | Registry entries only. |
-| D7 | A new version in Rewrite | Starts as a copy of the focused version. | An empty version. The writer then retypes the whole sentence. |
-| D8 | Section colors | The 8 group colors of 005 and "none". | New color roles with checked contrast pairs. |
-| D9 | "Identical" versions (FR-028) | Same normalized plain text. Formatting does not count. | A change of bold alone then counts as a new version. |
-| D10 | Sentences in a selection | Sentences that intersect the selection. | Only sentences fully inside the selection. |
-| D11 | Sentence heuristics | In English, a lowercase letter after an end mark cancels the split. A quote that opens at the sentence start can end the sentence. The abbreviation lists of the contract. | Each change needs new vectors. |
-| D12 | A note whose target is gone | Shows under the essay at once. Moves to the essay in storage when the essay opens next. | A move at once breaks the undo of the delete. |
-| D13 | Save for Later with no selection | Takes the sentence at the cursor. | The command is then disabled with no selection. |
-| D14 | Delete of an outline item | No dialog. A toast offers Undo (005 toast pattern). | A dialog for each delete slows the outline work. |
-| D15 | Word target range | 1 to 1,000,000 words. | Only the Go check and the field limit change. |
-| D16 | Where method data lives | In `doc_json` (R1), not in the tables that the 001 plan guessed. | Tables need a second undo system across two stores. |
-| D17 | `Mod-0` (show all panes) | Shows the library and the sheet list only, as in 001. | It also opens the method pane. |
+| # | Topic | Decision | Rejected choice or its effect | Status |
+|---|---|---|---|---|
+| D1 | Spec open questions 1 to 5 | `؛` does not end a sentence. There are no library notes. A move in the outline view moves the linked text too (FR-013). There is no manual sentence boundary. A sentence delete also deletes its versions. | Each change touches [contracts/sentence-rules.md](contracts/sentence-rules.md) or the notes target set. | user, 2026-12-26: changed |
+| D2 | A heading directly before the first linked block of a section | Moves with the section, in Reorder and in an outline move. | Without it, a section move leaves its heading behind. | user, 2026-12-26 |
+| D3 | Copy and paste of a linked block | The copy has no link: the paste rule clears `outlineItem` on a copy (research R4). A block drag or a cut and paste keeps the link. | The copy would keep the link. | user, 2026-12-26: changed |
+| D4 | Cut and paste of a sentence from one essay to another | The paste drops the versions. Notes stay in the source essay. | Versions travel only with a copy of the entry, which needs a cross-essay clipboard store. | user, 2026-12-26 |
+| D5 | Method pane at a narrow window (changed to follow 005 Q1) | The writer opens the method pane, and it covers the sheet list place while it is open. No pane closes on its own. The essay column keeps about 40 characters. | An overlay on the essay hides text that the writer works on. A fourth column makes the essay column too narrow. | user, 2026-12-26 |
+| D6 | Keys | [contracts/ui-shortcuts.md](contracts/ui-shortcuts.md). | Registry entries only. | user, 2026-12-26 |
+| D7 | A new version in Rewrite | Starts as a copy of the focused version. | An empty version. The writer then retypes the whole sentence. | user, 2026-12-26 |
+| D8 | Section colors | The 8 group colors of 005 and "none". | New color roles with checked contrast pairs. | user, 2026-12-26 |
+| D9 | "Identical" versions (FR-028) | Same normalized plain text. Formatting does not count. | A change of bold alone then counts as a new version. | user, 2026-12-26 |
+| D10 | Sentences in a selection | Sentences that intersect the selection. | Only sentences fully inside the selection. | user, 2026-12-26 |
+| D11 | Sentence heuristics | In English, a lowercase letter after an end mark cancels the split. A quote that opens at the sentence start can end the sentence. The abbreviation lists of the contract. | Each change needs new vectors. | user, 2026-12-26 |
+| D12 | A note whose target is gone | Shows under the essay at once. Moves to the essay in storage when the essay opens next. | A move at once breaks the undo of the delete. | user, 2026-12-26 |
+| D13 | Save for Later with no selection | Takes the sentence at the cursor. | The command is then disabled with no selection. | user, 2026-12-26 |
+| D14 | Delete of an outline item | No dialog. A toast offers Undo (005 toast pattern). | A dialog for each delete slows the outline work. | user, 2026-12-26 |
+| D15 | Word target range | 1 to 1,000,000 words. | Only the Go check and the field limit change. | user, 2026-12-26 |
+| D16 | Where method data lives | In `doc_json` (R1), not in the tables that the 001 plan guessed. | Tables need a second undo system across two stores. | user, 2026-12-26 |
+| D17 | `Mod-0` (show all panes) | Shows the library and the sheet list only, as in 001. | It also opens the method pane. | user, 2026-12-26 |
 
 ## Phase order (input for /speckit-tasks)
 
@@ -153,7 +153,7 @@ The plan has 15 phases, so it is split into three parts (research R17). Each par
 | A2 Frontend schema and shared parts | `Document` attributes, `outlineItem` attribute, `sentenceRef` mark (schema only). Load and save a 001 document unchanged. Tab list component in the gallery. 8 icons, `--pane-method-width`, registry areas, i18n key groups. | Common + `gallery` window check |
 | A3 Sentence rules (tests first) | `testdata/text/sentences.json` (50+ sentences each). `sentences.ts` with the cache. `methodCounts`. Same numbers in a test that walks a full document. | Common |
 | A4 US2 target and counts | `stats` store fields. Status bar counts. Target popover, `Mod-Alt-G`. `draftTarget`. | Common + US2 window check |
-| A5 US1 outline and link logic (tests first) | Outline commands, link commands, `writeFromItem`, written rule, queries for 006. One-undo tests for delete. | Common |
+| A5 US1 outline and link logic (tests first) | Outline commands, link commands, `writeFromItem`, written rule, queries for 006. `moveSection` in `reorder.ts`, used by outline moves. Paste rule for `outlineItem`. One-undo tests for delete and move. | Common |
 | A6 US1 outline screens | Method pane, outline tab, outline row, item menu, link label, `Mod-Alt-K`, `Mod-Alt-J`, narrow-window rule, `Ctrl+Enter` in items, undo routing (R14). | Common + US1 window check |
 
 ### Part B: rewrite, reorder (`tasks-b.md`)
@@ -162,7 +162,7 @@ The plan has 15 phases, so it is split into three parts (research R17). Each par
 |---|---|---|
 | B1 Version logic (tests first) | `ensureSentenceId`, version commands, `chooseVersion` with notices, merge on join, ownership on split, paste rule, open-time cleanup, `versionCount`, bidi tests for versions. | Common |
 | B2 US3 Rewrite screen | Rewrite mode, version card with inline editor, `Ctrl+Enter` in the editor and in versions, choose, toast. | Common + US3 window check |
-| B3 Reorder logic (tests first) | `moveSentence`, `moveBlock`, `moveSection` with the anchor rule and D2. One-undo tests. | Common |
+| B3 Reorder logic (tests first) | `moveSentence`, `moveBlock`. `moveSection` exists from A5. One-undo tests. | Common |
 | B4 US4 Reorder screen | Reorder mode, three levels, reorder row, drag and keyboard, live region. | Common + US4 window check |
 
 ### Part C: notes, set-aside, robustness, polish (`tasks-c.md`)

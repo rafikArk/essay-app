@@ -8,7 +8,7 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 
 | Part | Place | Surface | Rules |
 |---|---|---|---|
-| Method pane | Inline-end of the editor pane, after the essay column. The Arabic interface mirrors it to the left. In a narrow window, see "Narrow windows". | `--color-surface-pane` | Width `--pane-method-width`. 005 pane header with a tab list (Outline, Notes, Set aside) and `close` at the inline-end. A 1px `--color-separator` line at most. |
+| Method pane | Inline-end of the editor pane, after the essay column. The Arabic interface mirrors it to the left. In a narrow window, see "Narrow windows". | `--color-surface-pane` | Width `--pane-method-width`. 005 pane header with a tab list (Outline, Notes, Set aside) and `close` at the inline-end. A 1px `--color-separator` line at most. The tab list must accept added tabs: Guide (006) first, the 002 tabs next, History (003) fifth. When five names do not fit, the tabs show icons only, each with a tooltip and an `aria-label`. 002 does not build the 003 or 006 tabs. |
 | Rewrite mode | The editor pane, in place of the essay column | `--color-surface-page` | Same column width (`--editor-measure`). Topic at the top, on the 005 essay header rules (FR-001). Then the paragraph with the sentence marked, then the version list. |
 | Reorder mode | The editor pane, in place of the essay column | `--color-surface-page` | Topic at the top (FR-001). A tab list for the level: Sentences, Paragraphs, Sections. Then the row list. |
 | Word target | Status bar, inline-end, after the counts | status bar | A quiet text button "1,250 / 1,000" or "Set target". It opens the target popover. |
@@ -33,6 +33,7 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 ### Outline tab (US1)
 
 - The topic at the top, in the essay language and direction, muted, one or more lines (FR-001).
+- A move of an item also moves its linked text (FR-013). One undo reverses both.
 - Item rows in preorder. Each row: a section color bar (level 1, `--selected-bar-width`, group color token), a disclosure button when it has sub-items, the text field, a written mark, and a `more` menu.
 - Level indent: `--space-4` for each level, on the inline-start side.
 - The written mark is the `check` icon in `--color-text-muted` with the accessible name "Written". Color is never the only sign (spec Assumptions).

@@ -59,7 +59,7 @@ An item delete does not touch the text. Its blocks show as unlinked. One undo br
 
 **Rejected**:
 
-- Clear the links in the same step as the item delete. It is correct too, but it is a larger step, and the dangling rule is needed anyway for a paste from another essay.
+- Clear the links in the same step as the item delete. It is correct too, but it is a larger step, and the dangling rule is needed anyway for a new outline (R18).
 - A link on each sentence. The spec links whole blocks (Assumptions).
 - Clean dangling links in Go `doc.Sanitize`. The editor state then keeps a link that the stored copy lost, and an undo after a save gives a different result from an undo before it.
 
@@ -71,6 +71,7 @@ An item delete does not touch the text. Its blocks show as unlinked. One undo br
 - A sentence owns the id of the first `sentenceRef` mark in its range. When one id is in two sentences after a split, the first sentence owns it (edge case "split"). The second sentence has no versions.
 - When a sentence holds two ids after a join, it owns both. Rewrite merges them into the first id in one step and keeps all versions (edge case "join"). The merged entry keeps the other id in `aliases`, so notes of that id stay attached.
 - Paste rule (`transformPasted`): a pasted `sentenceRef` stays only if its id is a key of `versions` and the id is not in the body or in `setAside` at that moment. Otherwise the paste drops the mark. A block drag with `view.dragging.move` keeps the mark. The result: a copy has no versions or notes, and a cut and paste inside one essay keeps them (edge case "copy").
+- Paste rule for `outlineItem` (FR-010, user decision 2026-12-26): a plugin records each block id that the open essay has held in this app session. A pasted block keeps `outlineItem` only if its block id is in that record and is not in the body or in `setAside` at that moment. Otherwise the paste sets `outlineItem` to `null`. A block drag with `view.dragging.move` keeps it. The result: a copy is unlinked, also a copy from another essay or from a duplicate of this essay. A cut and paste of a whole block keeps the link.
 - When the essay opens, one step with `addToHistory: false` removes `versions` entries whose id is not in the body or in `setAside`. The undo history is empty at that time, so no undo can need them.
 
 **Why**: a mark has no caret problem and carries no data, so it stays small. The data sits once, in the document attribute. The first-sentence rule and the union rule follow the spec edge cases with no extra state.
@@ -103,11 +104,11 @@ An item delete does not touch the text. Its blocks show as unlinked. One undo br
 
 **Decision**: an own rule-based splitter in `frontend/src/lib/text/sentences.ts`. It takes the text of one block, with a `footnote` as U+FFFC and a `hardBreak` as `\n`, so string offsets equal ProseMirror offsets. The rules are in [contracts/sentence-rules.md](contracts/sentence-rules.md). Test vectors are in `testdata/text/sentences.json`, with at least 50 sentences for each language (SC-002).
 
-**Why**: the spec rules (`؛` ends an Arabic sentence, abbreviation lists, inner quoted spans) are not UAX #29 rules. The same code runs in Vitest on Node and in WebKit, so the results are the same (001 R4 shows ICU differences between the two). Go needs no splitter: counts come from the frontend, as in 001.
+**Why**: the spec rules (abbreviation lists, inner quoted spans, the English lowercase rule) are not UAX #29 rules. The same code runs in Vitest on Node and in WebKit, so the results are the same (001 R4 shows ICU differences between the two). Go needs no splitter: counts come from the frontend, as in 001.
 
 **Rejected**:
 
-- `Intl.Segmenter` with `granularity: 'sentence'`. It does not end a sentence at `؛`. It splits after `Dr.` before a capital letter. Node 22 ICU and system ICU 74 can differ.
+- `Intl.Segmenter` with `granularity: 'sentence'`. It splits after `Dr.` before a capital letter. Node 22 ICU and system ICU 74 can differ.
 - A Go splitter called from the frontend. A bound call on each change is too slow for SC-005, and two languages then need one code path across the bridge.
 - A third-party splitter package. None covers Arabic and the abbreviation lists. Principle V asks for no dependency that does not remove more code than it adds.
 
@@ -151,7 +152,7 @@ An item delete does not touch the text. Its blocks show as unlinked. One undo br
 
 - Notes in a document attribute. Each note keystroke then goes into the essay undo history, and Mod-Z in the essay undoes note text.
 - Move notes to the essay at once when a target goes. An undo of the delete must then also undo a table write.
-- Library notes with no essay. The spec default for open question 2 is no.
+- Library notes with no essay. The user decided no (2026-12-26).
 
 ## R10. Set-aside material
 
@@ -178,7 +179,10 @@ An item delete does not touch the text. Its blocks show as unlinked. One undo br
 
 - `moveSentence(state, blockPos, from, to)`: rebuilds the inline content of one block from its sentence slices in the new order. Sentences join with one space. Marks, footnotes, and `sentenceRef` marks go with their sentence.
 - `moveBlock(state, blockId, toIndex)`: the 001 `block-move` logic, with a target index.
-- `moveSection(state, itemId, toIndex)`: moves the outline range and gathers all blocks linked to the section items. They go before the first linked block of the next section in the new order, else after the last linked block of the section before, else at the end. A heading directly before the first linked block of the section goes with it (plan, decision D2). Unlinked blocks stay.
+- `moveSection(state, itemId, toIndex)`: moves an item of any level with its sub-items. Reorder calls it for level-1 items. The outline view calls it through `moveItem` (FR-013). It moves the outline range and gathers all blocks linked to the moved items, in document order. A heading directly before the first of these blocks goes with them (plan, decision D2). The blocks go to the first of these places that exists:
+  1. Before the first linked block of the next item, in the new outline order, that has linked blocks. If a heading is directly before that block, they go before the heading.
+  2. After the last linked block of the nearest earlier item that has linked blocks.
+  If neither exists, or no block is linked to the moved items, only the outline changes. Unlinked blocks stay. One transaction holds the outline step and the block steps, so one undo restores both.
 
 One transaction gives one undo (FR-030).
 
@@ -247,7 +251,7 @@ One transaction gives one undo (FR-030).
 **Decision**:
 
 - SC-002: `testdata/text/sentences.json` with expected boundaries and counts. Vitest reads it.
-- SC-004: a seeded random test in Vitest runs 100 mixed operations (type, split, join, move, reorder, cut and paste, choose, save for later, put back, undo, redo, serialize and load). After each step it checks that each `sentenceRef` id has one owner, that each version entry is reachable, and that no link points to the wrong item.
+- SC-004: a seeded random test in Vitest runs 100 mixed operations (type, split, join, move, reorder, outline move, copy and paste, cut and paste, choose, save for later, put back, undo, redo, serialize and load). After each step it checks that each `sentenceRef` id has one owner, that each version entry is reachable, that a pasted copy has no link, and that no link points to the wrong item.
 - SC-005: the 001 performance sample, with a generated essay of 20,000 words and 1,000 versions, measured in the WebKit window.
 - SC-006: the 001 crash test (50 SIGKILLs) with typing in an outline item, a version, and a note.
 - SC-007: the 001 offline check, with the network down, for all five stories.

@@ -12,6 +12,32 @@
 
 Feature 001 gives the writer a place to write. This feature gives the writer the tools of the essay method. The writer plans an outline under the topic and writes a paragraph for each item. Then the writer rewrites sentences, reorders the material, keeps notes, and follows a word target. The writer writes all text.
 
+## Clarifications
+
+### Session 2026-12-26
+
+- Q: Does `؛` end a sentence in Arabic essays? -> A: No. It is the same as `;`.
+- Q: Do the other sentence split rules stay (abbreviations, one capital initial, English lowercase after an end mark, end marks inside quotes, a footnote after the end mark)? -> A: Yes.
+- Q: Does the library need notes that belong to no essay? -> A: No. Each note belongs to an essay.
+- Q: Does a move in the outline view also move the linked text? -> A: Yes. The text of the item and its sub-items moves in the same step. One undo reverses it.
+- Q: Does a heading directly before the first linked block move with its section? -> A: Yes.
+- Q: Must the writer be able to correct a sentence boundary by hand? -> A: No. The writer changes the punctuation.
+- Q: Do sentence versions stay after the sentence is deleted? -> A: No. Save for Later keeps them.
+- Q: Does a cut and paste of a sentence into another essay keep its versions? -> A: No. The paste drops them.
+- Q: Does a copy of a linked block keep the link? -> A: No. The copy has no link. A block drag or a cut and paste keeps the link.
+- Q: Where is the method pane in a narrow window? -> A: It takes the sheet list place while it is open. No pane closes on its own.
+- Q: Which keys does the feature use, and what does `Mod-0` show? -> A: The keys of contracts/ui-shortcuts.md. `Mod-0` shows the library and the sheet list only.
+- Q: What does a new version start with? -> A: A copy of the focused version.
+- Q: Which section colors are there? -> A: The 8 group colors and "none".
+- Q: When are two versions identical? -> A: When the normalized plain text is the same. Formatting does not count.
+- Q: Which sentences does a selection cover? -> A: Each sentence that it touches.
+- Q: Where does a note show when its target is gone? -> A: Under the essay, at once.
+- Q: What does Save for Later take with no selection? -> A: The sentence at the cursor.
+- Q: Does a delete of an outline item ask first? -> A: No. A toast offers Undo. The linked paragraphs stay in the essay without a link.
+- Q: What is the range of the word target? -> A: 1 to 1,000,000 words.
+- Q: Where does the method data live? -> A: In the essay document (`doc_json`).
+- Q: What is the order of the method pane tabs? -> A: Guide (feature 006) is first. Outline, Notes, and Set aside follow. History (feature 003) is fifth. When five names do not fit, the tabs show icons only, each with a tooltip and an `aria-label`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Outline the essay and write from the outline (Priority: P1)
@@ -30,6 +56,8 @@ A writer has a topic question. The writer lists topic sentences as a tree, gives
 4. **Given** a paragraph that exists, **When** the writer links it to an item, **Then** the item shows as written.
 5. **Given** a linked paragraph, **When** the writer moves or splits it, **Then** the link stays.
 6. **Given** an item with linked paragraphs, **When** the writer deletes the item, **Then** the paragraphs stay in the essay without a link.
+7. **Given** items with linked paragraphs, **When** the writer moves an item in the outline, **Then** the paragraphs of the item and its sub-items move too, and one undo reverses all.
+8. **Given** a linked paragraph, **When** the writer copies and pastes it, **Then** the copy has no link.
 
 ---
 
@@ -46,7 +74,7 @@ A writer sets the final length. The app shows the first-draft target, the progre
 1. **Given** an essay, **When** the writer sets a target of 1,000 words, **Then** the app shows a draft target of 1,250 words.
 2. **Given** a target, **When** the writer types, **Then** the progress changes.
 3. **Given** selected text, **When** the selection changes, **Then** the app shows all four counts for the selection and for the essay.
-4. **Given** an Arabic essay, **When** text has `؟`, `؛`, and `.`, **Then** the sentence count follows the Arabic sentence rules.
+4. **Given** an Arabic essay, **When** text has `؟`, `؛`, and `.`, **Then** `؟` and `.` end sentences and `؛` does not.
 
 ---
 
@@ -112,6 +140,8 @@ A writer attaches notes to the essay, an outline item, or a sentence. The writer
 - The writer copies and pastes a sentence. The copy has no versions or notes. Cut and paste inside one essay keeps them.
 - A chosen version does not have a footnote marker or link of the current sentence. The app keeps the footnote at the end of the sentence and tells the writer. It keeps the link in the earlier version.
 - Linked paragraphs of one section are apart in the text. A section move puts them together at the new place.
+- A writer moves an item that has no linked block. Only the outline changes.
+- A writer moves an item and no other item has a linked block. Only the outline changes, and the text stays in place.
 - A save-for-later selection covers part of a list or quote. The set-aside material keeps the block type.
 - The place of origin of set-aside material no longer exists. It goes back at the cursor.
 - An essay from feature 001 has no outline and no target. It opens unchanged.
@@ -138,10 +168,15 @@ A writer attaches notes to the essay, an outline item, or a sentence. The writer
 
 - **FR-008**: A paragraph, list, or quote MUST link to at most one outline item. An item can have many linked blocks.
 - **FR-009**: The writer MUST be able to start a linked paragraph from an item, and to link, move to another item, or unlink an existing block.
-- **FR-010**: A link MUST stay through move, split, cut and paste, undo, and reopen. A new paragraph made inside a linked paragraph MUST take the same link.
+- **FR-010**: A link MUST stay through move, block drag, split, cut and paste inside one essay, undo, and reopen. A new paragraph made inside a linked paragraph MUST take the same link. A copy and paste MUST give a copy with no link.
 - **FR-011**: The outline MUST show which items have a paragraph with text. An item counts as written when it or one of its sub-items has one.
 - **FR-012**: From an item, the writer MUST be able to go to its text. From a block, the writer MUST be able to find its item.
-- **FR-013**: A change of order in the outline view MUST change the outline only. Reorder (FR-029) moves the text too.
+- **FR-013**: A move of an item in the outline view MUST also move the linked text, in one step that one undo reverses. Section moves in Reorder (FR-029) MUST use the same rules:
+  - The moved text is each block linked to the item or its sub-items, in text order. A heading directly before the first of these blocks moves too.
+  - The text goes before the first linked block of the next item, in the new outline order, that has linked blocks. A heading directly before that block stays with that block.
+  - If no later item has linked blocks, the text goes after the last linked block of the nearest earlier item that has linked blocks.
+  - If no other item has linked blocks, or the moved items have none, the text does not move.
+  - Unlinked blocks stay in place. Indent and outdent do not move text.
 
 **Goals and counts**
 
@@ -154,7 +189,7 @@ A writer attaches notes to the essay, an outline item, or a sentence. The writer
 **Sentences**
 
 - **FR-019**: The app MUST split the text of paragraphs, list items, and quotes into sentences by the rules of the essay language. Titles, topics, headings, and footnotes are not sentences.
-- **FR-020**: In both languages, `.`, `?`, `!`, and `…` MUST end a sentence. In Arabic essays, `؟` and `؛` MUST end a sentence too. The end of a block also ends a sentence.
+- **FR-020**: In both languages, `.`, `?`, `!`, and `…` MUST end a sentence. In Arabic essays, `؟` MUST end a sentence too. `؛` and `;` MUST NOT end a sentence. The end of a block also ends a sentence.
 - **FR-021**: Decimals, web addresses, common abbreviations, and end marks inside an inner quoted span MUST NOT split a sentence.
 - **FR-022**: All tools and counts MUST use the same sentence boundaries.
 
@@ -249,10 +284,4 @@ A writer attaches notes to the essay, an outline item, or a sentence. The writer
 
 ## Open Questions
 
-The spec uses the default until the user decides.
-
-1. Does `؛` end a sentence in Arabic essays? Default: yes, as the brief says. The effect is more, shorter sentences.
-2. Does the library need notes that belong to no essay (brief scope item 1)? Default: no. Each note belongs to an essay.
-3. Must a move in the outline view also move the linked text? Default: no. Reorder moves the text.
-4. Must the writer be able to correct a wrong sentence boundary by hand? Default: no. The writer changes the punctuation.
-5. Must sentence versions stay after the sentence is deleted? Default: no. Save for Later keeps them.
+None. The user decided all five questions on 2026-12-26. See [Clarifications](#clarifications).

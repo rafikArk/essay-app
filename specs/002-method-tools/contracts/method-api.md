@@ -18,6 +18,7 @@ Each command returns one `Transaction` or `null` when it does not apply. One com
 
 `chooseVersion` returns `{ tr, notice }`. `notice` is `null`, `'footnotesMoved'`, `'linkKept'`, or both (spec edge case "chosen version").
 `deleteItem` deletes the item and its sub-items. It does not touch the text (research R3).
+`moveItem` moves the item, its sub-items, and their linked text. It returns the transaction of `moveSection` (research R11, FR-013). `moveSection` accepts an item of any level.
 
 ## Queries (`query.ts`) — read-only, for 002 screens and 006
 

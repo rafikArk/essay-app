@@ -39,13 +39,15 @@ Use a sample library with one English essay and one Arabic essay (`make sample-l
 6. Press `Enter` in the middle of the linked paragraph. Expected: both parts link to the item. Move the block with `Alt-Shift-ArrowDown`. The link stays.
 7. Delete item 3 with `Mod-Shift-Backspace`. Expected: its paragraph stays, without a link. Press `Mod-Z` once. Item 3 and its link come back.
 8. Close and reopen the app. Expected: items, colors, and links are the same.
+9. Move item 5 above item 3 with `Alt-Shift-ArrowUp`. Expected: the paragraphs of item 5 move before the paragraphs of item 3. Press `Mod-Z` once. The outline and the text return.
+10. Copy and paste a linked paragraph. Expected: the copy has no link. Cut and paste the original. Expected: it keeps the link.
 
 ### US2: Target and counts
 
 1. Press `Mod-Alt-G`. Set 1,000. Expected: "Draft target: 1,250 words".
 2. Type. Expected: the final and draft progress change. Nothing interrupts typing.
 3. Select part of a paragraph. Expected: words, characters, sentences, and paragraphs for the selection and for the essay.
-4. In the Arabic essay, type `لماذا نكتب؟ لأننا نفكر؛ ونفهم.` Expected: 3 sentences.
+4. In the Arabic essay, type `لماذا نكتب؟ لأننا نفكر؛ ونفهم.` Expected: 2 sentences, because `؛` does not end a sentence.
 
 ### US3: Rewrite
 
