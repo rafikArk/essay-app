@@ -177,3 +177,4 @@ Standard implementer prompt: feature dir, worktree path, phase and task IDs, env
 - 005 Phase 4b done (head e288f1e). Phase 5 running.
 - 005 Phase 5 done (290b88b, f34ab5b). Phase 6a running.
 - 005 Phase 6a done (003fc58, 05ef9a8). MVP of 005 (Phases 1a-6a) is complete. Phase 6b running.
+- 005 Phase 6b done (146ff3c, bdd6ecb). Note for 10c review: disabled toolbar icons are only a little lighter. Phase 7a running.
