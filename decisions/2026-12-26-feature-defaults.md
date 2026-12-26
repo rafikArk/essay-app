@@ -592,3 +592,5 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - The coordinator started a 004 Phase 5 part 2 agent (T045-T047). T047 stays open until Phase 4 (MD writer).
 - 004 Phase 5 part 2: T045 and T046 are done (last ce39b23). T047 stays open: the MD round trip waits for the Phase 4 MD writer. Defaults (D113): footnote text is one plain line. `<br>` is a hard break. Mixed lists split. Only a top-level `#` is the title. An oversized document gives `too_large`. Nobody ran the native open dialog yet (no command calls `Import` before T057).
 - The coordinator started a 004 Phase 6a agent (T048-T051). Phase 6b (UI) can run after it. Phase 6b touches `en.json`, `ar.json`, and `shortcuts.ts`, which 002 also changes: expect conflicts at the 004 rebase.
+- 004 Phase 6a part 1 is done (T048-T051, last 76ccfe8). Defaults (D113): extra quote style names. The title heading is level 1, outside quotes and tables. No text gives `empty`. XML and footnote limits. Ordered lists of one abstract list continue until a start override. Gap: `protected.docx` has only the OLE header.
+- The coordinator started a 004 Phase 6a part 2 agent (T052-T053).
