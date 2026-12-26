@@ -714,3 +714,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - The coordinator started a 003 agent for T043-T047 (Phase 6b part 1). T048-T049 (window) go to their own agent. Running: 006 T032 window agent (:99) and 003.
 - 003 Phase 6b part 1a: T043-T045 done (last 863510f, 1557 frontend tests, `make check` passes). Defaults (D113): a preview hides the status bar, text toolbar, and Reorder. Mod-Alt-N and Mod-Alt-S do nothing in a preview. Focus goes to "Close preview", then back to the version row. Set aside shows whole selectable text with no buttons.
 - The coordinator started a 003 agent for T046-T047. Running: 006 T032 window agent (:99) and 003. Next for 003: T048-T049 window agent.
+- 003 Phase 6b part 1b: T046-T047 done (last 38c4a78, 1568 frontend tests, `make check` passes). Defaults (D113): `HistoryTab.svelte` has no change. A `conflict` or full disk on restore opens the History tab with the save-failed banner. "Replace all" replaces nothing if the find or replace text changes during the save.
+- Add to the user review list (003): the Arabic text `find.replaceNotSaved`. The look of the "Replace all" failure banner over the essay text.
+- The coordinator started a 003 window agent for T048-T049 (:97). Running: 006 T032 window agent (:99) and 003. Next for 003: Phase 7 (T050-T056, search service).
