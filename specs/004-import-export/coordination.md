@@ -319,3 +319,18 @@ Done: T034 to T038. `make check` passed (1,336 frontend tests, all Go packages).
 - default (D113): `notes.Read` is a new read with no write. Export does not use `Notes.List`, which moves notes with a missing target (FR-005).
 - default (D113): the export dialog lists the formats in the order of contracts/ui.md, with PDF second.
 - default (D113): removed a second `export.format.html` key from `en.json` and `ar.json`.
+
+## Checkpoint Phase 4 done (2026-12-26)
+
+T039 and T047 are done. `make check` passes (1,336 frontend tests, all Go packages), and `GOOS=windows go vet ./...` passes. Phase 6b and Phase 8 did not start.
+
+- Fixed (412f593): `tools/pdfdigits/gen.py` now gives text to a glyph such as `_1008` from the font substitution table. The bold lam-alef had no alef in the PDF.
+- `TestMDRoundTrip` covers `ref-en` and `ref-ar`. The second MD export is equal to the first one.
+- The person checks are in walk-log.md, "Phase 4".
+- A shell with cwd in the main checkout starts the app there. The save dialog then opens in that folder. Start window checks from a scratch folder.
+
+### Defaults (D113)
+
+- default (D113): the MD round-trip test ignores the empty paragraph, the `foreignTerm` mark, and the order of marks.
+- default (D113): no new task for the vowel marks in PDF text. WebKit makes that order, and the stored text is correct.
+- default (D113): Chrome with a dead proxy replaces Firefox in quickstart "US2" step 3. A person check stays for Firefox.

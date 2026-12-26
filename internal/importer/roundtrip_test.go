@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	exportdocx "essayapp/internal/export/docx"
+	"essayapp/internal/export/md"
 	"essayapp/internal/export/model"
 	"essayapp/internal/library"
 )
@@ -58,6 +59,102 @@ func TestDOCXRoundTrip(t *testing.T) {
 			}
 		}
 	}
+}
+
+// An essay that goes to MD and back keeps its title, body, footnotes, and language
+// (SC-003). MD does not record a foreign term, and it cannot hold an empty paragraph.
+func TestMDRoundTrip(t *testing.T) {
+	for _, name := range []string{"ref-en", "ref-ar"} {
+		sheet, err := model.ReadSheet("../../testdata/export/input/" + name + ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		first := exportMD(t, sheet)
+
+		f := newFixture(t)
+		report, err := f.service.ImportPaths([]string{write(t, name+".md", first)}, nil, "en")
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := report.Files[0]
+		if !r.OK || r.Title != sheet.Title || r.Lang != sheet.Lang || len(r.Dropped) != 0 {
+			t.Errorf("%s: %+v", name, r)
+			continue
+		}
+		var docJSON string
+		if err := f.store.DB.QueryRow(`SELECT doc_json FROM sheets WHERE id = ?`,
+			r.SheetID).Scan(&docJSON); err != nil {
+			t.Fatal(err)
+		}
+		again := sheet
+		again.Title, again.Lang, again.DocJSON = r.Title, r.Lang, docJSON
+		if got := exportMD(t, again); got != first {
+			t.Errorf("%s: the second export differs:\n%s", name, got)
+		}
+		got, want := withoutMDLoss(normalize(t, docJSON)), withoutMDLoss(normalize(t, sheet.DocJSON))
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s:\ngot  %s\nwant %s", name, mustJSON(t, got), mustJSON(t, want))
+		}
+	}
+}
+
+func exportMD(t *testing.T, sheet library.Sheet) string {
+	t.Helper()
+	d, err := model.Build(sheet, nil, model.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := md.Write(&out, d); err != nil {
+		t.Fatal(err)
+	}
+	return out.String()
+}
+
+// withoutMDLoss removes the foreign term marks and the empty paragraphs. Then it joins the
+// texts that only such a mark divided.
+func withoutMDLoss(v any) any {
+	switch v := v.(type) {
+	case []any:
+		out := []any{}
+		for _, c := range v {
+			if n, ok := c.(map[string]any); ok {
+				if n["type"] == "foreignTerm" || n["type"] == "paragraph" && n["content"] == nil {
+					continue
+				}
+			}
+			c = withoutMDLoss(c)
+			if last := len(out) - 1; last >= 0 {
+				if joined, ok := joinText(out[last], c); ok {
+					out[last] = joined
+					continue
+				}
+			}
+			out = append(out, c)
+		}
+		return out
+	case map[string]any:
+		out := map[string]any{}
+		for key, c := range v {
+			// A text with no mark that stays has no list of marks.
+			if c = withoutMDLoss(c); key != "marks" || len(c.([]any)) > 0 {
+				out[key] = c
+			}
+		}
+		return out
+	}
+	return v
+}
+
+// joinText joins two text nodes that have the same marks.
+func joinText(first, second any) (any, bool) {
+	a, aOK := first.(map[string]any)
+	b, bOK := second.(map[string]any)
+	if !aOK || !bOK || a["type"] != "text" || b["type"] != "text" || !reflect.DeepEqual(a["marks"], b["marks"]) {
+		return nil, false
+	}
+	a["text"] = a["text"].(string) + b["text"].(string)
+	return a, true
 }
 
 func exportDOCX(t *testing.T, sheet library.Sheet) []byte {

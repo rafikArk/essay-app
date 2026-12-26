@@ -142,7 +142,7 @@
 - [x] T036 [US2] Render `Outline` and `Notes` after the body in the MD, TXT, HTML, and DOCX writers (PDF follows HTML), before the footnote list. Add golden files for `notes-outline-*` with both options on and off.
 - [x] T037 [US2] Pass `IncludeOutline` and `IncludeNotes` through `internal/export/service.go` and `tools/exportref` (`-outline`, `-notes`; `-load` also stores notes). Add `md` and `txt` to `Render` and `ExportDialog.svelte`.
 - [x] T038 [US2] Add service tests for a trashed essay (export works, essay stays trashed) and for a sheet with all 002 data and default options (title and text only).
-- [ ] T039 [US2] Run the gate. Run quickstart "US2" steps 1, 2, and 4 to 7 for `ref-en`, `ref-ar`, and `notes-outline-*`. Check all five formats of `ref-en` and `ref-ar` for quote and term order (SC-002).
+- [x] T039 [US2] Run the gate. Run quickstart "US2" steps 1, 2, and 4 to 7 for `ref-en`, `ref-ar`, and `notes-outline-*`. Check all five formats of `ref-en` and `ref-ar` for quote and term order (SC-002).
 
 ---
 
@@ -160,7 +160,7 @@
 - [x] T044 [US3] Write `internal/importer/txt/txt.go` with a test: paragraphs, `hardBreak`, no symbol becomes a format, title from the file name (FR-028).
 - [x] T045 [US3] Add `github.com/yuin/goldmark` v1.7.17 to `go.mod` and write `internal/importer/md/md.go` and `highlight.go` with tests: research R9 and contracts/formats.md "Import mapping", title rule, footnotes, task lists, dropped codes. No fetch.
 - [x] T046 [US3] Write `internal/importer/service.go` with tests and bind it in `main.go`: `Import` (native open dialog) and `ImportPaths`, one transaction for each file, report and error codes, one `library:changed` event, `invalid_input` and `not_found`. Test that a failed file changes nothing.
-- [ ] T047 [US3] Add the MD round-trip test for `ref-en` and `ref-ar` (compare title, body tree, footnotes, language; ignore `foreignTerm`, which MD does not record). Run the gate. Export both to MD, import them, and compare the output files.
+- [x] T047 [US3] Add the MD round-trip test for `ref-en` and `ref-ar` (compare title, body tree, footnotes, language; ignore `foreignTerm`, which MD does not record). Run the gate. Export both to MD, import them, and compare the output files.
 
 ---
 

@@ -146,3 +146,27 @@ Coordinator answer: keep `U+2067`. This is a default (D113), user to look at lat
 - [ ] Person: log in with `LANG=ar_EG.UTF-8`. The menu entry must show the Arabic generic name and comment.
 - [ ] Person: run `build/release/essayapp-0.1.0-linux-amd64`. It must start with the same library.
 - [ ] Person: set the package maintainer (`build/linux/maintainer`), the app license, and the version before a public release (D14, D15).
+
+## Phase 4: MD, TXT, outline, and notes (US2, T039)
+
+### Checks that ran
+
+- Quickstart "US2" step 1: `ref-en` and `ref-ar` in MD, TXT, and HTML are equal to the golden files. The MD files have 8 and 12 isolates. The HTML files have only link addresses.
+- Step 2: the TXT files have no `**`, `~~`, `==`, or `[text](`.
+- Steps 4 to 6: `notes-outline-*` with default options give only title and text. With both options, the two sections and the note labels follow. No file has version or set-aside text.
+- SC-002: page images of PDF, DOCX (LibreOffice 24.2.7), and HTML (headless Chrome, no network) for `ref-en`, `ref-ar`, and `notes-outline-*`. Quote and term order is correct.
+- Window on Xephyr `:97`, English: MD export with both options is equal to the golden file. Step 7: export of a trashed essay works, and the essay stays view-only.
+- Window on Xephyr `:97`, Arabic: the export dialog mirrors. A PDF export with outline and notes has both sections.
+- Defect found and fixed: the bold lam-alef of Noto Naskh had no text in the PDF, so a search did not find "ملاحظات".
+
+### Gaps
+
+- Firefox did not run (step 3). Chrome with a dead proxy did the network check.
+- PDF text extraction puts the vowel marks of a vocalized word out of order. A search for "محرر" without marks does not find "مُحَرِّرُ".
+- LibreOffice draws two quote marks of `ref-ar` on top of letters. This is the known `U+2067` effect of Phase 2.
+- On Xephyr with no window manager, one time the top third of the window stayed white after the save dialog closed. The next click drew it.
+
+- [ ] Person: open `ref-ar.html` in Firefox with the network off. It must be right to left, and the Network panel must show no request.
+- [ ] Person: open `ref-ar.pdf` and search for "ملاحظات" in a PDF with notes, and for one vocalized word.
+- [ ] Person: export from a trashed essay on your desktop. The window must draw all of it after the save dialog closes.
+- [ ] Person: export to MD from a real essay with outline and notes. Read the two sections.
