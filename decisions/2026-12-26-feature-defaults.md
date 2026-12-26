@@ -749,3 +749,8 @@ Resume rule: read D113 and D114 first. The user is away or returns soon. Take de
 4. Merge order: 006, 003, 004 (local, no push). Then 007 (worktree `007-app-tour`, 58 tasks, Phase 0 rebase gate).
 5. Worktrees of 002 and 005 are removed. Their branches stay.
 6. Still open: D78, D79, D14, D15. T069 approval for `nmcli networking off`.
+
+### State update (new coordinator session, 2026-12-26 late)
+- 003 Phase 8 is done (T064, T067, T068, last cae7e14, 1675 frontend tests, `make check` passes). Fixed: the end ellipsis cut the match in place rows; a long essay name hid the group name. Defaults (D113): a place row keeps 12 characters before the match (was 20). Extra capture states 79 and 82-87 (next free 88). Query "shade"/"الظل", no new seed text. T067 added only the shortcuts (tokens.md and icons.md had the 003 entries). Images: /tmp/claude-1000/s/029897560752/scratchpad/003/final/
+- Add to the user review list (003): in ar, the pane title "البحث في كل المقالات" is cut. Result heads show only 2-3 words of the essay name.
+- The coordinator started a 003 agent for T069 (default D113: code search, manual network-off check stays open) and T071 (speed in window). Next: T070, T072. Running: 006 T039-T040.
