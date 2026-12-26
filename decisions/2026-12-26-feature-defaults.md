@@ -586,3 +586,5 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - 004 Phase 3 is done (f27038e). `make check` passes (824 frontend tests), and the `pdfit` test passes. The lam-alef PDF text is fixed. Window check ran in English only. Quickstart PDF steps 5-6 and export flow steps 3-7 are person checks (walk-log.md).
 - New session (after /clear): the B4 agent from before still runs (`ReorderRow.test.ts` exists, not committed). Do not start a second B4 agent.
 - The coordinator started a 004 Phase 5 agent for T040-T044. T045-T047 go to a second agent. The export part of T047 waits for Phase 4.
+- 002 B4 code is done (TB023-TB028, last commit after 49985b8, 1219 frontend tests, `make check` passes). The coordinator started a TB029 agent (window check). Check the TB029 tick before you start one.
+- Add to the user review list (B4 defaults, D113): Reorder opens at Paragraphs outside a paragraph. The empty state shows below two rows. Sentences follows the last selected row. The row label is the text of the linked item. Enter on a section with no text keeps the cursor. Mod-Shift-Z and Mod-Y redo a move.
