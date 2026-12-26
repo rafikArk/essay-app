@@ -182,3 +182,4 @@ Standard implementer prompt: feature dir, worktree path, phase and task IDs, env
 - 005 Phase 7b done (7c9b9b8, 60bb204). For 10c review: a starred essay always shows its star; "today"/"Yesterday" refresh only on list reload. Phase 8a running.
 - 005 Phase 8a done (079ac75, 0e84165, 8e0548a). Phase 8b running.
 - 005 Phase 8b done (9748d7b, f523cad). For 10c review: new Arabic dialog strings. Phase 9a running.
+- 005 Phase 9a done (d54884c, 5345ef9). For 10c review: new Arabic empty-state strings. Phase 9b running. After 9b: 10a and 10b, then STOP before 10c (user review).
