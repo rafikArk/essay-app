@@ -1,0 +1,97 @@
+// The guide of the open essay and the saver of its reading list (006 contracts/guide-api.md).
+import { derived, get, writable } from 'svelte/store';
+import { getGuide, saveGuide, saveReadingList } from '../api';
+import type { GuideState, StatePatch } from '../api';
+import { report } from './library';
+import { createSaver, type Saver, type SaverApi } from './saver';
+import { addFlusher, current, flush, locked } from './sheet';
+
+/** The guide of the open essay. Null during the load and with no essay. */
+export const guide = writable<GuideState | null>(null);
+
+/** True when the writer cannot change the guide. */
+export const guideReadOnly = derived(
+  [current, locked],
+  ([$current, $locked]) => !$current || $current.trashed || $locked,
+);
+
+let sheetId: number | null = null;
+// Only the newest load shows its guide.
+let turn = 0;
+// The patches go one after the other, so each one starts from the answer before it.
+let patches: Promise<void> = Promise.resolve();
+let saver: Saver | null = null;
+
+/** Saves one change of the guide. `make` gets the state at the time of the save. */
+export function changeGuide(make: (state: GuideState) => StatePatch): Promise<void> {
+  const id = sheetId;
+  if (id === null || get(guideReadOnly) || !get(guide)) return Promise.resolve();
+  patches = patches
+    .then(async () => {
+      const state = get(guide);
+      if (state?.sheetId !== id) return;
+      const next = await saveGuide(id, make(state));
+      // The typed reading list can be newer than the stored one.
+      guide.update((old) =>
+        old?.sheetId === id ? { ...next, readingList: old.readingList } : old,
+      );
+    })
+    .catch(report);
+  return patches;
+}
+
+// The reading list saver is a sheet saver with the call of the reading list.
+function createListSaver(id: number): Saver {
+  const api: SaverApi = {
+    saveContent: async ({ docJson }) => ({
+      revision: 0,
+      updatedAt: await saveReadingList(id, docJson),
+    }),
+    // The save has no revision, so no conflict reads again.
+    getSheet: () => Promise.reject(new Error('a reading list has no revision')),
+    updateMeta: () => Promise.reject(new Error('a reading list has no meta')),
+  };
+  const made = createSaver({ id, revision: 0, api });
+  let failing = false;
+  made.state.subscribe(({ status, error }) => {
+    if (status === 'error' && !failing) report(error);
+    if (status !== 'saving') failing = status === 'error';
+  });
+  return made;
+}
+
+/** Keeps the new text of the reading list, and saves it after a pause. */
+export function editReadingList(text: string): void {
+  const id = sheetId;
+  if (id === null || get(guideReadOnly) || !get(guide)) return;
+  saver ??= createListSaver(id);
+  guide.update((state) => state && { ...state, readingList: text });
+  saver.changeContent(() => ({ docJson: text, wordCount: 0, charCount: 0, excerpt: '' }));
+}
+
+async function load(id: number): Promise<void> {
+  const mine = ++turn;
+  try {
+    await flush();
+    const state = await getGuide(id);
+    if (mine === turn) guide.set(state);
+  } catch (error) {
+    if (mine === turn) report(error);
+  }
+}
+
+addFlusher(async () => {
+  await Promise.all([patches, saver?.flush()]);
+});
+
+current.subscribe((sheet) => {
+  const next = sheet?.id ?? null;
+  if (next === sheetId) return;
+  sheetId = next;
+  turn++;
+  // Each switch flushes first, so the saver has no changes here.
+  saver?.destroy();
+  saver = null;
+  guide.set(null);
+  if (next !== null) void load(next);
+});
