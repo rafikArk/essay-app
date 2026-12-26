@@ -177,3 +177,9 @@ No test can check these, because jsdom has no layout:
 - The toast must stay after Choose. A late change of the essay document closes it.
 - After a toast Undo in Rewrite, the cards must show the earlier text.
 
+
+## Checkpoint TB016 (2026-12-26, fourth agent)
+
+Done: states 40 to 42 and `--essay same,other` in `capture.py`. 56 images checked. Fixed: toolbar buttons overlapped at 800x600, and the toast could cover Add version. Probe (en interface): US3 steps 1 to 5, toast Undo, and arrow keys pass.
+Next: re-capture `01-main`, `07-link-cursor`, and `42` (the `«»` paste is not captured yet). Check US3 step 7 (probe result not clear) and the ar interface. Check Escape, Ctrl+Shift+Backspace, toast scroll, and the shortcut list from the probe log and images. Run `make check`. Tick TB016, set the B2 row, add "Notes from B2".
+Probe script (scratch): `/tmp/claude-1000/s/352405712530/scratchpad/probe.py`. Its two arrow checks expect the wrong first card. Images: `/tmp/claude-1000/s/352405712530/scratchpad/b2full`.

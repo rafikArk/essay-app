@@ -159,11 +159,9 @@
   const current = $derived(blocks.find((block) => states.get(block.id)?.pressed) ?? blocks[0]);
   const blockItems = $derived(blocks.map((block) => item(block, 'menuitemradio')));
   const moreItems = $derived(
-    groups
-      .slice(1)
-      .flatMap((group, index) =>
-        group.map((command) => item(command, undefined, index + 2)),
-      ),
+    groups.flatMap((group, index) =>
+      group.map((command) => item(command, undefined, index + 1)),
+    ),
   );
 </script>
 
@@ -264,6 +262,7 @@
     The widths are sums of the sizes above. Block type 104 px, icon button 32 px, gap 4 px.
     Group 1: 212 px. Groups 2 to 4: 149 px each, with the separator. "More": 36 px.
     All groups: 659 px. Without group 4: 546 px. Without groups 3 and 4: 397 px.
+    Group 1 and "More": 248 px. Below that, link, then italic, then bold move into "More".
   */
   @container (inline-size < 659px) {
     [data-group='4'] {
@@ -287,7 +286,44 @@
     }
   }
 
-  /* "More" shows only the groups that are not in the bar. A separator needs a set before it. */
+  @container (inline-size < 248px) {
+    [data-group='1'] > :global([aria-keyshortcuts='Control+K']) {
+      display: none;
+    }
+  }
+
+  @container (inline-size < 212px) {
+    [data-group='1'] > :global([aria-keyshortcuts='Control+I']) {
+      display: none;
+    }
+  }
+
+  @container (inline-size < 176px) {
+    [data-group='1'] > :global([aria-keyshortcuts='Control+B']) {
+      display: none;
+    }
+  }
+
+  /* "More" shows only the commands that are not in the bar. A separator needs a set before it. */
+  @container (inline-size >= 248px) {
+    .more :global([data-priority='1'][aria-keyshortcuts='Control+K']),
+    .more :global([role='separator'][data-priority='2']) {
+      display: none;
+    }
+  }
+
+  @container (inline-size >= 212px) {
+    .more :global([data-priority='1'][aria-keyshortcuts='Control+I']) {
+      display: none;
+    }
+  }
+
+  @container (inline-size >= 176px) {
+    .more :global([data-priority='1'][aria-keyshortcuts='Control+B']) {
+      display: none;
+    }
+  }
+
   @container (inline-size >= 546px) {
     .more :global([data-priority='3']),
     .more :global([role='separator'][data-priority='4']) {

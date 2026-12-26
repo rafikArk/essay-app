@@ -75,6 +75,8 @@ describe('RewriteMode', () => {
     expect(body()).toBe('One. New text.');
     expect(fields()).toEqual(['Two words.', 'New text.']);
     expect(document.body.textContent).toContain('2 versions');
+    // Room for the toast below the buttons.
+    expect(document.querySelector('.rewrite')!.classList).toContain('noticed');
   });
 
   test('an edit of the chosen card changes the essay, and one undo reverses it', () => {

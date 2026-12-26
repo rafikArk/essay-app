@@ -263,7 +263,11 @@
 
 <!-- The keys come from the fields and the buttons inside. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="rewrite" aria-label={$t('rewrite.label')} onkeydowncapture={keydown}>
+<section
+  class={['rewrite', { noticed: $choiceNotice }]}
+  aria-label={$t('rewrite.label')}
+  onkeydowncapture={keydown}
+>
   {#if topic}
     <p class="topic" dir={essayLang === 'ar' ? 'rtl' : 'ltr'} lang={essayLang}>{topic}</p>
   {/if}
@@ -307,6 +311,11 @@
     margin-inline: auto;
     padding-block: var(--space-6);
     padding-inline: var(--column-padding);
+  }
+
+  /* The toast covers the end of the column. This room lets the buttons scroll clear of it. */
+  .rewrite.noticed {
+    padding-block-end: calc(var(--space-16) + var(--space-12));
   }
 
   p {

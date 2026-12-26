@@ -133,6 +133,7 @@ Row padding: `--space-3` block, `--space-4` inline. Gap between rows: `--space-1
   3. `strike`, `highlight`, `foreign-term`, `footnote`
   4. `undo`, `redo`, `move-up`, `move-down`
 - When the bar is too narrow, groups 4, then 3, then 2 move into the `more` menu (container queries, research R9). The bar never wraps.
+- When group 1 does not fit, `link`, then `italic`, then `bold` move into the `more` menu.
 - While the writer types, the bar stays visible and quiet (FR-005). Icons use `--color-text-muted` until hover, focus, or pressed.
 
 ## Status bar
