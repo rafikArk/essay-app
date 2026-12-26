@@ -175,3 +175,4 @@ Standard implementer prompt: feature dir, worktree path, phase and task IDs, env
 - 004 plan done (b45f9ab): 8 phases. PDF through the WebKitGTK print path (Arabic spike passed), own Go writers for DOCX/TXT/HTML/MD, goldmark for MD import, `dpkg-deb` script. USER must set D14 (release version) and D15 (license, maintainer) before a public release. Risk: DOCX bidi isolates not checked in Word. 004 tasker running.
 - 004 tasks done (ed5c225, 72 tasks), amend H1/H2 done (157e03a); D13 heading rule is "user to check". All six features now have spec, plan, and tasks. Only 005 code phases remain in this run (4b running).
 - 005 Phase 4b done (head e288f1e). Phase 5 running.
+- 005 Phase 5 done (290b88b, f34ab5b). Phase 6a running.
