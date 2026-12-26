@@ -59,6 +59,11 @@
     target: same('M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0M5 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8 8h.01'),
     grip: same('M6 4h.01M6 8h.01M6 12h.01M10 4h.01M10 8h.01M10 12h.01'),
     'method-pane': flips('M2 3h12v10H2zM10 3v10M11.500 5.500h1M11.500 7.500h1'),
+    history: same('M2 8a6 6 0 1 0 2-4.500M2 2v3h3M8 5v3.500l2.500 1.500'),
+    'match-case': same('M2 12l3-8 3 8M3 9.500h4M14 7.500V12M9 10a2.500 2 0 1 0 5 0a2.500 2 0 1 0-5 0'),
+    'ignore-diacritics': same('M2 8c0 3 2 4 6 4s6-1 6-4M8 14.500h.01M6 2l4 4M10 2L6 6'),
+    'chevron-up': same('M4 10l4-4 4 4'),
+    replace: flips('M2 2h5v4H2zM9 10h5v4H9zM9 4h3v4M10.500 6.500L12 8l1.500-1.500M7 12H4V8M2.500 9.500L4 8l1.500 1.500'),
   } satisfies Record<string, Icon>;
 
   export type IconName = keyof typeof icons;
