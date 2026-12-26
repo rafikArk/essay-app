@@ -212,7 +212,7 @@
 ### Phase 8a: speed and documents
 
 - [X] T066 [P] Make `testdata/export/input/long-en.json` and `long-ar.json` (20,000 words). Add benchmarks in `internal/export/bench_test.go` and `internal/importer/bench_test.go` with the budgets of research R17. Time each export with `exportref` (SC-004).
-- [ ] T067 [P] Add install and export sections to `README.md`: the package, the program file, `universe` for `hunspell-ar` (risk K6).
+- [X] T067 [P] Add install and export sections to `README.md`: the package, the program file, `universe` for `hunspell-ar` (risk K6).
 - [ ] T068 Run the gate. Export `ref-en` and `ref-ar` in all five formats and compare with the golden files.
 
 ### Phase 8b: walks

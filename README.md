@@ -42,6 +42,39 @@ The program is `build/bin/essayapp`. To run it with live reload, use `make dev`.
 
 `make windows` builds `build/bin/essayapp.exe` for Windows 10 and 11 on x64. You can run it on Linux.
 
+## Package and install (Ubuntu 24.04)
+
+`make package` builds the app, then writes these files in `build/release/`:
+
+- `essayapp_<version>_amd64.deb`: the Debian package.
+- `essayapp-<version>-linux-amd64`: the program file.
+- `SHA256SUMS`: the checksums of the two files. To check them, run `sha256sum -c SHA256SUMS` in that folder.
+
+The package needs `hunspell-ar`, which is in the `universe` repository.
+If `universe` is off, turn it on before you install.
+
+```sh
+sudo add-apt-repository universe
+sudo apt update
+sudo apt install ./build/release/essayapp_*_amd64.deb
+```
+
+The app then shows in the application menu. To remove it, run `sudo apt remove essayapp`.
+An install, an update, and a removal do not change your essays.
+
+To run the app with no install, run the program file.
+It uses the same library as the installed app.
+It needs `libwebkit2gtk-4.1-0` (2.44 or later), `libgtk-3-0t64`, `hunspell-en-us`, and `hunspell-ar`.
+
+## Export and import
+
+- To export the open essay, press `Control+Shift+E`. The formats are DOCX, HTML, PDF, Markdown, and plain text.
+- The dialog can add the topic, the outline, and the notes. PDF export is on Linux only.
+- To import files, press `Control+O`. The app reads `.md`, `.markdown`, `.txt`, and `.docx` files.
+- Each file becomes a new essay. A report names what the app left out and each file that it could not read.
+
+Export and import do not use the network.
+
 ## Test
 
 - `make test` builds the app, then runs the frontend tests and the Go tests.
