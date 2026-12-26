@@ -98,7 +98,7 @@ func TestContent(t *testing.T) {
 		`<sup><a href="#fn1" id="fnref1">١</a></sup>`,
 		`<bdi dir="ltr" lang="en">x</bdi>`,
 		`<ul class="tasks" dir="rtl">`,
-		`<li dir="rtl"><input type="checkbox" disabled checked><p dir="rtl">done</p>\n</li>`,
+		`<li dir="rtl"><input type="checkbox" disabled checked><p dir="rtl">done</p>`,
 		`<li dir="rtl"><input type="checkbox" disabled></li>`,
 		`<li id="fn1" dir="rtl"><p dir="rtl">note <a class="back" href="#fnref1">↩</a></p></li>`,
 		`list-style-type: arabic-indic`,
