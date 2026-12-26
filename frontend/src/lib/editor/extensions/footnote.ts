@@ -7,6 +7,8 @@ import type { Node as ProseNode } from '@tiptap/pm/model';
 import { NodeSelection, Plugin, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type NodeView } from '@tiptap/pm/view';
 import { translate } from '../../i18n';
+import type { EssayLang } from '../../text/bidi';
+import { essayNumber } from '../../text/digits';
 import { stripBidiControls } from '../../text/sanitize';
 import { place, type Box } from '../../ui/place';
 import { essayLangKey, essayLanguage } from '../essayLang';
@@ -107,8 +109,8 @@ function footnoteView(
   marker.setAttribute('data-footnote', '');
 
   function render(found: readonly Decoration[]): void {
-    const number = found.find((d) => d.spec.footnote)?.spec.footnote;
-    marker.textContent = number ? String(number) : '';
+    const spec = found.find((d) => d.spec.footnote)?.spec;
+    marker.textContent = spec ? essayNumber(spec.footnote, spec.lang) : '';
     marker.dataset.id = node.attrs.id ?? '';
     marker.dataset.text = node.attrs.text;
   }
@@ -256,11 +258,12 @@ function footnoteView(
   };
 }
 
-function numberFootnotes(doc: ProseNode): DecorationSet {
+// The language is in the spec, so a change of language draws each marker again.
+function numberFootnotes(doc: ProseNode, lang: EssayLang): DecorationSet {
   const found: Decoration[] = [];
   doc.descendants((node, pos) => {
     if (node.type.name !== 'footnote') return;
-    found.push(Decoration.node(pos, pos + node.nodeSize, {}, { footnote: found.length + 1 }));
+    found.push(Decoration.node(pos, pos + node.nodeSize, {}, { footnote: found.length + 1, lang }));
   });
   return DecorationSet.create(doc, found);
 }
@@ -339,8 +342,13 @@ export const Footnote = Node.create({
     return [
       new Plugin<DecorationSet>({
         state: {
-          init: (_config, state) => numberFootnotes(state.doc),
-          apply: (tr, set) => (tr.docChanged ? numberFootnotes(tr.doc) : set),
+          init: (_config, state) =>
+            numberFootnotes(state.doc, essayLangKey.getState(state) ?? 'en'),
+          apply: (tr, set, old) => {
+            const lang: EssayLang | undefined = tr.getMeta(essayLangKey);
+            if (!tr.docChanged && !lang) return set;
+            return numberFootnotes(tr.doc, lang ?? essayLangKey.getState(old) ?? 'en');
+          },
         },
         props: {
           decorations(state) {

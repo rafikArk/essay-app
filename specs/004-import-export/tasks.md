@@ -59,10 +59,10 @@
 
 ### Phase 1a: bidi port and editor digits
 
-- [ ] T001 [P] Make `testdata/export/input/ref-en.json`, `ref-ar.json`, and `empty.json`, with the content in contracts/formats.md "Golden files". Make each a sheet (`title`, `topic`, `lang`, `doc_json`). Use heading level 1 (see coordination.md). Make `ref-en.words` and `ref-ar.words` for the quickstart PDF search.
-- [ ] T002 [P] Write `internal/bidi/bidi_test.go`. It reads every case of `testdata/bidi/cases.json` and compares span text and `dir`.
-- [ ] T003 Port `findBidiSpans` of `frontend/src/lib/text/bidi.ts` to `internal/bidi/bidi.go` as `FindSpans(text, lang string) []Span` with byte offsets (research R5).
-- [ ] T088 [P] In an Arabic essay, show ٠ to ٩ in the footnote marker (`frontend/src/lib/editor/extensions/footnote.ts`, now `String(number)`) and in ordered list markers (`frontend/src/lib/styles/editor.css`), by plan D9. Follow the essay language, not the interface language. Write the tests first: both essay languages, and Arabic text digits that stay as typed. Run the gate.
+- [x] T001 [P] Make `testdata/export/input/ref-en.json`, `ref-ar.json`, and `empty.json`, with the content in contracts/formats.md "Golden files". Make each a sheet (`title`, `topic`, `lang`, `doc_json`). Use heading level 1 (see coordination.md). Make `ref-en.words` and `ref-ar.words` for the quickstart PDF search.
+- [x] T002 [P] Write `internal/bidi/bidi_test.go`. It reads every case of `testdata/bidi/cases.json` and compares span text and `dir`.
+- [x] T003 Port `findBidiSpans` of `frontend/src/lib/text/bidi.ts` to `internal/bidi/bidi.go` as `FindSpans(text, lang string) []Span` with byte offsets (research R5).
+- [x] T088 [P] In an Arabic essay, show ٠ to ٩ in the footnote marker (`frontend/src/lib/editor/extensions/footnote.ts`, now `String(number)`) and in ordered list markers (`frontend/src/lib/styles/editor.css`), by plan D9. Follow the essay language, not the interface language. Write the tests first: both essay languages, and Arabic text digits that stay as typed. Run the gate.
 
 ### Phase 1b: export model
 

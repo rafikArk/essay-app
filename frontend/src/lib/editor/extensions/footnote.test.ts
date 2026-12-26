@@ -3,6 +3,7 @@ import { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import editorCss from '../../styles/editor.css?raw';
 import { createEditor } from '../createEditor';
+import { essayLangKey } from '../essayLang';
 import { press, type } from './test-helpers';
 
 // jsdom has no layout. ProseMirror asks for it when it scrolls to the caret.
@@ -194,5 +195,43 @@ describe('footnote styles', () => {
     const marker = rules.filter(([, selector]) => /footnote\]|\.footnote\b/.test(selector));
     expect(marker.length).toBeGreaterThan(0);
     for (const [, , body] of marker) expect(body).not.toContain('unicode-bidi');
+  });
+});
+
+// Generated numbers follow the essay language, not the interface language (004 plan D9).
+describe('digits of the essay language', () => {
+  const eleven = () => Array.from({ length: 11 }, (_, i) => note(`n${i}`, `${i}`));
+  const shown = () => markers().map((m) => m.textContent);
+
+  it('are 0 to 9 in an English essay', () => {
+    start([paragraph(...eleven())], 'en');
+    expect(shown().slice(9)).toEqual(['10', '11']);
+  });
+
+  it('are ٠ to ٩ in an Arabic essay', () => {
+    start([paragraph(...eleven())], 'ar');
+    expect(shown()[0]).toBe('١');
+    expect(shown().slice(9)).toEqual(['١٠', '١١']);
+  });
+
+  it('change when the essay language changes', () => {
+    start([paragraph(word('ab'), note('a', 'A'))], 'en');
+    editor.view.dispatch(editor.state.tr.setMeta(essayLangKey, 'ar'));
+    expect(shown()).toEqual(['١']);
+    editor.view.dispatch(editor.state.tr.setMeta(essayLangKey, 'en'));
+    expect(shown()).toEqual(['1']);
+  });
+
+  it('leave the digits of the text as typed', () => {
+    start([paragraph(word('سعره 3 آلاف و٤'), note('a', 'صفحة 12'))], 'ar');
+    expect(editor.state.doc.textContent).toBe('سعره 3 آلاف و٤');
+    expect(footnotes()).toEqual([{ id: 'a', text: 'صفحة 12' }]);
+  });
+
+  // jsdom draws no list markers, so the test reads the rule and the attribute that it needs.
+  it('are the list markers of an Arabic essay only', () => {
+    start([paragraph(word('نص'))], 'ar');
+    expect(editor.view.dom.getAttribute('lang')).toBe('ar');
+    expect(editorCss).toMatch(/\.ProseMirror\[lang='ar'\] ol \{\s*list-style-type: arabic-indic;/);
   });
 });
