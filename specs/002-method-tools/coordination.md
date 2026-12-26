@@ -10,7 +10,7 @@
 | A2 | Done | a9d58f1 | `make check` passes. Gallery window check passes. TA008 to TA014. |
 | A3 | Done | d97d8b8 | `make check` passes: 946 frontend tests and all Go tests. TA015 to TA021. |
 | A4 | Done | 2cd8c4f, decce89 | TA022 to TA028. The window check (24/24), `gallery`, and `make check` pass (957 frontend tests, all Go packages). |
-| A5 | Not started | | |
+| A5 | Done | 46bd6f0 | TA029 to TA034 and TA044. `make check` passes: 1051 frontend tests, 1 todo, all Go packages. |
 | A6 | Not started | | |
 | B1 | Not started | | |
 | B2 | Not started | | |
@@ -79,3 +79,15 @@
 - WebKitGTK omits plain `span` counts from the accessibility tree. The `role="group"` on `.counts` in `StatusBar.svelte` shows them.
 - The repo has no Prettier config. Do not run `npx prettier`, because it reformats each file.
 - The seed gives the two long essays a target of 2,000 words.
+
+## Notes from A5
+
+- D102 open case (waits for the user): the first joined paragraph has no link and a later one has a link. `outline-undo.test.ts` has a `test.todo`. The code now takes the link of the first paragraph only, so the new block has no link. No test fixes this result.
+- `toIndex` of `moveItem` and `moveSection` is the new index among the items with the same parent. Up is index minus 1. A move does not change the parent.
+- `addItem` with `afterId` null adds at the end. After an item, it skips the deeper items. The meta `itemId` of the transaction has the new id.
+- `sectionOf` gives indexes of `outlineItems` (`end` not included), for the level-1 section that holds the item.
+- `writeFromItem` puts the paragraph after the last block of the item itself, not of its sub-items.
+- A6: each command is one undo step. Call `editItem` when the field commits (blur, Enter, `Ctrl+Enter`), not on each key. Else each key is one undo step. Trim the text at commit.
+- `createEditor` and `Editor.svelte` have a new `essayId`. The paste rule keeps the block ids of each essay with it.
+- D100 code: `carryLinks` in `outline-link.ts` does not run for undo, redo, paste, or drop.
+- Node 16 is the shell default. Run Vitest with Node 22 from nvm.
