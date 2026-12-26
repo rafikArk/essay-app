@@ -284,3 +284,22 @@ User review items:
 Notes for T048 and T049:
 
 - `stores/sheet.ts` `reopen` sets `current` to null, then to the restored essay. The `reopens` count gives a new editor.
+
+### Checkpoint phase 6b, part 2 (2026-12-26)
+
+Result: T048 and T049 are done. Phase 6b is complete. `make check` passes: 1568 frontend tests, all Go packages, `wails build`. Next: phase 7.
+
+Window check: 800x600, `en` and `ar`, light and dark. States: `71-find-replace`, `73-history-list`, `76-history-preview`, `77-history-restore-dialog`, `78-replace-not-saved`.
+
+Defect fixed: in an `en` interface, the date of an unnamed version of an `ar` essay was at the right side. It now follows the interface direction (`VersionRow.svelte`, test in `HistoryTab.test.ts`).
+
+Defaults:
+
+- default (D113): `78-replace-not-saved` makes the failure with a locked library file. Next free capture state: 79.
+- default (D113): The History list does not mark the previewed row. `contracts/screens.md` does not ask for a mark.
+
+User review list:
+
+- The danger banner of "Replace all" covers two to three lines of the essay until the writer closes it.
+- The window shows the Arabic text `find.replaceNotSaved` on two lines, with no cut. Read its words.
+- The History list does not mark the previewed row. The preview banner gives the name and date.

@@ -862,6 +862,37 @@ def act_save_version(c):
            and c.state(n, 'FOCUSED'), 'focus in the version name')
 
 
+def act_history_preview(c):
+    """Previews the named version with Enter. Proof: the focus is on "Close preview"."""
+    open_history(c)
+    note_row(c, 'First draft', 'المسودة الأولى').get_component_iface().grab_focus()
+    time.sleep(0.3)
+    c.screen.key('Return')
+    name = c.text('history.closePreview')
+    c.find(lambda n: 'button' in n.get_role_name() and n.get_name() == name
+           and c.state(n, 'FOCUSED'), 'focus on "Close preview"')
+
+
+def act_history_restore(c):
+    act_history_preview(c)
+    c.activate(c.button('history.restoreVersion'))
+    c.modal('restore dialog')
+
+
+def act_replace_not_saved(c):
+    """A locked library stops the version save, so "Replace all" shows the danger banner."""
+    open_find(c, 'Ctrl+h', essay_word(c, 'street', 'الشارع'))
+    label = c.text('find.replaceAll').split('{')[0]
+    button = c.find(lambda n: 'button' in n.get_role_name() and (n.get_name() or '').startswith(label)
+                    and c.state(n, 'ENABLED'), label)
+    c.db = sqlite3.connect(f'{c.data}/essayapp/library.db', isolation_level=None)
+    c.db.execute('BEGIN IMMEDIATE')
+    c.activate(button)
+    text = c.text('find.replaceNotSaved')
+    c.find(lambda n: n.get_name() == text or 'Text' in n.get_interfaces() and text in own_text(n),
+           text, wait=20)
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -962,6 +993,10 @@ STATES = [
     ('73-history-list', {'history': 'true'}, open_history),
     ('74-history-row-menu', {'history': 'true'}, act_history_menu),
     ('75-save-version-popover', {'history': 'true'}, act_save_version),
+    # The version has the language that is not the interface language.
+    ('76-history-preview', {'history': 'true', 'open': 'other'}, act_history_preview),
+    ('77-history-restore-dialog', {'history': 'true'}, act_history_restore),
+    ('78-replace-not-saved', {}, act_replace_not_saved),
 ]
 
 

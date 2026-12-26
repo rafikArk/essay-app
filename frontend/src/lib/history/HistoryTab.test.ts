@@ -97,6 +97,8 @@ describe('HistoryTab', () => {
     expect(text(replaced.querySelector('.detail')!)).toMatch(/Before replace all$/);
     expect(named.querySelector('.name')!.getAttribute('dir')).toBe('ltr');
     expect(restored.querySelector('.name bdi')).not.toBeNull();
+    // A date is interface text, so it does not take the essay direction.
+    expect(restored.querySelector('.name')!.getAttribute('dir')).toBeFalsy();
   });
 
   it('shows the empty state, and opens the save popover from it', async () => {

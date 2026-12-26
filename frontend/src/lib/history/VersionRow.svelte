@@ -69,7 +69,8 @@
     onkeydown={keydown}
   >
     <span class="lines">
-      <span class="name" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      <!-- A date is interface text. Only a name takes the essay direction. -->
+      <span class="name" dir={version.name ? (lang === 'ar' ? 'rtl' : 'ltr') : undefined}>
         {#if version.name}<BidiText text={version.name} {lang} />{:else}<bdi>{date}</bdi>{/if}
       </span>
       <span class="detail">
