@@ -670,16 +670,28 @@ Runs: states 33 to 51, and 5 extra actions (write paragraph, add item, set targe
 - CSP: a probe build logged each `securitypolicyviolation` event. Each run shows one violation only, from the test request of the probe to `probe.invalid`. So the log works, and the app has no blocked request.
 - The probe listener was in `main.ts` during the build only. No file of the app changed.
 
-## Checkpoint TC035 (2026-12-26, partial, context ceiling)
+## Checkpoint TC035 (2026-12-26, done)
 
-Done: TC031 (commit 2491e2b). Open: TC035. No code fix yet. `make check` did not run.
+Result: pass, with one open defect for TC036. `make check` passed (1319 frontend tests).
 
-TC035 state:
-- All 800x600 images of states 33 to 51 are checked: English and Arabic, light and dark, both essay languages. The column keeps about 40 characters. No pane closes on its own.
-- Images: `/tmp/claude-1000/s/321242687304/scratchpad/p031/m`. Log: `p031/m.log`. Script: `p031/matrix.sh` (it runs `gallery` last, to `p031/g`). If `pgrep -f matrix.sh` finds it, `:99` is in use. If the images are gone, run the script again.
-- Next: check a sample of 1280x800 and `gallery`. Check the horizontal bar from "Checkpoint C5 part 1".
-- Run these states again, they failed in the capture: 41 (`en_light_1280x800_other`), 40 (`en_dark_800x600_other`), 43 (`ar_light_800x600`, `ar_light_1280x800`), all with "The application no longer exists". Find if the app crashed or if AT-SPI failed.
-- Run again: 34 `_other` in `ar_light_800x600` and `ar_dark_800x600` ("What the records cannot show" not found). Look for a cause.
-- Possible defect: in state 36 the link bar tooltip does not show when the essay direction differs from the interface direction (8 images of 8 at 800x600 show no tooltip with `_other` in the file name). `place` in `ui/place.ts` keeps a tooltip inside the window, so the cause can be the capture hover. Probe it first.
-- Minor, for TC036: in the Set aside row with focus, line clamp cuts the first letter of "wind" ("ind …") in Arabic text.
-- For the user: the Arabic interface shows the target as "2,000 / 1,295", which reads right to left as 1,295 of 2,000. Check that this is correct.
+Checked:
+- All 800x600 images of states 33 to 51. A sample of 1280x800 and `gallery`. The column keeps about 40 characters. No pane closes on its own.
+- The horizontal bar from "Checkpoint C5 part 1": it is the overlay scrollbar during the pane relayout. It goes away, and the essay does not scroll sideways. No change.
+- The quote marks in the delete dialog for set-aside text are correct bidi.
+
+Fixed (harness only, `tools/audit/capture.py`): state 34 failed with `_other` in Arabic. The last item is below the pane at 800x600. The proof no longer needs it on screen.
+
+Capture crashes ("The application no longer exists"): states 40, 41, and 43 passed on a new run. State 41 passed 5 times of 5.
+- The kernel log shows segfaults of `SkiaGPUWorker` in `libnvidia-eglcore.so` during the captures.
+- default (D113): the cause is the NVIDIA driver in Xephyr. No app change.
+
+Open, for TC036 (large fix, not done):
+- Condition: 800x600, and the essay direction differs from the interface direction. The link bar and the drag handle are under the overlay scrollbar of the editor.
+- Only about 3px of the 24px bar takes the pointer, so the tooltip rarely shows. The keyboard focus still works. `elementFromPoint` was not used; pointer probes at three positions show this.
+- A fix needs more column padding on the scrollbar side (about 16px), which makes the column narrower. Or it needs a bar that covers part of the text.
+- default (D113): TC036 decides. The suggestion is more padding in this one case.
+- Minor: in the Set aside row with focus, line clamp cuts the first letter of "wind" in Arabic text.
+
+Notes for TC037:
+- For the user: the Arabic interface shows the target as "2,000 / 1,295". It reads right to left as 1,295 of 2,000. Check that this is correct.
+- For the user: check on the real desktop that the app does not close during Rewrite and Reorder (see the capture crashes).
