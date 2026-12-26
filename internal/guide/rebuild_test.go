@@ -2,6 +2,7 @@ package guide_test
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"essayapp/internal/apperr"
@@ -170,6 +171,40 @@ func TestDuplicate(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// The sentence trial and the step links of the copy must point into the text of the copy.
+func TestDuplicateKeepsMarks(t *testing.T) {
+	f := newFixture(t)
+	library.OnDuplicate(f.sheets, guide.CopyGuide)
+	const marked = `{"type":"doc","attrs":{"outline":[{"id":"item00000001","text":"One","level":1}]},` +
+		`"content":[{"type":"paragraph","attrs":{"id":"block0000001","outlineItem":"item00000001"},` +
+		`"content":[{"type":"text","marks":[{"type":"sentenceRef","attrs":{"id":"sent00000001"}}],` +
+		`"text":"Two words."}]}]}`
+	if _, err := f.sheets.SaveContent(library.SaveRequest{
+		ID: f.sheet, BaseRevision: 0, DocJSON: marked, WordCount: 2, CharCount: 10,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	f.save(guide.StatePatch{CurrentStep: ptr(7), StepStates: ptr("dsddddnnn"), Trial: sentenceTrial()})
+	original := f.get(f.sheet)
+
+	copied, err := f.sheets.Duplicate(f.sheet, "Copy")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, kept := range []string{sentenceTrial().Ref, "item00000001", "Two words."} {
+		if !strings.Contains(copied.DocJSON, kept) {
+			t.Errorf("the copy lost %q: %s", kept, copied.DocJSON)
+		}
+	}
+	// A later change of the copy does not change the original.
+	if _, err := f.guides.Save(copied.ID, guide.StatePatch{CurrentStep: ptr(2), ClearTrial: true}); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.get(f.sheet); !reflect.DeepEqual(got, original) {
+		t.Errorf("original = %+v, want %+v", got, original)
 	}
 }
 
