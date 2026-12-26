@@ -10,7 +10,7 @@
 | 2 Frontend logic (T009 to T016) | Done. 1384 frontend tests, all Go packages, and `wails build` pass. | See `git log` | See "Checkpoint P2b". |
 | 3 US1 guide shell (T017 to T024) | Done. `make check` passes: 1417 frontend tests and all Go packages. The window check passed. | See `git log` | See "Checkpoint T024". |
 | 4 US1 text and flows (T025 to T032) | Not started | | |
-| 5 US2 progress screens (T033 to T040) | Not started | | |
+| 5 US2 progress screens (T033 to T040) | T033 to T038 done. T039 and T040 are open. | See `git log` | See "Checkpoint P5a". |
 | 6 US3 Arabic (T041 to T046) | Not started | | |
 | 7 US4 rebuild (T047 to T054) | Not started | | |
 | 8 US4 finished test (T055 to T062) | Not started | | |
@@ -279,3 +279,38 @@ User to check:
 - At 800x600, some tool buttons take two lines. default (D113)
 - At 800x600, the Arabic note "الشرط متحقق" can take two lines. default (D113)
 - The guide tab scrolls at 800x600. The tool button and the actions are below the first view. default (D113)
+
+## Checkpoint P5a (2026-12-26)
+
+T034 to T038 are done. The next tasks are T039 and T040 (gallery and window check).
+
+SC-004 typing number (T038): a 20,000-word English essay, real app in Xephyr, 1280x800, Guide tab open on step 7. The time is from the key press to the change of the screen. 30 keys for each case, two runs.
+
+| Case | Median | p90 | Max |
+|---|---|---|---|
+| Method pane closed | 55 to 62 ms | 70 to 76 ms | 97 ms |
+| Step 7 open | 58 to 67 ms | 67 to 98 ms | 132 ms |
+
+- The typical key shows in less than 100 ms. A few keys take more than 100 ms (up to 132 ms), when a key arrives during a count.
+- The count now waits 100 ms after a change. Without this wait, step 7 had a median of 88 to 92 ms and a p90 of 100 to 104 ms.
+- The step 7 fallback of the plan is not necessary. Step 7 was open in the measure.
+
+Defaults:
+
+- The "Numbers" section keeps the guide numbers text, and shows the count lines under it. Step 2 shows no count line, because its text has the same two numbers. default (D113)
+- "Go to" in step 5 opens the Outline tab at the item. It writes no paragraph. default (D113)
+- A row with no text shows "No text". default (D113)
+- The guide strip is one instance above the three tab panels. default (D113)
+- The first counts of an essay show at once. Later counts wait 100 ms, at most one time in each 250 ms. default (D113)
+
+Notes for the next tasks:
+
+- T039: the rows are in `guide/ProgressRows.svelte`. The count lines are in `guide/ProgressList.svelte`. The strip is `guide/GuideStrip.svelte`.
+- T040: check the counts, the rows, and the strip. `guideProgress` updates up to 250 ms after a change.
+- T048 to T053: `ProgressRows` needs more actions for step 8 ("Link to item" and "Set aside").
+
+User to check:
+
+- With Step 7 open in a 20,000-word essay, a few keys take more than 100 ms (SC-004).
+- "Go to" in step 5 goes to the outline item, not to the essay text. default (D113)
+
