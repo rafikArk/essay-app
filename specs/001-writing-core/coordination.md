@@ -131,3 +131,10 @@ State:
 - 005: the amender wrote the FR-005, FR-006, and FR-011 answers (6be5e25). The 005 branch is rebased onto `001-writing-core` (now b0bb564), in worktree `.claude/worktrees/agent-a1b77ea1938ae69b6`.
 - 005 next: an implementer captures the "before" audit (FR-038, FR-039) into `specs/005-design-ux/audit/`, with a fixture script in `tools/audit/`. Then planner, tasker, and implement phases with window checks.
 - Open: run `speckit-lean:usage` for 001.
+
+## Pending request (2026-12-26): README screenshot
+
+- The user wants a good screenshot in `README.md`.
+- Plan: after 005 Phase 1a ends, an amender adds a task to 005 Phase 10c, after the user accepts the "after" set (SC-010).
+- The task: capture two 1280x800 images with `tools/audit/capture.py` and the audit fixture. Image 1: an `en` essay with Arabic phrases, light theme. Image 2: an `ar` essay, dark theme.
+- Save them in `docs/assets/screenshots/`. Link them near the top of `README.md`, under the icon.
