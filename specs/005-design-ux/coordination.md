@@ -12,7 +12,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 2b Global rules and window check | Done | 174d975 | Gate pass. 705 frontend tests and `go test ./...` pass. Window check: 40 images, 0 failed. It found a clipped ring on sheet rows and an off-token dark selection color. Both are fixed. |
 | 3a Shared parts | Done | aa6bb37 | Gate pass. 726 frontend tests and `go test ./...` pass. Window check: `01-main`, en and ar, light, 1280x800, 0 failed. |
 | 3b Gallery | Done | 5b62c2c | Gate pass. 726 frontend tests and `go test ./...` pass. Window check: `gallery`, 8 images, 0 failed. `frontend/dist/` of `make build` has no gallery code. |
-| 4a Menu and popover parts | Not started | | |
+| 4a Menu and popover parts | Done | 5882639 | Gate pass. `make check` passes, with 753 frontend tests. Window check: `gallery`, en and ar, light, 800x600, 0 failed. |
 | 4b Menus and popovers in use | Not started | | |
 | 5 Top bar and toolbar | Not started | | |
 | 6a Essay page | Not started | | |
@@ -50,3 +50,10 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 3b: add each new part to `frontend/src/gallery/Gallery.svelte`. Keep new strings out of `en.json` and `ar.json` if only the gallery uses them. The hard-coded text test skips `/src/gallery/`.
 - 3b: `--only gallery` must be alone. It saves `_p2`, `_p3` pages if the gallery is higher than the window. No run has needed a second page yet.
 - 3b: `Tooltip.ts` exports `fillTooltip` for the static tooltip sample.
+- 4a: `floating.ts` uses `popover='manual'` and closes on `Escape` and outside `pointerdown` itself. Reason: light dismiss in WebKitGTK is not checked, and jsdom can test this code.
+- 4a: `Menu` takes `items` (`MenuItem`), `label`, `icon` or `text` (for the block type menu), and a bindable `open`. It has no shortcut field. Phase 5 can add one.
+- 4a: the parent shows `Popover` with `{#if}` and gives it `opener`, `label`, `onclose`, and optional `side` and `anchor`. After an action closes it, the parent must move the focus back.
+- 4a, T036: `place()` keeps the panel in the viewport. A panel that fits on neither side of the marker line covers it. Set `max-block-size` on the footnote popover so that one side always fits.
+- 4a: `popoverOffset` is now in `ui/place.ts`. `footnote.ts` uses it until T036.
+- 4a: jsdom hides an element with a `popover` attribute. Set the `popover` property, not the attribute.
+- 4a: the gallery removes `popover` from its samples, so they scroll with the page. 4b must check real top layer placement (T037).
