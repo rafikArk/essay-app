@@ -18,7 +18,6 @@ function trashed(): { sentence: string; entry: string } {
   const made = commands.ensureSentenceId(editor.state, 0, {
     from: 0,
     to: 4,
-    text: 'One.',
   })!;
   const sentence = made.getMeta('sentenceId') as string;
   editor.view.dispatch(made);
@@ -56,7 +55,6 @@ describe('the commands in a view-only essay', () => {
       ensureSentenceId: commands.ensureSentenceId(state, 0, {
         from: 0,
         to: 4,
-        text: 'One.',
       }),
       addVersion: commands.addVersion(state, sentence, 0, text),
       editVersion: commands.editVersion(state, sentence, 1, text),
