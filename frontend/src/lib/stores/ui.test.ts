@@ -6,6 +6,8 @@ import { current, undoNotice } from './sheet';
 import {
   closeMethodPane,
   editorMode,
+  findRequest,
+  openFind,
   focusPane,
   methodPane,
   openMethodPane,
@@ -267,5 +269,24 @@ describe('the editor mode', () => {
     editorMode.set('reorder');
     current.set(null);
     expect(get(editorMode)).toBe('write');
+  });
+});
+
+describe('find', () => {
+  it.each(['rewrite', 'reorder'] as const)('closes %s first, then asks for the bar', (mode) => {
+    editorMode.set(mode);
+    const seen: string[] = [];
+    const off = findRequest.subscribe((request) => {
+      if (request) seen.push(get(editorMode));
+    });
+    openFind(false);
+    expect(get(findRequest)).toEqual({ replace: false, query: undefined });
+    expect(seen).toEqual(['write']);
+    off();
+  });
+
+  it('gives the replace row and the query', () => {
+    openFind(true, 'cat');
+    expect(get(findRequest)).toEqual({ replace: true, query: 'cat' });
   });
 });

@@ -80,7 +80,7 @@
 - [x] T021 [P] [US1] (changes 005) Add a find bar section with all its states to `frontend/src/gallery/Gallery.svelte`.
 - [x] T022 [US1] (changes 001) Add `findPlugin` and `find.css` to `frontend/src/lib/editor/createEditor.ts`. Mount `FindBar` in `frontend/src/lib/editor/Editor.svelte`. Read and save the options through the settings store in `frontend/src/lib/stores/settings.ts`. Disable replace in the trash with the tooltip "This essay is view-only".
 - [x] T023 [US1] (changes 001) Open the footnote popover with the match marked when a footnote match is current, in `frontend/src/lib/editor/extensions/footnote.ts`. Test first in `footnote.test.ts`.
-- [ ] T024 [US1] (changes 002) `Ctrl+F` and `Ctrl+H` close Rewrite or Reorder first, then open the bar (research R9), in `frontend/src/lib/stores/ui.ts`. Test first.
+- [x] T024 [US1] (changes 002) `Ctrl+F` and `Ctrl+H` close Rewrite or Reorder first, then open the bar (research R9), in `frontend/src/lib/stores/ui.ts`. Test first.
 - [ ] T025 [US1] (changes 005) Handle `Ctrl+F`, `Ctrl+H`, `F3`, and `Shift+F3` in `frontend/src/App.svelte`. `Ctrl+F` acts only with the focus in the editor pane or the method pane. A one-line selection becomes the query.
 - [ ] T026 [US1] (changes 005) Add the menu commands "Find" and "Find and replace" to the editor `more` menu in `frontend/src/lib/components/Toolbar.svelte` (FR-001). Add their keys to `en.json` and `ar.json`.
 - [ ] T027 [US1] (changes 005) Add the states `find-open` and `find-replace` to `tools/audit/capture.py` and the needed text to `tools/audit/seed/content.go`. Then do the window check of both states.

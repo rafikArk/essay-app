@@ -5,7 +5,7 @@ import { get } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEditor } from '../editor/createEditor';
 import { loadSettings } from '../stores/settings';
-import { replaceNotice } from '../stores/ui';
+import { findRequest, openFind, replaceNotice } from '../stores/ui';
 import FindBar from './FindBar.svelte';
 import { findKey, setFind, type FindState } from './plugin';
 
@@ -134,6 +134,41 @@ describe('find row', () => {
     set({ open: true });
     button('Close find').click();
     expect(state().open).toBe(false);
+  });
+});
+
+describe('a request to open', () => {
+  const opened = async () => {
+    await vi.waitFor(() => expect(document.activeElement).toBe(field('Find')));
+    flushSync();
+  };
+
+  it('opens the bar with the query and focuses the field', async () => {
+    start('<p>cat</p>', { open: false });
+    openFind(false, 'cat');
+    flushSync();
+    await opened();
+    expect(state()).toMatchObject({ open: true, replace: false, query: 'cat' });
+    expect(get(findRequest)).toBeNull();
+  });
+
+  it('keeps the old query, and keeps an open replace row', async () => {
+    start('<p>a</p>', { replace: true, query: 'a' });
+    openFind(false);
+    flushSync();
+    await opened();
+    expect(state()).toMatchObject({ replace: true, query: 'a' });
+  });
+
+  it('does not show an old replace row again', async () => {
+    start('<p>a</p>', { open: false, replace: true });
+    openFind(false);
+    flushSync();
+    await opened();
+    expect(state().replace).toBe(false);
+    openFind(true);
+    flushSync();
+    await vi.waitFor(() => expect(state().replace).toBe(true));
   });
 });
 

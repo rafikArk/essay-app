@@ -1,14 +1,14 @@
 <!-- The find bar of the open essay (contracts/screens.md "Find bar"). The plugin holds its state. -->
 <script lang="ts">
   import type { Editor } from '@tiptap/core';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import Button from '../components/Button.svelte';
   import IconButton from '../components/IconButton.svelte';
   import '../components/field.css';
   import { formatNumber, t } from '../i18n';
   import { report } from '../stores/library';
   import { settings, updateSettings } from '../stores/settings';
-  import { replaceNotice } from '../stores/ui';
+  import { findRequest, replaceNotice } from '../stores/ui';
   import type { EssayLang } from '../text/bidi';
   import { showNotice } from '../ui/undoNotice';
   import { FIND_REPLACE_ALL, replaceAll, replaceOne } from './commands';
@@ -27,6 +27,7 @@
   } = $props();
 
   let find = $state.raw<FindState>();
+  let queryField = $state<HTMLInputElement>();
   let replaceField = $state<HTMLInputElement>();
 
   $effect(() => {
@@ -45,6 +46,29 @@
       if (options && !current.isDestroyed) set({ options });
     });
   });
+
+  // Ctrl+F, Ctrl+H, and F3 ask for the bar.
+  $effect(() => {
+    const request = $findRequest;
+    if (!request) return;
+    findRequest.set(null);
+    untrack(() => void open(request));
+  });
+
+  async function open({ replace, query }: { replace: boolean; query?: string }): Promise<void> {
+    // The essay column can still be hidden after Rewrite or Reorder.
+    await tick();
+    if (editor.isDestroyed) return;
+    const shown = now();
+    set({
+      open: true,
+      replace: replace || (shown.open && shown.replace),
+      ...(query === undefined ? {} : { query }),
+    });
+    await tick();
+    queryField?.focus();
+    queryField?.select();
+  }
 
   const dir = $derived(lang === 'ar' ? 'rtl' : 'ltr');
   const total = $derived(find?.matches.length ?? 0);
@@ -134,8 +158,8 @@
   <div class="find-bar" role="search" aria-label={$t('find.bar')} onkeydown={keydown}>
     <div class="row">
       <input
+        bind:this={queryField}
         class="field"
-        data-find="query"
         aria-label={$t('find.field')}
         placeholder={$t('find.field')}
         {dir}

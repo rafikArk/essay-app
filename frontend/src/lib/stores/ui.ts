@@ -43,6 +43,15 @@ export const choiceNotice = writable<(UndoNotice & { notes: VersionNotice[] }) |
 /** The toast after "replace all". */
 export const replaceNotice = writable<(UndoNotice & { count: number }) | null>(null);
 
+/** A request to open the find bar. The bar takes it. A query replaces the old one. */
+export const findRequest = writable<{ replace: boolean; query?: string } | null>(null);
+
+/** Find needs the essay column, so Rewrite and Reorder close first (003 research R9). */
+export function openFind(replace: boolean, query?: string): void {
+  editorMode.set('write');
+  findRequest.set({ replace, query });
+}
+
 // A different essay starts in the essay text.
 let shownEssay: number | undefined;
 current.subscribe((sheet) => {
@@ -51,6 +60,7 @@ current.subscribe((sheet) => {
   editorMode.set('write');
   choiceNotice.set(null);
   replaceNotice.set(null);
+  findRequest.set(null);
 });
 
 const windowWidth = writable(globalThis.innerWidth ?? 1280);
