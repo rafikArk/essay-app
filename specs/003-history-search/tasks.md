@@ -150,7 +150,7 @@
 
 **Independent test**: `go test ./internal/search` passes.
 
-- [ ] T050 [US3] Write `internal/search/extract_test.go`, then `Extract` and the row types in `internal/search/extract.go` and `types.go`: all kinds of `data-model.md`, and no unchosen sentence versions, essay versions, or 006 data.
+- [x] T050 [US3] Write `internal/search/extract_test.go`, then `Extract` and the row types in `internal/search/extract.go` and `types.go`: all kinds of `data-model.md`, and no unchosen sentence versions, essay versions, or 006 data.
 - [ ] T051 [US3] Write `internal/search/index_test.go`, then `Reindex` and the five stale rules in `internal/search/index.go`. Include edits by `SaveContent`, `UpdateMeta`, restore, duplicate, and note add, edit, and delete.
 - [ ] T052 [P] [US3] Write `internal/search/query_test.go` cases for `ParseQuery` and `Snippet`, then `internal/search/parse.go` and `snippet.go`: quotes, empty terms, original diacritics in the match, about 40 characters, cut at a space.
 - [ ] T053 [US3] Write `Query` tests in `query_test.go`, then `internal/search/service.go`: `MATCH` and the short-term `instr` path, all terms, no trash, title matches first, 3 places, `morePlaces`, 200 limit, `total`, safe quoting of FTS characters.
