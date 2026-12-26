@@ -113,6 +113,8 @@ Put back uses the first rule that applies: the block of `blockId` at `min(offset
 |---|---|---|
 | Top-level `paragraph`, `bulletList`, `orderedList`, `taskList`, `blockquote` | item id or `null` | `keepOnSplit: true`. Not on `heading`, nested blocks, or footnotes. An id that is not in `outline` counts as `null` (dangling, research R3). |
 
+A change between a top-level paragraph and a list or a quote keeps the id, in both directions (D100). If the change makes more than one paragraph, each one gets the id. A heading never gets it.
+
 A copy and paste of a linked block gives an unlinked copy (plan, decision D3). A paste from another essay is unlinked too. A block drag or a cut and paste inside one essay keeps the link (paste rule, research R4).
 
 ### `sentenceRef` (mark, FR-027, FR-031)

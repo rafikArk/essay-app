@@ -31,6 +31,7 @@
   - A2: `lib/method/types.ts`, the document attributes, `outlineItem`, the `sentenceRef` mark (schema only), `TabList.svelte`, all 8 icons, `--pane-method-width`, the three registry areas.
   - A3: `lib/text/sentences.ts`, `lib/method/query.ts` with `methodCounts`, `paragraphs`, `sentenceAt`.
   - A5: `lib/method/reorder.ts` with `moveSection`, and the paste rule for `outlineItem` in `outline-link.ts`.
+  - A5: D100. A change between a paragraph and a list or a quote keeps the outline link, in both directions. A heading never gets a link. See TA034.
   - A6: `MethodPane.svelte` with all three tabs, `ui.methodPane`, the `method-pane` button.
 - Part B adds `versionCount` and `sentenceVersionStats` to `query.ts`, the paste rule, and the open-time cleanup. B adds `ui.editorMode`.
 - Part C adds the content of the Notes and Set aside panels, "Add note" in the item menu, the item note icon, `Mod-Alt-N`, and `setAsideEntries`.
@@ -53,7 +54,7 @@
 - `setDocAttribute` works. The plan fallback is not necessary. The document node is our own `doc` node in `editor/schema.ts`.
 - `editor.getJSON()` always has the doc `attrs` and `outlineItem`, with `null` when empty. Go removes the empty doc attributes.
 - `setContent` does not replace the document attributes. To load a document, pass it to `createEditor`.
-- `outline-link.ts` clears `outlineItem` on a nested block. So a linked paragraph loses its link when it goes into a list or a quote. A5 must decide if the new list or quote gets the link.
+- `outline-link.ts` clears `outlineItem` on a nested block. So a linked paragraph loses its link when it goes into a list or a quote. D100 (user, 2026-12-26) decides this: the new list or quote keeps the link, and the reverse also keeps it. A5 fixes this in TA034.
 - The shortcut list hides an area with no key.
 - `TabList` shows icons only when the names do not fit and each tab has an icon. With `prefix`, it sets `id` and `aria-controls`.
 - Vitest refuses a `?raw` import of a file over about 4 KB outside `frontend/`. `icons.test.ts` now uses `readFileSync`.
