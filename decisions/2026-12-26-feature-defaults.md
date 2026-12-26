@@ -110,6 +110,8 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D98 | all | conflict | Arabic digits vs 001 rule | 001 spec.md:242 "The interface uses Western digits (0-9) in both languages." | 001 spec.md:242; 006 spec.md:228; i18n/index.ts:14 | conflict | T3 | 004 start | decided |
 | D99 | 004 | conflict | DOCX Arabic digits | LibreOffice 24.2.7 shows `hindiNumbers` lists as 0-9; no OOXML Arabic-Indic value | 004 commit 010bea4, contracts/formats.md | conflict | T3 | 004 T010/T011 | decided |
 | D100 | 002 | A2 open question | Linked paragraph into list or quote | "a linked paragraph that goes into a list or a quote loses its link" | 002 coordination.md (A2 notes), spec.md FR-008 | decision | T2 | 002 A5 | decided |
+| D101 | 002 | A3 open question | Opening quote that never closes | "A span that never closes ends at the end of the block." | 002 contracts/sentence-rules.md:53 | decision | T2 | 002 A4 counts | decided (changed) |
+| D102 | 002 | D100 follow-up | Joined paragraphs with different links | "D100 does not say which id a list gets when paragraphs with different links join into it." | 002 amender report, spec.md FR-008 | decision | T2 | 002 A5 | decided |
 
 Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
 
@@ -475,3 +477,19 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - Rejected: B drop the link (the link disappears silently); C ask each time (a dialog interrupts the writing, and the plan has no UI for it). Matches Claude's lean.
 - Undo: easy (no A5 code yet).
 - Conflicts: none. Cascade: 002 spec.md (edge case for FR-008), tasks-a.md Phase A5 (one transform rule and its tests). Not applied yet: the amender applies it after Phase A3.
+
+### D101 Opening quote that never closes — decided 2026-12-26
+- Question (A3 implementer): an opening quote mark with no closing mark (also `‘90s`) stops all sentence splits to the end of the block. Change it?
+- Answer (user, verbatim): "A for both" (A for D101).
+- Effect: if no closing mark comes before the end of the block, the splitter treats the opening mark as plain text. Splits continue after it.
+- Rejected: B keep the contract (wrong counts for the paragraph); C A plus a digit rule for `‘` (same result, one more rule). Matches Claude's lean.
+- Undo: easy (one rule in `lib/text/sentences.ts` and its tests).
+- Conflicts: none. Cascade: 002 `contracts/sentence-rules.md:53`, `frontend/src/lib/text/sentences.ts` and its tests. Not applied yet: after Phase A4.
+
+### D102 Joined paragraphs with different links — decided 2026-12-26
+- Question (D100 amender): when paragraphs with different outline links join into one list, which link does the list get?
+- Answer (user, verbatim): "A for both" (A for D102).
+- Effect: the list takes the link of the first paragraph. The other links are dropped. Undo brings them back.
+- Rejected: B link only if all share it (the writer links again); C one list for each link (more code, surprising result). Matches Claude's lean.
+- Undo: easy (no A5 code yet).
+- Conflicts: none with D100. Cascade: 002 spec.md (FR-008 edge case), tasks-a.md TA034. Not applied yet: after Phase A4.
