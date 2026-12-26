@@ -2,11 +2,12 @@
 import type { Node as ProseNode } from '@tiptap/pm/model';
 import type { EditorState } from '@tiptap/pm/state';
 import { essayLangKey } from '../editor/essayLang';
-import { countDoc } from '../stores/stats';
 import type { EssayLang } from '../text/bidi';
-import { countText, textOfBlock } from '../text/counts';
+import { countDoc, countText, textOfBlock } from '../text/counts';
 import { sentencesOfBlock, type Sentence } from '../text/sentences';
 import type { OutlineItem } from './types';
+
+export { draftTarget } from './goals';
 
 /**
  * The only count function (FR-017, FR-022). With a range, a sentence or a paragraph counts

@@ -21,7 +21,7 @@
   import { essayLangKey } from './lib/editor/essayLang';
   import { guardDrops } from './lib/dropGuard';
   import { language, t } from './lib/i18n';
-  import { dialogOpen, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
+  import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
   import {
@@ -38,7 +38,7 @@
     spellNotice,
     start,
   } from './lib/stores/sheet';
-  import { countDoc } from './lib/stores/stats';
+  import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
   import { paneKey, panes, restoreFocus, watchUi } from './lib/stores/ui';
 
@@ -53,12 +53,14 @@
   );
   let settingsOpen = $state(false);
   let shortcutsOpen = $state(false);
+  let targetOpen = $state(false);
 
   // True when the essay text scrolls under the top bar. A new essay starts at the top.
   let scrolled = $state(false);
   $effect(() => {
     void $current?.id;
     scrolled = false;
+    targetOpen = false;
   });
 
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
@@ -116,6 +118,9 @@
     } else if (isModCode(event, 'Slash', '/')) {
       event.preventDefault();
       shortcutsOpen = true;
+    } else if (isModAltKey(event, 'g')) {
+      event.preventDefault();
+      if ($current) targetOpen = true;
     } else {
       paneKey(event);
     }
@@ -226,7 +231,13 @@
               />
             </div>
             {#if editor}
-              <StatusBar {editor} save={$saveState} />
+              <StatusBar
+                {editor}
+                save={$saveState}
+                readOnly={$current.trashed || $locked}
+                onchange={editMeta}
+                bind:targetOpen
+              />
             {/if}
           {/key}
         {:else}

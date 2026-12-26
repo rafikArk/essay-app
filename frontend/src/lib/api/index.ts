@@ -91,6 +91,8 @@ export interface SheetSummary {
   wordCount: number;
   createdAt: number;
   updatedAt: number;
+  /** Null when the essay has no word target. */
+  wordTarget: number | null;
 }
 
 export interface Sheet extends SheetSummary {
@@ -120,11 +122,14 @@ export interface SaveResult {
   updatedAt: number;
 }
 
-/** A change to the title, topic, or language. An absent field stays unchanged. */
+/** A change to the title, topic, language, or word target. An absent field stays unchanged. */
 export interface MetaPatch {
   title?: string;
   topic?: string;
   lang?: Lang;
+  wordTarget?: number;
+  /** Removes the target. Do not give it with `wordTarget`. */
+  clearWordTarget?: boolean;
 }
 
 async function call<T>(bound: () => Promise<unknown>): Promise<T> {

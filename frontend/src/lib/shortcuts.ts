@@ -32,6 +32,7 @@ export const shortcuts = [
   { id: 'app.nextPane', keys: 'F6', area: 'app', label: 'shortcuts.nextPane' },
   { id: 'app.previousPane', keys: 'Shift+F6', area: 'app', label: 'shortcuts.previousPane' },
   { id: 'app.close', keys: 'Escape', area: 'app', label: 'shortcuts.close' },
+  { id: 'app.wordTarget', keys: 'Control+Alt+G', area: 'app', label: 'target.title' },
   { id: 'library.filter', keys: 'Control+F', area: 'library', label: 'list.filter' },
   { id: 'library.clearFilter', keys: 'Escape', area: 'library', label: 'shortcuts.clearFilter' },
   { id: 'library.trash', keys: 'Delete', area: 'library', label: 'list.trash' },
@@ -143,6 +144,13 @@ export const displayKeys = (keys: string): string => keys.replaceAll('Control', 
 export function isModKey(event: KeyboardEvent, letter: string, shift = false): boolean {
   if (!event.ctrlKey || event.shiftKey !== shift || event.altKey || event.metaKey) return false;
   // With an Arabic keyboard layout, the key is not a Latin letter.
+  if (/^[a-z]$/i.test(event.key)) return event.key.toLowerCase() === letter;
+  return event.code === `Key${letter.toUpperCase()}`;
+}
+
+/** Checks for Mod-Alt plus a Latin letter. */
+export function isModAltKey(event: KeyboardEvent, letter: string): boolean {
+  if (!event.ctrlKey || !event.altKey || event.shiftKey || event.metaKey) return false;
   if (/^[a-z]$/i.test(event.key)) return event.key.toLowerCase() === letter;
   return event.code === `Key${letter.toUpperCase()}`;
 }

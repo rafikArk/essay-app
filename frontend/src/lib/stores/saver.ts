@@ -40,6 +40,14 @@ export interface SaverOptions {
 
 export type Saver = ReturnType<typeof createSaver>;
 
+/** Joins two meta changes. A new target and a removed target replace each other. */
+function merge(older: MetaPatch, newer: MetaPatch): MetaPatch {
+  const joined = { ...older, ...newer };
+  if (newer.wordTarget !== undefined) delete joined.clearWordTarget;
+  if (newer.clearWordTarget) delete joined.wordTarget;
+  return joined;
+}
+
 /** One saver for one open essay. */
 export function createSaver(options: SaverOptions) {
   const { id } = options;
@@ -113,7 +121,7 @@ export function createSaver(options: SaverOptions) {
       return true;
     } catch (error) {
       // Keep the changes. A newer value wins.
-      if (patch) meta = { ...patch, ...(meta as MetaPatch | null) };
+      if (patch) meta = merge(patch, meta ?? {});
       content ??= read;
       failed = parseError(error);
       return false;
@@ -152,7 +160,7 @@ export function createSaver(options: SaverOptions) {
     },
 
     changeMeta(patch: MetaPatch): void {
-      meta = { ...meta, ...patch };
+      meta = merge(meta ?? {}, patch);
       changed();
     },
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ar from './i18n/ar.json';
 import en from './i18n/en.json';
-import { areas, displayKeys, keysOf, shortcuts, stopsSelectAll } from './shortcuts';
+import { areas, displayKeys, isModAltKey, keysOf, shortcuts, stopsSelectAll } from './shortcuts';
 
 const sources = import.meta.glob<string>('/src/**/*.svelte', {
   query: '?raw',
@@ -83,5 +83,18 @@ describe('stopsSelectAll (FR-033)', () => {
     expect(press('<div class="ProseMirror" data-at></div>')).toBe(false);
     expect(press('<div contenteditable="true"><p data-at></p></div>')).toBe(false);
     expect(press('<button data-at></button>', { key: 'a' })).toBe(false);
+  });
+});
+
+describe('the word target key', () => {
+  const event = (init: KeyboardEventInit) => new KeyboardEvent('keydown', init);
+
+  it('is Mod-Alt-G, with each keyboard layout', () => {
+    expect(keysOf('app.wordTarget')).toBe('Control+Alt+G');
+    expect(isModAltKey(event({ key: 'g', ctrlKey: true, altKey: true }), 'g')).toBe(true);
+    expect(isModAltKey(event({ key: '\u0644', code: 'KeyG', ctrlKey: true, altKey: true }), 'g')).toBe(
+      true,
+    );
+    expect(isModAltKey(event({ key: 'g', ctrlKey: true }), 'g')).toBe(false);
   });
 });

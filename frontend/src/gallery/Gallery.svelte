@@ -17,6 +17,7 @@
   import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
   import '../lib/components/listRow.css';
   import TabList, { type Tab } from '../lib/components/method/TabList.svelte';
+  import TargetPopover from '../lib/components/method/TargetPopover.svelte';
   import Name from '../lib/components/Name.svelte';
   import SheetRow from '../lib/components/SheetRow.svelte';
   import Menu, { type MenuItem } from '../lib/components/Menu.svelte';
@@ -323,6 +324,22 @@
           <label>{$t('group.name')} <input /></label>
           <Button>{$t('group.rename')}</Button>
         </Popover>
+      {/if}
+    </section>
+
+    <section>
+      <h2 dir="ltr">TargetPopover: no target, target, view-only</h2>
+      {#if anchor}
+        {#each [[null, false], [1000, false], [1000, true]] as const as [target, readOnly]}
+          <TargetPopover
+            opener={anchor}
+            {target}
+            words={640}
+            {readOnly}
+            onchange={none}
+            onclose={none}
+          />
+        {/each}
       {/if}
     </section>
   </div>

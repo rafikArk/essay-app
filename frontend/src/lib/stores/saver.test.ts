@@ -57,6 +57,20 @@ describe('saver', () => {
     expect(sent(api)).toEqual(['v5']);
   });
 
+  it('sends only the newer of a new target and a removed target', async () => {
+    const { saver, api } = setup();
+    saver.changeMeta({ wordTarget: 5 });
+    saver.changeMeta({ clearWordTarget: true });
+    await saver.flush();
+    saver.changeMeta({ clearWordTarget: true });
+    saver.changeMeta({ wordTarget: 9 });
+    await saver.flush();
+    expect(api.updateMeta.mock.calls.map(([, patch]) => patch)).toEqual([
+      { clearWordTarget: true },
+      { wordTarget: 9 },
+    ]);
+  });
+
   it('keeps one save in flight', async () => {
     const release: (() => void)[] = [];
     let revision = 0;

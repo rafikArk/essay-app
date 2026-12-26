@@ -4,7 +4,7 @@ import { TextSelection } from '@tiptap/pm/state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import cases from '../../../../testdata/text/sentences.json';
 import { createEditor } from '../editor/createEditor';
-import { countDoc } from '../stores/stats';
+import { countDoc } from '../text/counts';
 import type { EssayLang } from '../text/bidi';
 import { methodCounts, paragraphs, sentenceAt } from './query';
 import type { OutlineItem } from './types';

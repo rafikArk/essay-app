@@ -69,11 +69,11 @@
 
 **Independent test**: set 1,000 words, type the reference texts in both languages, and compare all counts (quickstart.md section 3, US2).
 
-- [ ] TA022 [US2] Write failing tests in `frontend/src/lib/method/goals.test.ts` (`draftTarget` rounds up) and extend `frontend/src/lib/stores/stats.test.ts` (sentences, paragraphs, target, draft target, selection counts). Then implement `frontend/src/lib/method/goals.ts`, and export `draftTarget` from `query.ts`.
-- [ ] TA023 [US2] Extend the `stats` store in `frontend/src/lib/stores/stats.ts` to use `methodCounts`. Pass `wordTarget` from the sheet through `frontend/src/lib/api/index.ts` and `stores/sheet.ts`. Count outside the input handler.
-- [ ] TA024 [US2] Create `frontend/src/lib/components/method/TargetPopover.svelte` on the 005 `Popover`: number field, Set, Remove, the draft target line, and two progress lines with no bar (FR-014 to FR-016). Refuse values outside 1 to 1,000,000. Add a test and a gallery section.
-- [ ] TA025 [US2] In `frontend/src/lib/components/StatusBar.svelte`, add sentences and paragraphs to the counts, selection counts first. Add the quiet target button at the inline-end. In the trash, the popover is view-only.
-- [ ] TA026 [US2] Add `Mod-Alt-G` to `shortcuts.ts` with its test, and handle it in `frontend/src/App.svelte`. It opens the popover only when an essay is open and no dialog is open.
+- [x] TA022 [US2] Write failing tests in `frontend/src/lib/method/goals.test.ts` (`draftTarget` rounds up) and extend `frontend/src/lib/stores/stats.test.ts` (sentences, paragraphs, target, draft target, selection counts). Then implement `frontend/src/lib/method/goals.ts`, and export `draftTarget` from `query.ts`.
+- [x] TA023 [US2] Extend the `stats` store in `frontend/src/lib/stores/stats.ts` to use `methodCounts`. Pass `wordTarget` from the sheet through `frontend/src/lib/api/index.ts` and `stores/sheet.ts`. Count outside the input handler.
+- [x] TA024 [US2] Create `frontend/src/lib/components/method/TargetPopover.svelte` on the 005 `Popover`: number field, Set, Remove, the draft target line, and two progress lines with no bar (FR-014 to FR-016). Refuse values outside 1 to 1,000,000. Add a test and a gallery section.
+- [x] TA025 [US2] In `frontend/src/lib/components/StatusBar.svelte`, add sentences and paragraphs to the counts, selection counts first. Add the quiet target button at the inline-end. In the trash, the popover is view-only.
+- [x] TA026 [US2] Add `Mod-Alt-G` to `shortcuts.ts` with its test, and handle it in `frontend/src/App.svelte`. It opens the popover only when an essay is open and no dialog is open.
 - [ ] TA027 [US2] Add the states `37-status-counts`, `38-target-popover`, and `39-status-selection-counts` with AT-SPI proofs to `tools/audit/capture.py`. Add a target to one English essay and one Arabic essay in `tools/audit/seed/`.
 - [ ] TA028 [US2] Window check: `37-status-counts,38-target-popover,39-status-selection-counts`. Then `gallery` as a second command. Then the gate.
 
