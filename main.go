@@ -19,6 +19,7 @@ import (
 
 	"essayapp/internal/app"
 	exporter "essayapp/internal/export"
+	"essayapp/internal/importer"
 	"essayapp/internal/library"
 	"essayapp/internal/notes"
 	"essayapp/internal/platform/locale"
@@ -53,6 +54,7 @@ func main() {
 	notebook := notes.New()
 	library.OnDuplicate(sheets, notes.CopyNotes)
 	exportService := exporter.NewService(sheets)
+	importService := importer.NewService()
 	faces, err := fs.Sub(fonts, "frontend/src/assets/fonts")
 	if err != nil {
 		log.Fatal(err)
@@ -100,6 +102,7 @@ func main() {
 			library.AttachGroups(groups, lib.Store)
 			notes.Attach(notebook, lib.Store)
 			exporter.Attach(exportService, saveDialog(ctx))
+			importer.Attach(importService, lib.Store, sheets, openDialog(ctx))
 		},
 		// The frontend saves before the window closes.
 		OnBeforeClose: func(context.Context) bool {
@@ -115,7 +118,7 @@ func main() {
 		Linux: &linux.Options{Icon: icon},
 		// With no path, WebView2 makes a profile folder in %APPDATA%.
 		Windows: &windows.Options{WebviewUserDataPath: filepath.Join(dataDir, "webview2")},
-		Bind:    []interface{}{application, prefs, sheets, groups, speller, notebook, exportService},
+		Bind:    []interface{}{application, prefs, sheets, groups, speller, notebook, exportService, importService},
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -129,6 +132,18 @@ func saveDialog(ctx context.Context) exporter.SaveDialog {
 			DefaultDirectory: o.Folder,
 			DefaultFilename:  o.Name,
 			Filters:          []runtime.FileFilter{{DisplayName: "*." + o.Format, Pattern: "*." + o.Format}},
+		})
+	}
+}
+
+// openDialog asks for the files of an import.
+func openDialog(ctx context.Context) importer.OpenDialog {
+	return func() ([]string, error) {
+		return runtime.OpenMultipleFilesDialog(ctx, runtime.OpenDialogOptions{
+			Filters: []runtime.FileFilter{{
+				DisplayName: "*.md *.markdown *.txt *.docx",
+				Pattern:     "*.md;*.markdown;*.txt;*.docx",
+			}},
 		})
 	}
 }

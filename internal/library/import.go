@@ -1,12 +1,14 @@
 package library
 
 import (
+	"context"
 	"database/sql"
 	"strings"
 	"time"
 
 	"essayapp/internal/apperr"
 	"essayapp/internal/doc"
+	"essayapp/internal/store"
 )
 
 // CreateImported adds one imported essay in the transaction of the caller (004 research R14).
@@ -46,3 +48,15 @@ func CreateImported(tx *sql.Tx, groupID *int64, lang, title, docJSON string) (in
 	}
 	return res.LastInsertId()
 }
+
+// CheckImportTarget tells if an import can use the language and the group.
+func CheckImportTarget(st *store.Store, groupID *int64, lang string) error {
+	if err := checkLang(lang); err != nil {
+		return err
+	}
+	return st.Tx(context.Background(), func(tx *sql.Tx) error { return checkGroup(tx, groupID) })
+}
+
+// ImportDone sends the library:changed event for the imported sheets.
+// It is a package function, so that Wails does not bind it.
+func ImportDone(s *Sheets, ids []int64) { s.changed(kindSheet, ids...) }
