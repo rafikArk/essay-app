@@ -631,3 +631,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 002 C3 part 1 is done (TC016-TC019, last 4e15e69, 1302 frontend tests). Defaults (D113): Save for Later takes the sentence plus one space. Full-block selections take whole blocks. No toast. New shortcut area `set-aside`.
 - Add to the user review list: with D112, Save for Later has only `Mod-Alt-S`. It has no pointer path. Lean: add a pane or top bar button (fits D112). Not done in the run.
 - The coordinator started a 002 C3 part 2 agent (TC020-TC022). Next: TC023 window check, then C4, C5.
+- 002 C3 part 2 is done (TC020-TC022, last 82339b6, 1304 frontend tests). Default (D113): the Arabic set-aside strings stay as TC019 wrote them (no native reader check: user review).
+- The coordinator started a 002 TC023 agent (window check). Next: C4 (TC024-TC029), C5 (TC030-TC037).
