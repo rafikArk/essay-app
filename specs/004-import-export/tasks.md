@@ -182,7 +182,7 @@
 
 ### Phase 6b: import UI
 
-- [ ] T054 [P] [US3] Add the `import.*` keys of contracts/ui.md, one for each dropped code and error code of data-model.md, to `frontend/src/lib/i18n/en.json` and `ar.json`.
+- [X] T054 [P] [US3] Add the `import.*` keys of contracts/ui.md, one for each dropped code and error code of data-model.md, to `frontend/src/lib/i18n/en.json` and `ar.json`.
 - [ ] T055 [P] [US3] Add the original `import` icon to `frontend/src/lib/components/icons/UiIcon.svelte`, the gallery, and `specs/005-design-ux/contracts/icons.md`.
 - [ ] T056 [US3] Add `frontend/src/lib/components/ImportReport.svelte` with a test and the wrapper `frontend/src/lib/api/import.ts`: rows of contracts/ui.md, `dir="auto"` for names and titles, "Close" opens the first new essay.
 - [ ] T057 [US3] Add `app.import` (`Control+O`) to `shortcuts.ts` and the header button to `SheetList.svelte`: group or top level (also in trash, starred, all), busy state, one clean file opens with status text, else the report. Add tests.
