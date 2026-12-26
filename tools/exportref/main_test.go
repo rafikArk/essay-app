@@ -26,6 +26,20 @@ func TestDump(t *testing.T) {
 	}
 }
 
+func TestDocx(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "ref-en.docx")
+	if err := run([]string{"-in", input, "-format", "docx", "-out", out}, os.Getenv); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(got), "PK") {
+		t.Errorf("no zip file: %.20q", got)
+	}
+}
+
 func TestLoad(t *testing.T) {
 	dir := t.TempDir()
 	getenv := func(string) string { return dir }

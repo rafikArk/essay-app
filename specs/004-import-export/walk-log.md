@@ -69,3 +69,27 @@ The plan gives Go 1.22.2. The workflow reads the version from `go.mod`, which sa
 - [ ] With an Arabic display language, the interface is Arabic (step 8).
 - [ ] First workflow run, after the user creates the GitHub repository and pushes.
 - [ ] After the first run, a manual start gives the build file and a `v*` tag makes a release.
+
+## Phase 2: DOCX export (2026-12-26)
+
+Viewer: LibreOffice 24.2.7, headless conversion to PDF, then page images from `pdftoppm`.
+
+- `ref-ar` has `w:bidi` on 23 paragraphs of `document.xml`. `ref-en` has none.
+- LibreOffice converts both files with exit 0. The repair dialog was not checked in Writer.
+- `ref-ar` is right to left. `«deep work»` reads left to right, and the period stays at the sentence end.
+- `ref-en`: in `He wrote “كتاب”.` the period follows the closing quote.
+- List and footnote numbers of `ref-ar` show 0 to 9 (D99).
+- Title, headings, lists, check boxes, quotes, links, and footnotes show as expected.
+
+### Known limit: overlap in a right-to-left quote (LibreOffice)
+
+In `ref-ar`, the paragraph `قالت: «قرأت كتاب “The Art of Focus” أمس» ثم خرجت.` shows two quote marks on top of letters.
+The text order is correct. Only the positions of the glyphs are wrong.
+
+- The cause is `U+2067` (RLI) around text that holds left-to-right words.
+- The overlap stays with one run, with no `w:rtl`, and with the Noto fonts.
+- With no `U+2067`, the line is correct.
+- Microsoft Word is not checked (risk K1).
+- The writer keeps the isolate characters (plan D5).
+
+- [ ] Person: open `ref-ar.docx` in Writer and in Word. Check this paragraph.

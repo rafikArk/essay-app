@@ -18,6 +18,7 @@ import (
 	"essayapp/internal/app"
 	"essayapp/internal/doc"
 	"essayapp/internal/export"
+	"essayapp/internal/export/docx"
 	"essayapp/internal/export/model"
 	"essayapp/internal/library"
 )
@@ -32,7 +33,7 @@ func run(args []string, getenv func(string) string) error {
 	flags := flag.NewFlagSet("exportref", flag.ContinueOnError)
 	in := flags.String("in", "", "the reference sheet (JSON)")
 	// The writers of the later phases add their formats here.
-	format := flags.String("format", "dump", "the output format: dump")
+	format := flags.String("format", "dump", "the output format: dump or docx")
 	out := flags.String("out", "", "the output file; standard output when empty")
 	load := flags.Bool("load", false, "store the sheet in the library of XDG_DATA_HOME")
 	if err := flags.Parse(args); err != nil {
@@ -48,7 +49,8 @@ func run(args []string, getenv func(string) string) error {
 	if *load {
 		return store(sheet, getenv)
 	}
-	if *format != "dump" {
+	write, ok := writers[*format]
+	if !ok {
 		return fmt.Errorf("unknown format %q", *format)
 	}
 	d, err := model.Build(sheet, nil, model.Options{})
@@ -56,13 +58,17 @@ func run(args []string, getenv func(string) string) error {
 		return err
 	}
 	if *out == "" {
-		_, err = io.WriteString(os.Stdout, model.Dump(d))
-		return err
+		return write(os.Stdout, d)
 	}
-	return export.WriteFile(*out, func(w io.Writer) error {
+	return export.WriteFile(*out, func(w io.Writer) error { return write(w, d) })
+}
+
+var writers = map[string]func(io.Writer, model.Document) error{
+	"docx": docx.Write,
+	"dump": func(w io.Writer, d model.Document) error {
 		_, err := io.WriteString(w, model.Dump(d))
 		return err
-	})
+	},
 }
 
 // store adds the sheet to the library through the methods that the app uses.
