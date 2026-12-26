@@ -356,3 +356,29 @@ Defaults:
 
 - The reading list is one text field. It takes the essay direction, with no isolate for each line. default (D113)
 - The SC-003 test now needs 6 essays or more in each language. default (D113)
+
+## Checkpoint T046 (2026-12-27)
+
+T046 is done, and Phase 6 is complete. The next task is T047 (Phase 7).
+
+Results:
+
+- States `52` to `65`: 224 images, 0 failed. They cover `en` and `ar`, `same` and `other` essay, both themes, and both sizes.
+- The 16 contact sheets show no clipped or overlapping control (SC-006). Not each PNG was opened at full size.
+- No defect found. No code changed.
+- `make check` passes: 1521 frontend tests and all Go packages.
+
+Images: `/tmp/claude-1000/s/029897560752/scratchpad/006/t046` (`img/` and `s_<lang>_<theme>_<width>_<a|b>.png`).
+
+Capture limit:
+
+- State `60` at 800x600: in some cases the wheel turns the reading list field, not the pane. Then the image does not show the numbers. The 1280x800 images show them.
+
+Defaults:
+
+- The check covers both window sizes, not only the four language combinations and both themes. default (D113)
+- The capture limit of state `60` stays. No change to `capture.py`. default (D113)
+
+User to check:
+
+- In the Arabic interface with an English essay, the reading list field aligns English lines to the right, and the reverse also occurs. This follows the essay direction (checkpoint P6a). default (D113)
