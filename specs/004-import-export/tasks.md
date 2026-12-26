@@ -119,8 +119,8 @@
 
 - [ ] T024 [US1] Write `internal/platform/pdf/bridge_webkit.go` (tag `webkit2_41`, research R1 and `spikes/pdf-print.c`): hidden view on the GTK main thread, no hardware acceleration, virtual PDF printer search, `finished` and `failed` signals, a timeout.
 - [ ] T025 [US1] Add `internal/platform/pdf/bridge_stub.go` (returns `export_pdf`) and `DefaultPaper()` from `gtk_paper_size_get_default()` (research R4).
-- [ ] T026 [P] [US1] Write `tools/pdfdigits/gen.py` and generate `internal/export/pdf/digits_gen.go`: 0 to 9 from `NotoSans-Regular.ttf` and ٠ to ٩ from `NotoNaskhArabic-Regular.ttf` (research R2, plan D9).
-- [ ] T027 [US1] Write `internal/export/pdf/pagenum_test.go` (a small classic-xref PDF; an xref stream gives an error) and `pagenum.go` (`StampPageNumbers`, incremental update). The essay language selects the digit set (plan D9). Test both sets and a two-digit number.
+- [x] T026 [P] [US1] Write `tools/pdfdigits/gen.py` and generate `internal/export/pdf/digits_gen.go`: 0 to 9 from `NotoSans-Regular.ttf` and ٠ to ٩ from `NotoNaskhArabic-Regular.ttf` (research R2, plan D9).
+- [x] T027 [US1] Write `internal/export/pdf/pagenum_test.go` (a small classic-xref PDF; an xref stream gives an error) and `pagenum.go` (`StampPageNumbers`, incremental update). The essay language selects the digit set (plan D9). Test both sets and a two-digit number.
 - [ ] T028 [US1] Add the PDF path to `internal/export/service.go` (print to a temporary file in the target folder, stamp, rename, remove on any error), `Defaults()`, and the PDF format with the paper select in `ExportDialog.svelte` and its test.
 - [ ] T029 [US1] Add `pdf` to `tools/exportref` with a GTK main loop. Add `internal/export/pdf/print_pdfit_test.go` (tags `webkit2_41 pdfit`): real WebKit output of `ref-en` and `ref-ar`, page numbers stamped. Run it with `DISPLAY=:1`.
 - [ ] T030 [US1] Start the built app with a scratch library. Export one PDF through the dialog (use the AT-SPI helpers of `tools/audit/capture.py`). Check that the window keeps focus and draws correctly. If the hidden view conflicts, use the helper process fallback of research R1.
