@@ -734,3 +734,18 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - Add to the user review list (003): a search result can show the find bar with options that differ from the saved ones.
 - The coordinator started a 003 window agent for T064 (:97), with T067-T068 if room. Next: T069-T072. Running: 006 T034-T038 and 003.
 - User request (2026-12-26): the coordinator removed the 005 worktree `agent-a1b77ea1938ae69b6` (0fc2f1c is in `main`, no uncommitted changes). The branch `005-design-ux` stays.
+- User request: the coordinator removed the 002 worktree (cc343c8 is in `main`, no uncommitted changes). The branch `002-method-tools` stays.
+- 006 Phase 5 part 1: T034-T038 done (last 1ed5cd4, 1484 frontend tests, `make check` passes). SC-004 with step 7 open: median 58-67 ms, p90 67-98 ms, max 132 ms. Pane closed: median 55-62 ms, max 97 ms. The count waits 100 ms after a change. The step 7 fallback is not used. Defaults (D113): step 2 shows no count line. "Go to" in step 5 opens the outline item and writes nothing. A row with no text shows "No text". One guide strip sits above the three tab panels.
+- Add to the user review list (006): a few keys take more than 100 ms with step 7 open. The step 5 "Go to" choice. The new Arabic progress texts.
+- The coordinator started a 006 agent for T039-T040 (gallery, window check :99).
+
+## Next session (saved 2026-12-26 late, autonomous run under D113 and D114, coordinator context at 121K)
+
+Resume rule: read D113 and D114 first. The user is away or returns soon. Take defaults, record them as "default (D113)", and go on. Running agents report to the new session. Before you start an agent, check the tasks ticks and `git status` of its worktree.
+
+1. 003 (worktree `003-history-search`): 65 of 72 done (last 38277da). Running at save: the T064 window agent (:97), with T067-T068 if room. Next: T069 (network-off check: no user approval yet, so default D113 is a code search and an open manual check), T070-T072 (quickstart walk, SC-005 and SC-003 speed in window, results). Then 003 waits for 006 to merge.
+2. 006 (worktree `006-guided-mode`): Phases 1-4 and T033-T038 done (last 1ed5cd4). Running at save: the T039-T040 agent (:99). Next: Phase 6 US3 Arabic (T041-T046, T046 window to own agent), Phase 7-8 US4 rebuild and finished test (T047+), Phase 9 robustness, Phase 10 polish (to T077). 006 is the critical path. When 003 ends, give its slot to 006 tasks marked [P].
+3. 004: done (9a46310). Merge after 006 and 003: rebase on main, run the gate again.
+4. Merge order: 006, 003, 004 (local, no push). Then 007 (worktree `007-app-tour`, 58 tasks, Phase 0 rebase gate).
+5. Worktrees of 002 and 005 are removed. Their branches stay.
+6. Still open: D78, D79, D14, D15. T069 approval for `nmcli networking off`.
