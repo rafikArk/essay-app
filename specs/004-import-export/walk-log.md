@@ -102,7 +102,7 @@ Coordinator answer: keep `U+2067`. This is a default (D113), user to look at lat
 - The tests call `Export` for `ref-en` and `ref-ar`. The page images come from `exportref`, which uses the same writer.
 - No window check of the export dialog, the checkbox, or the status text ran.
 
-- [ ] Person: press `Control+Shift+E` in the app. Export an essay. Check the dialog and the status text.
+- [X] Phase 8 ran this: press `Control+Shift+E` in the app. Export an essay. Check the dialog and the status text.
 - [ ] Person: open both files in Writer. Check for no repair dialog, the Navigator headings, and the links.
 
 ## Phase 3: HTML and PDF
@@ -119,10 +119,10 @@ Coordinator answer: keep `U+2067`. This is a default (D113), user to look at lat
 - The window check did not run with the Arabic interface.
 - Quickstart "US1: PDF" steps 5 and 6 and "Export flow" steps 3 to 7 did not run.
 
-- [ ] Person: export a PDF with the dark theme and 150% zoom. The PDF must look the same.
+- [X] Phase 8 ran this: export a PDF with the dark theme and 150% zoom. The PDF must look the same.
 - [ ] Person: open `ref-ar.pdf` in the document viewer. Search for one Arabic word with "لا" and one English word.
-- [ ] Person: export over a file, then into a read-only folder. Check the replace question and the error dialog.
-- [ ] Person: export with the Arabic interface. The dialog must mirror.
+- [X] Phase 8 ran this: export over a file, then into a read-only folder. Check the replace question and the error dialog.
+- [X] Phase 8 ran this: export with the Arabic interface. The dialog must mirror.
 
 ## Phase 7: Package (US4)
 
@@ -220,3 +220,51 @@ The first Arabic PDF run is over the 5 s budget of research R17. SC-004 (10 s) p
 - `ref-en` and `ref-ar` in MD, TXT, and HTML are equal to the golden files.
 - In the DOCX files, `document.xml`, `styles.xml`, `numbering.xml`, and `footnotes.xml` are equal to the golden files.
 - PDF has no golden file. `make pdf-check` passes on Xephyr `:97`, and all fonts are embedded Noto fonts.
+
+### Capture states (T069)
+
+The three states ran in both languages, both themes, and both sizes: 24 images, no failure. All images were checked.
+
+### Export flow (T070)
+
+The release build ran on Xephyr `:97` with a scratch library, in the English and Arabic interfaces.
+
+- Steps 1 and 2: the dialog starts with DOCX and both include options off. The paper size follows `LC_PAPER`: Letter for `en_US`, A4 for `ar_EG`. The save dialog proposes the Arabic title.
+- Step 3: GTK asks before it replaces a file. The file stays unchanged until the writer chooses "Replace".
+- Step 4: a read-only folder gives the error dialog. The folder stays empty.
+- Step 5: the revision and the last edit date stay the same.
+- Step 6: one PDF export takes about 8 s with the pauses of the script (SC-001).
+- The app and its two child processes had no network socket (`ss -tunap`).
+
+### Import flow, PDF steps 5 and 6, and two viewers (T071)
+
+- Quickstart "US3" ran in the app in T058 (see "Phase 6b"). The import code did not change after that. It did not run a second time.
+- Step 5: the PDF with the dark theme and `GDK_DPI_SCALE=1.5` has the same page images as the light PDF.
+- Step 6: evince finds one Arabic word and one English word in `ref-en.pdf` and `ref-ar.pdf`.
+- HTML: headless Chrome with a dead proxy and headless Firefox show both languages. The files hold no script and no external resource.
+- DOCX: LibreOffice 24.2.7 converts both files with exit 0. `pandoc` reads both files. `pandoc` is not a viewer.
+
+### Defects found and fixed in Phase 8
+
+- The export error dialog showed the name of a hidden temporary file, for DOCX and for PDF.
+- The desktop text scale made the PDF text larger (US1 scenario 5). `make pdf-check` now checks this.
+
+### Success criteria (T072)
+
+| ID | Result | Evidence or open item |
+|---|---|---|
+| SC-001 | Pass | About 8 s by script. A person did not try it without help. |
+| SC-002 | Pass, with one limit | Page images of all formats. LibreOffice overlaps two quote marks in `ref-ar.docx`. |
+| SC-003 | Pass, with one limit | Round-trip Go tests. MD loses the foreign-term mark. The test ignores empty paragraphs and mark order. |
+| SC-004 | Pass | See "Speed". The first Arabic PDF takes 5.4 s. |
+| SC-005 | Partial | HTML passes in two viewers. DOCX has one viewer. Person: open DOCX in Word. |
+| SC-006 | Not run | Person check of "Phase 7". |
+| SC-007 | Partial | All tasks pass with the network on. "Network off" needs a person, because `unshare` is not permitted. |
+
+### Gate (T072)
+
+- `make check` passes: 413 files with 0 `svelte-check` errors, 1,354 frontend tests, and all Go packages.
+- `GOOS=windows go vet ./...` and `make pdf-check` pass.
+
+- [ ] Person: disconnect the network. Run the export flow in both interface languages (SC-007, FR-043).
+- [ ] Person: open both DOCX files in Microsoft Word or a second viewer. No repair message must show (SC-005).

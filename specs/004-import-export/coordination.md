@@ -361,3 +361,32 @@ T058 and T066 to T068 are done. `make check` passes (1,354 frontend tests) and `
 - The speed benchmarks use `for i := 0; i < b.N; i++`, because this Go version has no `b.Loop`.
 - For the user review list: the `tracked.docx` report row reads "Left out: tracked changes (accepted)".
 - For the user review list: the first Arabic PDF of a 20,000-word essay took 5.4 s (R17 says 5 s, SC-004 says 10 s).
+
+## Checkpoint 004 done (2026-12-26)
+
+T069 to T072 are done, and Phase 8 ends. `make check`, `GOOS=windows go vet ./...`, and `make pdf-check` pass.
+
+**Ready to merge: yes, after 006 and 003.** Rebase on `main` first and run the gate again. On 2026-12-26, a test merge with `main` had no conflict. 006 and 003 can change `en.json`, `ar.json`, `main.go`, and `tools/audit/capture.py`.
+
+Fixed in Phase 8: the export error text named a temporary file, and the desktop text scale changed the PDF. `capture.py` now reads `ESSAY_AUDIT_DISPLAY`.
+
+### Person checks (details in walk-log.md)
+
+- Network off: export and import in both interface languages (SC-007).
+- DOCX in Writer and Word: no repair message, headings, links, and the Arabic quote paragraph (SC-005).
+- HTML in Firefox with the Network panel.
+- PDF viewer: search for a word with "لا", "ملاحظات", and one vocalized word.
+- Trashed essay export on a real desktop.
+- MD export of a real essay: read the outline and notes sections.
+- Package: install, menu entry, icon, dock, Arabic locale, program file, time under 3 minutes (SC-006).
+- Before a public release: maintainer, license, and version (D14, D15).
+- Windows: the US5 list at the top of walk-log.md.
+
+### User review list
+
+- The `tracked.docx` report row reads "Left out: tracked changes (accepted)".
+- The first Arabic PDF of a 20,000-word essay took 5.4 s (R17 says 5 s, SC-004 says 10 s).
+- LibreOffice overlaps two quote marks in `ref-ar.docx`. The writer keeps `U+2067` (default D113).
+- The reason in the export error stays in English in the Arabic interface, for example "permission denied".
+- default (D113): T071 did not repeat "US3". It uses the T058 run.
+
