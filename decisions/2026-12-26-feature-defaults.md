@@ -699,3 +699,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 004: T058, T066, T067, T068 done (last 09bc95b, 1354 frontend tests, Windows vet and `make pdf-check` pass). Defaults (D113): the benchmarks fail when over the R17 budget. The long inputs are in `testdata/export/input/`. Next: 004 T069 (window task), then the rest of Phase 8.
 - Add to the user review list (004): person check for import step 10 (`unshare` not permitted). The `tracked.docx` row reads "Left out: tracked changes (accepted)". The first Arabic PDF of 20,000 words took 5.4 s (R17 says 5 s; SC-004 10 s passes; later runs 3.7 s). MD import drops the foreign-term underline. The GTK file dialog stays in English under `ar_EG`.
 - The coordinator started a 003 agent from T034. Running: 006 and 003. The next free slot goes to 004 T069.
+- 003 Phase 5 is done (T034, dafc101, 1508 frontend tests). Next: 003 T036 (`flushAll`) first, then T035 (Phase 6a).
+- The coordinator started a 004 agent for T069 and the rest of Phase 8. Running: 006 and 004. The next free slot goes to 003 (T036, then T035).
+- Coordinator context is at 243K. The user must restart the coordinator session.
