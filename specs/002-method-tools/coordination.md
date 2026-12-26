@@ -135,3 +135,26 @@
 - D110: a plugin in `sentence-ref.ts` removes the mark from a new second block. Undo and redo do not run it.
 - D111: the same plugin adds the mark to end marks and closing quote marks typed at its end. Paste and drop do not.
 - `sentenceVersionStats` did not change. The second sentence of a chosen version still counts as a sentence with one version.
+
+## Checkpoint B2 (2026-12-26, first agent)
+
+TB009 is done (b243db5). Next is TB010. No code for TB010 to TB016 exists yet.
+
+### Open question for the user (TB012, and TB027 in B4)
+
+FR-023 and TB012 name an "editor menu". The app has none. `contextMenu.ts` only allows or blocks the native WebKit menu.
+Do the other paths first. Do not tick TB012 before the user answers.
+
+- A: The top bar button and the key are enough. No menu entry.
+- B: An app menu replaces the native menu on the essay text. The writer loses the spelling suggestions.
+- C: Go and GTK code adds the items to the native menu.
+- D: The items go in the toolbar "More formatting" menu, which then shows at each width.
+
+### Design notes from reading the code (not yet built)
+
+- Do not trust the essay selection in Rewrite, because undo moves it. Map the sentence start through each transaction. Prefer `ownerOf` when the sentence has an id.
+- Join the first add or edit to `ensureSentenceId`, so one undo reverses both. `editVersion` has `join` already. `addVersion` needs an optional `join`.
+- Commit each card change at once. One `join` session for each field edit, as in `OutlineTab`. Do not reset the content of the focused card after its own commit.
+- The essay toolbar and `openItemMenu`/`goToItem` in `App.svelte` must not act on the hidden essay. `goToText` in `OutlineTab.svelte` must set `write` mode.
+- Hide `EssayHeader` (`App.svelte`) in Rewrite. Add `.version-card .ProseMirror` to `TEXT_FIELDS` in `contextMenu.ts`.
+- `Ctrl+Enter` in `App.svelte` must skip the footnote popover.
