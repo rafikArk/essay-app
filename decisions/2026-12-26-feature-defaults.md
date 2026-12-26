@@ -782,3 +782,17 @@ Resume rule: read D113 and D114 first. The user is away or returns soon. Take de
 - Add to the user review list (006): the Arabic `guide.rebuild.*`, `guide.draft.*`, `guide.list.rebuild`, `empty.rebuilds.*` strings. The look of the draft view and placement rows (images: /tmp/claude-1000/s/029897560752/scratchpad/006/t054/).
 - The coordinator merged `006-p9-tests` into 006 (c9efa20), ticked T063, T066, T067, T070, T073 (9a02880), and removed the worktree and branch.
 - The coordinator started a 006 agent for T055-T058 (Phase 8 part 1). Next: T059-T060, then T061-T062 (gallery, window), then T064, T065, T068, T069, then Phase 10.
+- 006 Phase 8 part 1 is done (T055-T058, last eaa8419, 1594 frontend tests, `make check` passes). Defaults (D113): with the cursor in no usable paragraph or sentence, the trial takes the first one. Both "Try" buttons are off while a trial has no answer. After a restart, the trial view returns only with the guide on and step 9 current, and the pane opens on the Guide tab. The "Trial" label needs the guide on and both blocks. The step 6 and step 7 buttons stay until the essay closes or a new trial starts.
+- Add to the user review list (006): the Arabic `guide.step.finished.toolParagraph` and `guide.trial.*` strings.
+- The coordinator started a 006 agent for T059-T060.
+
+## Next session (saved 2026-12-27, autonomous run under D113 and D114, coordinator context at 121K)
+
+Resume rule: read D113 and D114 first. The user is away or returns soon. Take defaults, record them as "default (D113)", and go on. Running agents report to the new session (check with ListAgents). Before you start an agent, check the tasks ticks and `git status` of its worktree.
+
+1. 006 (worktree `006-guided-mode`, the critical path): Phases 1-7 done, plus T055-T058, T063, T066, T067, T070, T073 (last eaa8419). Running at save: the T059-T060 agent (read "Checkpoint T060" in 006 coordination.md if the ticks are there). Next: T061-T062 (gallery, window :99; T062 must also show the trial label and compare view in WebKit, and add a "kept" gallery state for the compare view). Then T064, T065 (need Phase 8). Then T068-T069 (kill -9 and robustness walk, window). Then Phase 10: T071 (needs the user: default D113 is to record it as open), T072 (network-off: no approval, so default is a code search and an open manual check), T074, T075, T076 (Arabic text: record as open for the user), T077 (full window check and gate).
+2. 003 (worktree `003-history-search`): done, 72 of 72 (last 580dab8). Waits for 006 to merge.
+3. 004: done (9a46310). Merge after 006 and 003: rebase on main, run the gate again.
+4. Merge order: 006, 003, 004 (local, no push). Rebase each on main and run `make check` before the merge. Then 007 (worktree `007-app-tour`, 58 tasks, Phase 0 rebase gate). 007 is the in-app tour (D114); `make demo` is part of the end goal.
+5. Display rules: one window agent per Xephyr display (:97 and :99). Agents must stop only their own processes. Notes for prompts: the default shell has Node 16 (`nvm use 22` before direct npm); no plain `npx prettier --write` on the frontend; `tools/audit/__pycache__/` is untracked (do not commit it).
+6. Still open: D78, D79, D14, D15. T069 (003) and T072 (006) approval for `nmcli networking off`.
