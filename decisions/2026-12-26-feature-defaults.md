@@ -635,3 +635,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - The coordinator started a 002 TC023 agent (window check). Next: C4 (TC024-TC029), C5 (TC030-TC037).
 - 002 C3 is done (TC023, 2eed0f2, 1304 frontend tests). Fixed: the delete dialog scrambled mixed-direction text (now isolated, with a test). Default (D113): a cut Arabic excerpt can hide letters of an English word (`wind` shows as `ind`), no change (user review).
 - The coordinator started a 002 C4 agent (TC024-TC029). Next: C5 (TC030-TC037, split in two: TC030-TC034, then TC035-TC037).
+- 002 C4: TC024-TC028 done (last 52b7e60). Found and fixed: a version choice or edit dropped the versions of a sentence inside the chosen text. A merge left set-aside marks with no version entry. Random test: 600 of 600 seeds pass. TC029 not ticked: the gate did not run after the last type fix.
+- The coordinator started a 002 agent: finish TC029, then TC030, TC032, TC033, TC034. Left after it: TC031, TC035-TC037 (window and final checks), then merge 002.
