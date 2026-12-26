@@ -60,11 +60,14 @@ function carryLinks(
   });
 }
 
-/** True when the body or the set-aside material has a block with this id. */
+/**
+ * The ids of the blocks in the body and in the set-aside material. An empty block does not count,
+ * because a cut of all its text leaves it in the body.
+ */
 function inDocument(doc: ProseNode): Set<string> {
   const ids = new Set<string>();
   doc.descendants((node) => {
-    if (node.attrs.id) ids.add(node.attrs.id);
+    if (node.attrs.id && node.content.size) ids.add(node.attrs.id);
     return !node.isTextblock;
   });
   const visit = (node: { attrs?: Record<string, unknown>; content?: unknown[] }) => {
@@ -119,6 +122,19 @@ function pasteRule(essayId: number | undefined): Plugin {
         const present = inDocument(view.state.doc);
         const content = unlinkCopies(slice.content, (id) => record.has(id) && !present.has(id));
         return new Slice(content, slice.openStart, slice.openEnd);
+      },
+      // The text of a cut block merges into an empty paragraph. That paragraph takes its link.
+      handlePaste(view, _event, slice) {
+        const { empty, $from } = view.state.selection;
+        const first = slice.content.firstChild;
+        const link = slice.openStart === 1 ? first?.attrs.outlineItem : null;
+        const target = $from.parent;
+        if (!link || !empty || $from.depth !== 1 || target.content.size) return false;
+        if (target.type.name !== 'paragraph' || first!.type !== target.type) return false;
+        const tr = view.state.tr.replaceSelection(slice);
+        tr.setNodeAttribute($from.before(), 'outlineItem', link);
+        view.dispatch(tr.setMeta('paste', true).setMeta('uiEvent', 'paste').scrollIntoView());
+        return true;
       },
     },
   });

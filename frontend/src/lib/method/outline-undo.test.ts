@@ -134,6 +134,18 @@ describe('a link stays', () => {
     expect(blocks(editor)).toBe('p2 p1:a');
   });
 
+  // A writer selects the text of a block, not the block node. The empty block stays.
+  it('through a cut and paste of all the text of a block', () => {
+    start([para('1', 'a'), para('2', 'c')]);
+    const { view } = editor;
+    editor.commands.setTextSelection({ from: 1, to: view.state.doc.child(0).nodeSize - 1 });
+    const { dom } = view.serializeForClipboard(view.state.selection.content());
+    view.dispatch(view.state.tr.deleteSelection());
+    paste(dom.innerHTML);
+    expect(view.state.doc.lastChild!.textContent).toBe('Text 1.');
+    expect(view.state.doc.lastChild!.attrs.outlineItem).toBe(id('a'));
+  });
+
   it('through a drag', () => {
     start([para('1', 'a'), para('2')]);
     const { view } = editor;
