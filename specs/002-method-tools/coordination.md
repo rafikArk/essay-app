@@ -13,6 +13,7 @@
 | A5 | Done | 46bd6f0 | TA029 to TA034 and TA044. `make check` passes: 1051 frontend tests, 1 todo, all Go packages. |
 | A6 | Done | f1bef2d, e04bb1f, daddc61, 82084c6, 53095c1, 62eee98 | TA036 to TA043. `make check` passes: 1070 frontend tests, 1 todo, all Go packages. The window check, `gallery`, and quickstart US1 items 4 to 10 pass. |
 | B1 | Done | e6d0f98 | TB001 to TB008. `make check` passes: 1118 frontend tests, all Go packages. |
+| D106-D108 | Done | 688eba4, b12076b | `make check` passes: 1127 frontend tests, all Go packages. Window check of the link bar: rest, hover, cursor, en and ar, light and dark. |
 | B2 | Not started | | |
 | B3 | Not started | | |
 | B4 | Not started | | |
@@ -117,4 +118,14 @@
 - B2 (TB010): the chosen card can send the footnote nodes of the body. Disable Choose on an empty version, because the command returns `null`.
 - B2: `ensureSentenceId` is one undo step with no visible change. Call it at the first add or edit, not when Rewrite opens.
 - Decided by D108 (user, 2026-12-26): a chosen version can hold two sentences. The next choice replaces all marked text. The mark does not extend to text typed at its end.
+
+## Notes from D106-D108
+
+- D106 (user, 2026-12-26): 5rem stays the margin that fits the label. Below 5rem, the bar shows. No code change.
+- D107: `link-bars.ts` sets `has-hover` and `has-cursor` on the bar. `editor.css` hides the bar at rest.
+- D108: `query.ts` exports `markedRange(block, ids)`. It is the text of the chosen version.
+- B2 (TB010, TB012): pass the `markedRange` text to `versionCount` and to the chosen card, not the sentence text.
+- Open question (user): the second sentence of a two-sentence version owns no id. A Rewrite on it takes its text out of the first version.
+- Open question (user): a paragraph split inside a chosen version. A choice changes the first paragraph only, and the second keeps its text with no mark.
+- Open question (user): the writer retypes the end mark of a marked sentence. The new mark has no `sentenceRef`, so it stays after the next choice.
 
