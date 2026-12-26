@@ -694,3 +694,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - The coordinator started a 004 agent for T058 (Arabic run) and Phase 8 start. Running: 006 (T025+) and 004. The next free slot goes to 003 T028.
 - 006: T025-T029 done (checkpoint 6a773af, 1444 frontend tests). Defaults (D113): the "Before you start" note is a dialog. Offer "Turn on guide" opens the Guide tab. Own step 2 text for no word target. Restart text says "the first step". Next: T033 first (reading list field), then T030.
 - The coordinator started a 003 agent from T028. Running: 004 (T058, Phase 8) and 003. The next free slot goes to 006 (T033, then T030).
+- 003 Phase 5 part 1: T028-T033 done (last 50916e6, 1508 frontend tests). Defaults (D113): a line break in a version name becomes a space. Restored notes get ids above the highest note id. The restore test covers 006 tables by a dump of all other tables. Note: `doc.Sanitize` can leave a trailing space after it cuts a long outline item (002 behavior). Next: 003 T034 (bind `history.Service`).
+- The coordinator started a 006 agent (T033, T030, next). Running: 004 and 006. The next free slot goes to 003 T034.
