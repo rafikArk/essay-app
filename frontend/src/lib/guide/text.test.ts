@@ -29,4 +29,13 @@ describe('guide text', () => {
       expect(digits).toEqual([]);
     }
   });
+
+  // The values of `min` and `days` change the form of the noun after them, for example
+  // "1 entry" and "2 يومين". The text must not put a counted noun after these numbers.
+  it('puts no counted noun after a number that changes its form', () => {
+    expect(en['guide.step.reading.done']).not.toMatch(/\{min\} entries/);
+    for (const [key, text] of Object.entries(ar)) {
+      expect(text, key).not.toMatch(/\{days\} (يوم|أيام)/);
+    }
+  });
 });

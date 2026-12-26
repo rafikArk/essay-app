@@ -386,7 +386,7 @@
   "guide.step.reading.do.2": "Start with general sources, then follow their references.",
   "guide.step.reading.do.3": "A rough list is enough to continue.",
   "guide.step.reading.numbers": "{min} to {max} entries for a target of {target} words.",
-  "guide.step.reading.done": "The list has at least {min} entries.",
+  "guide.step.reading.done": "Entries in the list: {min} or more.",
   "guide.step.reading.tool": "Edit the reading list",
   "guide.step.outline.goal": "State your argument as a list of sentences.",
   "guide.step.outline.do.1": "Write one full sentence for each point of your answer.",
