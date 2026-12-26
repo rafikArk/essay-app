@@ -112,11 +112,11 @@
 
 **Independent test**: run all nine steps in each combination. This phase can run in parallel with Phase 7.
 
-- [ ] T041 [US3] Put each quoted essay text in `frontend/src/lib/components/guide/` (topic, items, excerpts, reading list) in `BidiText` with the essay direction. Test each view (FR-035).
-- [ ] T042 [US3] Write RTL tests in `frontend/src/lib/components/guide/rtl.test.ts`: interface direction, mirrored layout, arrow keys, icons, and logical CSS only (FR-034).
-- [ ] T043 [P] [US3] Add Arabic cases with `.` `?` `!` `؟` `؛` to `testdata/guide/essays.json`. Test that step 6 and step 7 counts equal the 002 status bar counts (FR-027).
-- [ ] T044 [P] [US3] Test in `frontend/src/lib/stores/guide.test.ts` that an essay language change keeps all states and updates the counts.
-- [ ] T045 [US3] Seed an English essay and an Arabic essay for each US1 and US2 state in `tools/audit/seed/`. Add to `tools/audit/capture.py` what you need to set the essay language opposite to the interface language.
+- [x] T041 [US3] Put each quoted essay text in `frontend/src/lib/components/guide/` (topic, items, excerpts, reading list) in `BidiText` with the essay direction. Test each view (FR-035).
+- [x] T042 [US3] Write RTL tests in `frontend/src/lib/components/guide/rtl.test.ts`: interface direction, mirrored layout, arrow keys, icons, and logical CSS only (FR-034).
+- [x] T043 [P] [US3] Add Arabic cases with `.` `?` `!` `؟` `؛` to `testdata/guide/essays.json`. Test that step 6 and step 7 counts equal the 002 status bar counts (FR-027).
+- [x] T044 [P] [US3] Test in `frontend/src/lib/stores/guide.test.ts` that an essay language change keeps all states and updates the counts.
+- [x] T045 [US3] Seed an English essay and an Arabic essay for each US1 and US2 state in `tools/audit/seed/`. Add to `tools/audit/capture.py` what you need to set the essay language opposite to the interface language.
 - [ ] T046 [US3] Window check states `52` to `65` in the four language combinations and both themes. Check that no control is clipped (SC-006). Then run the gate.
 
 ---

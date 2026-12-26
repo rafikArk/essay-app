@@ -334,3 +334,25 @@ Default:
 User to check:
 
 - At 800x600, the step lists of steps 5 and 6 are below the first view of the Guide tab. default (D113)
+
+## Checkpoint P6a (2026-12-27)
+
+T041 to T045 are done. The next task is T046 (window check of states `52` to `65`).
+
+Results:
+
+- `make check` passes: 1521 frontend tests and all Go packages.
+- The guide views already kept the essay direction. T041 added tests in `guide/rtl.test.ts`. The guide shows no topic text.
+- `testdata/guide/essays.json` now has 8 Arabic essays. Two are new, for the end marks. `؛` ends no sentence, as in the 002 rules.
+- The logical CSS scanner moved to `styles/physicalCss.ts`, so that the guide RTL tests can use it.
+- The seeder needed no change: `-guide` already sets up the English and the Arabic long essay.
+
+For T046:
+
+- Run `capture.py` with `--lang en,ar --essay same,other` to get the four language combinations.
+- In state `52` with `other`, the capture changes the language in the essay header. This ran at 800x600, light: 2 images, 0 failed.
+
+Defaults:
+
+- The reading list is one text field. It takes the essay direction, with no isolate for each line. default (D113)
+- The SC-003 test now needs 6 essays or more in each language. default (D113)
