@@ -93,3 +93,14 @@ The text order is correct. Only the positions of the glyphs are wrong.
 - The writer keeps the isolate characters (plan D5).
 
 - [ ] Person: open `ref-ar.docx` in Writer and in Word. Check this paragraph.
+
+Coordinator answer: keep `U+2067`. This is a default (D113), user to look at later.
+
+### Gaps of T019
+
+- No second viewer (SC-005). This machine has no AbiWord. `evince` does not open DOCX.
+- The tests call `Export` for `ref-en` and `ref-ar`. The page images come from `exportref`, which uses the same writer.
+- No window check of the export dialog, the checkbox, or the status text ran.
+
+- [ ] Person: press `Control+Shift+E` in the app. Export an essay. Check the dialog and the status text.
+- [ ] Person: open both files in Writer. Check for no repair dialog, the Navigator headings, and the links.

@@ -15,6 +15,7 @@
 | US5 review fixes | review findings 1-6 | Second start, IPv6 links, COM, WebView2 folder, exe info, Go version | done | faebaa0 | No Windows test ran yet. |
 | 1a | T001-T003, T088 | Bidi port, reference inputs, editor digits | done | 90b9e0d | Gate passed with 1b. No window check of the list markers ran. |
 | 1b | T004-T008 | Export model and file writes | done | this commit | `make check` passed (815 frontend tests). `GOOS=windows go vet ./...` passed. |
+| 2 | T009-T019, T087 (UI) | DOCX writer, export service, export dialog | done | this commit | `make check` passed (824 frontend tests). `GOOS=windows go vet ./...` passed. No window check ran. |
 | 2a | T009-T012 | DOCX writer | done | 252f417 | `make check` passed (815 frontend tests). |
 | 2b | T013-T019 | Export service and dialog | in progress | this commit | T013, T014, T016 done. See the checkpoint. |
 | 3a | T020-T023 | HTML writer | not started | | |
@@ -125,3 +126,22 @@ Done: T009-T014 and T016. Next: T015, T017 (make `ExportDialog.test.ts` pass, it
 ### Question for the user
 
 - LibreOffice 24.2.7 draws two quote marks on top of letters in one `ref-ar` paragraph. `U+2067` causes it. The text order is correct. The writer keeps the character (plan D5). See walk-log.md.
+
+## Phase 2 results and notes for Phase 3 (2026-12-26)
+
+The checkpoint above is closed. Phase 2 is done.
+
+### Defaults taken, "default (D113)", user to look at later
+
+- Keep `U+2067` in the `ref-ar` paragraph. The coordinator gave this answer. See walk-log.md.
+- "Export…" is in the row menu of normal essays only. A trashed essay uses `Control+Shift+E`.
+- The status text is in the status bar. With no open essay, an export from a row menu shows no text.
+- "Checkbox (form)" is in `docs/design/components.md`. T015 names a `specs/005-design-ux` path that does not exist.
+
+### For Phase 3
+
+- Add each new format to `formats` in `ExportDialog.svelte` and to `writers` in `internal/export/service.go`.
+- Update the `formats()` expectations in `ExportDialog.test.ts` when you add a format.
+- The dialog already shows the paper size for PDF. Set `pdfAvailable` by build tag (T028).
+- `exportTarget`, `exportNotice`, and `showExported` are in `frontend/src/lib/stores/ui.ts`.
+- `specs/004-import-export/walk-log.md` lists the person checks of Phase 2.
