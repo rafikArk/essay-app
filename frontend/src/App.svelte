@@ -335,7 +335,13 @@
             </Banner>
           {/if}
           {#key $current.id}
-            <div class="scroll" onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}>
+            <!-- In Write, the scrollbar is at the end side of the essay. There it does not cover
+                 the handle and the link bars. Rewrite and Reorder keep the interface direction. -->
+            <div
+              class="scroll"
+              dir={$editorMode !== 'write' ? undefined : $current.lang === 'ar' ? 'rtl' : 'ltr'}
+              onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
+            >
               <!-- Rewrite and Reorder show the topic. The header stays for the window title. -->
               <div hidden={$editorMode !== 'write'}>
                 <EssayHeader

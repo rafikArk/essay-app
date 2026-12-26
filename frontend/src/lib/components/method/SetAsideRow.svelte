@@ -74,7 +74,7 @@
     onfocus={onselect}
     onkeydown={keydown}
   >
-    <span class="excerpt" {dir} {lang}><BidiText text={excerpt} {lang} /></span>
+    <span class="excerpt" {dir} {lang}><BidiText text={excerpt} {lang} clamped /></span>
     <span class="meta">
       <span class="date"><bdi>{date}</bdi></span>
       {#if origin}
