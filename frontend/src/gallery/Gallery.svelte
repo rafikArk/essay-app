@@ -18,6 +18,7 @@
   import '../lib/components/listRow.css';
   import ItemMenu from '../lib/components/method/ItemMenu.svelte';
   import OutlineRow from '../lib/components/method/OutlineRow.svelte';
+  import ReorderRow from '../lib/components/method/ReorderRow.svelte';
   import OutlineTab from '../lib/components/method/OutlineTab.svelte';
   import TabList, { type Tab } from '../lib/components/method/TabList.svelte';
   import TargetPopover from '../lib/components/method/TargetPopover.svelte';
@@ -144,6 +145,19 @@
     { text: long, level: 3 },
     { text: 'View-only', readOnly: true, hasChildren: true },
     { text: 'المدن والحرارة: urban heat في الأحياء القديمة', lang: 'ar', color: 'green' },
+  ];
+  // Hover and focus-visible show on the rest row.
+  const reorderRows: ComponentProps<typeof ReorderRow>[] = [
+    { text: 'Rest.', lang: 'en' },
+    { text: 'Selected.', lang: 'en', selected: true },
+    { text: 'Dragging.', lang: 'en', dragging: true },
+    { text: 'The drop line is before this row.', lang: 'en', drop: 'before' },
+    { text: 'The drop line is after this row.', lang: 'en', drop: 'after' },
+    { text: 'A sentence with a note.', lang: 'en', noted: true },
+    { text: long, lang: 'en', label: long, oneLine: true },
+    { text: 'A section.', lang: 'en', meta: '2 sub-items · 3 blocks' },
+    { text: 'View-only.', lang: 'en', readOnly: true },
+    { text: 'المدن والحرارة: urban heat في الأحياء.', lang: 'ar', label: 'الأشجار والظل' },
   ];
   const emptyOutline = createEditor({ lang: 'en', content: '<p></p>' });
   const readOnlyOutline = createEditor({
@@ -447,6 +461,14 @@
       {#if rewriteOpen}
         <RewriteMode editor={rewriteEditor} topic="The topic of the essay" lang="en" />
       {/if}
+    </section>
+    <section>
+      <h2 dir="ltr">ReorderRow</h2>
+      <div class="list-pane" role="list">
+        {#each reorderRows as row (row.text)}
+          <ReorderRow {...row} />
+        {/each}
+      </div>
     </section>
     <section>
       <h2 dir="ltr">OutlineRow</h2>

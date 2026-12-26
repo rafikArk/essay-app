@@ -245,5 +245,6 @@
   "rewrite.count.two": "{count} versions",
   "rewrite.count.few": "{count} versions",
   "rewrite.count.many": "{count} versions",
-  "rewrite.count.other": "{count} versions"
+  "rewrite.count.other": "{count} versions",
+  "reorder.hasNotes": "Has notes"
 }

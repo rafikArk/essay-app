@@ -94,7 +94,7 @@ The last task of each phase runs these commands. All MUST pass.
 
 **Depends on**: B3, and TB009 for `editorMode`.
 
-- [ ] TB023 [P] [US4] Build `frontend/src/lib/components/method/ReorderRow.svelte`: `grip` on the inline-start side, text in a bidi isolate with its direction, optional item label, optional note marker (a prop, off until phase C2). Add all its states to `frontend/src/gallery/`.
+- [x] TB023 [P] [US4] Build `frontend/src/lib/components/method/ReorderRow.svelte`: `grip` on the inline-start side, text in a bidi isolate with its direction, optional item label, optional note marker (a prop, off until phase C2). Add all its states to `frontend/src/gallery/`.
 - [ ] TB024 [US4] Build `frontend/src/lib/components/method/ReorderMode.svelte`: topic, tab list (Sentences, Paragraphs, Sections), row list for each level as in `contracts/screens.md`, and the `empty.reorder` state. Show it in place of the essay column from `frontend/src/lib/editor/Editor.svelte`. In a trashed essay, no row moves.
 - [ ] TB025 [US4] Add drag to `ReorderMode.svelte`, with the drop line in `--color-accent`. Each drop calls one function of `reorder.ts`. Sections use `moveSection` of TA044.
 - [ ] TB026 [US4] Add the Reorder mode keys of `contracts/ui-shortcuts.md`, `Ctrl+PageUp` and `Ctrl+PageDown` for the level, and a live region "Moved to position {n} of {total}". Mod-Z undoes one move. Test in `frontend/src/lib/components/method/ReorderMode.test.ts`.

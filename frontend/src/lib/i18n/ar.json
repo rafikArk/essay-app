@@ -245,5 +245,6 @@
   "rewrite.count.two": "صيغتان",
   "rewrite.count.few": "{count} صيغ",
   "rewrite.count.many": "{count} صيغة",
-  "rewrite.count.other": "{count} صيغة"
+  "rewrite.count.other": "{count} صيغة",
+  "reorder.hasNotes": "لها ملاحظات"
 }
