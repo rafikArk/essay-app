@@ -10,7 +10,7 @@
 | 2 Frontend logic (T009 to T016) | Done. 1384 frontend tests, all Go packages, and `wails build` pass. | See `git log` | See "Checkpoint P2b". |
 | 3 US1 guide shell (T017 to T024) | Done. `make check` passes: 1417 frontend tests and all Go packages. The window check passed. | See `git log` | See "Checkpoint T024". |
 | 4 US1 text and flows (T025 to T032) | Not started | | |
-| 5 US2 progress screens (T033 to T040) | T033 to T038 done. T039 and T040 are open. | See `git log` | See "Checkpoint P5a". |
+| 5 US2 progress screens (T033 to T040) | Done. `make check` passes: 1484 frontend tests and all Go packages. The window check passed. | See `git log` | See "Checkpoint P5a" and "Checkpoint T040". |
 | 6 US3 Arabic (T041 to T046) | Not started | | |
 | 7 US4 rebuild (T047 to T054) | Not started | | |
 | 8 US4 finished test (T055 to T062) | Not started | | |
@@ -314,3 +314,23 @@ User to check:
 - With Step 7 open in a 20,000-word essay, a few keys take more than 100 ms (SC-004).
 - "Go to" in step 5 goes to the outline item, not to the essay text. default (D113)
 
+## Checkpoint T040 (2026-12-26)
+
+T039 and T040 are done, and Phase 5 is complete. The next task is T041 (Phase 6).
+
+Results:
+
+- States `60` to `65`: 48 images, 0 failed. The gallery capture: 0 failed.
+- The contact sheets of `60` to `65` and of the gallery show no defect. Not each PNG was opened at full size.
+- `make check` passes: 1484 frontend tests and all Go packages.
+- The seeder flag `-guide` now also takes `step3` to `step7` and `lapsed`.
+
+Images: `/tmp/claude-1000/s/029897560752/scratchpad/006/p5b` and `/tmp/claude-1000/s/029897560752/scratchpad/006/gal`.
+
+Default:
+
+- State `64` shows 1 sentence with 3 versions. The capture writes the versions in the app. default (D113)
+
+User to check:
+
+- At 800x600, the step lists of steps 5 and 6 are below the first view of the Guide tab. default (D113)

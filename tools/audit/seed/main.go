@@ -149,7 +149,7 @@ type seeder struct {
 	ids    map[string]int64
 	clock  time.Time
 	noted  bool   // the long essays get notes
-	guide  string // the guide of the long essays: "", "on", or "steps"
+	guide  string // the guide seed of the long essays; "" is off
 	guides *guide.Service
 }
 
@@ -242,7 +242,7 @@ func (s *seeder) content(variant string) error {
 			}
 		}
 		if s.guide != "" {
-			if err := s.turnGuideOn(id); err != nil {
+			if err := s.turnGuideOn(id, long.lang); err != nil {
 				return err
 			}
 		}
@@ -251,15 +251,43 @@ func (s *seeder) content(variant string) error {
 	return nil
 }
 
-// turnGuideOn gives an essay a guide. "steps" has done and skipped steps, and step 4 is current.
-func (s *seeder) turnGuideOn(sheetID int64) error {
+// The guide seeds after "on": the current step and the step marks. "steps" has done and skipped
+// steps. "lapsed" has done marks on steps with conditions that are not met.
+var guideSteps = map[string]struct {
+	current int
+	states  string
+}{
+	"steps":  {4, "ddsnnnnnn"},
+	"step3":  {3, "ddnnnnnnn"},
+	"step4":  {4, "ddsnnnnnn"},
+	"step5":  {5, "ddssnnnnn"},
+	"step6":  {6, "ddsssnnnn"},
+	"step7":  {7, "ddssssnnn"},
+	"lapsed": {5, "dddddnnnn"},
+}
+
+// The reading list of the "step3" seed. It has fewer entries than the range asks.
+var readingLists = map[string]string{
+	"en": "Jane Jacobs, The Death and Life of Great American Cities\nحسن فتحي، عمارة الفقراء\nStation records, 2019 to 2024",
+	"ar": "حسن فتحي، عمارة الفقراء\nJane Jacobs, The Death and Life of Great American Cities\nسجلات محطات الرصد من 2019 إلى 2024",
+}
+
+// turnGuideOn gives an essay a guide.
+func (s *seeder) turnGuideOn(sheetID int64, lang string) error {
 	on := true
 	patch := guide.StatePatch{Enabled: &on}
-	if s.guide == "steps" {
-		current, states := 4, "ddsnnnnnn"
-		patch.CurrentStep, patch.StepStates = &current, &states
+	if step, ok := guideSteps[s.guide]; ok {
+		patch.CurrentStep, patch.StepStates = &step.current, &step.states
+	} else if s.guide != "on" {
+		return fmt.Errorf("unknown guide seed %q", s.guide)
 	}
-	_, err := s.guides.Save(sheetID, patch)
+	if _, err := s.guides.Save(sheetID, patch); err != nil {
+		return err
+	}
+	if s.guide != "step3" {
+		return nil
+	}
+	_, err := s.guides.SaveReadingList(sheetID, readingLists[lang])
 	return err
 }
 
@@ -347,7 +375,7 @@ func main() {
 	flag.StringVar(&o.scope, "scope", "all", "all, starred, trash, or group (the empty group)")
 	flag.StringVar(&o.panes, "panes", "both", "both or none")
 	flag.BoolVar(&o.notes, "notes", false, "give the long essays sentence ids, set-aside material, and notes")
-	flag.StringVar(&o.guide, "guide", "", "guide of the long essays: empty (off), on, or steps")
+	flag.StringVar(&o.guide, "guide", "", "guide of the long essays: empty (off), on, steps, step3 to step7, or lapsed")
 	flag.BoolVar(&o.intro, "intro", false, "show the note that comes before the first guide step")
 	flag.Parse()
 	if err := run(o); err != nil {

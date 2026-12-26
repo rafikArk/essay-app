@@ -11,6 +11,9 @@
   import EmptyState from '../lib/components/EmptyState.svelte';
   import Button from '../lib/components/Button.svelte';
   import Toast from '../lib/components/Toast.svelte';
+  import ProgressList from '../lib/components/guide/ProgressList.svelte';
+  import ProgressRows from '../lib/components/guide/ProgressRows.svelte';
+  import ReadingListField from '../lib/components/guide/ReadingListField.svelte';
   import StatusStepButton from '../lib/components/guide/StatusStepButton.svelte';
   import StepList from '../lib/components/guide/StepList.svelte';
   import StepRow from '../lib/components/guide/StepRow.svelte';
@@ -228,6 +231,24 @@
     { n: 4, id: 'outline', state: 's' },
     { n: 4, id: 'outline', state: 'n', readOnly: true },
   ];
+  // The rows are: a long excerpt, a short one in the other script, and no text.
+  const progressRows = {
+    en: [
+      { id: 'en1', text: 'Old streets stay cool because trees, stone, and shade work as one. '.repeat(3) },
+      { id: 'en2', text: 'الأشجار والظل in the old town' },
+      { id: 'en3', text: '' },
+    ],
+    ar: [
+      { id: 'ar1', text: 'تبقى الأحياء القديمة باردة لأن الأشجار والحجر والظل تعمل معا. '.repeat(3) },
+      { id: 'ar2', text: 'urban heat في المدينة' },
+      { id: 'ar3', text: '' },
+    ],
+  };
+  const essayLangs = ['en', 'ar'] as const;
+  const readingLists = {
+    en: 'Jane Jacobs, The Death and Life of Great American Cities\nالعمارة والبيئة, 1986',
+    ar: 'حسن فتحي، عمارة الفقراء\nJane Jacobs, 1961',
+  };
   // The buttons are: rest and finished. Hover and focus-visible show on the rest button.
   const stepButtons = [null, 1].map(
     (finishedAt) => ({ enabled: true, currentStep: 4, finishedAt }) as GuideState,
@@ -587,6 +608,33 @@
       {#each stepViews as view, index (index)}
         <StepView {...view} wordTarget={null} onmarkdone={none} onmarknotdone={none} onskip={none} onback={none} />
       {/each}
+    </section>
+
+    <section>
+      <h2 dir="ltr">ProgressList: counts, and counts with Met</h2>
+      <ProgressList
+        lines={[{ key: 'guide.progress.items', values: { count: 2, min: 3, max: 7 } }]}
+        met={false}
+      />
+      <ProgressList
+        lines={[{ key: 'guide.progress.words', values: { count: 1250, draft: 1200 } }]}
+        met={true}
+      />
+    </section>
+
+    <section>
+      <h2 dir="ltr">ProgressRows: en and ar</h2>
+      {#each essayLangs as lang (lang)}
+        <ProgressRows label="guide.list.draft" items={progressRows[lang]} {lang} onopen={none} />
+      {/each}
+    </section>
+
+    <section>
+      <h2 dir="ltr">ReadingListField: en, ar, view-only</h2>
+      {#each essayLangs as lang (lang)}
+        <ReadingListField value={readingLists[lang]} {lang} />
+      {/each}
+      <ReadingListField value={readingLists.en} lang="en" readOnly />
     </section>
 
     <section>

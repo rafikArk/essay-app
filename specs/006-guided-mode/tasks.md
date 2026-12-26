@@ -101,8 +101,8 @@
 - [x] T036 [P] [US2] Create `guide/GuideStrip.svelte` with tests: step name, main count, and a "Guide" link button.
 - [x] T037 [US2] (changes 002) Show `GuideStrip` at the top of the Outline, Notes, and Set aside tabs in `frontend/src/lib/components/method/MethodPane.svelte` when the guide is on. Test it.
 - [x] T038 [US2] Limit `stores/guideProgress.ts` to one update each 250 ms, only while the Guide tab or the strip is visible, tests first. Check that counts update within 1 s (FR-019), and that the guide never changes size or moves essay text (FR-036). Measure typing on step 7 in a 20,000-word essay, under 100 ms (SC-004). If it is slower, compute step 7 only when that step is open. Record the number in `coordination.md`.
-- [ ] T039 [P] [US2] Add gallery sections for the progress list row and the reading list field (`en` and `ar`) to `frontend/src/gallery/Gallery.svelte`.
-- [ ] T040 [US2] Add the states `60-guide-step3-reading` to `65-guide-no-longer-met` to `tools/audit/capture.py`, with seed data. Window check them and `gallery`. Then run the gate.
+- [x] T039 [P] [US2] Add gallery sections for the progress list row and the reading list field (`en` and `ar`) to `frontend/src/gallery/Gallery.svelte`.
+- [x] T040 [US2] Add the states `60-guide-step3-reading` to `65-guide-no-longer-met` to `tools/audit/capture.py`, with seed data. Window check them and `gallery`. Then run the gate.
 
 ---
 

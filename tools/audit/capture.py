@@ -879,6 +879,76 @@ def act_guide_narrow(c):
         raise LookupError(f'the sheet list shows: {shown}')
 
 
+def shows_text(c, part):
+    """Proof: a label of the guide has this text."""
+    return c.find(lambda n: 'Text' in n.get_interfaces() and part in own_text(n), part)
+
+
+def progress_line(c, key, **values):
+    return shows_text(c, c.text(f'guide.progress.{key}').format(**values))
+
+
+def guide_row(c):
+    """Proof: the step lists a row with "Go to"."""
+    part = c.text('guide.list.goTo')
+    return c.find(lambda n: 'button' in n.get_role_name() and part in (n.get_name() or ''), part)
+
+
+def bring_up(c, node):
+    """Turns the wheel over the guide until the node is in the top part of the pane, or stops."""
+    last = None
+    for _ in range(60):
+        box = c.box(node)
+        if box.y <= c.height * 0.6 or (box.x, box.y) == last:
+            return
+        last = (box.x, box.y)
+        # Near the bottom, so that the wheel does not turn a text field.
+        c.screen.click(box.x + box.width // 2, c.height - 60, button=5)
+        time.sleep(0.3)
+
+
+def act_guide_reading(c):
+    open_guide(c)
+    guide_heading(c, 3, 'reading')
+    # The long essay has a target of 2,000 words.
+    bring_up(c, progress_line(c, 'reading', count=3, min=10, max=20))
+
+
+def act_guide_strip(c):
+    open_outline(c)
+    c.button('guide.title')
+    progress_line(c, 'items', count=5, min=10, max=15)
+
+
+def act_guide_missing(c):
+    open_guide(c)
+    guide_heading(c, 5, 'draft')
+    progress_line(c, 'written', count=3, total=5)
+    bring_up(c, guide_row(c))
+
+
+def act_guide_short(c):
+    open_guide(c)
+    guide_heading(c, 6, 'edit')
+    bring_up(c, guide_row(c))
+
+
+def act_guide_versions(c):
+    act_rewrite_versions(c)  # One sentence gets three versions.
+    c.screen.key('Ctrl+4')
+    guide_heading(c, 7, 'rewrite')
+    # The count of all sentences depends on the essay.
+    part = c.text('guide.progress.versions').split('{total}')[0].format(versions=3, count=1)
+    bring_up(c, shows_text(c, part))
+
+
+def act_guide_lapsed(c):
+    open_guide(c)
+    guide_heading(c, 5, 'draft')
+    step_row(c, 3, 'reading', 'd', 'noLongerMet')
+    step_row(c, 5, 'draft', 'd', 'noLongerMet')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -982,6 +1052,12 @@ STATES = [
     ('57-status-step-button', {'guide': 'steps'}, act_status_step_button),
     ('58-guide-restart-dialog', {'guide': 'steps'}, act_guide_restart),
     ('59-guide-narrow', {'guide': 'on'}, act_guide_narrow),
+    ('60-guide-step3-reading', {'guide': 'step3'}, act_guide_reading),
+    ('61-guide-step4-strip', {'guide': 'step4'}, act_guide_strip),
+    ('62-guide-step5-missing', {'guide': 'step5'}, act_guide_missing),
+    ('63-guide-step6-short', {'guide': 'step6'}, act_guide_short),
+    ('64-guide-step7-versions', {'guide': 'step7'}, act_guide_versions),
+    ('65-guide-no-longer-met', {'guide': 'lapsed'}, act_guide_lapsed),
 ]
 
 
