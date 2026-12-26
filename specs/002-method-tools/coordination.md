@@ -97,6 +97,7 @@
 - Contract change: `editItem` has an optional 4th argument `join`. See `contracts/method-api.md`. The outline field sends text each 500 ms (FR-039), and one field edit stays one undo step.
 - Contract change: the `title` of `PaneHeader` is optional. The method pane puts its tabs in that place.
 - Contract change: `Toast` has a `message` property. See `docs/design/components.md`.
+- WAITING FOR USER: the link label in a narrow margin. When the editor pane is near 40rem or less, the margin is only 24px and the label is not readable. No rule is added yet. Options: show the label above the block, show it in a floating box, or keep it cut.
 - The Vitest, `svelte-check`, and npm commands need Node 22 from nvm. The default `node` of the shell is too old.
 
 ## Checkpoint A6 (2026-12-26)

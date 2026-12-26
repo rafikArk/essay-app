@@ -1,4 +1,9 @@
 /* The editor text. Fonts per language are in fonts.css. Logical properties only (research R8). */
+/* The link label measures the margin from the width of this box. */
+.essay-editor {
+  container-type: inline-size;
+}
+
 .essay-editor > .ProseMirror {
   inline-size: 100%;
   max-inline-size: var(--editor-measure);
@@ -232,4 +237,36 @@
 .essay-editor .drag-handle:hover {
   background: var(--color-fill-hover);
   color: var(--color-text);
+}
+
+/*
+ * The label of a linked block, in the inline-start margin (002 contracts/screens.md). It is out of
+ * the flow, so the column does not move. It starts below the line of the drag handle.
+ */
+.essay-editor > .ProseMirror > [data-link-label] {
+  position: relative;
+}
+
+.essay-editor > .ProseMirror > [data-link-label]:hover::before,
+.essay-editor > .ProseMirror-focused > [data-link-label].has-cursor::before {
+  content: attr(data-link-label);
+  position: absolute;
+  inset-block-start: var(--line-body);
+  inset-inline-end: 100%;
+  display: -webkit-box;
+  overflow: hidden;
+  inline-size: max-content;
+  max-inline-size: var(--link-label-width);
+  box-sizing: border-box;
+  padding-inline: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  line-height: var(--line-caption);
+  white-space: normal;
+  text-align: end;
+  unicode-bidi: isolate;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }

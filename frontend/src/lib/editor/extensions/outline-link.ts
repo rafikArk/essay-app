@@ -4,6 +4,8 @@ import { isHistoryTransaction } from '@tiptap/pm/history';
 import { Fragment, Slice, type Node as ProseNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { Mapping } from '@tiptap/pm/transform';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { outlineItems } from '../../method/query';
 import type { SetAsideEntry } from '../../method/types';
 
 const LINKED_TYPES = ['paragraph', 'bulletList', 'orderedList', 'taskList', 'blockquote'];
@@ -122,6 +124,25 @@ function pasteRule(essayId: number | undefined): Plugin {
   });
 }
 
+/**
+ * The text of the item on each linked block, for the label in the margin. The style sheet shows
+ * the label on a hover, and on the block with the cursor.
+ */
+function linkLabels(state: EditorState): DecorationSet {
+  const texts = new Map(outlineItems(state.doc).map((item) => [item.id, item.text]));
+  const { from } = state.selection;
+  const found: Decoration[] = [];
+  state.doc.forEach((node, pos) => {
+    const label = texts.get(node.attrs.outlineItem as string);
+    if (!label) return;
+    const end = pos + node.nodeSize;
+    const attrs: Record<string, string> = { 'data-link-label': label };
+    if (from > pos && from < end) attrs.class = 'has-cursor';
+    found.push(Decoration.node(pos, end, attrs));
+  });
+  return DecorationSet.create(state.doc, found);
+}
+
 export const OutlineLink = Extension.create<{ essayId?: number }>({
   name: 'outlineLink',
 
@@ -164,6 +185,7 @@ export const OutlineLink = Extension.create<{ essayId?: number }>({
         },
       }),
       pasteRule(this.options.essayId),
+      new Plugin({ props: { decorations: linkLabels } }),
     ];
   },
 });
