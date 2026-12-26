@@ -37,7 +37,7 @@
 - [X] T077 [P] [US5] Make `spell.Status` report `Available: true` on Windows, with a test in `spell_windows_test.go`. Skip the Linux-only cases of `spell_test.go`. Do not change `contextMenu.ts`. Note risk K10 in `walk-log.md`.
 - [X] T078 [P] [US5] Write `internal/platform/locale` (plan "Code") with a test, and use its `Getenv` in `main.go` for the settings service and `stopWithError`.
 - [X] T079 [US5] Add the `windows` target to `Makefile` (plan "Build"). Run it. Commit `build/windows/`.
-- [ ] T080 [US5] Read each Go test for a Unix path, a permission bit, a symlink, a shell script, or an open file at cleanup. Fix it or skip it on Windows with the reason. Run the gate.
+- [X] T080 [US5] Read each Go test for a Unix path, a permission bit, a symlink, a shell script, or an open file at cleanup. Fix it or skip it on Windows with the reason. Run the gate.
 
 ### Phase 0b: build, workflow, and docs
 

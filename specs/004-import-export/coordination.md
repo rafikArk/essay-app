@@ -10,7 +10,7 @@
 
 | Phase | Tasks | Content | Status | Commit | Notes |
 |---|---|---|---|---|---|
-| 0a | T073-T080 | Windows code and tests (US5, runs first) | not started | | |
+| 0a | T073-T080 | Windows code and tests (US5, runs first) | done | 6879b63 | Gate passed on Linux. No Windows test ran yet. See walk-log.md. |
 | 0b | T081-T086 | Windows build, workflow, docs (US5) | not started | | |
 | 1 | T001-T008 | Foundation | not started | | |
 | 2a | T009-T012 | DOCX writer | not started | | |
