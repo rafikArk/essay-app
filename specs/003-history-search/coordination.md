@@ -458,3 +458,14 @@ User review list:
 - SC-005 typing is not a clean pass in the `ar` essay with History open: p95 is 97 to 112 ms. 002 had the same limit with its pane open (100 to 136 ms in Xephyr with software rendering).
 - Do the network-off window check.
 
+
+### Checkpoint phase 9b, part 1 (2026-12-27)
+
+T070 is part done. No app code changed. T070 and T072 stay open.
+
+- Done with keyboard only: US1 steps 1 to 8 pass with `en` and `ar` essays, in the `en` interface (light, 1100x720) and the `ar` interface (dark, 800x600). US2 steps 1 to 8 pass with both essays in the `en` interface, light. Preview shows the outline, notes, and set-aside material of the version.
+- Next: check this possible defect. In a preview, `F6` stays on the method pane tab and does not go to the preview editor. `focusInto` in `frontend/src/lib/stores/ui.ts` selects the first `.essay-editor:not([hidden])`, which can be the hidden live editor. Write the test first.
+- Next: read the sentence versions in a preview (US2 step 4, FR-017). The walk did not reach the preview editor.
+- Next: US2 in the `ar` interface and in the dark theme. US3 steps 1 to 8 in both interfaces. Look at the images of the `ar` interface. Then `make check` and T072.
+- Walk scripts: `/tmp/claude-1000/s/029897560752/scratchpad/003/t070/w/`. Run `python3 -u drive.py` in the background (display `:97`), then send code to `run.py` on stdin. Load `lib.py`, `us1.py`, `us2.py`, `us2b.py`, `us2s.py`. The `walk.go` seed overlay has the US3 words.
+- default (D113): The walk makes its essays with a seed overlay. Step 3 of US2 changes the database while the app is closed.
