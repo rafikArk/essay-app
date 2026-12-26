@@ -39,13 +39,17 @@ The app sets no minimum window size. The audit uses 800x600 as the smallest size
 
 ### Capture gaps
 
-These images do not show the state that their name gives. Fix `tools/audit/capture.py` before the "after" run. Then capture these cases for both sets. The "before" images of these cases must come from commit `23f760e`.
+The first capture run had images that did not show the state that their name gives. Phase 1a fixed `tools/audit/capture.py`. It then captured these cases again, from the app code of commit `23f760e`. Each action now proves its state before the screenshot.
 
-| Gap | Cases | Evidence |
+| Gap | Cases | Evidence in the first run |
 |---|---|---|
 | G1: no filter text shows | `26-no-filter-match`, all 8 cases | At 1280x800, fewer than 100 pixels differ from `01-main`. |
 | G2: no footnote popover shows | `06-footnote`, 800x600, 4 cases | About 1,100 pixels differ from `01-main`. |
 | G3: no link dialog shows | `08-link-dialog`, `en`, 800x600, 2 cases | The difference from `01-main` equals that of `07-link-cursor`. |
+| G4: no link and no cursor show | `07-link-cursor`, `en`, 800x600, 2 cases | The link is below the status bar. |
+| G5: the focus is not in the essay list | `10-keyboard-focus`, all 8 cases | The focus ring is on the Trash button of the library. |
+
+The "after" run uses the same actions. So it must capture these cases for the "after" set too.
 
 ## Problems
 

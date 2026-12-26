@@ -30,12 +30,12 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 **Goal**: the "before" set is complete. Only `tools/audit/capture.py` and `audit/before/` change.
 
-- [ ] T001 Run `git diff --quiet 23f760e HEAD -- frontend/src internal main.go && echo same`. If it does not print `same`, capture from a `git worktree` at `23f760e` with the fixed `tools/audit/capture.py` copied in (research R1).
-- [ ] T002 In `tools/audit/capture.py`, make each action prove its state with an AT-SPI node before the screenshot. If the proof fails, the case must fail and leave no new image. Cover each action that T003 to T005 do not cover.
-- [ ] T003 In `tools/audit/capture.py`, fix G1 in `act_filter`: find the entry by `list.filter`, focus it through AT-SPI, and type `qqqq`. Proof: the entry text is `qqqq` and the `list.noMatch` text exists.
-- [ ] T004 In `tools/audit/capture.py`, fix G2 in `act_footnote`: scroll until the marker box is fully inside the writing area, then click it. Proof: a node with the name `footnote.label` exists.
-- [ ] T005 In `tools/audit/capture.py`, fix G3 in `act_link_dialog`: click the `text_box` of the first 3 characters of the link text, and check that the editor has focus. Proof: a node with the role `dialog` exists. Add a focus proof to `act_focus`.
-- [ ] T006 Run the three commands of `quickstart.md`, "Phase 1: capture gaps", into `specs/005-design-ux/audit/before/`. Also run `--only 10-keyboard-focus`; if its new proof fails or its images differ in content, keep the new images. Open each changed image and check that it shows its state. Compare it with the old image (`git show HEAD:<path>`).
+- [X] T001 Run `git diff --quiet 23f760e HEAD -- frontend/src internal main.go && echo same`. If it does not print `same`, capture from a `git worktree` at `23f760e` with the fixed `tools/audit/capture.py` copied in (research R1).
+- [X] T002 In `tools/audit/capture.py`, make each action prove its state with an AT-SPI node before the screenshot. If the proof fails, the case must fail and leave no new image. Cover each action that T003 to T005 do not cover.
+- [X] T003 In `tools/audit/capture.py`, fix G1 in `act_filter`: find the entry by `list.filter`, focus it through AT-SPI, and type `qqqq`. Proof: the entry text is `qqqq` and the `list.noMatch` text exists.
+- [X] T004 In `tools/audit/capture.py`, fix G2 in `act_footnote`: scroll until the marker box is fully inside the writing area, then click it. Proof: a node with the name `footnote.label` exists.
+- [X] T005 In `tools/audit/capture.py`, fix G3 in `act_link_dialog`: click the `text_box` of the first 3 characters of the link text, and check that the editor has focus. Proof: a node with the role `dialog` exists. Add a focus proof to `act_focus`.
+- [X] T006 Run the three commands of `quickstart.md`, "Phase 1: capture gaps", into `specs/005-design-ux/audit/before/`. Also run `--only 10-keyboard-focus`; if its new proof fails or its images differ in content, keep the new images. Open each changed image and check that it shows its state. Compare it with the old image (`git show HEAD:<path>`).
 
 **Gate**: 14 gap cases show their state. `git diff --quiet 23f760e -- frontend/src internal main.go` passes. Commit.
 

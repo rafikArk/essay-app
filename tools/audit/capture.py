@@ -82,6 +82,28 @@ class Screen:
                 return C.c_ulong(children[i])
         return None
 
+    def popup(self):
+        """True if a small popup window shows. A native tooltip is such a window."""
+        class Attributes(C.Structure):
+            _fields_ = ([(n, C.c_int) for n in ('x', 'y', 'w', 'h', 'border', 'depth')]
+                        + [('visual', C.c_void_p), ('root', C.c_ulong)]
+                        + [(n, C.c_int) for n in ('kind', 'bit_gravity', 'win_gravity', 'backing_store')]
+                        + [('backing_planes', C.c_ulong), ('backing_pixel', C.c_ulong),
+                           ('save_under', C.c_int), ('colormap', C.c_ulong), ('map_installed', C.c_int),
+                           ('map_state', C.c_int)]
+                        + [(n, C.c_long) for n in ('all_events', 'your_events', 'do_not_propagate')]
+                        + [('override_redirect', C.c_int), ('screen', C.c_void_p)])
+        r, p, n = C.c_ulong(), C.c_ulong(), C.c_uint()
+        children = C.POINTER(C.c_ulong)()
+        self.x.XQueryTree(self.d, self.root, C.byref(r), C.byref(p), C.byref(children), C.byref(n))
+        for i in range(n.value):
+            a = Attributes()
+            self.x.XGetWindowAttributes(self.d, C.c_ulong(children[i]), C.byref(a))
+            # Map state 2 is "viewable".
+            if a.map_state == 2 and a.override_redirect and 20 < a.w < 600 and 10 < a.h < 400:
+                return True
+        return False
+
     def place(self, width, height):
         w = self.window()
         self.x.XMoveResizeWindow(self.d, w, 0, 0, width, height)
@@ -173,19 +195,61 @@ class Case:
 
     def text_box(self, part):
         """The box of the first characters of part. The editor is one AT-SPI text."""
-        from gi.repository import Atspi
         node = self.find(lambda n: 'Text' in n.get_interfaces() and part in own_text(n), part)
-        start = own_text(node).index(part)
+        return self.range_box(node, own_text(node).index(part))
+
+    def range_box(self, node, start):
+        """The box of 3 characters of the text of a node."""
+        from gi.repository import Atspi
         return Atspi.Text.get_range_extents(node, start, start + 3, Atspi.CoordType.SCREEN)
 
-    def click_node(self, node, dx=None):
-        b = self.box(node)
-        self.screen.click(b.x + (b.width // 2 if dx is None else dx), b.y + min(b.height // 2, 14))
+    def state(self, node, name):
+        from gi.repository import Atspi
+        return node.get_state_set().contains(getattr(Atspi.StateType, name))
+
+    def modal(self, what):
+        """Proof of an open modal dialog. An alert dialog has the role "alert"."""
+        return self.find(lambda n: n.get_role_name() in ('dialog', 'alert') and self.state(n, 'MODAL'), what)
+
+    def editor_with_focus(self, what, selection=False):
+        from gi.repository import Atspi
+        return self.find(
+            lambda n: 'Text' in n.get_interfaces() and self.state(n, 'FOCUSED') and own_text(n)
+            and (not selection or (Atspi.Text.get_n_selections(n) > 0
+                 and Atspi.Text.get_selection(n, 0).end_offset > Atspi.Text.get_selection(n, 0).start_offset)),
+            what)
+
+    def writing_area(self):
+        """The x center, the top, and the bottom of the area between toolbar and status bar."""
+        bar = self.box(self.find(lambda n: n.get_role_name() == 'tool bar', 'toolbar'))
+        return bar.x + bar.width // 2, bar.y + bar.height, self.height - 34
+
+    def inside(self, box, full=True):
+        """True if the box, or with full=False its center, is inside the writing area."""
+        _, top, bottom = self.writing_area()
+        if not full:
+            return box.height > 0 and top <= box.y + box.height // 2 <= bottom
+        # A line box has some space around its letters. One wheel step can leave 1 px of it out.
+        return box.height > 0 and box.y >= top - 4 and box.y + box.height <= bottom + 4
+
+    def scroll_inside(self, get_box, what, full=True):
+        """Turns the wheel until the box is inside the writing area, and at rest."""
+        x, top, bottom = self.writing_area()
+        for _ in range(60):
+            box = get_box()
+            time.sleep(0.3)
+            later = get_box()
+            if (box.y, box.x) != (later.y, later.x):  # The scroll still moves.
+                continue
+            if self.inside(box, full):
+                return box
+            self.screen.click(x, (top + bottom) // 2, button=5 if box.y + box.height // 2 > (top + bottom) // 2 else 4)
+            time.sleep(0.3)
+        raise LookupError(f'{what} is not inside the writing area')
 
     def scroll_to(self, part):
         """Turns the wheel over the essay until the text is at the top of the writing area."""
-        bar = self.box(self.find(lambda n: n.get_role_name() == 'tool bar', 'toolbar'))
-        x, top = bar.x + bar.width // 2, bar.y + bar.height
+        x, top, _ = self.writing_area()
         y = top + (self.height - top) // 2
         self.screen.move(x, y)
         last, still = None, 0
@@ -216,12 +280,20 @@ def click_box(c, b):
     c.screen.click(b.x + b.width // 2, b.y + b.height // 2)
 
 
+def show_passage(c, en, ar):
+    """Scrolls to a passage. Proof: its first line shows in the writing area."""
+    part = essay_word(c, en, ar)
+    c.scroll_to(part)
+    if not c.inside(c.text_box(part), full=False):
+        raise LookupError(f'{part} does not show')
+
+
 def act_blocks(c):
-    c.scroll_to(essay_word(c, 'Three changes a district', 'ثلاثة تغييرات يستطيع'))
+    show_passage(c, 'Three changes a district', 'ثلاثة تغييرات يستطيع')
 
 
 def act_quote(c):
-    c.scroll_to(essay_word(c, 'An older handbook', 'ويلخص دليل قديم'))
+    show_passage(c, 'An older handbook', 'ويلخص دليل قديم')
 
 
 def act_selection(c):
@@ -229,27 +301,39 @@ def act_selection(c):
     click_box(c, lead(c))
     c.screen.key('Home')
     c.screen.key('Shift+End')
+    c.editor_with_focus('selection in the editor', selection=True)
 
 
 def act_footnote(c):
     c.scroll_to(essay_word(c, 'A city street in August', 'يختزن شارع المدينة'))
     # The marker of the first footnote is a superscript digit in the first paragraph.
     marker = c.find(lambda n: n.get_role_name() == 'superscript' and own_text(n).strip() == '1', 'marker')
-    click_box(c, c.box(marker))
+    click_box(c, c.scroll_inside(lambda: c.box(marker), 'marker'))
+    name = c.text('footnote.label')
+    c.find(lambda n: n.get_name() == name, name)
 
 
 def act_link(c):
     c.scroll_to(essay_word(c, 'This essay compares', 'يقارن هذا المقال'))
-    c.click_node(c.find(lambda n: n.get_role_name() == 'link', 'link'))
+    link = c.find(lambda n: n.get_role_name() == 'link', 'link')
+    # The box of the first 3 characters. A link that wraps has no text at its box center.
+    click_box(c, c.scroll_inside(lambda: c.range_box(link, 0), 'link', full=False))
+    c.editor_with_focus('focus in the editor')
+    # The Link button is pressed only when the cursor is in a link.
+    name = c.text('toolbar.link')
+    c.find(lambda n: 'button' in n.get_role_name() and n.get_name() == name
+           and c.state(n, 'PRESSED'), 'cursor in the link')
 
 
 def act_link_dialog(c):
     act_link(c)
     c.screen.key('Ctrl+k')
+    c.modal('link dialog')
 
 
 def act_row_actions(c):
     c.activate(c.button('list.actions'))
+    c.button('list.duplicate')
 
 
 def group_more(c):
@@ -258,21 +342,37 @@ def group_more(c):
 
 def act_group_actions(c):
     c.activate(group_more(c))
+    c.button('group.delete')
 
 
 def act_group_delete(c):
     act_group_actions(c)
     c.activate(c.button('group.delete'))
+    c.modal('group delete dialog')
+
+
+def act_new_group(c):
+    c.screen.key('Ctrl+Shift+n')
+    name = c.text('group.name')
+    c.find(lambda n: n.get_role_name() == 'entry' and n.get_name() == name, name)
 
 
 def act_view_only(c):
     title = essay_word(c, 'Old notes on public', 'مسودة قديمة')
     c.activate(c.find(lambda n: 'button' in n.get_role_name() and title in n.get_name(), title))
+    c.button('trash.restore')
+
+
+def act_settings(c):
+    lead(c)
+    c.screen.key('Ctrl+,')
+    c.modal('settings dialog')
 
 
 def act_delete_forever(c):
     act_view_only(c)
     c.activate(c.button('trash.delete'))
+    c.modal('delete dialog')
 
 
 def act_save_failure(c):
@@ -285,9 +385,22 @@ def act_save_failure(c):
     c.find(lambda n: n.get_role_name() in ('alert', 'notification'), 'save banner', wait=20)
 
 
+def focus_filter(c):
+    """Mod-F works only with the focus in the sheet list. So AT-SPI gives the focus."""
+    name = c.text('list.filter')
+    entry = c.find(lambda n: n.get_role_name() == 'entry' and n.get_name() == name, name)
+    entry.get_component_iface().grab_focus()
+    c.find(lambda n: n.get_role_name() == 'entry' and n.get_name() == name
+           and c.state(n, 'FOCUSED'), 'focus in the filter')
+    return entry
+
+
 def act_filter(c):
-    c.screen.key('Ctrl+f')
+    entry = focus_filter(c)
     c.type('qqqq')
+    c.find(lambda n: own_text(entry) == 'qqqq', 'qqqq in the filter')
+    empty = c.text('list.noMatch')
+    c.find(lambda n: n.get_name() == empty or ('Text' in n.get_interfaces() and own_text(n) == empty), empty)
 
 
 def act_tooltip(c):
@@ -296,12 +409,20 @@ def act_tooltip(c):
     time.sleep(0.3)
     c.screen.move(b.x + b.width // 2 + 2, b.y + b.height // 2)
     time.sleep(1.5)
+    # The native tooltip has no AT-SPI node. The proof is its popup window.
+    if not c.screen.popup():
+        raise LookupError('tooltip')
 
 
 def act_focus(c):
-    c.screen.key('Ctrl+f')
+    focus_filter(c)
     for _ in range(3):
         c.screen.key('Tab')
+    # Filter, sort field, sort order, then the first essay row.
+    # The first row is the English essay in both interface languages.
+    title = 'How cities keep their cool'
+    c.find(lambda n: 'button' in n.get_role_name() and title in n.get_name()
+           and c.state(n, 'FOCUSED'), 'focus on the first essay row')
 
 
 # State name, seed flags, actions.
@@ -319,10 +440,10 @@ STATES = [
     ('11-panes-closed', {'panes': 'none'}, None),
     ('12-row-actions', {}, act_row_actions),
     ('13-group-actions', {}, act_group_actions),
-    ('14-new-group', {}, lambda c: c.screen.key('Ctrl+Shift+n')),
+    ('14-new-group', {}, act_new_group),
     ('15-trash-view', {'scope': 'trash', 'open': 'none'}, None),
     ('16-view-only', {'scope': 'trash', 'open': 'none'}, act_view_only),
-    ('17-settings', {}, lambda c: (lead(c), c.screen.key('Ctrl+,'))),
+    ('17-settings', {}, act_settings),
     ('18-confirm-delete', {'scope': 'trash', 'open': 'none'}, act_delete_forever),
     ('19-confirm-group-delete', {}, act_group_delete),
     ('20-banner-save-failure', {}, act_save_failure),
