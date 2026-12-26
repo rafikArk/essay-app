@@ -100,7 +100,7 @@ The last task of each phase runs these commands. All MUST pass.
 - [x] TB026 [US4] Add the Reorder mode keys of `contracts/ui-shortcuts.md`, `Ctrl+PageUp` and `Ctrl+PageDown` for the level, and a live region "Moved to position {n} of {total}". Mod-Z undoes one move. Test in `frontend/src/lib/components/method/ReorderMode.test.ts`.
 - [x] TB027 [US4] Open Reorder with `Mod-Alt-R` and the top bar button. There is no editor menu entry (D112). It opens at the sentences of the current paragraph. Add the entries to `frontend/src/lib/shortcuts.ts`.
 - [x] TB028 [US4] Add all Reorder strings to `frontend/src/lib/i18n/en.json` and `frontend/src/lib/i18n/ar.json`.
-- [ ] TB029 [US4] Run the common gate. Add states `43-reorder-sentences`, `44-reorder-paragraphs`, `45-reorder-sections`, and `46-reorder-dragging` to `tools/audit/capture.py`. Run the window check in the background with a log: essays `en` and `ar`, interface `en` and `ar`, themes `light` and `dark`, sizes 800x600 and 1280x800. Check each image and the US4 steps of quickstart.md section 3.
+- [x] TB029 [US4] Run the common gate. Add states `43-reorder-sentences`, `44-reorder-paragraphs`, `45-reorder-sections`, and `46-reorder-dragging` to `tools/audit/capture.py`. Run the window check in the background with a log: essays `en` and `ar`, interface `en` and `ar`, themes `light` and `dark`, sizes 800x600 and 1280x800. Check each image and the US4 steps of quickstart.md section 3.
 
 **Checkpoint**: US4 works alone.
 

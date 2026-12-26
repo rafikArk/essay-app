@@ -309,19 +309,18 @@
         : // The last sentence that starts before the cursor.
           Math.max(rows.filter((row) => row.at <= essay.state.selection.from).length - 1, 0);
     const changed = ({ transaction }: { transaction: Transaction }) => {
+      // Restore sends an empty transaction (createEditor.ts `setEditable`).
+      readOnly = !essay.isEditable;
       if (!transaction.docChanged) return;
       if (paragraph) paragraph = follow(paragraph, transaction);
       doc = transaction.doc;
       drag = null;
       selected = Math.max(Math.min(selected, rows.length - 1), 0);
     };
-    const editable = () => (readOnly = !essay.isEditable);
     essay.on('transaction', changed);
-    essay.on('update', editable);
     void focusRow();
     return () => {
       essay.off('transaction', changed);
-      essay.off('update', editable);
     };
   });
 </script>

@@ -17,7 +17,7 @@
 | D109-D111 | Done | 8a8851e, e678abc, 9d07ecf | `make check` passes: 1165 frontend tests, all Go packages. `svelte-check`: 0 errors. No window check, because no screen changes. |
 | B2 | Done | 89f87e9, 3a90498, and the TB016 commit | TB009 to TB016. `make check` passes: 1180 frontend tests, all Go packages, 0 `svelte-check` errors. Window check and quickstart US3 steps 1 to 7 pass. Step 8 is for the user. |
 | B3 | Done | the TB017 to TB022 commit | `make check` passes: 1201 frontend tests, all Go packages, 0 `svelte-check` errors. |
-| B4 | Not started | | |
+| B4 | Done | the TB023 to TB028 commits and the TB029 commit | TB023 to TB029. `make check` passes: 1220 frontend tests, all Go packages, 0 `svelte-check` errors. Window check and quickstart US4 steps pass. |
 | C1 | Not started | | |
 | C2 | Not started | | |
 | C3 | Not started | | |
@@ -249,3 +249,24 @@ No test can check these, because jsdom has no layout:
 - The view must show the selected row after a move in a long list.
 - Focus must be on the row after `Mod-Alt-R` and after the top bar button.
 - After Restore of a trashed essay with Reorder open, the grips must show again.
+
+## Checkpoint TB029 (2026-12-26, fifth agent)
+
+TB029 is done. Phase B4 is done. `make check` passes: 1220 frontend tests, all Go packages, 0 `svelte-check` errors.
+
+### Capture
+
+- States 43 to 46 in `capture.py`: `en` and `ar` interfaces and essays, both themes, both sizes. 64 images checked. State `01-main` checked for the top bar in the `en` interface at both sizes.
+- A probe with real input passed US4 steps 1 to 4 in both languages at 800x600. It also passed focus on open, drag scroll, Escape during a drag, `Enter`, and Escape.
+
+### Defect and fix
+
+- After Restore of a trashed essay with Reorder open, the grips did not show. `setEditable` sends no `update` event. `ReorderMode.svelte` now reads `isEditable` on each transaction. A test covers it. A window check confirmed it.
+
+### For the user review list
+
+- US4 step 3 "paragraphs that were apart are now together": the fixture essay has one paragraph for each section. Unit tests of `moveSection` cover it, but no window check does.
+- `Alt+Shift` can switch the keyboard layout on a real desktop. The test display cannot show this. The 001 block move uses the same keys.
+- Drag and drag scroll need one check by hand with a real pointer.
+- The counts for 2 sub-items or 2 blocks in the `ar` interface were not in an image.
+

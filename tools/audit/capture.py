@@ -101,7 +101,7 @@ class Screen:
     def key(self, combo):
         names = {'Ctrl': 0xffe3, 'Shift': 0xffe1, 'Alt': 0xffe9, 'Tab': 0xff09, 'Return': 0xff0d, 'End': 0xff57,
                  'BackSpace': 0xff08, 'Up': 0xff52, 'Down': 0xff54, 'Left': 0xff51, 'Right': 0xff53,
-                 'Home': 0xff50, 'Escape': 0xff1b, 'Delete': 0xffff, ',': 0x2c}
+                 'Home': 0xff50, 'PageUp': 0xff55, 'PageDown': 0xff56, 'Escape': 0xff1b, 'Delete': 0xffff, ',': 0x2c}
         codes = [self.x.XKeysymToKeycode(self.d, C.c_ulong(names.get(k) or ord(k)))
                  for k in combo.split('+')]
         for code, down in [(c, 1) for c in codes] + [(c, 0) for c in reversed(codes)]:
@@ -120,7 +120,13 @@ class Screen:
         self.x.XSync(self.d, 0)
         time.sleep(0.3 if button == 1 else 0.05)
 
+    def button1(self, down):
+        self.t.XTestFakeButtonEvent(self.d, 1, down, 0)
+        self.x.XSync(self.d, 0)
+        time.sleep(0.2)
+
     def release(self):
+        self.button1(0)
         keys = (C.c_char * 32)()
         self.x.XQueryKeymap(self.d, keys)
         for code in range(8, 256):
@@ -666,6 +672,74 @@ def act_rewrite_foreign_term(c):
     versions_text(c, 2)
 
 
+def reorder_level(c, level):
+    """Proof: Reorder shows this level."""
+    name = c.text(f'reorder.{level}')
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and c.state(n, 'SELECTED'), f'level {level}')
+
+
+def reorder_rows(c):
+    """The row buttons of Reorder, in the order of the screen. The first row can be out of view."""
+    def inside(n):
+        while n and n.get_name() != c.text('reorder.label'):
+            n = n.get_parent()
+        return n is not None
+
+    def row(n):
+        parent = n.get_parent()
+        return ('button' in n.get_role_name() and parent is not None
+                and parent.get_role_name() == 'list item' and inside(parent))
+
+    c.find(row, 'reorder row')
+    return [node for node in c.nodes() if row(node)]
+
+
+def open_reorder(c):
+    c.screen.key('Ctrl+Alt+r')
+    reorder_level(c, 'sentences')
+
+
+def grip(c, row):
+    """The point of the grip of a row, on its inline-start side. AT-SPI does not show the grip."""
+    box = c.box(row)
+    x = box.x + box.width + 12 if c.lang == 'ar' else box.x - 12
+    return x, box.y + box.height // 2
+
+
+def act_reorder_sentences(c):
+    act_rewrite_versions(c)  # The sentence has a link, a footnote, and versions.
+    c.screen.key('Escape')
+    c.editor_with_focus('focus in the editor')
+    open_reorder(c)
+
+
+def act_reorder_paragraphs(c):
+    click_box(c, lead(c))
+    open_reorder(c)
+    c.screen.key('Ctrl+PageDown')
+    reorder_level(c, 'paragraphs')
+
+
+def act_reorder_sections(c):
+    act_reorder_paragraphs(c)
+    c.screen.key('Ctrl+PageDown')
+    reorder_level(c, 'sections')
+
+
+def act_reorder_dragging(c):
+    """Holds the first paragraph below the third. The run releases the button after the image."""
+    act_reorder_paragraphs(c)
+    rows = reorder_rows(c)
+    c.screen.move(*grip(c, rows[0]))
+    c.screen.button1(1)
+    third = c.box(rows[2])
+    x = grip(c, rows[2])[0]
+    for y in (third.y, third.y + third.height - 4):
+        c.screen.move(x, y)
+        time.sleep(0.3)
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -751,6 +825,10 @@ STATES = [
     ('40-rewrite-versions', {}, act_rewrite_versions),
     ('41-rewrite-chosen-toast', {}, act_rewrite_chosen_toast),
     ('42-rewrite-foreign-term', {'essay': 'ar'}, act_rewrite_foreign_term),
+    ('43-reorder-sentences', {}, act_reorder_sentences),
+    ('44-reorder-paragraphs', {}, act_reorder_paragraphs),
+    ('45-reorder-sections', {}, act_reorder_sections),
+    ('46-reorder-dragging', {}, act_reorder_dragging),
 ]
 
 

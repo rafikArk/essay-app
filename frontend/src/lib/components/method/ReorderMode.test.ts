@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/core';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import { get } from 'svelte/store';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { setEditable } from '../../editor/createEditor';
 import { blocks, heading, open, para, shape } from '../../method/test-helpers';
 import { editorMode } from '../../stores/ui';
 import ReorderMode from './ReorderMode.svelte';
@@ -182,6 +183,16 @@ describe('ReorderMode', () => {
     await drag(0, 70);
     expect(body()).toBe('One. Two.');
     expect(live()).toBe('');
+  });
+
+  test('shows the grips again after Restore', async () => {
+    await show([para('a', undefined, 'One. Two.')], { readOnly: true });
+    expect(document.querySelectorAll('.grip svg')).toHaveLength(0);
+    setEditable(editor, true);
+    await settle();
+    expect(document.querySelectorAll('.grip svg')).toHaveLength(2);
+    await moveDown();
+    expect(body()).toBe('Two. One.');
   });
 
   test('drags a row, with a drop line at the target', async () => {
