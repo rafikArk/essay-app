@@ -51,6 +51,8 @@ The first capture run had images that did not show the state that their name giv
 
 The "after" run uses the same actions. So it must capture these cases for the "after" set too.
 
+A pixel comparison of the first and the new images found no difference outside these gaps. Each difference comes from the state that the fixed action now shows: the popover, the dialog and its dim layer, the scroll to the link, the focus ring, or the filter result.
+
 ## Problems
 
 A file name in the table is in `before/`. The "After" column stays empty until the "after" audit.
@@ -84,16 +86,23 @@ A file name in the table is in `before/`. The "After" column stays empty until t
 | P25 | Dictionary banner | FR-011 | `21-banner-no-dictionary_ar_light_800x600.png` | A notice uses the accent color as its fill. | |
 | P26 | View-only essay | US2 scenario 2, FR-021 | `16-view-only_en_light_800x600.png` | The empty topic shows the placeholder "What question does this essay answer" in a read-only essay. | |
 | P27 | View-only banner, 800x600 | SC-003 | `16-view-only_en_light_800x600.png` | "Delete forever" wraps to 2 lines. The message wraps to 3 lines. | |
+| P28 | Editor, block drag handle | SC-003 | `07-link-cursor_en_light_1280x800.png`, `07-link-cursor_ar_light_1280x800.png` | The handle of a block that scrolled up shows over the toolbar, next to "Move up". | |
+| P29 | Essay row actions panel | FR-006, FR-012 | `12-row-actions_en_light_800x600.png`, `12-row-actions_ar_dark_1280x800.png` | The panel opens inline. It moves the rows below it down by about 110 px. | |
+| P30 | Focus ring of the row `⋯` button | FR-029, SC-003 | `12-row-actions_en_light_800x600.png`, `12-row-actions_ar_light_800x600.png` | The list edge cuts one side of the ring. | |
+| P31 | Checklist checkbox | FR-017 | `04-blocks-quote_en_light_1280x800.png` | The box is 12 by 12 px. The minimum target is 24 by 24. | |
+| P32 | Checklist checkbox, unchecked | FR-016, FR-018 | `04-blocks-quote_en_light_1280x800.png`, `04-blocks-quote_en_dark_1280x800.png` | Light: the border is 1.59 to the page. Dark: the box has a solid white fill (17.21), so it looks filled. The border is 1.88. | |
+| P33 | Library, long group names | SC-003, Edge Cases | `14-new-group_en_light_800x600.png`, `14-new-group_ar_light_800x600.png` | 2 group names are cut. No control shows the full name. | |
 
 ### Checked and passed
 
 - FR-017: the star and `⋯` targets in the sheet list are about 26 by 25 units. The group `⋯` target is about 30 by 29. These values come from pixel positions and CSS. The star glyph is 10 by 10 px, and the `⋯` glyph is 12 by 2 px. The margin is 1 unit.
 - FR-026: the group delete dialog puts focus on "Cancel" (`19-confirm-group-delete_en_light_800x600.png`).
+- Quote in the other language: the final period of an Arabic quote in an `en` essay shows on the right side. An English quote in an `ar` essay shows it on the left side. This is not a design problem, because the essay language sets the direction (001 FR-021, FR-036).
 - Arabic title cut: the cut is at the logical end of the title, which is the left side. The side is correct. Only the ellipsis is missing (P04).
 
 ### Not checked in this audit
 
-- The audit checked 24 of the 216 images by eye. It did not open `03`, `04`, `07`, `08`, `12`, `14`, `15`, or `18`.
+- The audit checked 88 of the 216 images by eye: 24 in the first pass, and all images of `03`, `04`, `07`, `08`, `12`, `14`, `15`, and `18` in Phase 1b.
 - Hover, pressed, and disabled states (FR-018), motion (FR-013, FR-014), and keyboard paths (FR-029) need a run of the app.
 
 ## Why it looks bland
