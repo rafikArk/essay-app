@@ -455,3 +455,14 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - D91: the `Toolbar.svelte` button style no longer reaches the block type menu items.
 - Images for the user (20): `specs/005-design-ux/audit/after/` sets `30-block-type-menu`, `31-primary-hover`, `32-danger-hover`, `gallery-hover-primary-disabled`, `gallery-hover-danger-disabled`.
 - Next: the user looks at the 20 images. Then T098, merge 005 into main, rebase 002, start 002 Phase A1.
+
+### 005 merged into main — 2026-12-26
+- User: "Proceed" (after the 20 images). T098 done (`f29eeaa`, README screenshots). The implementer merged main into `005-design-ux` (`f937486`, one README conflict). It reports `make check` passed (808 frontend tests, Go ok) and that `make windows` built the `.exe`.
+- Main fast-forwarded to `0fc2f1c` on 2026-12-26. Not pushed (no remote).
+
+## Next session (saved 2026-12-26, after the 005 merge)
+
+1. Rebase `002-method-tools` (`479dd71`, specs only) onto main. Then start 002 Phase A1 with one implementer.
+2. 004 later phases wait for 002 (build order). 003 and 006 items (D27-D59) wait until those features start. D78, D79, D92 wait for the public release.
+3. Remove the 005 worktree `agent-a1b77ea1938ae69b6` only when the user agrees.
+4. Pre-existing and not ours: `specs/001-writing-core/coordination.md` (uncommitted on main).
