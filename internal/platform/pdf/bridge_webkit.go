@@ -101,11 +101,11 @@ static void print_page(gpointer data) {
 		GtkPaperSize *size = gtk_paper_size_new(job->letter ? GTK_PAPER_NAME_LETTER : GTK_PAPER_NAME_A4);
 		gtk_page_setup_set_paper_size(setup, size);
 		gtk_paper_size_free(size);
-		// The @page rule of the HTML gives the margins.
-		gtk_page_setup_set_top_margin(setup, 0, GTK_UNIT_MM);
-		gtk_page_setup_set_bottom_margin(setup, 0, GTK_UNIT_MM);
-		gtk_page_setup_set_left_margin(setup, 0, GTK_UNIT_MM);
-		gtk_page_setup_set_right_margin(setup, 0, GTK_UNIT_MM);
+		// WebKit does not apply the margin of the @page rule, so the setup gives it.
+		gtk_page_setup_set_top_margin(setup, 20, GTK_UNIT_MM);
+		gtk_page_setup_set_bottom_margin(setup, 20, GTK_UNIT_MM);
+		gtk_page_setup_set_left_margin(setup, 20, GTK_UNIT_MM);
+		gtk_page_setup_set_right_margin(setup, 20, GTK_UNIT_MM);
 
 		job->operation = webkit_print_operation_new(job->view);
 		webkit_print_operation_set_print_settings(job->operation, settings);

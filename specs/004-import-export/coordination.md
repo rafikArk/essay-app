@@ -145,3 +145,15 @@ The checkpoint above is closed. Phase 2 is done.
 - The dialog already shows the paper size for PDF. Set `pdfAvailable` by build tag (T028).
 - `exportTarget`, `exportNotice`, and `showExported` are in `frontend/src/lib/stores/ui.ts`.
 - `specs/004-import-export/walk-log.md` lists the person checks of Phase 2.
+
+## Checkpoint Phase 3 (2026-12-26)
+
+Done: T020 to T028 (committed, ticked). `make check` passed after T023 (824 frontend tests). Next: finish the lam-alef fix, then T029, T030, T031, `make check`, `GOOS=windows go vet ./...`, walk-log, and the phase log.
+
+- T029 is in the tree and not ticked. `exportref -format pdf` and `internal/export/pdf/print_pdfit_test.go` exist. No Linux-only file in `tools/exportref` (the bridge stub covers Windows).
+- **Open defect**: the pdfit test fails for "آلاف" and "الأول" in `ref-ar`. WebKit draws lam-alef as `uniFEDF.rlig` + `uniFE8E.rlig`, which have no code point, so the PDF text loses "لا" (FR-016, risk K4). `tounicode.go` adds those glyphs to `/ToUnicode` (default (D113): my lean). Its unit test passes. The real PDF still fails. Check if `glyphMaps` finds the Skia font dicts (`/BaseFont` and `/ToUnicode` can be in the Type0 dict), then check the `norm` replacer of the test.
+- WebKit ignores the `@page` margin. The bridge sets 20 mm in the GTK page setup.
+- The PDF print CSS has its own black checkboxes, because WebKit draws them in theme colors.
+- The PDF variant of the CSP adds `font-src data:`.
+- `ref-en.html` and `ref-ar.html` checked in headless Chrome with a dead proxy: direction and term order correct, no request from the page.
+- Window check (T030): run `pgrep -f capture.py` first.

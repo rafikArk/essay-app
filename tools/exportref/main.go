@@ -22,6 +22,7 @@ import (
 	"essayapp/internal/export/html"
 	"essayapp/internal/export/model"
 	"essayapp/internal/library"
+	printer "essayapp/internal/platform/pdf"
 )
 
 func main() {
@@ -34,8 +35,10 @@ func run(args []string, getenv func(string) string) error {
 	flags := flag.NewFlagSet("exportref", flag.ContinueOnError)
 	in := flags.String("in", "", "the reference sheet (JSON)")
 	// The writers of the later phases add their formats here.
-	format := flags.String("format", "dump", "the output format: dump, docx, or html")
+	format := flags.String("format", "dump", "the output format: dump, docx, html, or pdf (Linux only)")
 	out := flags.String("out", "", "the output file; standard output when empty")
+	paper := flags.String("paper", "", "PDF: a4 or letter; the paper of the locale when empty")
+	fonts := flags.String("fonts", "frontend/src/assets/fonts", "PDF: the folder of the app fonts")
 	load := flags.Bool("load", false, "store the sheet in the library of XDG_DATA_HOME")
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -51,17 +54,45 @@ func run(args []string, getenv func(string) string) error {
 		return store(sheet, getenv)
 	}
 	write, ok := writers[*format]
-	if !ok {
+	if !ok && *format != "pdf" {
 		return fmt.Errorf("unknown format %q", *format)
 	}
 	d, err := model.Build(sheet, nil, model.Options{})
 	if err != nil {
 		return err
 	}
+	if *format == "pdf" {
+		return writePDF(d, *paper, *fonts, *out)
+	}
 	if *out == "" {
 		return write(os.Stdout, d)
 	}
 	return exporter.WriteFile(*out, func(w io.Writer) error { return write(w, d) })
+}
+
+// writePDF prints with a GTK main loop of its own.
+func writePDF(d model.Document, paper, fonts, out string) error {
+	if out == "" {
+		return errors.New("-format pdf needs -out")
+	}
+	path, err := filepath.Abs(out)
+	if err != nil {
+		return err
+	}
+	if paper == "" {
+		paper = printer.DefaultPaper()
+	}
+	var data []byte
+	if err := printer.Run(func() error {
+		data, err = exporter.PDF(d, paper, os.DirFS(fonts), filepath.Dir(path), printer.Print)
+		return err
+	}); err != nil {
+		return err
+	}
+	return exporter.WriteFile(path, func(w io.Writer) error {
+		_, err := w.Write(data)
+		return err
+	})
 }
 
 var writers = map[string]func(io.Writer, model.Document) error{

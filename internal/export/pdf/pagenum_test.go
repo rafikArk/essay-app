@@ -11,8 +11,9 @@ import (
 
 // smallPDF makes a file with a classic xref table. Object 1 is the catalog, object 2 the
 // page tree, object 3 a middle node, and object 4 one content stream that all pages use.
-// The first page has a content array, and the last page has no content.
-func smallPDF(pages int) []byte {
+// The first page has a content array, and the last page has no content. Each extra object
+// comes after the pages. A %d in an extra object is the number of the next object.
+func smallPDF(pages int, extra ...string) []byte {
 	var kids []string
 	for i := range pages {
 		kids = append(kids, fmt.Sprintf("%d 0 R", 5+i))
@@ -34,6 +35,12 @@ func smallPDF(pages int) []byte {
 		}
 		objects = append(objects, "<</Type/Page/Parent 3 0 R/Resources<<>>/Title (x\\)>>)"+
 			strings.ReplaceAll(contents, " /Contents ", "/Contents ")+">>")
+	}
+	for _, body := range extra {
+		if strings.Contains(body, "%d 0 R") {
+			body = fmt.Sprintf(body, len(objects)+2)
+		}
+		objects = append(objects, body)
 	}
 	var out bytes.Buffer
 	out.WriteString("%PDF-1.4\n")

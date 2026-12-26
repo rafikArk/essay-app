@@ -24,7 +24,8 @@ type digitSet struct {
 }
 
 // StampPageNumbers draws the page number at the bottom center of each page, in the
-// digits of the essay language (plan D9). It appends a new revision to the file and does
+// digits of the essay language (plan D9), and adds the text of the glyphs that WebKit left
+// out (tounicode.go). It appends a new revision to the file and does
 // not change the bytes of data.
 func StampPageNumbers(data []byte, lang string) ([]byte, error) {
 	f, err := read(data)
@@ -78,13 +79,17 @@ func StampPageNumbers(data []byte, lang string) ([]byte, error) {
 		add(p.number, f.objects[p.number].gen, body.String())
 	}
 
+	cmaps, err := f.glyphMaps()
+	if err != nil {
+		return nil, err
+	}
+	for _, n := range sortedKeys(cmaps) {
+		add(n, f.objects[n].gen, cmaps[n])
+	}
+
 	start := out.Len()
 	out.WriteString("xref\n0 1\n0000000000 65535 f \n")
-	numbers := make([]int, 0, len(offsets))
-	for n := range offsets {
-		numbers = append(numbers, n)
-	}
-	slices.Sort(numbers)
+	numbers := sortedKeys(offsets)
 	for i := 0; i < len(numbers); {
 		end := i + 1
 		for end < len(numbers) && numbers[end] == numbers[end-1]+1 {

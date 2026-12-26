@@ -16,6 +16,12 @@ import (
 // every fetch.
 const printCSP = "default-src 'none'; style-src 'unsafe-inline'; font-src data:"
 
+// checkboxCSS draws the boxes of a checklist in black. The boxes of WebKit have the
+// colors of the desktop theme. A checked box is solid.
+const checkboxCSS = `input[type="checkbox"] { appearance: none; width: 0.75em; height: 0.75em; margin: 0 0.4em; border: 1px solid #000; background: #fff; print-color-adjust: exact; }
+input[type="checkbox"]:checked { background: #000; }
+`
+
 // PrintHTML gives the page of a PDF export. paper is "letter", or A4 for each other value.
 // fonts holds the font files of the app at its root.
 func PrintHTML(d model.Document, paper string, fonts fs.FS) (string, error) {
@@ -42,7 +48,7 @@ func PrintHTML(d model.Document, paper string, fonts fs.FS) (string, error) {
 			`; font-style: ` + slant + `; src: url(data:font/ttf;base64,` +
 			base64.StdEncoding.EncodeToString(data) + `) format("truetype"); }` + "\n")
 	}
-	css.WriteString("@page { size: " + size + "; margin: 20mm; }\nhtml, body { color: #000; background: #fff; }\n")
+	css.WriteString("@page { size: " + size + "; margin: 20mm; }\nhtml, body { color: #000; background: #fff; }\n" + checkboxCSS)
 
 	var out strings.Builder
 	if err := html.WritePage(&out, d, html.Options{CSP: printCSP, CSS: css.String()}); err != nil {

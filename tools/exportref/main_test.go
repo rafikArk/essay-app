@@ -8,6 +8,7 @@ import (
 
 	"essayapp/internal/app"
 	"essayapp/internal/export/model"
+	printer "essayapp/internal/platform/pdf"
 )
 
 const input = "../../testdata/export/input/ref-en.json"
@@ -51,6 +52,22 @@ func TestHTML(t *testing.T) {
 	}
 	if !strings.HasPrefix(string(got), "<!DOCTYPE html>") {
 		t.Errorf("no HTML file: %.20q", got)
+	}
+}
+
+// With no WebKit, the tool gives an error. A build with WebKit needs a display, and the
+// pdfit test of internal/export/pdf covers its output.
+func TestPDF(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "ref-en.pdf")
+	args := []string{"-in", input, "-format", "pdf", "-fonts", "../../frontend/src/assets/fonts", "-out", out}
+	if printer.Available {
+		t.Skip("see print_pdfit_test.go")
+	}
+	if err := run(args, os.Getenv); err == nil || !strings.Contains(err.Error(), "PDF") {
+		t.Errorf("err = %v", err)
+	}
+	if err := run(args[:len(args)-2], os.Getenv); err == nil {
+		t.Error("no error with no -out")
 	}
 }
 
