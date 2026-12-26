@@ -222,3 +222,25 @@ Notes for T041 and later:
 - T046: `stores/sheet.ts` has `openRevision()`. The restore toast can use `Toast` with `onundo={null}`.
 - T040: `TabList` already had the icon-only mode from 002. T040 added its tests only.
 - T042: check five tabs at 800x600 in Arabic, and the version row menu and the popover.
+
+### Checkpoint phase 6a, part 2 (2026-12-26)
+
+Result: T041 and T042 are done. Phase 6a is complete. `make check` passes: 1547 frontend tests, all Go packages, `wails build`. Next: phase 6b (T043).
+
+Window check: 800x600, Arabic, light. The tabs, the version row menu, and the save version popover are correct. No defect. This branch has four tabs. The fifth (Guide) comes with 006, so check the fit again after that merge.
+
+Defaults:
+
+- default (D113): A second `Ctrl+S` keeps the one popover. `Ctrl+S` in another popover does nothing.
+- default (D113): When the popover closes, the focus goes back to the place it came from.
+- default (D113): The capture states are `73-history-list`, `74-history-row-menu`, and `75-save-version-popover`. Next free: 76.
+
+User review list:
+
+- A version with no name shows its date and time on line 1 and again on line 2. `contracts/screens.md` "Version row" asks for this.
+
+Notes:
+
+- The row menu has no "Preview" item until T043.
+- `tools/audit/capture.py` reads `ESSAY_AUDIT_DISPLAY`. The default stays `:99`. Use `:97` for 003.
+- The seeder flag `-history` gives the long essays four versions plus one "Before restore" version.
