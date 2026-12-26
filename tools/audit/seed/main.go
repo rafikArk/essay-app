@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"essayapp/internal/app"
+	"essayapp/internal/history"
 	"essayapp/internal/library"
 	"essayapp/internal/settings"
 )
@@ -147,7 +148,8 @@ type seeder struct {
 	groups *library.Groups
 	ids    map[string]int64
 	clock  time.Time
-	noted  bool // the long essays get notes
+	noted  bool             // the long essays get notes
+	past   *history.Service // nil: the long essays get no versions
 }
 
 func (s *seeder) add(e essay, topic string, doc node) (int64, error) {
@@ -238,9 +240,48 @@ func (s *seeder) content(variant string) error {
 				return err
 			}
 		}
+		if s.past != nil {
+			if err := s.versions(long.lang, id); err != nil {
+				return err
+			}
+		}
 		s.ids["long-"+long.lang] = id
 	}
 	return nil
+}
+
+// versions gives the essay one version of each origin, and one with no name.
+func (s *seeder) versions(lang string, id int64) error {
+	sheet, err := s.sheets.Get(id)
+	if err != nil {
+		return err
+	}
+	var first int64
+	for i, v := range []history.SaveVersionRequest{
+		{Name: map[string]string{"en": "First draft", "ar": "المسودة الأولى"}[lang], Origin: "writer"},
+		{Origin: "before_replace_all"},
+		{Origin: "writer"},
+	} {
+		v.SheetID, v.BaseRevision = id, sheet.Revision
+		made, err := s.past.Save(v)
+		if err != nil {
+			return err
+		}
+		if i == 0 {
+			first = made.ID
+		}
+	}
+	// A restore makes the "before_restore" version.
+	if _, err := s.past.Restore(history.RestoreRequest{VersionID: first, BaseRevision: sheet.Revision}); err != nil {
+		return err
+	}
+	// Fixed dates, one hour apart. The essay keeps its own date.
+	if _, err := s.lib.Store.DB.Exec(`UPDATE essay_versions SET created_at = ? + id * 3600000 WHERE sheet_id = ?`,
+		s.clock.UnixMilli(), id); err != nil {
+		return err
+	}
+	_, err = s.lib.Store.DB.Exec(`UPDATE sheets SET updated_at = ? WHERE id = ?`, s.clock.UnixMilli(), id)
+	return err
 }
 
 // target gives the data folder. It refuses the real library of the user.
@@ -262,7 +303,7 @@ func target() (string, error) {
 
 type options struct {
 	ui, theme, variant, open, scope, panes string
-	notes                                  bool
+	notes, history                         bool
 }
 
 func run(o options) error {
@@ -279,6 +320,10 @@ func run(o options) error {
 		noted: o.notes, ids: map[string]int64{}, clock: time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
 	library.AttachSheets(s.sheets, lib.Store)
 	library.AttachGroups(s.groups, lib.Store)
+	if o.history {
+		s.past = history.New()
+		history.Attach(s.past, lib.Store, s.sheets)
+	}
 
 	old, err := s.sheets.List(library.SheetQuery{Scope: "all", Sort: "created", Order: "asc"})
 	if err != nil {
@@ -322,6 +367,7 @@ func main() {
 	flag.StringVar(&o.scope, "scope", "all", "all, starred, trash, or group (the empty group)")
 	flag.StringVar(&o.panes, "panes", "both", "both or none")
 	flag.BoolVar(&o.notes, "notes", false, "give the long essays sentence ids, set-aside material, and notes")
+	flag.BoolVar(&o.history, "history", false, "give the long essays versions")
 	flag.Parse()
 	if err := run(o); err != nil {
 		log.Fatal(err)

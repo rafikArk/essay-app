@@ -26,7 +26,7 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DISPLAY = ':99'
+DISPLAY = os.environ.get('ESSAY_AUDIT_DISPLAY', ':99')
 SCREEN = (1280, 800)
 SIZES = ['800x600', '1280x800']
 WAILS = os.path.expanduser('~/.local/bin/wails')
@@ -832,6 +832,36 @@ def act_find_footnote(c):
     c.find(lambda n: n.get_name() == name, name)
 
 
+def open_history(c):
+    """Opens the History tab with Mod-5. Proof: the named version of the seed shows."""
+    c.screen.key('Ctrl+5')
+    name = c.text('history.tab')
+    # With icon-only tabs, the name is in the label of the tab.
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and c.state(n, 'SELECTED'), 'the History tab')
+    part = essay_word(c, 'First draft', 'المسودة الأولى')
+    c.find(lambda n: part in (n.get_name() or '') or 'Text' in n.get_interfaces() and part in own_text(n), part)
+
+
+def act_history_menu(c):
+    open_history(c)
+    # The menu button of a row shows only with the focus on the row.
+    note_row(c, 'First draft', 'المسودة الأولى').get_component_iface().grab_focus()
+    time.sleep(0.3)
+    c.screen.key('Tab')
+    c.screen.key('Return')
+    item = c.text('history.delete')
+    c.find(lambda n: 'menu item' in n.get_role_name() and n.get_name() == item, item)
+
+
+def act_save_version(c):
+    open_history(c)
+    c.screen.key('Ctrl+s')
+    name = c.text('history.nameLabel')
+    c.find(lambda n: n.get_role_name() == 'entry' and n.get_name() == name
+           and c.state(n, 'FOCUSED'), 'focus in the version name')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -929,6 +959,9 @@ STATES = [
     ('70-find-open', {}, act_find_open),
     ('71-find-replace', {}, act_find_replace),
     ('72-find-footnote', {}, act_find_footnote),
+    ('73-history-list', {'history': 'true'}, open_history),
+    ('74-history-row-menu', {'history': 'true'}, act_history_menu),
+    ('75-save-version-popover', {'history': 'true'}, act_save_version),
 ]
 
 
