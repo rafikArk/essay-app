@@ -581,3 +581,5 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - 002 B2 is closed (835e1bf, 1180 frontend tests, `make check` passes). The coordinator started a B3 agent (TB017-TB022) right after this update. Before you start B3, look at tasks-b.md ticks and the 002 log: if B3 work is there, continue from its checkpoint. Do not start a second B3 agent.
 - 004 Phase 3: the second agent runs (lam-alef PDF text defect, T029-T031).
 - Add to the user review list: 002 state 41, ar, 800x600: before a scroll, the toast covers part of the Close button. Default (D113): if a cut leaves the trailing footnote of a sentence, the pasted text loses its versions (rule R4).
+- 002 B3 is done (98f7af3, 1201 frontend tests). The coordinator started a B4 agent for TB023-TB028 (no TB029). Check the tasks-b.md ticks before you start B4 work.
+- Add to the user review list (B3 defaults): the sentences of one chosen version move as one Reorder row. A move adds no text, so a moved last sentence with no end mark joins the sentence after it.
