@@ -599,3 +599,5 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - 002 B4 is done (TB029, 530e781, 1220 frontend tests). Fixed: grips did not show after Restore with Reorder open.
 - Add to the user review list (TB029): step 3 "paragraphs apart are now together" has only unit tests. `Alt+Shift` can switch the keyboard layout on a real desktop. Check drag and drag scroll once by hand. No image shows the `ar` counts for 2 sub-items or 2 blocks.
 - The coordinator started a 002 C1 part 1 agent (TC001-TC005). Next: TC006-TC007, then C2 to C5.
+- 002 C1 part 1 is done (TC001-TC005, last f6e4f4e). Defaults (D113): `SanitizeNote` keeps heading and quote text, removes footnotes, and keeps only the `start` and `checked` node attributes. `Retarget` and the move in `List` keep `revision` and `updated_at`. `doc.validID` is now `doc.ValidID`.
+- The coordinator started a 002 agent for TC006-TC009 (end of C1, start of C2).
