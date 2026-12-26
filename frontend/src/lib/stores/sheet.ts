@@ -68,9 +68,16 @@ let unsubscribe = () => {};
 // Only the newest open request shows its essay.
 let turn = 0;
 
+const flushers: (() => Promise<void>)[] = [];
+
+/** Adds a save that each essay switch and app close must wait for, such as the note savers. */
+export function addFlusher(extra: () => Promise<void>): void {
+  flushers.push(extra);
+}
+
 /** Saves all changes of the open essay. Rejects when a save fails. */
-export function flush(): Promise<void> {
-  return saver?.flush() ?? Promise.resolve();
+export async function flush(): Promise<void> {
+  await Promise.all([saver?.flush(), ...flushers.map((extra) => extra())]);
 }
 
 export function editContent(read: () => ContentSnapshot): void {

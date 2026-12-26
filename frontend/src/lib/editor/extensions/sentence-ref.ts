@@ -8,7 +8,7 @@ import { versionsOf } from '../../method/query';
 import type { SetAsideEntry, Versions } from '../../method/types';
 
 /** The ids of the marks in the body and in the set-aside material. */
-function idsInDocument(doc: ProseNode): Set<string> {
+export function idsInDocument(doc: ProseNode): Set<string> {
   const ids = new Set<string>();
   doc.descendants((node) => {
     for (const mark of node.marks) {
