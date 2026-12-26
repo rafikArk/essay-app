@@ -345,7 +345,6 @@ func TestListMovesMissingTargets(t *testing.T) {
 }
 
 func TestDuplicate(t *testing.T) {
-	t.Skip("TC006 adds the duplicate hook")
 	f := newFixture(t)
 	library.OnDuplicate(f.sheets, notes.CopyNotes)
 	f.saveSheet(essayDoc())

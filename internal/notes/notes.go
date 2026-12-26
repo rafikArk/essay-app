@@ -316,5 +316,12 @@ func (s *Service) Delete(id int64) error {
 	})
 }
 
-// CopyNotes is the library.DuplicateHook of the notes. TC006 writes its body.
-func CopyNotes(tx *sql.Tx, fromID, toID int64) error { return nil }
+// CopyNotes is the library.DuplicateHook of the notes. The targets stay, and each copy
+// starts at revision 0 (FR-040).
+func CopyNotes(tx *sql.Tx, fromID, toID int64) error {
+	_, err := tx.Exec(`INSERT INTO notes (sheet_id, target_kind, target_ref, doc_json,
+		plain_text, created_at, updated_at)
+		SELECT ?, target_kind, target_ref, doc_json, plain_text, created_at, updated_at
+		FROM notes WHERE sheet_id = ? ORDER BY created_at, id`, toID, fromID)
+	return err
+}
