@@ -232,3 +232,27 @@ Notes for T030 to T032:
 - Progress line texts (`guide.progress.*`) are not in `en.json`. T034 adds them.
 - `frontend/` has no prettier config. Do not run `prettier` without `--single-quote --print-width 100`. Do not run it on whole old files.
 - In `App.test.ts`, the fake essay service now has `SaveContent`, a settable essay id, and a stored `guideIntroSeen`.
+
+## Checkpoint P4b (2026-12-26)
+
+T033, T030, and T031 are done. The next task is T032, a window check for its own agent.
+
+Results: `make check` passes with 1465 frontend tests and all Go packages.
+
+Defaults:
+
+- The reading list field grows only by the resize handle. It has 6 rows. default (D113)
+- A tool that writes is off in the trash. A tool that only moves the focus or the view stays on. default (D113)
+- The step 5 and step 6 tools are off when no item or paragraph needs work. default (D113)
+- The step 7 tool keeps the cursor in its sentence. With no sentence there, it moves to the first one. default (D113)
+- The Reorder button has the new key `guide.step.rewrite.toolReorder`. default (D113)
+- `ConfirmDialog.svelte` has a `variant` prop. "Start again" uses `primary`.
+
+Notes for the next tasks:
+
+- T032: check the tool buttons and the advice in states `52` to `59`. The Guide tab is now longer.
+- T034: `App.svelte` calls `watchGuideProgress`. `guide/tools.ts` has `goToBlock` and `writeItem` for the "Go to" rows of T035.
+- T038: the progress has no 250 ms limit and no visibility rule yet.
+- T047: the step 8 button goes in the `default` case of `tools` in `GuideTab.svelte`.
+- T039: the gallery needs `ReadingListField`.
+- Node: run `npm` with Node 22 (`make` does this).
