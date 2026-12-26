@@ -55,6 +55,7 @@ it('changes the language from the settings, and does not touch an essay', async 
   await vi.waitFor(() => expect(document.body.textContent).toContain('/data/library.db'));
 
   const select = document.querySelector<HTMLSelectElement>('select[name="language"]')!;
+  expect(document.activeElement).toBe(select);
   select.value = 'ar';
   select.dispatchEvent(new Event('change', { bubbles: true }));
   await vi.waitFor(() => expect(document.documentElement.dir).toBe('rtl'));
@@ -62,6 +63,8 @@ it('changes the language from the settings, and does not touch an essay', async 
   // Only the setting changes. No essay call occurs.
   expect(state.calls).toEqual([{ language: 'ar' }]);
   expect(document.querySelector('h2')?.textContent).toBe('الإعدادات');
+  // The open dialog keeps the focus.
+  expect(document.activeElement).toBe(select);
   unmount(dialog);
 });
 

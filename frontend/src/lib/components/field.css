@@ -20,3 +20,26 @@
 .field::placeholder {
   color: var(--color-text-muted);
 }
+
+.field[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+/* A native select (contracts/components.md "Select"). The open list keeps the system look. */
+.select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select > select.field {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-inline-end: var(--space-8);
+}
+
+.select > svg {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  pointer-events: none;
+}

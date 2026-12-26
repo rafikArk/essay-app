@@ -28,6 +28,7 @@
   import { showPane } from '../stores/ui';
   import Button from './Button.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
+  import { isolate } from '../text/isolate';
   import './field.css';
   import IconButton from './IconButton.svelte';
   import GroupIcon from './icons/GroupIcon.svelte';
@@ -131,17 +132,10 @@
       const preview = await previewGroupDelete(group.id);
       opener?.focus();
       editing = null;
-      doomed = { group, preview, opener };
+      doomed = { group, preview };
     } catch (error) {
       report(error);
     }
-  }
-
-  async function cancelDelete(): Promise<void> {
-    const opener = doomed?.opener;
-    doomed = null;
-    await tick();
-    opener?.focus();
   }
 
   function confirmDelete(): void {
@@ -336,7 +330,7 @@
 
 {#if doomed}
   <ConfirmDialog
-    title={$t('group.deleteTitle', { name: doomed.group.name })}
+    title={$t('group.deleteTitle', { name: isolate(doomed.group.name) })}
     message={$t('group.deleteMessage', {
       subgroups: formatNumber(doomed.preview.subgroups),
       sheets: formatNumber(doomed.preview.sheets),
@@ -344,7 +338,7 @@
     confirmLabel={$t('group.delete')}
     cancelLabel={$t('dialog.cancel')}
     onconfirm={confirmDelete}
-    oncancel={cancelDelete}
+    oncancel={() => (doomed = null)}
   />
 {/if}
 

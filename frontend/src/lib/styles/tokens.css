@@ -21,6 +21,8 @@
   --size-status: 28px;
   --size-save-label: 104px;
   --size-row: 36px;
+  --size-dialog-confirm: 400px;
+  --size-dialog-form: 480px;
   --size-target-min: 24px;
   --pane-library-width: clamp(176px, 18vw, 240px);
   --pane-sheet-list-width: clamp(216px, 24vw, 320px);

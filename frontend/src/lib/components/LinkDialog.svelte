@@ -1,7 +1,10 @@
 <!-- Adds, changes, or removes a link (FR-024). -->
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { t } from '../i18n';
+  import Button from './Button.svelte';
+  import Dialog from './Dialog.svelte';
+  import UiIcon from './icons/UiIcon.svelte';
+  import './field.css';
 
   let {
     href,
@@ -15,104 +18,78 @@
     onclose: () => void;
   } = $props();
 
-  let dialog: HTMLDialogElement;
+  const id = $props.id();
   let input: HTMLInputElement;
   // The dialog shows the link that was there when it opened.
   // svelte-ignore state_referenced_locally
   let address = $state(href);
   let refused = $state(false);
 
-  onMount(() => {
-    // jsdom has no showModal.
-    if (dialog.showModal) dialog.showModal();
-    else dialog.setAttribute('open', '');
-    input.select();
-    input.focus();
-  });
-
   function save(value: string): void {
-    if (onsave(value)) onclose();
-    else refused = true;
+    if (onsave(value)) return onclose();
+    refused = true;
+    input.focus();
   }
 </script>
 
-<dialog
-  bind:this={dialog}
-  aria-labelledby="link-title"
-  oncancel={(event) => {
-    event.preventDefault();
-    onclose();
-  }}
->
+<Dialog width="form" aria-labelledby="{id}-title" oncancel={onclose}>
   <form
     onsubmit={(event) => {
       event.preventDefault();
       save(address);
     }}
   >
-    <h2 id="link-title">{$t('link.title')}</h2>
+    <h2 id="{id}-title">{$t('link.title')}</h2>
     <label>
       {$t('link.address')}
       <input
+        class="field"
         type="text"
         dir="ltr"
         spellcheck="false"
         autocomplete="off"
         aria-invalid={refused}
+        aria-describedby={refused ? `${id}-refused` : undefined}
+        data-autofocus
         bind:this={input}
         bind:value={address}
         oninput={() => (refused = false)}
       />
     </label>
     {#if refused}
-      <p class="refused" role="alert">{$t('link.refused')}</p>
+      <p class="refused" id="{id}-refused" role="alert">
+        <UiIcon name="error" />
+        {$t('link.refused')}
+      </p>
     {/if}
     <div class="actions">
       {#if href}
-        <button type="button" class="remove" onclick={() => save('')}>{$t('link.remove')}</button>
+        <Button variant="danger-quiet" class="remove" onclick={() => save('')}>
+          {$t('link.remove')}
+        </Button>
       {/if}
-      <button type="button" class="cancel" onclick={onclose}>{$t('link.cancel')}</button>
-      <button type="submit">{$t('link.save')}</button>
+      <Button class="cancel" onclick={onclose}>{$t('link.cancel')}</Button>
+      <Button variant="primary" type="submit">{$t('link.save')}</Button>
     </div>
   </form>
-</dialog>
+</Dialog>
 
 <style>
-  dialog {
-    inline-size: 28rem;
-    padding: var(--space-6);
-    border: 1px solid var(--color-separator);
-    border-radius: var(--radius-medium);
-    background: var(--color-surface-raised);
-    color: var(--color-text);
-    box-shadow: var(--shadow-raised);
-  }
-
-  h2 {
-    margin-block-start: 0;
-    font-size: var(--text-body);
-    line-height: var(--line-body);
-  }
-
   label {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
   }
 
-  .actions {
-    display: flex;
-    gap: var(--space-2);
-    justify-content: flex-end;
-    margin-block-start: var(--space-4);
-  }
-
-  .remove {
+  .actions :global(.remove) {
     margin-inline-end: auto;
-    color: var(--color-danger);
   }
 
   .refused {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    margin-block: var(--space-2) 0;
     color: var(--color-danger);
   }
 </style>

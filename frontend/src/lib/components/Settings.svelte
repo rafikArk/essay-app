@@ -5,40 +5,34 @@
   import { t } from '../i18n';
   import { report } from '../stores/library';
   import { settings, updateSettings } from '../stores/settings';
+  import Button from './Button.svelte';
+  import Dialog from './Dialog.svelte';
+  import UiIcon from './icons/UiIcon.svelte';
+  import './field.css';
 
   let { onclose }: { onclose: () => void } = $props();
 
-  let dialog: HTMLDialogElement;
-  let first: HTMLSelectElement;
+  const id = $props.id();
   let info = $state.raw<AppInfo | null>(null);
 
   const change = (patch: SettingsPatch) => void updateSettings(patch).catch(report);
 
   onMount(() => {
-    // jsdom has no showModal.
-    if (dialog.showModal) dialog.showModal();
-    else dialog.setAttribute('open', '');
-    first.focus();
     getAppInfo()
       .then((value) => (info = value))
       .catch(report);
   });
 </script>
 
-<dialog
-  bind:this={dialog}
-  aria-labelledby="settings-title"
-  oncancel={(event) => {
-    event.preventDefault();
-    onclose();
-  }}
->
-  <h2 id="settings-title">{$t('settings.title')}</h2>
+<Dialog width="form" aria-labelledby="{id}-title" oncancel={onclose}>
+  <h2 id="{id}-title">{$t('settings.title')}</h2>
 
   <label>
     <span>{$t('settings.language')}</span>
+    <span class="select">
     <select
-      bind:this={first}
+      class="field"
+      data-autofocus
       name="language"
       value={$settings?.language ?? 'system'}
       onchange={(event) =>
@@ -48,11 +42,15 @@
       <option value="en" lang="en">{$t('lang.en')}</option>
       <option value="ar" lang="ar">{$t('lang.ar')}</option>
     </select>
+    <UiIcon name="chevron-down" />
+    </span>
   </label>
 
   <label>
     <span>{$t('settings.theme')}</span>
+    <span class="select">
     <select
+      class="field"
       name="theme"
       value={$settings?.theme ?? 'system'}
       onchange={(event) => change({ theme: event.currentTarget.value as Settings['theme'] })}
@@ -61,6 +59,8 @@
       <option value="light">{$t('settings.theme.light')}</option>
       <option value="dark">{$t('settings.theme.dark')}</option>
     </select>
+    <UiIcon name="chevron-down" />
+    </span>
   </label>
 
   {#if info}
@@ -73,27 +73,11 @@
   {/if}
 
   <div class="actions">
-    <button type="button" onclick={onclose}>{$t('settings.close')}</button>
+    <Button onclick={onclose}>{$t('settings.close')}</Button>
   </div>
-</dialog>
+</Dialog>
 
 <style>
-  dialog {
-    inline-size: min(28rem, 100% - 2 * var(--space-4));
-    padding: var(--space-6);
-    border: 1px solid var(--color-separator);
-    border-radius: var(--radius-medium);
-    background: var(--color-surface-raised);
-    color: var(--color-text);
-    box-shadow: var(--shadow-raised);
-  }
-
-  h2 {
-    margin-block-start: 0;
-    font-size: var(--text-body);
-    line-height: var(--line-body);
-  }
-
   label {
     display: flex;
     flex-wrap: wrap;
@@ -101,6 +85,10 @@
     align-items: center;
     justify-content: space-between;
     margin-block-end: var(--space-3);
+  }
+
+  .select {
+    inline-size: calc(var(--space-16) * 3);
   }
 
   dl {
@@ -113,10 +101,5 @@
     margin-inline-start: 0;
     margin-block-end: var(--space-2);
     overflow-wrap: anywhere;
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
   }
 </style>

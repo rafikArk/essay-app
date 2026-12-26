@@ -37,6 +37,7 @@
     start,
   } from './lib/stores/sheet';
   import { countDoc } from './lib/stores/stats';
+  import { isolate } from './lib/text/isolate';
   import { paneKey, panes, watchUi } from './lib/stores/ui';
 
   let editor = $state.raw<TipTap>();
@@ -45,6 +46,9 @@
 
   // The trashed essay that waits for the delete confirmation.
   let doomed = $state<number | null>(null);
+  const doomedTitle = $derived(
+    $current?.id === doomed ? $current?.title : $sheets?.find((s) => s.id === doomed)?.title,
+  );
   let settingsOpen = $state(false);
 
   // True when the essay text scrolls under the top bar. A new essay starts at the top.
@@ -222,7 +226,7 @@
 
   {#if doomed !== null}
     <ConfirmDialog
-      title={$t('trash.confirmTitle')}
+      title={$t('trash.confirmTitle', { name: isolate(doomedTitle || $t('list.untitled')) })}
       message={$t('trash.confirmMessage')}
       confirmLabel={$t('trash.delete')}
       cancelLabel={$t('dialog.cancel')}

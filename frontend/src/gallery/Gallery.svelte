@@ -7,6 +7,7 @@
   import { onMount, tick } from 'svelte';
   import { writable } from 'svelte/store';
   import Banner from '../lib/components/Banner.svelte';
+  import ConfirmDialog from '../lib/components/ConfirmDialog.svelte';
   import Button from '../lib/components/Button.svelte';
   import Toast from '../lib/components/Toast.svelte';
   import { showNotice } from '../lib/ui/undoNotice';
@@ -119,6 +120,8 @@
     query = answer(narrow) === 'narrow' && answer(wide) === 'wide' ? 'pass' : 'fail';
     return offUi;
   });
+  // A modal dialog covers the gallery, so a button opens the sample.
+  let asking = $state(false);
 </script>
 
 <main bind:this={main}>
@@ -183,6 +186,21 @@
           <Button variant="danger-quiet">{$t('trash.delete')}</Button>
         {/snippet}
       </Banner>
+    </section>
+
+    <section>
+      <h2 dir="ltr">Dialog</h2>
+      <Button onclick={() => (asking = true)}>{$t('trash.delete')}</Button>
+      {#if asking}
+        <ConfirmDialog
+          title={$t('trash.confirmTitle', { name: $t('list.untitled') })}
+          message={$t('trash.confirmMessage')}
+          confirmLabel={$t('trash.delete')}
+          cancelLabel={$t('dialog.cancel')}
+          onconfirm={() => (asking = false)}
+          oncancel={() => (asking = false)}
+        />
+      {/if}
     </section>
 
     <section>

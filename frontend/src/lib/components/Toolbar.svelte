@@ -205,7 +205,10 @@
     onsave={(address) => applyLink(editor, address)}
     onclose={() => {
       linkHref = null;
-      editor.commands.focus();
+      // The dialog returns the focus to its opener. An item of the "more" menu can be gone.
+      requestAnimationFrame(() => {
+        if (!editor.isDestroyed && document.activeElement === document.body) editor.commands.focus();
+      });
     }}
   />
 {/if}
