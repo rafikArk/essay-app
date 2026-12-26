@@ -26,7 +26,7 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DISPLAY = ':99'
+DISPLAY = os.environ.get('ESSAY_AUDIT_DISPLAY', ':99')  # Change it if :99 is in use.
 SCREEN = (1280, 800)
 SIZES = ['800x600', '1280x800']
 WAILS = os.path.expanduser('~/.local/bin/wails')
@@ -76,7 +76,7 @@ class Screen:
         self.d = C.c_void_p(self.x.XOpenDisplay(DISPLAY.encode()))
         self.root = C.c_ulong(self.x.XDefaultRootWindow(self.d))
 
-    def window(self):
+    def window(self, top=False):
         r, p, n = C.c_ulong(), C.c_ulong(), C.c_uint()
         children = C.POINTER(C.c_ulong)()
         self.x.XQueryTree(self.d, self.root, C.byref(r), C.byref(p), C.byref(children), C.byref(n))
@@ -84,13 +84,21 @@ class Screen:
         class Attributes(C.Structure):
             _fields_ = [('x', C.c_int), ('y', C.c_int), ('w', C.c_int), ('h', C.c_int),
                         ('pad', C.c_int * 40)]
-        for i in range(n.value):
+        order = range(n.value)  # The server gives the bottom window first.
+        for i in reversed(order) if top else order:
             a = Attributes()
             self.x.XGetWindowAttributes(self.d, C.c_ulong(children[i]), C.byref(a))
             # pad[19] is map_state. A window that does not show yet (not 2) cannot take focus.
-            if a.w >= 600 and a.h >= 400 and a.pad[19] == 2:
+            least_w, least_h = (300, 300) if top else (600, 400)
+            if a.w >= least_w and a.h >= least_h and a.pad[19] == 2:
                 return C.c_ulong(children[i])
         return None
+
+    def focus_top(self):
+        """Gives the keyboard to the top window that shows. A GTK file dialog needs this."""
+        self.x.XSetInputFocus(self.d, self.window(top=True), 2, C.c_ulong(0))
+        self.x.XSync(self.d, 0)
+        time.sleep(0.3)
 
     def place(self, width, height):
         w = self.window()
@@ -832,6 +840,59 @@ def grab_pages(screen, case, path):
         last = image
 
 
+def open_export(c):
+    lead(c)
+    c.screen.key('Ctrl+Shift+e')
+    c.modal('export dialog')
+    time.sleep(0.5)
+
+
+def act_export_pdf(c):
+    open_export(c)
+    # The focus is on the format list. PDF is the second format (contracts/ui.md).
+    for key in ('Return', 'Down', 'Return'):
+        c.screen.key(key)
+        time.sleep(0.5)
+    name = c.text('export.paper.a4')  # The paper size shows only for PDF.
+    c.find(lambda n: name in n.get_name(), 'paper size')
+
+
+def file_dialog(c, path):
+    """Puts a path into the GTK file dialog that opened. The keyboard has no upper case."""
+    c.find(lambda n: n.get_role_name() == 'file chooser', 'file dialog')
+    time.sleep(1)
+    c.screen.focus_top()
+    c.screen.key('Ctrl+a')  # In the save dialog, the proposed name is in the entry.
+    c.screen.key('/')  # In the open dialog, this shows the location entry.
+    c.screen.key('Ctrl+a')
+    paste(c, path)
+    c.screen.key('Return')
+    time.sleep(1.5)
+
+
+def act_export_error(c):
+    open_export(c)
+    folder = os.path.join(os.path.dirname(c.data), 'read-only')
+    os.mkdir(folder, 0o500)
+    c.activate(c.button('export.submit'))
+    file_dialog(c, f'{folder}/essay.docx')
+    c.find(lambda n: n.get_name() == c.text('export.failed'), 'export error')
+
+
+def act_import_report(c):
+    # One file of each kind: imported, imported with parts left out, and not imported.
+    folder = os.path.join(os.path.dirname(c.data), 'import')
+    os.mkdir(folder)
+    for name in ('good.md', 'tables-images-comments.docx', 'protected.docx'):
+        shutil.copy(f'{ROOT}/testdata/import/{name}', folder)
+    lead(c)
+    c.screen.key('Ctrl+o')
+    file_dialog(c, f'{folder}/')
+    c.screen.key('Ctrl+a')  # All files of the folder.
+    c.screen.key('Return')
+    c.find(lambda n: n.get_name() == c.text('import.report.title'), 'import report', wait=20)
+
+
 # Not in the default run: it needs its own build.
 GALLERY = ('gallery', {}, None)
 # These use the gallery build too.
@@ -896,6 +957,9 @@ STATES = [
     ('49-sentence-note-marker', {'notes': 'true'}, act_sentence_note_marker),
     ('50-set-aside-list', {'notes': 'true'}, open_set_aside),
     ('51-set-aside-delete-dialog', {'notes': 'true'}, act_set_aside_delete),
+    ('52-export-pdf', {}, act_export_pdf),
+    ('53-export-error', {}, act_export_error),
+    ('54-import-report', {}, act_import_report),
 ]
 
 
