@@ -114,3 +114,23 @@ Notes for phase 3 and later:
 - The cascade from `sheets` fires the FTS delete trigger. The plan fallback is not necessary.
 - Run npm commands after `nvm use 22`, or use `make`. The default Node 16 fails.
 
+
+### Checkpoint phase 3 (2026-12-26)
+
+Result: T013-T019 are done. `make check` passes: 1476 frontend tests, all Go packages, `wails build`. No window check: phase 3 has no screen.
+
+Defaults:
+
+- default (D113): `replaceOne` and `replaceAll` take a fourth argument, `editable`. An `EditorState` does not know if the editor is editable.
+- default (D113): A replacement loses line ends and hidden direction controls, as footnote text does.
+- default (D113): A replace that makes a footnote longer than 2,000 characters skips that footnote.
+- default (D113): A query of diacritics only matches nothing, also when "ignore diacritics" is off.
+- default (D113): For a new query, the current match is the first one at or after the current match, or after the cursor when find opens.
+
+Notes for phase 4:
+
+- No code registers `findPlugin()` yet. Register it with `editor.registerPlugin`, or add it in `createEditor`.
+- Open, close, query, and options go through `setFind`. Read the state with `findKey.getState`.
+- After an edit, the list can be up to 100 ms old. It drops changed matches, but it does not hold new ones. Before "replace all" shows its number, call `setFind(tr, { matches: [] })` to update the list.
+- A current footnote match only marks its marker. The popover is T023.
+- `find.css` holds `scroll-margin-block` for the current match. The window check must show that the bars do not cover it.
