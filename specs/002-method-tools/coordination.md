@@ -398,3 +398,25 @@ TC016 to TC019 are done. `make check` passes: 1302 frontend tests, all Go packag
 - The set-aside row keys have their own shortcut list area, because `Enter` and `Delete` are note keys in `method-pane`.
 - The delete dialog shows the first 80 characters of the material.
 - D112: there is no editor menu path for Save for Later, so it has no pointer path.
+
+## Checkpoint C3 part 2 (2026-12-26)
+
+TC020 to TC022 are done. `make check` passes: 1304 frontend tests, all Go packages, 0 `svelte-check` errors. TC023 has no work yet. No window check ran.
+
+### What changed
+
+- TC020 and TC022 needed no new code. The two new tests fail when `idsInDocument` ignores `setAside`.
+- The gallery has a `SetAsideRow` section: rest, selected, long, view-only, and Arabic rows. No window check saw it.
+- The code has no Prettier config. Do not run `npx prettier` on it.
+
+### For TC023
+
+- `50-set-aside-list`: method pane (`Mod-3`), then the Set aside tab. Show a two-line excerpt, an origin item, a long origin, and an entry with no origin.
+- `51-set-aside-delete-dialog`: focus a row, then press `Delete`. The dialog shows the first 80 characters.
+- Also check the empty state, a trashed essay (no `more` menu), and the open `more` menu.
+- Seed data: `setAside` entries in the document with `id`, `savedAt`, `slice`, and `origin` (data-model.md). A note on a sentence id that is only there shows "In set-aside material".
+- Risks: the two-line clamp with mixed direction text, and the hidden `more` button in RTL text.
+
+### default (D113)
+
+- The Arabic set-aside strings stay as TC019 wrote them. A native reader did not check them.

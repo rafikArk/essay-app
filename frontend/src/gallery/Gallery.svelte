@@ -21,6 +21,7 @@
   import NoteRow from '../lib/components/method/NoteRow.svelte';
   import OutlineRow from '../lib/components/method/OutlineRow.svelte';
   import ReorderRow from '../lib/components/method/ReorderRow.svelte';
+  import SetAsideRow from '../lib/components/method/SetAsideRow.svelte';
   import OutlineTab from '../lib/components/method/OutlineTab.svelte';
   import TabList, { type Tab } from '../lib/components/method/TabList.svelte';
   import TargetPopover from '../lib/components/method/TargetPopover.svelte';
@@ -170,6 +171,14 @@
     { excerpt: long, lang: 'en' },
     { excerpt: 'View-only.', lang: 'en', readOnly: true },
     { excerpt: 'ملاحظة عن urban heat في الأحياء.', lang: 'ar' },
+  ];
+  // Hover, focus-visible, and the open menu show on the rest row.
+  const setAsideRows: ComponentProps<typeof SetAsideRow>[] = [
+    { excerpt: 'Rest.', lang: 'en', date: '12 Mar' },
+    { excerpt: 'Selected, with its origin item.', lang: 'en', date: 'Yesterday', selected: true, origin: 'Shade' },
+    { excerpt: `${long}. ${long}. ${long}.`, lang: 'en', date: '12 Mar 2020', origin: long },
+    { excerpt: 'View-only.', lang: 'en', date: '14:05', origin: 'Shade', readOnly: true },
+    { excerpt: 'نص عن urban heat في الأحياء.', lang: 'ar', date: '12 Mar', origin: 'الأشجار والظل' },
   ];
   const noteText = (text: string) =>
     JSON.stringify({
@@ -492,6 +501,14 @@
       <div class="list-pane">
         {#each noteRows as row (row.excerpt)}
           <NoteRow {...row} />
+        {/each}
+      </div>
+    </section>
+    <section>
+      <h2 dir="ltr">SetAsideRow</h2>
+      <div class="list-pane">
+        {#each setAsideRows as row (row.excerpt)}
+          <SetAsideRow {...row} />
         {/each}
       </div>
     </section>
