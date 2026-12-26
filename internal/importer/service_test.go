@@ -1,13 +1,16 @@
 package importer_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
 	"essayapp/internal/apperr"
+	"essayapp/internal/doc"
 	"essayapp/internal/importer"
 	"essayapp/internal/library"
 	"essayapp/internal/store"
@@ -176,5 +179,83 @@ func TestImportDialog(t *testing.T) {
 	report, err = f.service.Import(nil, "en")
 	if err != nil || len(report.CreatedIDs) != 1 {
 		t.Errorf("one file: %+v, %v", report, err)
+	}
+}
+
+// Each MD and TXT test file goes through the whole import (quickstart US3).
+func TestImportTestFiles(t *testing.T) {
+	f := newFixture(t)
+	var paths []string
+	for _, pattern := range []string{"*.md", "*.txt"} {
+		found, err := filepath.Glob("../../testdata/import/" + pattern)
+		if err != nil {
+			t.Fatal(err)
+		}
+		paths = append(paths, found...)
+	}
+	failures := map[string]string{"empty.txt": "empty", "cp1256.txt": "unsupported_encoding"}
+	report, err := f.service.ImportPaths(paths, nil, "ar")
+	if err != nil || len(paths) < 14 {
+		t.Fatalf("%d files, %v", len(paths), err)
+	}
+	for _, r := range report.Files {
+		if r.Error != failures[r.Name] {
+			t.Errorf("%s: error %q", r.Name, r.Error)
+		}
+		if !r.OK {
+			continue
+		}
+		data, err := os.ReadFile(strings.TrimSuffix(r.Path, filepath.Ext(r.Path)) + ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var want struct {
+			Title, Lang string
+			Dropped     []string
+			Doc         any
+		}
+		if err := json.Unmarshal(data, &want); err != nil {
+			t.Fatal(err)
+		}
+		var title, lang, docJSON string
+		if err := f.store.DB.QueryRow(`SELECT title, lang, doc_json FROM sheets WHERE id = ?`,
+			r.SheetID).Scan(&title, &lang, &docJSON); err != nil {
+			t.Fatal(err)
+		}
+		if title != want.Title || lang != want.Lang || !slices.Equal(r.Dropped, want.Dropped) {
+			t.Errorf("%s: %q %s %v", r.Name, title, lang, r.Dropped)
+		}
+		if doc.StripBidi(docJSON) != docJSON || doc.StripBidi(title) != title {
+			t.Errorf("%s: bidi controls", r.Name)
+		}
+		// The stored document differs from the expected document only in its ids.
+		var stored any
+		if err := json.Unmarshal([]byte(docJSON), &stored); err != nil {
+			t.Fatal(err)
+		}
+		removeIDs(stored)
+		if !reflect.DeepEqual(stored, want.Doc) {
+			t.Errorf("%s: stored %s", r.Name, docJSON)
+		}
+	}
+}
+
+// removeIDs removes the ids, and the attribute maps that then have nothing.
+func removeIDs(v any) {
+	switch v := v.(type) {
+	case []any:
+		for _, c := range v {
+			removeIDs(c)
+		}
+	case map[string]any:
+		if attrs, ok := v["attrs"].(map[string]any); ok {
+			delete(attrs, "id")
+			if len(attrs) == 0 {
+				delete(v, "attrs")
+			}
+		}
+		for _, c := range v {
+			removeIDs(c)
+		}
 	}
 }

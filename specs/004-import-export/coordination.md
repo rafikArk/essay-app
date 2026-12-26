@@ -203,3 +203,37 @@ T040 to T044 are complete. `make check` passes (824 frontend tests) and `GOOS=wi
 - default (D113): the Go word count uses `github.com/rivo/uniseg`. It is pure Go and was an indirect dependency.
 - default (D113): `CreateImported` removes the spaces around a title.
 - default (D113): a code block becomes one paragraph with a `hardBreak` between lines (`dropped-en.json`).
+
+## Phase 5 part 2 results (2026-12-26)
+
+T045 and T046 are complete. `make check` passes (824 frontend tests), the Go tests pass, and `GOOS=windows go vet ./...` passes.
+T047 is not ticked. It waits for the MD writer of Phase 4.
+
+### What is left of T047
+
+- Add the MD round-trip test for `ref-en` and `ref-ar`: export to MD, import, and compare title, body tree, footnotes, and language. Ignore `foreignTerm`.
+- Export both to MD, import them, and compare the output files.
+- Run the gate again after these two steps.
+- Done now, on the import side: the gate, and `TestImportTestFiles`. It imports each MD and TXT test file and checks the stored title, language, dropped codes, and document.
+
+### Notes for Phase 4 (MD writer)
+
+- `ref-en` and `ref-ar` have one empty paragraph each. MD cannot hold an empty paragraph. The best lean is that the comparison ignores it.
+- CommonMark joins two lists of the same type that touch. The writer must change the marker (`-` and `*`, `.` and `)`), or the round trip changes.
+- The reader gives no order to the marks of a text. The comparison must ignore the mark order.
+- The writer must use `[^1]` labels and define each footnote. The reader drops a definition with no reference.
+
+### Notes for Phase 6 and later
+
+- `importer.Service` reads DOCX files as `unsupported_type`. Phase 6 must add the DOCX reader in `service.go`. `readers` takes decoded text, so DOCX needs its own branch.
+- `build.Essay.Text` sets the language. The DOCX reader must fill it. `build.FileTitle(path)` gives the title from the file name.
+- The frontend bindings are in `frontend/wailsjs/go/importer/`. `make build` makes them.
+- No one ran the native open dialog in a window. No command calls `Import` yet.
+
+### Defaults (D113)
+
+- default (D113): the text of a footnote is one plain line. Its formats and paragraph breaks do not stay.
+- default (D113): `<br>` becomes a `hardBreak`. A block tag in an HTML block starts a new paragraph. The text of `script` and `style` drops.
+- default (D113): a list with checklist items and other items becomes separate lists.
+- default (D113): the title is the first `#` heading at the top level. A `#` heading in a quote or a list is not the title.
+- default (D113): a document that is too large after the conversion gives `too_large`.
