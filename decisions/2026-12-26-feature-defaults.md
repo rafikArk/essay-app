@@ -120,6 +120,7 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D109 | 002 | D108 follow-up Q1 | Rewrite on the second sentence of a version | "A Rewrite on it takes its text out of the first version." | 002 coordination.md, D106-D108 notes | decision | T2 | 002 B2 start | decided (changed) |
 | D110 | 002 | D108 follow-up Q2 | Enter inside a chosen version | "The next choice changes the first paragraph only" | 002 coordination.md, D106-D108 notes | decision | T2 | 002 B2 start | decided |
 | D111 | 002 | D108 follow-up Q3 | Retyped end mark of a version | "The new \"!\" has no mark, so it stays after the next choice." | 002 coordination.md, D106-D108 notes | decision | T2 | 002 B2 start | decided (changed) |
+| D112 | 002 | TB012 open question | Editor menu entries for Rewrite and Reorder | "FR-023 names an \"editor menu\", but the app has none." | 002 coordination.md, Checkpoint B2 | decision | T2 | 002 TB012 | decided (changed) |
 
 Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
 
@@ -527,7 +528,14 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - D109 (Rewrite on the second sentence of a chosen version): Rewrite opens the versions of all the marked text. The second sentence stays part of the version. Rejected: A the second sentence gets its own id and leaves the version.
 - D110 (Enter inside a chosen version): the first paragraph keeps the mark. The second paragraph is plain text. The next choice changes the first paragraph only. Rejected: B the choice replaces both parts and joins them.
 - D111 (retyped end mark): the mark also covers end marks (`. ! ? ؟ …` and closing quotes) typed directly at its end. It does not cover letters or spaces. Rejected: A literal D108 (the next choice leaves an extra end mark).
-- Cascade: 002 data-model.md, research R4, `sentenceRef` mark rules, `sentenceAt` and `markedRange` in `query.ts`, B1 tests. Not applied yet: apply before B2.
+- Cascade: 002 data-model.md, research R4, `sentenceRef` mark rules, `sentenceAt` and `markedRange` in `query.ts`, B1 tests. Applied in 002 commits 8a8851e, e678abc, 9d07ecf.
+
+### D112 Editor menu for Rewrite and Reorder — decided 2026-12-26
+- Question (B2 implementer): FR-023, TB012, and TB027 name an "editor menu". The app has none. `contextMenu.ts` only allows or blocks the native WebKit menu.
+- Answer (user, verbatim): "No menu entry, just the top bar button and keys". This is option A and matches Claude's lean.
+- Effect: Rewrite and Reorder open from the top bar buttons and the keys (`Ctrl+Enter`, `Mod-Alt-R`) only. The native menu with spelling suggestions stays.
+- Rejected: B app menu (loses spelling suggestions); C Go and GTK items in the native menu (platform code, a second version for Windows); D toolbar "More formatting" menu (mixes method tools with formatting).
+- Cascade: 002 spec.md FR-023, tasks-b.md TB012 and TB027, `contracts/screens.md` and `contracts/ui-shortcuts.md` if they name the menu. Not applied yet: the TB012 agent applies it.
 
 ## Next session (saved 2026-12-26, coordinator context at 122K)
 
