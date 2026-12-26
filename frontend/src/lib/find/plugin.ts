@@ -208,9 +208,13 @@ export function findPlugin(): Plugin<PluginState> {
           if (find.current < 0 || find.stale) return;
           if (find.current === before.current && find.query === before.query)
             return;
-          const shown = view.dom.querySelector(".find-match-current");
-          // jsdom has no `scrollIntoView`.
-          shown?.scrollIntoView?.({ block: "nearest" });
+          // In WebKit, ProseMirror puts the old scroll place back after this update. So wait.
+          queueMicrotask(() => {
+            if (view.isDestroyed) return;
+            const shown = view.dom.querySelector(".find-match-current");
+            // jsdom has no `scrollIntoView`.
+            shown?.scrollIntoView?.({ block: "nearest" });
+          });
         },
         destroy: () => clearTimeout(timer),
       };

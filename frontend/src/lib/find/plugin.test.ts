@@ -131,6 +131,25 @@ describe("nextMatch", () => {
   });
 });
 
+// ProseMirror puts the old scroll place back after the plugin views run, in WebKit.
+describe("scroll to the current match", () => {
+  it("scrolls after the update of the view is complete", async () => {
+    start(words("cat cat"));
+    const shown: (Element | null)[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      shown.push(this);
+    };
+    find("cat");
+    await Promise.resolve();
+    shown.length = 0;
+    move(1);
+    expect(shown).toEqual([]);
+    await Promise.resolve();
+    expect(shown).toEqual([editor.view.dom.querySelector(".find-match-current")]);
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
+});
+
 describe("after an edit", () => {
   it("updates the matches within 100 ms", () => {
     start(words("cat"));
