@@ -372,3 +372,26 @@ User review list:
 
 - Read the Arabic word "السؤال" of `search.place.topic`.
 - Read the cut start of a snippet ("…") in the place rows.
+
+### Checkpoint phase 8 part 2 and phase 9a start (2026-12-26)
+
+T062, T063, T065, and T066 are done. `go test ./...` and `make check` pass, with 1675 frontend tests. Next: T064 (window check, own agent), then T067.
+
+SC-002: all searches of both sets pass (find: 74 tests; library search: `TestSC002`). No code fix was necessary.
+
+Notes for T064:
+
+- A block or footnote result opens the find bar through `openFindAt` in `stores/ui.ts`.
+- Check the footnote popover, the method pane tabs, and the find bar after a result, in `en` and `ar`.
+
+Defaults:
+
+- default (D113): A footnote result also opens the find bar. The find marks show the match in the popover (R21).
+- default (D113): The options of a result stay while the find bar is open. The saved options return when the bar closes.
+- default (D113): A click on an option saves only that option.
+- default (D113): A block result makes the first text match of the block current, before a footnote match.
+- default (D113): In a narrow window, a method result covers the result list. The close of the method pane shows the list again.
+
+User review list:
+
+- A search result can open the find bar with "Match case" off and "Ignore diacritics" on, against the saved options.
