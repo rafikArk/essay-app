@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ar from './i18n/ar.json';
 import en from './i18n/en.json';
-import { displayKeys, keysOf, shortcuts } from './shortcuts';
+import { displayKeys, keysOf, shortcuts, stopsSelectAll } from './shortcuts';
 
 const sources = import.meta.glob<string>('/src/**/*.svelte', {
   query: '?raw',
@@ -42,5 +42,34 @@ describe('the shortcut registry', () => {
   it('gives the keys of an id, and their display form', () => {
     expect(keysOf('editor.bold')).toBe('Control+B');
     expect(displayKeys('Control+Shift+Z Control+Y')).toBe('Ctrl+Shift+Z Ctrl+Y');
+  });
+});
+
+describe('stopsSelectAll (FR-033)', () => {
+  const press = (markup: string, init: KeyboardEventInit = { key: 'a', ctrlKey: true }) => {
+    document.body.innerHTML = markup;
+    let result: boolean | undefined;
+    const target = document.body.querySelector('[data-at]') ?? document.body;
+    target.addEventListener('keydown', (e) => (result = stopsSelectAll(e as KeyboardEvent)));
+    target.dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true }));
+    return result;
+  };
+
+  it('stops Mod-A on the page, a button, and a list row', () => {
+    expect(press('')).toBe(true);
+    expect(press('<button data-at></button>')).toBe(true);
+    expect(press('<nav data-pane="sheetList"><button data-at></button></nav>')).toBe(true);
+    expect(press('<select data-at></select>')).toBe(true);
+    expect(press('<button data-at></button>', { key: 'ش', code: 'KeyA', ctrlKey: true })).toBe(
+      true,
+    );
+  });
+
+  it('keeps Mod-A in a text field and in the editor', () => {
+    expect(press('<input data-at />')).toBe(false);
+    expect(press('<textarea data-at></textarea>')).toBe(false);
+    expect(press('<div class="ProseMirror" data-at></div>')).toBe(false);
+    expect(press('<div contenteditable="true"><p data-at></p></div>')).toBe(false);
+    expect(press('<button data-at></button>', { key: 'a' })).toBe(false);
   });
 });

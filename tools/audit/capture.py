@@ -428,6 +428,14 @@ def act_tooltip(c):
         raise LookupError('tooltip')
 
 
+def act_shortcut_list(c):
+    lead(c)
+    c.screen.key('Ctrl+/')
+    c.modal('shortcut list')
+    name = c.text('shortcuts.open')
+    c.find(lambda n: n.get_name() == name and c.state(n, 'FOCUSED'), 'focus in the list')
+
+
 def act_focus(c):
     focus_filter(c)
     # One Tab goes from the filter to the first essay row.
@@ -507,6 +515,7 @@ STATES = [
     ('27-no-essay-open', {'open': 'none'}, None),
     ('28-sort-menu', {}, act_sort_menu),
     ('28-undo-toast', {}, act_undo_toast),
+    ('29-shortcut-list', {}, act_shortcut_list),
 ]
 
 

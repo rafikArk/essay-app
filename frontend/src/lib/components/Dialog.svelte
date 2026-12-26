@@ -20,7 +20,9 @@
   function keepInside(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return;
     const parts = [
-      ...dialog.querySelectorAll<HTMLElement>('button, input, select, textarea, [href]'),
+      ...dialog.querySelectorAll<HTMLElement>(
+        'button, input, select, textarea, [href], [tabindex="0"]',
+      ),
     ].filter((part) => !part.matches(':disabled'));
     const edge = parts.at(event.shiftKey ? 0 : -1);
     if (document.activeElement !== edge) return;

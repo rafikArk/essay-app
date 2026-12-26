@@ -25,7 +25,7 @@
     setScope,
   } from '../stores/library';
   import { removeGroup } from '../stores/sheet';
-  import { showPane } from '../stores/ui';
+  import { restoreFocus, showPane } from '../stores/ui';
   import Button from './Button.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { isolate } from '../text/isolate';
@@ -138,10 +138,12 @@
     }
   }
 
-  function confirmDelete(): void {
+  async function confirmDelete(): Promise<void> {
     const id = doomed!.group.id;
     doomed = null;
-    void removeGroup(id);
+    await removeGroup(id);
+    await tick();
+    restoreFocus('library');
   }
 
   function keydown(event: KeyboardEvent): void {

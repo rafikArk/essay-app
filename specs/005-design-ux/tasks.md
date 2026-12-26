@@ -203,10 +203,10 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 9b: Shortcut list and keyboard (plan Phase 9)
 
-- [ ] T084 [US5] Write `frontend/src/lib/components/ShortcutList.test.ts`, then `ShortcutList.svelte`: a dialog that shows the registry by area, in the interface language, with keys in an LTR isolate (P17).
-- [ ] T085 [US5] In `App.svelte` and `TopBar.svelte`, open the list with `Mod-/` and the `keyboard` button.
-- [ ] T086 [US5] Write a test, then stop `Mod-A` outside a text field, the editor, and list areas (research R17), in `frontend/src/App.svelte` and `frontend/src/lib/shortcuts.ts`.
-- [ ] T087 [US5] Add the state `29-shortcut-list` with its proof to `tools/audit/capture.py`.
+- [x] T084 [US5] Write `frontend/src/lib/components/ShortcutList.test.ts`, then `ShortcutList.svelte`: a dialog that shows the registry by area, in the interface language, with keys in an LTR isolate (P17).
+- [x] T085 [US5] In `App.svelte` and `TopBar.svelte`, open the list with `Mod-/` and the `keyboard` button.
+- [x] T086 [US5] Write a test, then stop `Mod-A` outside a text field, the editor, and list areas (research R17), in `frontend/src/App.svelte` and `frontend/src/lib/shortcuts.ts`.
+- [x] T087 [US5] Add the state `29-shortcut-list` with its proof to `tools/audit/capture.py`.
 - [ ] T088 [US5] Do the keyboard-only walk of quickstart.md in `en` and `ar` with a script (XTest and AT-SPI) (SC-004, SC-007, SC-008). Fix each action with no keyboard path or no visible focus. Record the results in `coordination.md`.
 - [ ] T089 [US3] Window check: `29-shortcut-list,10-keyboard-focus,22-empty-library`.
 

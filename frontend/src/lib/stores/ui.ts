@@ -52,6 +52,19 @@ export function focusPane(step: 1 | -1): void {
   focusInto(nodes[next]);
 }
 
+/** Keeps a keyboard path when the focused part is gone, for example after a delete (FR-029). */
+export function restoreFocus(name: keyof Panes): void {
+  const at = document.activeElement;
+  if (at && at !== document.body && at.isConnected) return;
+  const pane = paneNode(get(panes)[name] ? name : 'editor');
+  if (!pane) return;
+  const row =
+    pane.querySelector<HTMLElement>('[aria-current="true"]') ??
+    pane.querySelector<HTMLElement>('.row');
+  if (row) row.focus();
+  else focusInto(pane);
+}
+
 function setPanes(next: Panes): void {
   // A closed pane must not keep the focus.
   const hidden = (['library', 'sheetList'] as const).some(

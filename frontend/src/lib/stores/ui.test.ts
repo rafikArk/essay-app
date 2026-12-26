@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { showNotice } from '../ui/undoNotice';
 import { loadSettings } from './settings';
 import { undoNotice } from './sheet';
-import { focusPane, paneKey, panes, resolveTheme, watchUi } from './ui';
+import { focusPane, paneKey, panes, resolveTheme, restoreFocus, watchUi } from './ui';
 
 const state = vi.hoisted(() => ({
   updates: [] as unknown[],
@@ -165,4 +165,22 @@ it('reaches the toast with F6 while it shows', () => {
   paneKey(key('F6', 'F6', {}));
   expect(document.activeElement?.id).toBe('bar');
   document.body.innerHTML = '';
+});
+
+it('gives the focus back to a pane when the focused part is gone', () => {
+  document.body.innerHTML =
+    '<div data-pane="sheetList"><button id="head"></button><button class="row"></button></div>' +
+    '<section data-pane="editor"><button id="bar"></button></section><button id="other"></button>';
+  const at = () => document.activeElement;
+  restoreFocus('sheetList');
+  expect(at()!.className).toBe('row');
+
+  document.getElementById('other')!.focus();
+  restoreFocus('sheetList');
+  expect(at()!.id).toBe('other');
+
+  (at() as HTMLElement).blur();
+  panes.set({ library: true, sheetList: false });
+  restoreFocus('sheetList');
+  expect(at()!.id).toBe('bar');
 });

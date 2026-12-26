@@ -144,3 +144,13 @@ export function isModCode(event: KeyboardEvent, code: string, key: string): bool
   if (!event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return false;
   return event.code === code || event.key === key;
 }
+
+/**
+ * A text field and the essay text keep their own Mod-A. In all other places it does nothing,
+ * so that it cannot select the text of the page (FR-033).
+ */
+export function stopsSelectAll(event: KeyboardEvent): boolean {
+  if (!isModKey(event, 'a')) return false;
+  const target = event.target as Element;
+  return !target.closest('input, textarea, .ProseMirror, [contenteditable="true"]');
+}

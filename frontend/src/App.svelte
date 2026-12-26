@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Editor as TipTap, JSONContent } from '@tiptap/core';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { get } from 'svelte/store';
   import { cancelClose, closeNow, onEvent } from './lib/api';
   import Banner from './lib/components/Banner.svelte';
@@ -9,6 +9,7 @@
   import EmptyState from './lib/components/EmptyState.svelte';
   import EssayHeader from './lib/components/EssayHeader.svelte';
   import SheetList from './lib/components/SheetList.svelte';
+  import ShortcutList from './lib/components/ShortcutList.svelte';
   import Settings from './lib/components/Settings.svelte';
   import Sidebar from './lib/components/Sidebar.svelte';
   import StatusBar from './lib/components/StatusBar.svelte';
@@ -20,7 +21,7 @@
   import { essayLangKey } from './lib/editor/essayLang';
   import { guardDrops } from './lib/dropGuard';
   import { language, t } from './lib/i18n';
-  import { dialogOpen, isModCode, isModKey } from './lib/shortcuts';
+  import { dialogOpen, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
   import {
@@ -39,7 +40,7 @@
   } from './lib/stores/sheet';
   import { countDoc } from './lib/stores/stats';
   import { isolate } from './lib/text/isolate';
-  import { paneKey, panes, watchUi } from './lib/stores/ui';
+  import { paneKey, panes, restoreFocus, watchUi } from './lib/stores/ui';
 
   let editor = $state.raw<TipTap>();
   // Not null while the close dialog is open.
@@ -51,6 +52,7 @@
     $current?.id === doomed ? $current?.title : $sheets?.find((s) => s.id === doomed)?.title,
   );
   let settingsOpen = $state(false);
+  let shortcutsOpen = $state(false);
 
   // True when the essay text scrolls under the top bar. A new essay starts at the top.
   let scrolled = $state(false);
@@ -82,13 +84,16 @@
     answer = null;
   }
 
-  function confirmDelete(): void {
+  async function confirmDelete(): Promise<void> {
     const id = doomed!;
     doomed = null;
-    void remove([id]);
+    await remove([id]);
+    await tick();
+    restoreFocus('sheetList');
   }
 
   function keydown(event: KeyboardEvent): void {
+    if (stopsSelectAll(event)) event.preventDefault();
     if (answer || dialogOpen()) return;
     if (isModKey(event, 'n')) {
       event.preventDefault();
@@ -96,6 +101,9 @@
     } else if (isModCode(event, 'Comma', ',')) {
       event.preventDefault();
       settingsOpen = true;
+    } else if (isModCode(event, 'Slash', '/')) {
+      event.preventDefault();
+      shortcutsOpen = true;
     } else {
       paneKey(event);
     }
@@ -169,6 +177,7 @@
           editor={$current && !$current.trashed ? editor : undefined}
           {scrolled}
           onsettings={() => (settingsOpen = true)}
+          onshortcuts={() => (shortcutsOpen = true)}
         />
         {@render messages()}
         {#if $current}
@@ -230,6 +239,10 @@
 
   {#if settingsOpen}
     <Settings onclose={() => (settingsOpen = false)} />
+  {/if}
+
+  {#if shortcutsOpen}
+    <ShortcutList onclose={() => (shortcutsOpen = false)} />
   {/if}
 
   {#if doomed !== null}
