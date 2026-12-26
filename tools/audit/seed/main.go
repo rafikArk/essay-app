@@ -1,0 +1,294 @@
+// Command seed writes the fixture library of the design audit under XDG_DATA_HOME.
+// The "before" and "after" audits use the same words, groups, and dates (005 FR-038).
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"time"
+
+	"essayapp/internal/app"
+	"essayapp/internal/library"
+	"essayapp/internal/settings"
+)
+
+type node struct {
+	Type    string         `json:"type"`
+	Attrs   map[string]any `json:"attrs,omitempty"`
+	Marks   []node         `json:"marks,omitempty"`
+	Content []node         `json:"content,omitempty"`
+	Text    string         `json:"text,omitempty"`
+}
+
+var markup = regexp.MustCompile(`\*\*(.+?)\*\*|\*(.+?)\*|==(.+?)==|~~(.+?)~~|\[(.+?)\]\((.+?)\)|\{\{(.+?)\}\}|\^\[(.+?)\]`)
+
+var other = map[string]string{"en": "ar", "ar": "en"}
+
+var footnotes int
+
+// inline turns the fixture markup into text nodes and footnote nodes.
+func inline(lang, s string) []node {
+	var out []node
+	text := func(t string, marks ...node) {
+		if t != "" {
+			out = append(out, node{Type: "text", Text: t, Marks: marks})
+		}
+	}
+	end := 0
+	for _, m := range markup.FindAllStringSubmatchIndex(s, -1) {
+		text(s[end:m[0]])
+		end = m[1]
+		group := func(i int) string {
+			if m[2*i] < 0 {
+				return ""
+			}
+			return s[m[2*i]:m[2*i+1]]
+		}
+		switch {
+		case group(1) != "":
+			text(group(1), node{Type: "bold"})
+		case group(2) != "":
+			text(group(2), node{Type: "italic"})
+		case group(3) != "":
+			text(group(3), node{Type: "highlight"})
+		case group(4) != "":
+			text(group(4), node{Type: "strike"})
+		case group(5) != "":
+			text(group(5), node{Type: "link", Attrs: map[string]any{"href": group(6)}})
+		case group(7) != "":
+			text(group(7), node{Type: "foreignTerm", Attrs: map[string]any{"lang": other[lang]}})
+		default:
+			footnotes++
+			out = append(out, node{Type: "footnote",
+				Attrs: map[string]any{"id": fmt.Sprintf("auditfoot%03d", footnotes), "text": group(8)}})
+		}
+	}
+	text(s[end:])
+	return out
+}
+
+func para(lang, s string) node { return node{Type: "paragraph", Content: inline(lang, s)} }
+
+func heading(lang string, level int, s string) node {
+	return node{Type: "heading", Attrs: map[string]any{"level": level}, Content: inline(lang, s)}
+}
+
+func listOf(lang, kind string, items []string) node {
+	list := node{Type: kind}
+	for i, s := range items {
+		item := node{Type: "listItem", Content: []node{para(lang, s)}}
+		if kind == "taskList" {
+			item.Type, item.Attrs = "taskItem", map[string]any{"checked": i == 0}
+		}
+		list.Content = append(list.Content, item)
+	}
+	return list
+}
+
+// longDoc is the long essay. All block types come in the first screens.
+func longDoc(lang string) node {
+	lead, body := enLead, enBody
+	if lang == "ar" {
+		lead, body = arLead, arBody
+	}
+	o := outlines[lang]
+	blocks := []node{para(lang, lead[0]), para(lang, lead[1]), heading(lang, 1, o.h1), para(lang, body[0]),
+		heading(lang, 2, o.h2), listOf(lang, "bulletList", o.bullets), para(lang, o.quoteIntro),
+		{Type: "blockquote", Content: []node{para(other[lang], o.quote)}},
+		heading(lang, 3, o.h3), listOf(lang, "orderedList", o.numbers), listOf(lang, "taskList", o.tasks)}
+	// The body repeats, so that the essay has about 1,500 words.
+	for i := 0; i < 30; i++ {
+		if i > 0 && i%7 == 0 {
+			blocks = append(blocks, heading(lang, 2, fmt.Sprintf("%s (%d)", o.h1, i/7+1)))
+		}
+		blocks = append(blocks, para(lang, body[i%len(body)]))
+	}
+	return node{Type: "doc", Content: blocks}
+}
+
+func count(n node) (words, chars int) {
+	words, chars = len(strings.Fields(n.Text)), len([]rune(n.Text))
+	for _, c := range n.Content {
+		w, ch := count(c)
+		words, chars = words+w, chars+ch
+	}
+	return words, chars
+}
+
+type seeder struct {
+	lib    *app.Library
+	sheets *library.Sheets
+	groups *library.Groups
+	ids    map[string]int64
+	clock  time.Time
+}
+
+func (s *seeder) add(e essay, topic string, doc node) (int64, error) {
+	var parent *int64
+	if e.group != "" {
+		id := s.ids[e.group]
+		parent = &id
+	}
+	sheet, err := s.sheets.Create(parent, e.lang)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := s.sheets.UpdateMeta(sheet.ID, library.MetaPatch{Title: &e.title, Topic: &topic}); err != nil {
+		return 0, err
+	}
+	data, err := json.Marshal(doc)
+	if err != nil {
+		return 0, err
+	}
+	words, chars := count(doc)
+	if _, err := s.sheets.SaveContent(library.SaveRequest{
+		ID: sheet.ID, BaseRevision: sheet.Revision, DocJSON: string(data), WordCount: words, CharCount: chars,
+	}); err != nil {
+		return 0, err
+	}
+	if e.starred {
+		if _, err := s.sheets.SetStarred(sheet.ID, true); err != nil {
+			return 0, err
+		}
+	}
+	if e.trashed {
+		if _, err := s.sheets.Trash(sheet.ID); err != nil {
+			return 0, err
+		}
+	}
+	// Fixed dates, one day apart, so that the order and each shown date stay the same.
+	s.clock = s.clock.Add(24 * time.Hour)
+	at := s.clock.UnixMilli()
+	_, err = s.lib.Store.DB.Exec(`UPDATE sheets SET created_at = ?, updated_at = ?,
+		trashed_at = CASE WHEN trashed_at IS NULL THEN NULL ELSE ? END WHERE id = ?`, at, at, at, sheet.ID)
+	return sheet.ID, err
+}
+
+// content writes the groups and the essays. The "bare" variant has no star and no trash.
+func (s *seeder) content(variant string) error {
+	for _, g := range groups {
+		var parent *int64
+		if g.parent != "" {
+			id := s.ids[g.parent]
+			parent = &id
+		}
+		made, err := s.groups.Create(parent, g.name)
+		if err != nil {
+			return err
+		}
+		if _, err := s.groups.SetStyle(made.ID, g.color, g.icon); err != nil {
+			return err
+		}
+		s.ids[g.key] = made.ID
+	}
+	for _, e := range essays {
+		if variant == "bare" {
+			if e.trashed {
+				continue
+			}
+			e.starred = false
+		}
+		if _, err := s.add(e, "", node{Type: "doc", Content: []node{para(e.lang, e.first)}}); err != nil {
+			return err
+		}
+	}
+	for _, long := range []struct{ lang, title, topic string }{{"ar", arTitle, arTopic}, {"en", enTitle, enTopic}} {
+		id, err := s.add(essay{lang: long.lang, title: long.title, group: "heat", starred: variant != "bare"},
+			long.topic, longDoc(long.lang))
+		if err != nil {
+			return err
+		}
+		s.ids["long-"+long.lang] = id
+	}
+	return nil
+}
+
+// target gives the data folder. It refuses the real library of the user.
+func target() (string, error) {
+	base := os.Getenv("XDG_DATA_HOME")
+	if !filepath.IsAbs(base) {
+		return "", errors.New("set XDG_DATA_HOME to an absolute scratch folder")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	real, err := os.Stat(filepath.Join(home, ".local", "share"))
+	if given, givenErr := os.Stat(base); err == nil && givenErr == nil && os.SameFile(real, given) {
+		return "", errors.New("XDG_DATA_HOME is the real data folder")
+	}
+	return app.DataDir(os.Getenv)
+}
+
+type options struct {
+	ui, theme, variant, open, scope, panes string
+}
+
+func run(o options) error {
+	dir, err := target()
+	if err != nil {
+		return err
+	}
+	lib, err := app.OpenLibrary(dir)
+	if err != nil {
+		return err
+	}
+	defer lib.Close()
+	s := &seeder{lib: lib, sheets: library.NewSheets(), groups: library.NewGroups(),
+		ids: map[string]int64{}, clock: time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
+	library.AttachSheets(s.sheets, lib.Store)
+	library.AttachGroups(s.groups, lib.Store)
+
+	old, err := s.sheets.List(library.SheetQuery{Scope: "all", Sort: "created", Order: "asc"})
+	if err != nil {
+		return err
+	}
+	if len(old) > 0 {
+		return fmt.Errorf("the library in %s is not empty", dir)
+	}
+	if o.variant != "empty" {
+		if err := s.content(o.variant); err != nil {
+			return err
+		}
+	}
+
+	open := map[string]string{"long": "long-" + o.ui, "other": "long-" + other[o.ui]}[o.open]
+	scope := settings.Scope{Kind: o.scope}
+	if o.scope == "group" {
+		id := s.ids["empty"]
+		scope.GroupID = &id
+	}
+	patch := settings.SettingsPatch{Language: &o.ui, Theme: &o.theme, Scope: &scope,
+		Sort:  &settings.Sort{Field: "updated", Order: "desc"},
+		Panes: &settings.Panes{Library: o.panes == "both", SheetList: o.panes == "both"}}
+	if id, ok := s.ids[open]; ok {
+		patch.LastSheetID = &id
+	} else {
+		patch.ClearLastSheet = true
+	}
+	prefs := settings.NewService(os.Getenv)
+	settings.Attach(prefs, lib.Store)
+	_, err = prefs.Update(patch)
+	return err
+}
+
+func main() {
+	var o options
+	flag.StringVar(&o.ui, "ui", "en", "interface language: en or ar")
+	flag.StringVar(&o.theme, "theme", "light", "light or dark")
+	flag.StringVar(&o.variant, "variant", "full", "full, bare (no star, no trash), or empty")
+	flag.StringVar(&o.open, "open", "long", "open essay: long, other (the other language), or none")
+	flag.StringVar(&o.scope, "scope", "all", "all, starred, trash, or group (the empty group)")
+	flag.StringVar(&o.panes, "panes", "both", "both or none")
+	flag.Parse()
+	if err := run(o); err != nil {
+		log.Fatal(err)
+	}
+}
