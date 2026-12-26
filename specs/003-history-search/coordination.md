@@ -4,7 +4,7 @@
 
 **Tasks**: [tasks.md](tasks.md). One agent does one phase.
 
-**Migration number N**: not set (T001).
+**Migration number N**: `0004` (`0004_history_search.sql`). 006 has `0003_guide.sql` and merges first. If 003 merges first, rename it to `0003`, and 006 takes `0004`.
 
 ## Phase log
 
@@ -45,7 +45,37 @@
 ### Analyze notes
 
 - The plan splits into 11 work units: phases 6 and 9 each have an a and a b part, to keep at most 8 tasks.
-- FR-001 and FR-012 need a menu command. The plan and contracts name none. T026 and T041 use the editor `more` menu. Check this default with the user.
+- FR-001 and FR-012 need a menu command. D112 forbids an editor menu (D113). Do not add the editor `more` menu entries of T026 and T041.
+  - History: the "Save version" button of the History tab is the pointer path.
+  - Find: phase 4 (T026) adds a find button on the editor top bar, with the `search` icon. User review.
 - `Snippet` needs cluster ends. `contracts/go-bindings.md` gives `FoldMap` only the starts. T008 adds the ends.
+
+### Open decisions D27-D41 (decision log)
+
+The user is away (D113). Each open item takes the default of its source.
+
+| D | Item | Answer: default (D113) |
+|---|---|---|
+| D27 | Arabic letter forms in search | Not equal. No letter-form folding. |
+| D28 | Snapshot storage | Plain text, no compression. |
+| D29 | Find options scope | App-wide, two settings keys. |
+| D30 | Timer versions | None. |
+| D31 | Search and trash | Search skips the trash. |
+| D32 | Duplicate essay | No history copy. |
+| D33 | Version limit | None. |
+| D34 | Keys and `Ctrl+S` | Plan D2. `Ctrl+S` opens the save version popover. |
+| D35 | Confirm replace all | None. The button shows the count. |
+| D36 | Search result shape | One row per essay, up to 3 places, at most 200 essays. |
+| D37 | Library search place | The sheet list pane. |
+| D38 | History of a trashed essay | View-only. No rename, no delete. |
+| D39 | Restore and 006 guide | The restore does not write `guides`. |
+| D40 | Version name length | 1 to 200 characters. |
+| D41 | Menu commands | D112 applies: no editor menu. See the analyze notes. |
+
+### Phase 1 rebase (T001)
+
+- Rebase on `main` 4020b6d: no conflicts. `make check`: 1320 frontend tests and all Go packages pass.
+- 006 is not in this branch. The method pane has three tabs, so History is the fourth tab.
+- 002 change for T036 and later: use `flush()` of `lib/stores/sheet.ts`, not a new `saver.flushAll`.
 
 ### Checkpoints

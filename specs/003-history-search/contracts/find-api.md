@@ -87,4 +87,4 @@ export function nextMatch(state: EditorState, dir: 1 | -1): Transaction | null; 
 | `lib/api/search.ts` | Typed wrapper of `search.Service`. |
 | `lib/stores/history.ts` | Version list of the open sheet, preview source, save and restore flows (flush first, research R11). |
 | `lib/stores/search.ts` | Library search state (data model, "Frontend-only state"). |
-| `lib/stores/saver.ts` (001) | New `flushAll(): Promise<void>` that flushes the sheet saver and each 002 note saver. |
+| `lib/stores/sheet.ts` (001, 002) | The existing `flush(): Promise<void>` saves the sheet and each 002 note saver (`addFlusher`). 003 adds no `flushAll`. It rejects when a save fails. |

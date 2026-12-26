@@ -26,7 +26,7 @@
 
 **Purpose**: Check the start condition. Add the shared names, keys, tokens, and icons.
 
-- [ ] T001 Rebase `003-history-search` on `main`. Make sure that `frontend/src/lib/shortcuts.ts`, `frontend/src/lib/method/`, `frontend/src/lib/components/method/`, `internal/notes/`, and `tools/audit/capture.py` exist. If 002 or 005 contracts changed, update `specs/003-history-search/contracts/find-api.md` and `contracts/screens.md` first. Set migration number N in `specs/003-history-search/coordination.md`.
+- [x] T001 Rebase `003-history-search` on `main`. Make sure that `frontend/src/lib/shortcuts.ts`, `frontend/src/lib/method/`, `frontend/src/lib/components/method/`, `internal/notes/`, and `tools/audit/capture.py` exist. If 002 or 005 contracts changed, update `specs/003-history-search/contracts/find-api.md` and `contracts/screens.md` first. Set migration number N in `specs/003-history-search/coordination.md`.
 - [ ] T002 [P] (changes 001) Add the `find.*`, `history.*`, `search.*`, `empty.history`, `empty.search`, and `empty.searchNone` keys of `contracts/screens.md` to `frontend/src/lib/i18n/en.json` and `ar.json`. The parity test must pass.
 - [ ] T003 [P] (changes 005) Add `--color-find-match` and `--color-find-current`, light and dark, to `frontend/src/lib/styles/tokens.css` and `themes.css`. Add the 4.5:1 and 3:1 cases to `contrast.test.ts` first.
 - [ ] T004 [P] (changes 005) Add the icons `history`, `match-case`, `ignore-diacritics`, `chevron-up`, and `replace` (mirrored) to `frontend/src/lib/components/icons/UiIcon.svelte`. Extend `icons.test.ts` first.
