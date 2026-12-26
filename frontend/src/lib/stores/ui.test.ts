@@ -275,6 +275,7 @@ describe('the editor mode', () => {
 describe('find', () => {
   it.each(['rewrite', 'reorder'] as const)('closes %s first, then asks for the bar', (mode) => {
     editorMode.set(mode);
+    findRequest.set(null);
     const seen: string[] = [];
     const off = findRequest.subscribe((request) => {
       if (request) seen.push(get(editorMode));
