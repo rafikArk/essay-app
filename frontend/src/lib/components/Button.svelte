@@ -87,15 +87,18 @@
     text-decoration: underline;
   }
 
-  /* Muted text has no contrast on a filled button, so a disabled button has no fill. */
-  button:is(:disabled, [aria-disabled='true']) {
+  /* Muted text has no contrast on a filled button, so a disabled button has no fill.
+     The second selector keeps the hover fill of a variant off a disabled button (D89). */
+  button:is(:disabled, [aria-disabled='true']),
+  button:is(:disabled, [aria-disabled='true']):is(:hover, :active) {
     border-color: var(--color-border-control);
     background: transparent;
     color: var(--color-text-muted);
     text-decoration: none;
   }
 
-  .link:is(:disabled, [aria-disabled='true']) {
+  .link:is(:disabled, [aria-disabled='true']),
+  .link:is(:disabled, [aria-disabled='true']):is(:hover, :active) {
     border-color: transparent;
   }
 </style>
