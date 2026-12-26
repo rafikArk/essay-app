@@ -58,8 +58,8 @@
 
 **Independent test**: Vitest passes for both scripts, with and without diacritics.
 
-- [ ] T013 [US1] Write `frontend/src/lib/find/matches.test.ts`: all block types of FR-002, footnotes, footnote atoms inside a match, hard breaks, two blocks, trailing diacritics, no overlap, empty query, diacritics-only query, match case.
-- [ ] T014 [US1] Write `findMatches` with the per-node `WeakMap` cache in `frontend/src/lib/find/matches.ts` (research R3 to R5).
+- [X] T013 [US1] Write `frontend/src/lib/find/matches.test.ts`: all block types of FR-002, footnotes, footnote atoms inside a match, hard breaks, two blocks, trailing diacritics, no overlap, empty query, diacritics-only query, match case.
+- [X] T014 [US1] Write `findMatches` with the per-node `WeakMap` cache in `frontend/src/lib/find/matches.ts` (research R3 to R5).
 - [ ] T015 [US1] Write `frontend/src/lib/find/commands.test.ts`: marks of the first character, links and foreign terms (partial too), sentence versions unchanged, footnote atoms to the end, footnote text, empty replacement, replacement that contains the query, one undo, `null` when not editable, exact typed text.
 - [ ] T016 [US1] Write `replaceOne` and `replaceAll` in `frontend/src/lib/find/commands.ts` (research R6).
 - [ ] T017 [US1] Write `frontend/src/lib/find/plugin.test.ts`: open, close, current match, wrap in both directions, update within 100 ms after an edit, current match stays at or after its old place.
