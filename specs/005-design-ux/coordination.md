@@ -24,7 +24,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 9a Empty states | Done | d54884c | Gate pass. `make check` passes, with 787 frontend tests. Window check: `22` to `27`, en and ar, light and dark, both sizes, 0 failed. `28-undo-toast` (en, light) shows "No essay open" after a move to the trash. |
 | 9b Shortcut list and keyboard | Done | cdca833 | Gate pass. `make check` passes, with 798 frontend tests. Keyboard walk passes, `en` (light, 1280x800) and `ar` (dark, 800x600). Window check: `08`, `10`, `22`, `29`, en and ar, light and dark, both sizes, 0 failed. |
 | 10a "After" capture and English review | Done | 0ad00ff | Gate pass. `make check` passes. Capture: 240 images, 0 failed. Contrast: no failure. No app defect found in the `en` sample. |
-| 10b Arabic review and audit | Done | PENDING | Gate pass: no "After" cell is empty. `make check` passes. 60 of 120 `ar` images and the dark gallery viewed. One open item: the cut of a mixed-direction name. |
+| 10b Arabic review and audit | Done | e34dce7 | Gate pass: no "After" cell is empty. `make check` passes. 60 of 120 `ar` images and the dark gallery viewed. One open item: the cut of a mixed-direction name. |
 | 10c Final checks and user review | Not started | | |
 
 ## Notes for later phases
