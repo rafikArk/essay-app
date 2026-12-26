@@ -1,0 +1,36 @@
+# Coordination: essayApp Design and UX (005)
+
+Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. Plan commit: `9e2a802`. Tasks: [tasks.md](tasks.md).
+
+## Phase log
+
+| Phase | Status | Commit | Notes |
+|---|---|---|---|
+| 1a Capture gaps | Not started | | |
+| 1b Audit unopened states | Not started | | |
+| 2a Tokens | Not started | | |
+| 2b Global rules and window check | Not started | | |
+| 3a Shared parts | Not started | | |
+| 3b Gallery | Not started | | |
+| 4a Menu and popover parts | Not started | | |
+| 4b Menus and popovers in use | Not started | | |
+| 5 Top bar and toolbar | Not started | | |
+| 6a Essay page | Not started | | |
+| 6b Status bar | Not started | | |
+| 7a Pane headers and library | Not started | | |
+| 7b Sheet rows and filter | Not started | | |
+| 8a Banners and undo | Not started | | |
+| 8b Dialogs | Not started | | |
+| 9a Empty states | Not started | | |
+| 9b Shortcut list and keyboard | Not started | | |
+| 10a After capture, English review | Not started | | |
+| 10b Arabic review and audit | Not started | | |
+| 10c Final checks and user review | Not started | | |
+
+## Notes for later phases
+
+- The "before" images must show the app of `23f760e`. Do not change the app before Phase 1a ends.
+- A release build must not contain the gallery. The capture build sets `VITE_ESSAY_GALLERY=1` (tasks T025, T026). Research R19 names `import.meta.env.DEV` only.
+- `frontend/src/lib/editor/contextMenu.ts` selects `input.title` and `input.topic`. Phase 6a changes these fields to `textarea` (T046).
+- Open question Q1 (about 40 characters at 800x600 with three panes) has no answer. The plan default applies. Only T048 holds it.
+- The capture uses display `:99`. Run only one capture at a time.
