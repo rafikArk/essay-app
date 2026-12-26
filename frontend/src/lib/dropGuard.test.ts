@@ -43,6 +43,12 @@ describe.each(['dragover', 'drop'] as const)('%s', (type) => {
   });
 });
 
+// These are the types that WebKitGTK gives for a file.
+it.each(places)('cancels a WebKitGTK file drop on %s', (place) => {
+  expect(cancels('dragover', place, ['text/uri-list', 'text/html'])).toBe(true);
+  expect(cancels('drop', place, ['text/uri-list', 'text/html'])).toBe(true);
+});
+
 it('stops when the app removes it', () => {
   stop();
   expect(cancels('drop', '.pane span', ['Files'])).toBe(false);

@@ -5,6 +5,8 @@ function refused(event: DragEvent): boolean {
   const types = Array.from(event.dataTransfer?.types ?? []);
   if (types.includes('Files')) return true;
   if (!types.includes('text/uri-list')) return false;
+  // WebKitGTK gives a file no 'Files' type. It gives a link 'text/plain', and a file not.
+  if (!types.includes('text/plain')) return true;
   const at = event.target as Node;
   const element = at instanceof Element ? at : at.parentElement;
   // The editor takes a dropped link as content.
