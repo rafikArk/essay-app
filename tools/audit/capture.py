@@ -153,12 +153,19 @@ class Case:
         return I18N[self.lang][key]
 
     def nodes(self):
-        from gi.repository import Atspi
+        from gi.repository import Atspi, GLib
 
         def walk(node):
             yield node
-            for i in range(node.get_child_count()):
-                child = node.get_child_at_index(i)
+            try:
+                count = node.get_child_count()
+            except GLib.Error:  # The node went away during the walk.
+                return
+            for i in range(count):
+                try:
+                    child = node.get_child_at_index(i)
+                except GLib.Error:
+                    return
                 if child:
                     yield from walk(child)
         desktop = Atspi.get_desktop(0)
