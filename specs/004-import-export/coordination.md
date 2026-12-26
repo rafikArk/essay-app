@@ -170,3 +170,36 @@ Phase 3 is complete (T020 to T031). Phase 4 waits for 002 on `main`. Phase 5 can
 - In a window check, click the essay in the list first. `Control+Shift+E` does nothing with no open essay.
 - Importers must use pure Go only (D86). Phase 6 must remove the space after the DOCX check box.
 - No menu entry for new commands (D112).
+
+## Phase 5 part 1 results (2026-12-26)
+
+T040 to T044 are complete. `make check` passes (824 frontend tests) and `GOOS=windows go vet ./...` passes.
+
+### Code that T045 to T047 use
+
+- `importer.Kind(path)`, `importer.ReadFile(path)`, `importer.Decode(data)`, `importer.Language(text, uiLang)`.
+- `Decode` gives LF line ends and removes the bidi controls. The MD reader gets this text.
+- `internal/importer/build` has the node helpers, `build.Essay{Title, Doc, Dropped}`, and `build.HeadingLevels(root, titleBase)`.
+- For MD, `titleBase` is 2 with a `#` title and 0 with no title. For DOCX, it is 1 with a `Title` style and 0 with no title.
+- `txt.Read(text, path)` is the model for a reader.
+- `library.CreateImported` cuts the title, sanitizes the document, and fills the counts. It sends no event.
+
+### Notes
+
+- Detect the language from the text of the file, not from a title that comes from the file name. `digits-only.txt` needs this.
+- For an MD file, give `Language` the decoded text. Link addresses and HTML tags add Latin letters. If that changes a result, give it the text of the document.
+- `testdata/import/<name>.json` holds the expected result of `<name>.md` or `<name>.txt`: `title`, `lang`, `dropped`, `doc`.
+- The expected documents have no ids. Remove the footnote ids before the comparison.
+- The MD files have no expected-file test yet. T045 must run them. If goldmark shows an error in an expected file, correct the file.
+- The `lang` of `digits-only.json` assumes the Arabic interface.
+- `dropped` uses the order of data-model: `images`, `tables`, `comments`, `tracked_changes`, `html`, `code`.
+- The service (T046) must add the other error codes that it needs to `apperr`.
+
+### Defaults (D113)
+
+- default (D113): the node builder is in `internal/importer/build/`, not `importer/build.go`. The readers and the service then have no import cycle.
+- default (D113): a file with only white space or bidi controls gives `empty`.
+- default (D113): several blank lines make one paragraph break. TXT keeps the spaces at the start of a line.
+- default (D113): the Go word count uses `github.com/rivo/uniseg`. It is pure Go and was an indirect dependency.
+- default (D113): `CreateImported` removes the spaces around a title.
+- default (D113): a code block becomes one paragraph with a `hardBreak` between lines (`dropped-en.json`).
