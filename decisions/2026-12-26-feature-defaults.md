@@ -702,3 +702,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 003 Phase 5 is done (T034, dafc101, 1508 frontend tests). Next: 003 T036 (`flushAll`) first, then T035 (Phase 6a).
 - The coordinator started a 004 agent for T069 and the rest of Phase 8. Running: 006 and 004. The next free slot goes to 003 (T036, then T035).
 - Coordinator context is at 243K. The user must restart the coordinator session.
+- 006: T033, T030, T031 done (checkpoint 2333681, 1465 frontend tests). `App.svelte` now calls `watchGuideProgress`. Rewrite and Reorder moved to `lib/method/modes.ts`. Defaults (D113): writing tools off in the trash; step 5 and 6 tools off with nothing to do; step 7 moves the cursor to a sentence if needed; new key `guide.step.rewrite.toolReorder`. T038 still owes the 250 ms limit and the visibility rule for progress. Next: 006 T032 (window check states 52-59, own agent).
+- The coordinator started a 003 agent (T036, T035, Phase 6a). Running: 004 and 003. The next free slot goes to the 006 T032 window check.
