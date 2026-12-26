@@ -8,6 +8,7 @@ import { Selection, TextSelection } from '@tiptap/pm/state';
 import { essayLangKey } from '../editor/essayLang';
 import { newId } from '../editor/extensions/block-ids';
 import { isLinkedType } from '../editor/extensions/outline-link';
+import { idsInDocument } from '../editor/extensions/sentence-ref';
 import { stripBidiControls } from '../text/sanitize';
 import { sentencesOfBlock, type Sentence } from '../text/sentences';
 import {
@@ -94,7 +95,13 @@ export function addItem(
     if (at === 0) return null;
     while (at < items.length && items[at].level > level) at++;
   }
-  const item = { id: newId(), text: clean(text), level, color: null, collapsed: false };
+  const item = {
+    id: newId(),
+    text: clean(text),
+    level,
+    color: null,
+    collapsed: false,
+  };
   return setOutline(state, [...items.slice(0, at), item, ...items.slice(at)]).setMeta(
     'itemId',
     item.id,
@@ -200,7 +207,9 @@ export function writeFromItem(state: EditorState, itemId: string): Transaction |
   state.doc.forEach((node, offset) => {
     if (node.attrs.id === last) pos = offset + node.nodeSize;
   });
-  const paragraph = state.schema.nodes.paragraph.create({ outlineItem: itemId });
+  const paragraph = state.schema.nodes.paragraph.create({
+    outlineItem: itemId,
+  });
   const tr = state.tr.insert(pos, paragraph);
   tr.setSelection(TextSelection.create(tr.doc, pos + 1)).scrollIntoView();
   return closeHistory(tr);
@@ -232,7 +241,7 @@ function setEntry(
   id: string,
   entry: VersionEntry | null,
 ): Transaction {
-  const versions: Versions = { ...versionsOf(state.doc) };
+  const versions: Versions = { ...versionsOf(tr.doc) };
   if (entry) versions[id] = entry;
   else delete versions[id];
   return tr.setDocAttribute('versions', Object.keys(versions).length ? versions : null);
@@ -306,15 +315,29 @@ function withFootnotes(state: EditorState, nodes: ProseNode[], footnotes: ProseN
 }
 
 /**
+ * Moves the versions and the aliases of `others` into the entry of `id`. The other ids become
+ * aliases, so their notes stay attached.
+ */
+function absorb(tr: Transaction, id: string, others: string[]): Transaction {
+  const versions: Versions = { ...versionsOf(tr.doc) };
+  const merged = versions[id] ?? { list: [null], aliases: [] };
+  const list = [...merged.list];
+  const aliases = new Set(merged.aliases);
+  for (const other of others) {
+    list.push(...(versions[other]?.list.filter((slot) => slot !== null) ?? []));
+    for (const alias of [other, ...(versions[other]?.aliases ?? [])]) aliases.add(alias);
+    delete versions[other];
+  }
+  versions[id] = { list, aliases: [...aliases] };
+  return tr.setDocAttribute('versions', versions);
+}
+
+/**
  * Replaces the chosen version in the body. The new text keeps the footnotes of the old text.
  * A footnote of `content` only gives the place of a footnote that is there already. After this,
  * only the new text has the mark, so a later edit finds it.
  */
-function replaceChosen(
-  state: EditorState,
-  id: string,
-  content: JSONContent[],
-): Transaction | null {
+function replaceChosen(state: EditorState, id: string, content: JSONContent[]): Transaction | null {
   const chosen = chosenText(state, id);
   if (!chosen) return null;
   const footnotes = new Map(
@@ -345,10 +368,19 @@ function replaceChosen(
   const result = withFootnotes(state, nodes, [...footnotes.values()]);
   const type = state.schema.marks.sentenceRef;
   const size = result.reduce((sum, node) => sum + node.nodeSize, 0);
-  return state.tr
+  const tr = state.tr
     .removeMark(0, state.doc.content.size, type.create({ id }))
     .replaceWith(chosen.from, chosen.to, result)
     .addMark(chosen.from, chosen.from + size, type.create({ id }));
+  // A sentence inside the replaced text leaves the essay. Its versions stay with this entry.
+  const inside = new Set(
+    chosen.nodes.flatMap((node) =>
+      node.marks.filter((mark) => mark.type === type).map((mark) => mark.attrs.id as string),
+    ),
+  );
+  const present = idsInDocument(tr.doc);
+  const gone = [...inside].filter((other) => !present.has(other));
+  return gone.length ? absorb(tr, id, gone) : tr;
 }
 
 /**
@@ -402,13 +434,14 @@ export function chooseVersion(
   if (!tr) return null;
 
   const earlier = cleanContent(chosen!.nodes.map((node) => node.toJSON() as JSONContent));
-  const list = entry!.list.map((value, i) => (i === slot ? null : (value ?? earlier)));
+  const kept = versionsOf(tr.doc)[id];
+  const list = kept.list.map((value, i) => (i === slot ? null : (value ?? earlier)));
   const notice: VersionNotice[] = [];
   if (chosen!.nodes.some((node) => node.type.name === 'footnote')) notice.push('footnotesMoved');
   const links = new Set(linksOf(content!));
   if (linksOf(earlier).some((href) => !links.has(href))) notice.push('linkKept');
   return {
-    tr: closeHistory(setEntry(tr, state, id, { ...entry!, list })),
+    tr: closeHistory(setEntry(tr, state, id, { ...kept, list })),
     notice: notice.length ? notice : null,
   };
 }
@@ -423,10 +456,6 @@ export function mergeSentenceIds(state: EditorState, ids: string[]): Transaction
   const owner = ownerOf(state.doc, first, essayLangKey.getState(state)!);
   if (!owner) return null;
 
-  const versions: Versions = { ...versionsOf(state.doc) };
-  const merged = versions[first] ?? { list: [null], aliases: [] };
-  const list = [...merged.list];
-  const aliases = new Set(merged.aliases);
   const tr = state.tr;
   const type = state.schema.marks.sentenceRef;
   // A version with two sentences has marked text after the owner sentence (D108).
@@ -434,17 +463,33 @@ export function mergeSentenceIds(state: EditorState, ids: string[]): Transaction
   const marked = markedRange(block, [first, ...others])!;
   const from = Math.min(owner.range.from, marked.from);
   const to = Math.max(owner.range.to, marked.to);
-  for (const id of others) {
-    // The chosen text of this id is now a part of the joined sentence.
-    list.push(...(versions[id]?.list.filter((slot) => slot !== null) ?? []));
-    for (const alias of [id, ...(versions[id]?.aliases ?? [])]) aliases.add(alias);
-    delete versions[id];
-    tr.removeMark(0, tr.doc.content.size, type.create({ id }));
-  }
-  versions[first] = { list, aliases: [...aliases] };
+  for (const id of others) tr.removeMark(0, tr.doc.content.size, type.create({ id }));
   const start = owner.blockPos + 1;
   tr.addMark(start + from, start + to, type.create({ id: first }));
-  return closeHistory(tr.setDocAttribute('versions', versions));
+  unmarkAside(tr, new Set(others));
+  // The chosen text of each other id is now a part of the joined sentence.
+  return closeHistory(absorb(tr, first, others));
+}
+
+/** Removes the marks of `ids` from the set-aside material, so that no mark lacks an entry. */
+function unmarkAside(tr: Transaction, ids: Set<string>): void {
+  let changed = false;
+  const clean = (node: JSONContent): JSONContent => {
+    const { marks, content, ...rest } = node;
+    const kept = marks?.filter((m) => m.type !== 'sentenceRef' || !ids.has(m.attrs!.id));
+    if (kept?.length !== marks?.length) changed = true;
+    return {
+      ...rest,
+      ...(kept?.length ? { marks: kept } : {}),
+      ...(content ? { content: content.map(clean) } : {}),
+    };
+  };
+  const list = (tr.doc.attrs.setAside as SetAsideEntry[] | null) ?? [];
+  const next = list.map((entry) => ({
+    ...entry,
+    slice: { ...entry.slice, content: entry.slice.content.map(clean) },
+  }));
+  if (changed) tr.setDocAttribute('setAside', next);
 }
 
 // Set-aside material (FR-035 to FR-037, research R10).

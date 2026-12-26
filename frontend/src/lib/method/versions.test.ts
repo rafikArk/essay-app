@@ -30,7 +30,10 @@ const text = (value: string, ...marks: JSONContent['marks'] & object): JSONConte
 });
 const ref = (id: string) => ({ type: 'sentenceRef', attrs: { id } });
 const link = (href: string) => ({ type: 'link', attrs: { href } });
-const footnote = (id: string): JSONContent => ({ type: 'footnote', attrs: { id, text: 'Note.' } });
+const footnote = (id: string): JSONContent => ({
+  type: 'footnote',
+  attrs: { id, text: 'Note.' },
+});
 const para = (name: string, ...content: JSONContent[]): JSONContent => ({
   type: 'paragraph',
   attrs: { id: `block0000000${name}` },
@@ -152,7 +155,9 @@ describe.each(['en', 'ar'] as const)('version commands (%s)', (lang) => {
 
 describe('an edit of one field', () => {
   const start = () =>
-    open([para('1', text('The cat.', ref(X)), text(' Next one.'))], { [X]: entry(null) });
+    open([para('1', text('The cat.', ref(X)), text(' Next one.'))], {
+      [X]: entry(null),
+    });
 
   it('is one undo step, and never takes the next sentence', () => {
     start();
@@ -269,7 +274,10 @@ describe.each(['en', 'ar'] as const)('Enter inside a chosen version (D110, %s)',
   });
 
   it('does the same in a list item', () => {
-    const item = { type: 'listItem', content: [para('1', text(two, ref(X)))] };
+    const item = {
+      type: 'listItem',
+      content: [para('1', text(two, ref(X)))],
+    };
     start([{ type: 'bulletList', content: [item] }]);
     enter(cut + 2);
     // The editor adds an empty paragraph after a list.
@@ -360,7 +368,10 @@ describe('footnotes and links', () => {
 
   it('gives no notice with no footnote and the same link', () => {
     open([para('1', text('One.', ref(X), link('https://a.example')))], {
-      [X]: { list: [null, [text('Two.', link('https://a.example'))]], aliases: [] },
+      [X]: {
+        list: [null, [text('Two.', link('https://a.example'))]],
+        aliases: [],
+      },
     });
     expect(chooseVersion(editor.state, X, 1)!.notice).toBeNull();
   });
@@ -407,7 +418,9 @@ describe('join, split, and move', () => {
   });
 
   it('keeps both parts of a split sentence in the version (D109)', () => {
-    open([para('1', text('The cat sat and it slept.', ref(X)))], { [X]: entry(null, 'A.') });
+    open([para('1', text('The cat sat and it slept.', ref(X)))], {
+      [X]: entry(null, 'A.'),
+    });
     const from = blockStart(editor, 0) + 'The cat sat'.length;
     editor.view.dispatch(editor.state.tr.insertText('. It', from, from + ' and it'.length));
     expect(at(2).id).toBe(X);
@@ -427,10 +440,70 @@ describe('join, split, and move', () => {
   });
 
   it('keeps the versions through a block move', () => {
-    open([para('1', text('First.')), para('2', text('Second.', ref(X)))], { [X]: entry(null, 'A.') });
+    open([para('1', text('First.')), para('2', text('Second.', ref(X)))], {
+      [X]: entry(null, 'A.'),
+    });
     moveBlockUp(editor, 1);
     expect(editor.state.doc.child(0).textContent).toBe('Second.');
     expect(at(2).id).toBe(X);
     expect(slots(X)).toEqual([null, 'A.']);
+  });
+});
+
+describe('a sentence inside the text of another chosen version (SC-004)', () => {
+  const inner = () =>
+    open([para('a', text('Say ', ref(X)), text('Inner.', ref(Y)), text(' end.', ref(X)))], {
+      [X]: entry(null, 'New.'),
+      [Y]: { list: entry(null, 'Old.').list, aliases: [] },
+    });
+
+  it('keeps the versions of the inner sentence at a choice', () => {
+    inner();
+    run(editor, chooseVersion(editor.state, X, 1)!.tr);
+    const versions = editor.state.doc.attrs.versions as Versions;
+    expect(Object.keys(versions)).toEqual([X]);
+    expect(versions[X].aliases).toEqual([Y]);
+    const slots = versions[X].list.map((slot) => slot?.map((node) => node.text).join('') ?? null);
+    expect(slots).toEqual(['Say Inner. end.', null, 'Old.']);
+  });
+
+  it('keeps them at an edit of the chosen version', () => {
+    inner();
+    run(editor, editVersion(editor.state, X, 0, [text('Changed.')]));
+    const versions = editor.state.doc.attrs.versions as Versions;
+    expect(versions[X]).toEqual({
+      list: [...entry(null, 'New.', 'Old.').list],
+      aliases: [Y],
+    });
+  });
+});
+
+describe('a merge of a sentence with set-aside text', () => {
+  it('leaves no mark without an entry', () => {
+    const aside = {
+      id: 'aside000000a',
+      savedAt: 1,
+      slice: { content: [text('Moved.', ref(Y))], openStart: 0, openEnd: 0 },
+      origin: {
+        blockId: null,
+        offset: null,
+        prevBlockId: null,
+        nextBlockId: null,
+        outlineItem: null,
+      },
+    };
+    editor = createEditor({
+      lang: 'en',
+      content: {
+        type: 'doc',
+        attrs: {
+          versions: { [X]: entry(null), [Y]: entry(null, 'Old.') },
+          setAside: [aside],
+        },
+        content: [para('a', text('One ', ref(X)), text('two.', ref(Y)))],
+      },
+    });
+    run(editor, mergeSentenceIds(editor.state, [X, Y]));
+    expect(editor.state.doc.attrs.setAside[0].slice.content).toEqual([text('Moved.')]);
   });
 });

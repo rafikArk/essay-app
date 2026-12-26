@@ -1,25 +1,20 @@
 // SC-004, research R16: 100 mixed steps with 5 seeds. After each step, no version, note, or
 // link is lost.
-import type { Editor, JSONContent } from "@tiptap/core";
-import { redo, undo } from "@tiptap/pm/history";
-import type { Node as ProseNode } from "@tiptap/pm/model";
-import { NodeSelection, TextSelection } from "@tiptap/pm/state";
-import { canJoin } from "@tiptap/pm/transform";
-import { afterEach, describe, expect, it } from "vitest";
-import type { NoteTarget } from "../api";
-import { createEditor } from "../editor/createEditor";
-import { idsInDocument } from "../editor/extensions/sentence-ref";
-import { sentencesOfBlock } from "../text/sentences";
-import * as commands from "./commands";
-import { effectiveTarget, noteRefs } from "./noteRefs";
-import {
-  outlineItems,
-  sentenceIds,
-  setAsideEntries,
-  versionsOf,
-} from "./query";
-import { moveBlock, moveSentence, sentenceUnits } from "./reorder";
-import { items, para } from "./test-helpers";
+import type { Editor, JSONContent } from '@tiptap/core';
+import { redo, undo } from '@tiptap/pm/history';
+import type { Node as ProseNode } from '@tiptap/pm/model';
+import { NodeSelection, TextSelection } from '@tiptap/pm/state';
+import { canJoin } from '@tiptap/pm/transform';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { NoteTarget } from '../api';
+import { createEditor } from '../editor/createEditor';
+import { idsInDocument } from '../editor/extensions/sentence-ref';
+import { sentencesOfBlock } from '../text/sentences';
+import * as commands from './commands';
+import { effectiveTarget, noteRefs } from './noteRefs';
+import { outlineItems, sentenceIds, setAsideEntries, versionsOf } from './query';
+import { moveBlock, moveSentence, sentenceUnits } from './reorder';
+import { items, para } from './test-helpers';
 
 const STEPS = 100;
 
@@ -48,9 +43,7 @@ function topBlocks(editor: Editor): Block[] {
 }
 
 const sliceText = (node: JSONContent): string =>
-  node.type === "text"
-    ? node.text!
-    : (node.content ?? []).map(sliceText).join(" ");
+  node.type === 'text' ? node.text! : (node.content ?? []).map(sliceText).join(' ');
 
 function world(seed: number) {
   const rand = random(seed);
@@ -67,18 +60,18 @@ function world(seed: number) {
   };
 
   let editor = createEditor({
-    lang: "en",
+    lang: 'en',
     essayId,
     content: {
-      type: "doc",
-      attrs: { outline: items("a1 b2 c1 d1") },
-      content: ["a", "b", "c", "d", "e"].map((name, i) =>
+      type: 'doc',
+      attrs: { outline: items('a1 b2 c1 d1') },
+      content: ['a', 'b', 'c', 'd', 'e'].map((name, i) =>
         para(name, i < 4 ? name : undefined, `${fresh()} ${fresh()}`),
       ),
     },
   });
   const notes: NoteTarget[] = outlineItems(editor.state.doc).map((item) => ({
-    kind: "item" as const,
+    kind: 'item' as const,
     ref: item.id,
   }));
 
@@ -93,10 +86,9 @@ function world(seed: number) {
     const found: number[] = [];
     editor.state.doc.descendants((node, pos) => {
       if (!node.isTextblock) return true;
-      const text = node.textBetween(0, node.content.size, "", " ");
+      const text = node.textBetween(0, node.content.size, '', ' ');
       for (let at = 0; at <= text.length; at++) {
-        if (at === 0 || at === text.length || text[at] === " ")
-          found.push(pos + 1 + at);
+        if (at === 0 || at === text.length || text[at] === ' ') found.push(pos + 1 + at);
       }
       return false;
     });
@@ -104,39 +96,24 @@ function world(seed: number) {
   }
 
   const someSentence = () => {
-    const block = pick(
-      topBlocks(editor).filter(
-        (b) => b.node.isTextblock && b.node.content.size,
-      ),
-    );
-    const found = block && pick(sentencesOfBlock(block.node, "en"));
+    const block = pick(topBlocks(editor).filter((b) => b.node.isTextblock && b.node.content.size));
+    const found = block && pick(sentencesOfBlock(block.node, 'en'));
     return found ? { block: block!, sentence: found } : null;
   };
 
   /** An empty paragraph with no link at the end, with the cursor in it. */
   function emptyAtEnd(): void {
     const end = editor.state.doc.content.size;
-    const tr = editor.state.tr.insert(
-      end,
-      editor.schema.nodes.paragraph.create(),
-    );
+    const tr = editor.state.tr.insert(end, editor.schema.nodes.paragraph.create());
     tr.setSelection(TextSelection.create(tr.doc, end + 1));
     editor.view.dispatch(tr);
   }
 
   /** Selects whole words inside one textblock, so a part of a sentence. */
   function selectWords(): boolean {
-    const block = pick(
-      topBlocks(editor).filter(
-        (b) => b.node.isTextblock && b.node.content.size,
-      ),
-    );
+    const block = pick(topBlocks(editor).filter((b) => b.node.isTextblock && b.node.content.size));
     if (!block) return false;
-    const words = [
-      ...block.node
-        .textBetween(0, block.node.content.size, "", " ")
-        .matchAll(/\S+/g),
-    ];
+    const words = [...block.node.textBetween(0, block.node.content.size, '', ' ').matchAll(/\S+/g)];
     const first = rand(words.length);
     const last = first + rand(words.length - first);
     if (!words.length) return false;
@@ -155,9 +132,7 @@ function world(seed: number) {
       const block = pick(topBlocks(editor).filter((b) => b.node.content.size));
       if (!block) return false;
       editor.view.dispatch(
-        editor.state.tr.setSelection(
-          NodeSelection.create(editor.state.doc, block.pos),
-        ),
+        editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, block.pos)),
       );
       return true;
     }
@@ -175,10 +150,9 @@ function world(seed: number) {
     if (!selectSome()) return false;
     const { view } = editor;
     const { dom } = view.serializeForClipboard(view.state.selection.content());
-    if (cut)
-      view.dispatch(view.state.tr.deleteSelection().setMeta("uiEvent", "cut"));
+    if (cut) view.dispatch(view.state.tr.deleteSelection().setMeta('uiEvent', 'cut'));
     emptyAtEnd();
-    view.pasteHTML(dom.innerHTML, new Event("paste") as ClipboardEvent);
+    view.pasteHTML(dom.innerHTML, new Event('paste') as ClipboardEvent);
     return true;
   }
 
@@ -188,7 +162,7 @@ function world(seed: number) {
       if (at === null) return false;
       editor.commands.setTextSelection(at);
       return editor.commands.insertContent({
-        type: "text",
+        type: 'text',
         text: ` ${fresh()} `,
       });
     },
@@ -210,26 +184,17 @@ function world(seed: number) {
     moveBlock() {
       const list = topBlocks(editor);
       const block = pick(list);
-      return (
-        !!block &&
-        dispatch(
-          moveBlock(editor.state, block.node.attrs.id, rand(list.length)),
-        )
-      );
+      return !!block && dispatch(moveBlock(editor.state, block.node.attrs.id, rand(list.length)));
     },
     moveSentence() {
       const block = pick(topBlocks(editor).filter((b) => b.node.isTextblock));
       if (!block) return false;
-      const count = sentenceUnits(block.node, "en").length;
-      return dispatch(
-        moveSentence(editor.state, block.pos, rand(count), rand(count)),
-      );
+      const count = sentenceUnits(block.node, 'en').length;
+      return dispatch(moveSentence(editor.state, block.pos, rand(count), rand(count)));
     },
     moveItem() {
       const item = pick(outlineItems(editor.state.doc));
-      return (
-        !!item && dispatch(commands.moveItem(editor.state, item.id, rand(4)))
-      );
+      return !!item && dispatch(commands.moveItem(editor.state, item.id, rand(4)));
     },
     level() {
       const item = pick(outlineItems(editor.state.doc));
@@ -238,29 +203,19 @@ function world(seed: number) {
     },
     addItem() {
       const items = outlineItems(editor.state.doc);
-      const tr = commands.addItem(
-        editor.state,
-        pick(items)?.id ?? null,
-        "Topic.",
-        1,
-      );
-      if (tr) notes.push({ kind: "item", ref: tr.getMeta("itemId") as string });
+      const tr = commands.addItem(editor.state, pick(items)?.id ?? null, 'Topic.', 1);
+      if (tr) notes.push({ kind: 'item', ref: tr.getMeta('itemId') as string });
       return dispatch(tr);
     },
     link() {
       const block = pick(topBlocks(editor));
       const item = pick(outlineItems(editor.state.doc));
       if (!block || !item) return false;
-      return dispatch(
-        commands.linkBlock(editor.state, block.node.attrs.id, item.id),
-      );
+      return dispatch(commands.linkBlock(editor.state, block.node.attrs.id, item.id));
     },
     unlink() {
       const block = pick(topBlocks(editor));
-      return (
-        !!block &&
-        dispatch(commands.unlinkBlock(editor.state, block.node.attrs.id))
-      );
+      return !!block && dispatch(commands.unlinkBlock(editor.state, block.node.attrs.id));
     },
     copyPaste: () => paste(false),
     cutPaste: () => paste(true),
@@ -269,25 +224,21 @@ function world(seed: number) {
       if (!found) return false;
       const { block, sentence: range } = found;
       const create = commands.ensureSentenceId(editor.state, block.pos, range);
-      let id = create?.getMeta("sentenceId") as string | undefined;
+      let id = create?.getMeta('sentenceId') as string | undefined;
       if (create) dispatch(create);
       else {
-        const ids = sentenceIds(editor.state.doc, block.pos, range, "en");
-        if (ids.length > 1)
-          return dispatch(commands.mergeSentenceIds(editor.state, ids));
+        const ids = sentenceIds(editor.state.doc, block.pos, range, 'en');
+        if (ids.length > 1) return dispatch(commands.mergeSentenceIds(editor.state, ids));
         id = ids[0];
       }
       const entry = versionsOf(editor.state.doc)[id!];
       if (!entry) return false;
       const text = fresh();
-      notes.push({ kind: "sentence", ref: id! });
+      notes.push({ kind: 'sentence', ref: id! });
       return dispatch(
-        commands.addVersion(
-          editor.state,
-          id!,
-          rand(entry.list.length + 1) - 1,
-          [{ type: "text", text }],
-        ),
+        commands.addVersion(editor.state, id!, rand(entry.list.length + 1) - 1, [
+          { type: 'text', text },
+        ]),
       );
     },
     choose() {
@@ -296,8 +247,7 @@ function world(seed: number) {
           entry.list.flatMap((slot, i) => (slot ? [{ id, i }] : [])),
         ),
       );
-      const result =
-        found && commands.chooseVersion(editor.state, found.id, found.i);
+      const result = found && commands.chooseVersion(editor.state, found.id, found.i);
       return !!result && dispatch(result.tr);
     },
     saveForLater() {
@@ -309,14 +259,10 @@ function world(seed: number) {
       if (!entry || at === null) return false;
       editor.commands.setTextSelection(at);
       const before = characters();
-      const tr = commands.putBack(
-        editor.state,
-        entry.id,
-        rand(2) ? "origin" : "cursor",
-      );
+      const tr = commands.putBack(editor.state, entry.id, rand(2) ? 'origin' : 'cursor');
       if (!dispatch(tr)) return false;
       // The place of origin can be inside a word now. No character goes away.
-      expect(characters(), "characters after put back").toBe(before);
+      expect(characters(), 'characters after put back').toBe(before);
       const have = held();
       for (const t of made) if (!have.has(t)) made.delete(t);
       return true;
@@ -326,32 +272,26 @@ function world(seed: number) {
     reload() {
       // Undo can take a sentence out of the essay. Its versions go away at the next open.
       const marked = idsInDocument(editor.state.doc);
-      for (const [id, { list }] of Object.entries(
-        versionsOf(editor.state.doc),
-      )) {
+      for (const [id, { list }] of Object.entries(versionsOf(editor.state.doc))) {
         if (marked.has(id)) continue;
         for (const slot of list)
-          tokens((slot ?? []).map(sliceText).join(" ")).forEach((t) =>
-            made.delete(t),
-          );
+          tokens((slot ?? []).map(sliceText).join(' ')).forEach((t) => made.delete(t));
       }
       const content = editor.getJSON();
       editor.destroy();
-      editor = createEditor({ lang: "en", essayId, content });
+      editor = createEditor({ lang: 'en', essayId, content });
       record();
       return true;
     },
   };
 
   /** Each character of the essay that is not a space, in a fixed order. */
-  const characters = (): string =>
-    [...texts().join("").replace(/\s/g, "")].sort().join("");
+  const characters = (): string => [...texts().join('').replace(/\s/g, '')].sort().join('');
 
   function texts(): string[] {
     const { doc } = editor.state;
-    const texts = [doc.textBetween(0, doc.content.size, " ", " ")];
-    for (const entry of setAsideEntries(doc))
-      texts.push(...entry.slice.content.map(sliceText));
+    const texts = [doc.textBetween(0, doc.content.size, ' ', ' ')];
+    for (const entry of setAsideEntries(doc)) texts.push(...entry.slice.content.map(sliceText));
     for (const { list } of Object.values(versionsOf(doc))) {
       for (const slot of list) texts.push(...(slot ?? []).map(sliceText));
     }
@@ -359,7 +299,7 @@ function world(seed: number) {
   }
 
   /** All words that the essay holds: the body, the set-aside material, and the versions. */
-  const held = (): Set<string> => new Set(tokens(texts().join(" ")));
+  const held = (): Set<string> => new Set(tokens(texts().join(' ')));
 
   /** The words that the run made, for each state of the document. Undo gives back a state. */
   const states = new Map<string, Set<string>>();
@@ -368,15 +308,15 @@ function world(seed: number) {
 
   /** Some steps send two transactions. Undo can give back the state between them. */
   const record = () =>
-    editor.on("transaction", ({ transaction }) => {
-      if (!transaction.docChanged || transaction.getMeta("history$")) return;
+    editor.on('transaction', ({ transaction }) => {
+      if (!transaction.docChanged || transaction.getMeta('history$')) return;
       const have = held();
       states.set(key(), new Set([...made].filter((t) => have.has(t))));
     });
   record();
 
   function track(name: string): void {
-    if (name === "undo" || name === "redo") {
+    if (name === 'undo' || name === 'redo') {
       const seen = states.get(key());
       expect(seen, `${name} gives a state of the run`).toBeDefined();
       made.clear();
@@ -384,50 +324,38 @@ function world(seed: number) {
     } else states.set(key(), new Set(made));
   }
 
-  function check(
-    name: string,
-    links: Map<string, string | null>,
-    kept: Set<string>,
-  ): void {
+  function check(name: string, links: Map<string, string | null>, kept: Set<string>): void {
     const { doc } = editor.state;
     const versions = versionsOf(doc);
 
     // One owner: the marked text of an id is in one textblock of the body.
     const owners = new Map<string, Set<number>>();
     doc.descendants((node, pos, parent) => {
-      if (parent !== doc)
-        expect(node.attrs.outlineItem ?? null, "nested link").toBeNull();
+      if (parent !== doc) expect(node.attrs.outlineItem ?? null, 'nested link').toBeNull();
       if (!node.isTextblock) return true;
       node.forEach((child) => {
         for (const mark of child.marks) {
-          if (mark.type.name !== "sentenceRef") continue;
+          if (mark.type.name !== 'sentenceRef') continue;
           const set = owners.get(mark.attrs.id) ?? new Set<number>();
           owners.set(mark.attrs.id, set.add(pos));
         }
       });
       return false;
     });
-    for (const [id, blocks] of owners)
-      expect(blocks.size, `owners of ${id}`).toBe(1);
+    for (const [id, blocks] of owners) expect(blocks.size, `owners of ${id}`).toBe(1);
 
     // Each mark has an entry, and each entry has one chosen slot.
     const marked = idsInDocument(doc);
-    for (const id of marked)
-      expect(versions[id], `entry of ${id}`).toBeDefined();
+    for (const id of marked) expect(versions[id], `entry of ${id}`).toBeDefined();
     for (const [id, entry] of Object.entries(versions)) {
-      expect(
-        entry.list.filter((slot) => slot === null).length,
-        `chosen slot of ${id}`,
-      ).toBe(1);
+      expect(entry.list.filter((slot) => slot === null).length, `chosen slot of ${id}`).toBe(1);
     }
 
     // Only undo and redo take a sentence with versions out of the essay.
-    if (!["undo", "redo", "reload"].includes(name)) {
+    if (!['undo', 'redo', 'reload'].includes(name)) {
       for (const id of kept) {
         if (versions[id])
-          expect(marked.has(id), `versions of ${id} lose their sentence`).toBe(
-            true,
-          );
+          expect(marked.has(id), `versions of ${id} lose their sentence`).toBe(true);
       }
     }
 
@@ -435,32 +363,19 @@ function world(seed: number) {
     const have = held();
     expect(
       [...made].filter((t) => !have.has(t)),
-      "lost words",
+      'lost words',
     ).toEqual([]);
 
     // Links: only a link step changes the link of a block. A copy has no link.
     const blocks = topBlocks(editor);
-    expect(new Set(blocks.map((b) => b.node.attrs.id)).size, "block ids").toBe(
-      blocks.length,
-    );
+    expect(new Set(blocks.map((b) => b.node.attrs.id)).size, 'block ids').toBe(blocks.length);
     for (const { node } of blocks) {
       const link = node.attrs.outlineItem as string | null;
       const before = links.get(node.attrs.id);
-      if (
-        [
-          "moveBlock",
-          "moveSentence",
-          "moveItem",
-          "level",
-          "choose",
-          "reload",
-        ].includes(name)
-      ) {
-        if (before !== undefined)
-          expect(link, `link of ${node.textContent}`).toBe(before);
+      if (['moveBlock', 'moveSentence', 'moveItem', 'level', 'choose', 'reload'].includes(name)) {
+        if (before !== undefined) expect(link, `link of ${node.textContent}`).toBe(before);
       }
-      if (name === "copyPaste" && !links.has(node.attrs.id))
-        expect(link, "copy").toBeNull();
+      if (name === 'copyPaste' && !links.has(node.attrs.id)) expect(link, 'copy').toBeNull();
     }
 
     // Note targets: a note shows under the essay only when its target is gone.
@@ -468,9 +383,9 @@ function world(seed: number) {
     const itemIds = new Set(outlineItems(doc).map((item) => item.id));
     for (const note of notes) {
       const shown = effectiveTarget(note, refs);
-      if (note.kind === "item") {
+      if (note.kind === 'item') {
         expect(shown.kind, `note of item ${note.ref}`).toBe(
-          itemIds.has(note.ref!) ? "item" : "essay",
+          itemIds.has(note.ref!) ? 'item' : 'essay',
         );
         continue;
       }
@@ -479,19 +394,14 @@ function world(seed: number) {
         : Object.keys(versions).find(
             (id) => marked.has(id) && versions[id].aliases?.includes(note.ref!),
           );
-      expect(shown.ref ?? null, `note of sentence ${note.ref}`).toBe(
-        owner ?? null,
-      );
+      expect(shown.ref ?? null, `note of sentence ${note.ref}`).toBe(owner ?? null);
     }
   }
 
   return {
     step(name: string): boolean {
       const links = new Map<string, string | null>(
-        topBlocks(editor).map((b) => [
-          b.node.attrs.id,
-          b.node.attrs.outlineItem,
-        ]),
+        topBlocks(editor).map((b) => [b.node.attrs.id, b.node.attrs.outlineItem]),
       );
       const kept = idsInDocument(editor.state.doc);
       const applied = ops[name]();
@@ -508,22 +418,19 @@ function world(seed: number) {
 let current: ReturnType<typeof world> | undefined;
 afterEach(() => current?.destroy());
 
-describe("100 mixed steps (SC-004)", () => {
-  it.each([1, 2, 3, 4, 5])("loses nothing with seed %i", (seed) => {
+describe('100 mixed steps (SC-004)', () => {
+  it.each([1, 2, 3, 4, 5])('loses nothing with seed %i', (seed) => {
     const run = (current = world(seed));
     const log: string[] = [];
     const applied = new Set<string>();
     for (let step = 1; step <= STEPS; step++) {
       // The first steps give each sentence operation something to work on.
-      const name =
-        step <= 4 ? "rewrite" : run.names[run.rand(run.names.length)];
+      const name = step <= 4 ? 'rewrite' : run.names[run.rand(run.names.length)];
       log.push(`${step}:${name}`);
       try {
         if (run.step(name)) applied.add(name);
       } catch (error) {
-        throw new Error(
-          `${(error as Error).message}\n${log.slice(-12).join(" ")}`,
-        );
+        throw new Error(`${(error as Error).message}\n${log.slice(-12).join(' ')}`);
       }
     }
     expect(applied.size).toBeGreaterThan(12);

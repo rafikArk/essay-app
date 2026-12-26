@@ -433,3 +433,14 @@ TC023 is done. Phase C3 (US5) is complete. `make check` passes: 1304 frontend te
 default (D113): a clamped excerpt can hide the first letters of an English word in Arabic text (`wind` shows as `ind`). This is how WebKit cuts a line of mixed direction. No change.
 
 For the user: check the Arabic set-aside strings, and the cut excerpt in Arabic rows.
+
+## Checkpoint C4 (2026-12-26)
+
+TC024 to TC028 are done. TC029 is open: the fixes are in, but the common gate did not finish.
+
+- Fixed: a choice or an edit of a version dropped the versions of a sentence inside the chosen text. `absorb` in `commands.ts` keeps them, with tests.
+- Fixed: a merge left set-aside marks with no entry. `mergeSentenceIds` removes them, with a test.
+- The random test passed with 600 seeds after the fixes. TC025 to TC028 found no failure.
+- Last `make check`: svelte-check found 2 type errors in `viewOnly.test.ts`. They are fixed, but not run again.
+- Next: run `make check` and the common gate (`wails build -tags webkit2_41`), then tick TC029.
+- Note: `npx prettier` needs `--single-quote --print-width 100`, because the repository has no config.
