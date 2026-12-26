@@ -59,6 +59,7 @@
     target: same('M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0M5 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8 8h.01'),
     grip: same('M6 4h.01M6 8h.01M6 12h.01M10 4h.01M10 8h.01M10 12h.01'),
     'method-pane': flips('M2 3h12v10H2zM10 3v10M11.500 5.500h1M11.500 7.500h1'),
+    import: same('M8 2v9M4.500 7.500L8 11l3.500-3.500M2 10v4h12v-4'),
   } satisfies Record<string, Icon>;
 
   export type IconName = keyof typeof icons;
