@@ -6,7 +6,7 @@
 
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
-| 1 Setup and Go foundation (T001 to T008) | T001 to T006 done. T007 and T008 are open. | 690ca93 | See "Checkpoint P1a". |
+| 1 Setup and Go foundation (T001 to T008) | Done. `make check` passes: 1322 frontend tests and all Go packages. | See `git log` | None. |
 | 2 Frontend logic (T009 to T016) | Not started | | |
 | 3 US1 guide shell (T017 to T024) | Not started | | |
 | 4 US1 text and flows (T025 to T032) | Not started | | |

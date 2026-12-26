@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"essayapp/internal/guide"
 	"essayapp/internal/library"
 	"essayapp/internal/notes"
 	"essayapp/internal/store"
@@ -48,12 +49,24 @@ func crashNote(revision int64) string {
 	return fmt.Sprintf(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"revision %d note"}]}]}`, revision)
 }
 
-// openServices attaches the sheet and note services to the store.
-func openServices(st *store.Store) (*library.Sheets, *notes.Service) {
-	sheets, notebook := library.NewSheets(), notes.New()
+// crashGuide gives a guide patch whose step and step states both name the revision.
+func crashGuide(revision int64) (step int, states string) {
+	at := int(revision % 9)
+	return at + 1, strings.Repeat("n", at) + "d" + strings.Repeat("n", 8-at)
+}
+
+// crashList gives a long reading list that names the revision of the sheet.
+func crashList(revision int64) string {
+	return strings.Repeat(fmt.Sprintf("revision %d book\n", revision), 2000)
+}
+
+// openServices attaches the sheet, note, and guide services to the store.
+func openServices(st *store.Store) (*library.Sheets, *notes.Service, *guide.Service) {
+	sheets, notebook, guides := library.NewSheets(), notes.New(), guide.New()
 	library.AttachSheets(sheets, st)
 	notes.Attach(notebook, st)
-	return sheets, notebook
+	guide.Attach(guides, st)
+	return sheets, notebook, guides
 }
 
 // TestCrashHelper is the process that TestCrash kills. It saves until it dies
@@ -67,7 +80,7 @@ func TestCrashHelper(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sheets, notebook := openServices(st)
+	sheets, notebook, guides := openServices(st)
 	sheet, err := sheets.Get(1)
 	if err != nil {
 		t.Fatal(err)
@@ -93,19 +106,26 @@ func TestCrashHelper(t *testing.T) {
 			t.Fatal(err)
 		}
 		note.Revision = saved.Revision
+		step, states := crashGuide(revision)
+		if _, err := guides.Save(1, guide.StatePatch{CurrentStep: &step, StepStates: &states}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := guides.SaveReadingList(1, crashList(revision)); err != nil {
+			t.Fatal(err)
+		}
 		fmt.Println("saved", revision)
 	}
 }
 
 // TestCrash is the crash check of 001 (research R3) with the method data of 002
-// (SC-006, FR-039): no committed edit is lost.
+// (SC-006, FR-039): no committed edit is lost. The guide saves of 006 are in the loop.
 func TestCrash(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "library.db")
 	st, err := store.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	sheets, notebook := openServices(st)
+	sheets, notebook, _ := openServices(st)
 	if _, err := sheets.Create(nil, "en"); err != nil {
 		t.Fatal(err)
 	}
@@ -190,7 +210,7 @@ func checkLibrary(t *testing.T, path string, kill int, printed int64) {
 	if err := st.DB.QueryRow(`PRAGMA integrity_check`).Scan(&result); err != nil || result != "ok" {
 		t.Fatalf("kill %d: integrity_check = %q, %v", kill, result, err)
 	}
-	sheets, notebook := openServices(st)
+	sheets, notebook, guides := openServices(st)
 	sheet, err := sheets.Get(1)
 	if err != nil {
 		t.Fatalf("kill %d: %v", kill, err)
@@ -223,5 +243,22 @@ func checkLibrary(t *testing.T, path string, kill int, printed int64) {
 	}
 	if list[0].DocJSON != crashNote(printed) && list[0].DocJSON != crashNote(target) {
 		t.Fatalf("kill %d: note = %s, last printed = %d", kill, list[0].DocJSON, printed)
+	}
+	// The guide row is saved last. It holds one whole save or the save before it.
+	state, err := guides.Get(1)
+	if err != nil {
+		t.Fatalf("kill %d: %v", kill, err)
+	}
+	wholeStep, wholeList := false, false
+	for _, revision := range []int64{printed, sheet.Revision} {
+		step, states := crashGuide(revision)
+		wholeStep = wholeStep || (state.CurrentStep == step && state.StepStates == states)
+		wholeList = wholeList || state.ReadingList == crashList(revision)
+	}
+	if !wholeStep {
+		t.Fatalf("kill %d: guide step = %d %s, last printed = %d", kill, state.CurrentStep, state.StepStates, printed)
+	}
+	if !wholeList {
+		t.Fatalf("kill %d: reading list of %d bytes, last printed = %d", kill, len(state.ReadingList), printed)
 	}
 }

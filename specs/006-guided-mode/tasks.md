@@ -36,7 +36,7 @@
 - [x] T005 Make T004 pass: add `StartRebuild`, `ListRebuilds`, `GetRebuild`, and the duplicate hook in `internal/guide/rebuild.go`.
 - [x] T006 [P] Write failing tests in `internal/settings/settings_test.go` for `GuideIntroSeen` (default, patch, bad stored value). Then add the field in `internal/settings/types.go` and `service.go`.
 - [x] T007 Bind `guide.Service` in `main.go`, and register its hook with `library.OnDuplicate`. Add the guide wrappers and the `guideIntroSeen` type to `frontend/src/lib/api/index.ts`, with tests in `frontend/src/lib/api/index.test.ts`.
-- [ ] T008 Add guide saves and a reading list save to the crash test in `internal/store/crash_test.go`. Then run the gate.
+- [x] T008 Add guide saves and a reading list save to the crash test in `internal/store/crash_test.go`. Then run the gate.
 
 ---
 
