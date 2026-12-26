@@ -1,0 +1,104 @@
+# Design audit: essayApp (005 FR-038, FR-039)
+
+**Stage**: "before". No visual change exists yet. Captures are from commit `23f760e`, dated 2026-12-26.
+
+## How to run the capture
+
+Run this command from the repository root:
+
+```bash
+tools/audit/capture.py specs/005-design-ux/audit/before
+```
+
+The run takes about 18 minutes. It needs Xephyr, xinput, wails, nvm, python3-gi (Atspi), Pillow, libX11, and libXtst. For the "after" set, give `specs/005-design-ux/audit/after` as the output directory.
+
+To get the color contrast values, run `tools/audit/contrast.py`.
+
+## Screen inventory
+
+The "before" set holds 216 images in `before/`. Each name is `<state>_<lang>_<theme>_<size>.png`.
+
+- `<lang>`: `en`, `ar`
+- `<theme>`: `light`, `dark`
+- `<size>`: `800x600`, `1280x800`
+
+The app sets no minimum window size. The audit uses 800x600 as the smallest size.
+
+| Spec screen (inventory number) | State names |
+|---|---|
+| Main window, three panes (1) | `01-main`, `10-keyboard-focus`, `11-panes-closed` |
+| Editor, header, toolbar, status bar (2) | `01-main`, `02-essay-other-language`, `05-selection`, `09-toolbar-tooltip` |
+| Block types, footnote, link, foreign term (3) | `03-blocks-lists`, `04-blocks-quote`, `06-footnote`, `07-link-cursor` |
+| Trash view and view-only essay (4) | `15-trash-view`, `16-view-only` |
+| Settings dialog (5) | `17-settings` |
+| Link dialog (6) | `08-link-dialog` |
+| Confirmation dialog (7) | `18-confirm-delete`, `19-confirm-group-delete` |
+| Banners (8) | `20-banner-save-failure`, `21-banner-no-dictionary` |
+| Empty states (9) | `22-empty-library`, `23-empty-group`, `24-empty-starred`, `25-empty-trash`, `26-no-filter-match`, `27-no-essay-open` |
+| Menus and lists (10) | `12-row-actions`, `13-group-actions`, `14-new-group` |
+
+### Capture gaps
+
+These images do not show the state that their name gives. Fix `tools/audit/capture.py` before the "after" run. Then capture these cases for both sets. The "before" images of these cases must come from commit `23f760e`.
+
+| Gap | Cases | Evidence |
+|---|---|---|
+| G1: no filter text shows | `26-no-filter-match`, all 8 cases | At 1280x800, fewer than 100 pixels differ from `01-main`. |
+| G2: no footnote popover shows | `06-footnote`, 800x600, 4 cases | About 1,100 pixels differ from `01-main`. |
+| G3: no link dialog shows | `08-link-dialog`, `en`, 800x600, 2 cases | The difference from `01-main` equals that of `07-link-cursor`. |
+
+## Problems
+
+A file name in the table is in `before/`. The "After" column stays empty until the "after" audit.
+
+| ID | Screen | Rule | Screenshot | Measured value (before) | After |
+|---|---|---|---|---|---|
+| P01 | Editor toolbar | FR-005, FR-001 | `01-main_en_light_800x600.png` | Text buttons wrap to 9 rows (`en`) and 7 rows (`ar`). In `en`, the toolbar uses 313 of 600 px. | |
+| P02 | Editor toolbar | FR-005, FR-001 | `01-main_en_light_1280x800.png`, `10-keyboard-focus_ar_light_1280x800.png` | 4 rows (`en`), 3 rows (`ar`). | |
+| P03 | Editor, 800x600 | SC-003, US1 scenario 4 | `01-main_en_light_800x600.png`, `21-banner-no-dictionary_ar_light_800x600.png` | 2 to 4 text lines show. | |
+| P04 | Essay title | SC-003, Edge Cases | `01-main_en_light_1280x800.png`, `02-essay-other-language_en_light_1280x800.png` | The title is cut with no ellipsis, at both sizes and in both languages. | |
+| P05 | Essay topic, 800x600 | SC-003, Edge Cases | `01-main_en_light_800x600.png`, `01-main_ar_dark_800x600.png` | The topic is cut with no ellipsis. | |
+| P06 | Editor, 800x600 | FR-003 | `01-main_en_light_800x600.png`, `01-main_ar_dark_800x600.png` | About 30 characters per line (`en`), 31 (`ar`). The rule is 60 to 80. At 1280x800 the value passes: 72 (`en`), 69 to 80 (`ar`). | |
+| P07 | Sheet list | FR-004 | `01-main_en_light_1280x800.png` | Rows show no date. | |
+| P08 | Empty group, starred, trash | FR-020 | `23-empty-group_ar_light_1280x800.png`, `24-empty-starred_en_dark_800x600.png`, `25-empty-trash_en_light_800x600.png` | The essay pane is blank. The list says only "There are no essays." No next action, no shortcut. | |
+| P09 | Empty library | FR-020 | `22-empty-library_en_light_1280x800.png` | The same message shows 2 times. The action button shows no shortcut. | |
+| P10 | No essay open | FR-020 | `27-no-essay-open_en_light_1280x800.png` | The essay pane is blank: 0 words, 0 actions. | |
+| P11 | All screens | FR-016, FR-002 | `01-main_en_light_1280x800.png` | Border contrast is 1.17 to 1.43 (light) and 1.31 to 1.64 (dark). The minimum is 3. | |
+| P12 | Selected rows, text selection | FR-016, FR-019 | `01-main_en_light_1280x800.png`, `05-selection_en_dark_1280x800.png` | Selection against surface is 1.08 to 1.32 (light) and 1.43 to 1.79 (dark). The minimum is 3. Color is the only sign. | |
+| P13 | Muted and accent text on selection and highlight | FR-015 | `01-main_en_light_1280x800.png` | Light on selection: muted 4.33, accent 4.42. Dark: muted on selection 3.78, muted on highlight 2.82, accent on highlight 3.44. The minimum is 4.5. | |
+| P14 | Placeholder, light | FR-015 | `01-main_en_light_1280x800.png` | "Filter by name" is `#a9a9a9` on white: 2.35. The minimum is 4.5. | |
+| P15 | Yellow group icon, light | FR-016 | `01-main_en_light_1280x800.png` | 2.82 on the library, 2.62 on selection. The minimum is 3. | |
+| P16 | Status bar | FR-027 | `01-main_en_light_1280x800.png` | No save state shows. The bar shows only the counts. | |
+| P17 | All screens | FR-031 | `01-main_en_light_1280x800.png` | No control opens a shortcut list. | |
+| P18 | Window | US1 scenario 4 | none (`main.go`) | The window is 1100x720 by default. It has no minimum size. | |
+| P19 | Toolbar, pane buttons, dialogs | FR-001 | `01-main_en_light_1280x800.png` | Each toolbar button has a box and a fill. "New essay" and "New group" look like each other button. No primary action. | |
+| P20 | Toolbar active state | FR-010, FR-011 | `01-main_en_light_1280x800.png` | The active "Paragraph" button uses the highlight yellow with an inset border. | |
+| P21 | Focus ring | FR-011 | `10-keyboard-focus_ar_light_1280x800.png`, `17-settings_ar_dark_1280x800.png` | The focus ring is the system blue, not the teal accent. | |
+| P22 | Footnote popover | FR-001, US1 scenario 1 | `06-footnote_en_light_1280x800.png` | The popover covers 4 lines of text and a heading. | |
+| P23 | Group actions panel | FR-006, FR-012 | `13-group-actions_ar_light_800x600.png`, `19-confirm-group-delete_en_light_800x600.png` | The panel opens inline. It pushes the other groups out of view. | |
+| P24 | Save failure banner, dark | FR-010, FR-016 | `20-banner-save-failure_en_dark_1280x800.png` | A full-width salmon block. It is the brightest area of the screen. | |
+| P25 | Dictionary banner | FR-011 | `21-banner-no-dictionary_ar_light_800x600.png` | A notice uses the accent color as its fill. | |
+| P26 | View-only essay | US2 scenario 2, FR-021 | `16-view-only_en_light_800x600.png` | The empty topic shows the placeholder "What question does this essay answer" in a read-only essay. | |
+| P27 | View-only banner, 800x600 | SC-003 | `16-view-only_en_light_800x600.png` | "Delete forever" wraps to 2 lines. The message wraps to 3 lines. | |
+
+### Checked and passed
+
+- FR-017: the star and `⋯` targets in the sheet list are about 26 by 25 units. The group `⋯` target is about 30 by 29. These values come from pixel positions and CSS. The star glyph is 10 by 10 px, and the `⋯` glyph is 12 by 2 px. The margin is 1 unit.
+- FR-026: the group delete dialog puts focus on "Cancel" (`19-confirm-group-delete_en_light_800x600.png`).
+- Arabic title cut: the cut is at the logical end of the title, which is the left side. The side is correct. Only the ellipsis is missing (P04).
+
+### Not checked in this audit
+
+- The audit checked 24 of the 216 images by eye. It did not open `03`, `04`, `07`, `08`, `12`, `14`, `15`, or `18`.
+- Hover, pressed, and disabled states (FR-018), motion (FR-013, FR-014), and keyboard paths (FR-029) need a run of the app.
+
+## Why it looks bland
+
+- Each control is a grey box with a border. The toolbar has more visual weight than the text around it (P01, P19).
+- No action is primary. The eye gets no first target (P19).
+- The panes differ only by very light tints and faint lines (P11).
+- The sheet list repeats bold title and grey preview with no date and little space between rows (P07).
+- The title, topic, and toolbar share one column with little space between them. The header does not read as a header.
+- The interface uses one small size for navigation, controls, and messages. It has no clear levels.
+- Empty areas are blank or hold one grey sentence (P08, P10).
+- The accent appears as pale fills on the pane buttons. It does not guide the writer to an action.
