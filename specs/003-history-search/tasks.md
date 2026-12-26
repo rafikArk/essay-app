@@ -99,8 +99,8 @@
 - [x] T029 [US2] Add the types of `contracts/go-bindings.md` in `internal/history/types.go`. Write `Save`, `List`, `Get`, `Rename`, and `Delete` in `internal/history/service.go`.
 - [x] T030 [US2] Write `internal/history/restore_test.go`: all FR-013 and FR-014 data equal after many changes, in both languages (SC-004), `before_restore` version, unchanged columns of FR-021, `guides` and `rebuilds` unchanged when 006 is merged, language change, a lower `format` restores empty data, `conflict`, `read_only`.
 - [x] T031 [US2] Write `Restore` in `internal/history/restore.go`: one transaction (research R12), `doc.Sanitize`, then the `OnSave` listeners and `library:changed`. A failed version save restores nothing.
-- [ ] T032 [P] [US2] Write `TestRestoreCrash` in `internal/history/crash_test.go`: 50 forced stops during save, restore, and replace all. No lost version and no half-changed essay (SC-007).
-- [ ] T033 [P] [US2] Write the speed test in `internal/history/bench_test.go`: list, get, and restore under 2 s with 100 versions of 20,000 words (SC-005).
+- [x] T032 [P] [US2] Write `TestRestoreCrash` in `internal/history/crash_test.go`: 50 forced stops during save, restore, and replace all. No lost version and no half-changed essay (SC-007).
+- [x] T033 [P] [US2] Write the speed test in `internal/history/bench_test.go`: list, get, and restore under 2 s with 100 versions of 20,000 words (SC-005).
 - [ ] T034 [US2] (changes 001) Bind `history.Service` in `main.go` and attach the store. Build the Wails bindings.
 
 **Checkpoint**: The history service is complete. The story window check is in Phases 6a and 6b.
