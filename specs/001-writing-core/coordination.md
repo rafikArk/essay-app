@@ -154,3 +154,4 @@ The user is away for 8+ hours (from about the time of this note). Orders: contin
 - Next: 006 depends on 002. Specify 002 first, with the points under "Dependencies" in the 006 spec. Plan 006 after 002. This is not part of the autonomous run unless 005 work is blocked.
 
 Standard implementer prompt: feature dir, worktree path, phase and task IDs, env rules (Go 1.22.2 `GOTOOLCHAIN=local`, Wails at `~/.local/bin/wails`, `-tags webkit2_41`, nvm 22, XTest in `Xephyr :99`, scratch `XDG_DATA_HOME`, fake `xdg-open`, no `until ... sleep`), tick tasks, phase log row, commit, report in 8 lines, lean prompt block.
+- 002: specifier running in worktree `.claude/worktrees/002-method-tools` (branch `002-method-tools`, from main). It covers brief items 2, 3, 5, 6, 7, 8 and the 006 dependencies. After it: plan 002 (planner) can run in parallel with 005 code phases. Implement 002 only after 005.
