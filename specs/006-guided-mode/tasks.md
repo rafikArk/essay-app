@@ -50,7 +50,7 @@
 - [ ] T012 Write failing tests in `frontend/src/lib/guide/progress.test.ts`: `readingRange`, `readingEntries`, `shortParagraphs`, `unplacedBlocks`, `daysSince` (date moved back gives 0), the advice ids, and each essay of T011. Include step 8 after "Mark done": the phase is null, step 8 is `d`, and `met` stays true while the counts hold.
 - [ ] T013 Make T012 pass in `frontend/src/lib/guide/progress.ts`. All counts come from `query.ts`. Apply the `step8Done` rule in [contracts/guide-api.md](contracts/guide-api.md) `GuideInput`.
 - [x] T014 [P] Write tests, then `frontend/src/lib/guide/transitions.ts` with `transitions.test.ts`: each row of [data-model.md](data-model.md) "State transitions". `markDone` on step 8 sets `clearRebuild`. No function moves the step without a call (FR-007).
-- [ ] T015 [P] Write tests, then `frontend/src/lib/guide/actions.ts` with `actions.test.ts`: `chain`, `clearOutlineForRebuild` (one undo step, no text lost), `startParagraphTrial`, `keepParagraph`, `setAsideBlock`, and null for a view-only editor.
+- [x] T015 [P] Write tests, then `frontend/src/lib/guide/actions.ts` with `actions.test.ts`: `chain`, `clearOutlineForRebuild` (one undo step, no text lost), `startParagraphTrial`, `keepParagraph`, `setAsideBlock`, and null for a view-only editor.
 - [ ] T016 Create `frontend/src/lib/stores/guide.ts` (load on essay open, save each patch at once, reading list saver with the 001 timings) and `guideProgress.ts` (derived `progress` result), with tests. Then run the gate.
 
 ---

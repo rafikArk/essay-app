@@ -7,7 +7,7 @@
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
 | 1 Setup and Go foundation (T001 to T008) | Done. `make check` passes: 1322 frontend tests and all Go packages. | See `git log` | None. |
-| 2 Frontend logic (T009 to T016) | Not started | | |
+| 2 Frontend logic (T009 to T016) | T009, T010, T014, and T015 done. T011 to T013 and T016 are open. | See `git log` | See "Checkpoint P2a". |
 | 3 US1 guide shell (T017 to T024) | Not started | | |
 | 4 US1 text and flows (T025 to T032) | Not started | | |
 | 5 US2 progress screens (T033 to T040) | Not started | | |
@@ -81,3 +81,23 @@ Notes for T007 and T008:
 - A trial needs `startedAt` above 0. A stored trial with a bad shape reads as no trial.
 
 T007 also blocks T016 of Phase 2.
+
+## Checkpoint P2a (2026-12-26)
+
+T007 to T010, T014, and T015 are done. `npm run check` passes, and 1353 frontend tests pass. `make check` passed after T008.
+
+Notes for T011 to T013 and T016:
+
+- `lib/guide/types.ts` has `StepId`, `AdviceId`, `ProgressLine` (`key`, `values`), and `ProgressItem` (`id`, `text`).
+- `lib/api/index.ts` has `GuideState`, `StatePatch`, `Trial`, and the six guide wrappers.
+- `steps.ts` holds no step numbers, such as 10 items or 100 words. T013 must add them.
+- `steps.ts` gives the general advice. `progress` must give `tooLong`, `subOutline`, and `smallTarget`.
+- `actions.ts` exports `ParagraphTrial` (`originalBlockId`, `trialBlockId`).
+
+Defaults of this run:
+
+- General advice by step: step 4 has `readMore`. Step 5 has `draftFirst`, `skipItem`, and `readMore`. default (D113)
+- `transitions.ts` adds `endRebuildOutline` and `startTrial` for two rows of the transition table. default (D113)
+- A trial copy keeps the `sentenceRef` marks, so the versions stay with the kept paragraph. default (D113)
+- `keepParagraph` returns `null` when the kept block is gone, so the only copy stays in the essay. default (D113)
+
