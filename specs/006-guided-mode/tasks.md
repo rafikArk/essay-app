@@ -148,7 +148,7 @@
 - [x] T056 [US4] Add "Try a paragraph" with `startParagraphTrial`, and the "Trial" label as a decoration in `frontend/src/lib/editor/extensions/trial-label.ts`, tests first. The label is not stored in the document.
 - [x] T057 [US4] Create `guide/TrialCompare.svelte`: "Original" and "Trial" read-only blocks in the essay direction, "Keep original", "Keep trial" with `keepParagraph`. Test it.
 - [x] T058 [US4] Add the question, "Clearly better", "Not clearly better", and the two buttons for step 6 and step 7 to `guide/StepView.svelte`. Test US4 scenarios 4 and 5 (FR-033).
-- [ ] T059 [US4] Show "Finished" in the guide and in `guide/StatusStepButton.svelte`, and add "Remove finished mark". Test that a later edit keeps the mark.
+- [x] T059 [US4] Show "Finished" in the guide and in `guide/StatusStepButton.svelte`, and add "Remove finished mark". Test that a later edit keeps the mark.
 - [x] T060 [US4] Clear a trial on essay open in `stores/guide.ts`, tests first: a sentence trial if its id is gone, a paragraph trial if both blocks are gone. If one block stays, show the question.
 - [ ] T061 [P] [US4] Add gallery sections for the trial compare block and the finished step button to `frontend/src/gallery/Gallery.svelte`.
 - [ ] T062 [US4] Add the states `91-trial-paragraph`, `92-finish-question`, `93-finished` to `tools/audit/capture.py`, with seed data. Window check them and `gallery` in both essay languages and both themes. Then run the gate.

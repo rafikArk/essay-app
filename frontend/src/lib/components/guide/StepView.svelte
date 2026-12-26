@@ -34,13 +34,15 @@
     children?: Snippet;
     /** The start of a rebuild on step 8. A dialog asks first. */
     rebuild?: { again: boolean; disabled: boolean; onstart: () => void };
-    /** The question after a trial on step 9, and the two steps after "Clearly better". */
+    /** The finished test of step 9: the question, the two steps after "Clearly better", and the mark. */
     finish?: {
       question: boolean;
       better: boolean;
       disabled: boolean;
       onanswer: (clearlyBetter: boolean) => void;
       onstep: (n: 6 | 7) => void;
+      done: boolean;
+      onremove: () => void;
     };
   }
 
@@ -103,6 +105,17 @@
     <h4>{$t('guide.label.done')}</h4>
     <p>{$t(text.done, values)}</p>
   </div>
+  {#if finish?.done}
+    <div class="mark">
+      <p class="finished">
+        <UiIcon name="check" />
+        {$t('guide.finished.mark')}
+      </p>
+      <Button aria-disabled={finish.disabled} onclick={() => !finish.disabled && finish.onremove()}>
+        {$t('guide.finished.remove')}
+      </Button>
+    </div>
+  {/if}
   {@render list?.()}
   {@render children?.()}
   {#if tools.length}
@@ -215,6 +228,20 @@
     padding-inline-start: var(--space-4);
   }
 
+  .mark {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .finished {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
   .advice {
     display: flex;
     gap: var(--space-2);
@@ -237,7 +264,8 @@
   }
 
   /* The pane is narrow: a long label takes two lines. */
-  .actions :global(button) {
+  .actions :global(button),
+  .mark :global(button) {
     block-size: auto;
     min-block-size: var(--size-control);
     max-inline-size: 100%;

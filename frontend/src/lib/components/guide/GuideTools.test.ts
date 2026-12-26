@@ -21,7 +21,12 @@ vi.mock('../../api', () => ({
   getGuide: async () => ({ ...fake.state }),
   saveGuide: async (_id: number, patch: StatePatch) => {
     fake.patches.push(patch);
-    Object.assign(fake.state, patch, patch.clearTrial ? { trial: null } : {});
+    Object.assign(
+      fake.state,
+      patch,
+      patch.clearTrial ? { trial: null } : {},
+      patch.clearFinished ? { finishedAt: null } : {},
+    );
     return { ...fake.state };
   },
   saveReadingList: async () => 0,
@@ -63,6 +68,7 @@ async function show(
     trashed = false,
     rebuildPhase = null as GuideState['rebuildPhase'],
     trial = null as GuideState['trial'],
+    finishedAt = null as number | null,
   } = {},
 ): Promise<void> {
   const pane = document.body.appendChild(document.createElement('section'));
@@ -88,6 +94,7 @@ async function show(
     readingList: '',
     rebuildPhase,
     trial,
+    finishedAt,
   } satisfies Partial<GuideState>;
   current.set({
     id: 1,
@@ -343,6 +350,27 @@ describe('finished test', () => {
     editor.view.dispatch(editor.state.tr.insertText('New. ', at));
     await settle();
     expect(quoted()).toEqual(['Text a.', 'New. Text a.']);
+  });
+
+  const finished = () => document.querySelector('.step-view .finished')?.textContent!.trim();
+
+  it('shows Finished after the answer, and a later edit keeps the mark', async () => {
+    await show(9, { content, trial: sentence });
+    expect(finished()).toBeUndefined();
+    await press('Not clearly better');
+    expect(finished()).toBe('Finished');
+    editor.view.dispatch(editor.state.tr.insertText('New. ', 1));
+    await settle();
+    expect(finished()).toBe('Finished');
+    expect(fake.patches).toHaveLength(1);
+  });
+
+  it('removes the finished mark', async () => {
+    await show(9, { content, finishedAt: 5 });
+    await press('Remove finished mark');
+    expect(fake.patches).toEqual([{ clearFinished: true, stepStates: 'nnnnnnnnn' }]);
+    expect(finished()).toBeUndefined();
+    expect(button('Remove finished mark')).toBeUndefined();
   });
 
   it('asks the question when one block of the trial is gone', async () => {

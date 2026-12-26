@@ -241,3 +241,18 @@ func TestTrashIsReadOnly(t *testing.T) {
 		t.Errorf("state = %+v", got)
 	}
 }
+
+// A later edit keeps the finished mark (FR-033).
+func TestFinishedMarkStaysAfterEdit(t *testing.T) {
+	f := newFixture(t)
+	f.save(guide.StatePatch{FinishedAt: ptr(int64(5))})
+	if _, err := f.sheets.SaveContent(library.SaveRequest{
+		ID:      f.sheet,
+		DocJSON: `{"type":"doc","content":[]}`,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.get(f.sheet); got.FinishedAt == nil || *got.FinishedAt != 5 {
+		t.Errorf("FinishedAt = %v, want 5", got.FinishedAt)
+	}
+}

@@ -354,6 +354,7 @@
   "guide.action.restart": "Start again",
   "guide.action.hide": "Hide guide",
   "guide.finished.mark": "Finished",
+  "guide.finished.remove": "Remove finished mark",
   "guide.trial.label": "Trial",
   "guide.trial.original": "Original",
   "guide.trial.keepOriginal": "Keep original",

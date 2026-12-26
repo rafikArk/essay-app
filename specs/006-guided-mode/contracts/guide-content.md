@@ -63,6 +63,7 @@ The implementer can edit the wording. The meaning and the numbers must stay.
 | `guide.offer.text` | Use the step-by-step guide for this essay? |
 | `guide.trial.question` | Is the new version clearly better? |
 | `guide.finished.mark` | Finished |
+| `guide.finished.remove` | Remove finished mark |
 
 ## Originality check (SC-008)
 

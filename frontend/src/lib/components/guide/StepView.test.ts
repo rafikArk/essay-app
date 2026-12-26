@@ -170,6 +170,8 @@ describe('finished test on step 9', () => {
     disabled: false,
     onanswer: vi.fn(),
     onstep: vi.fn(),
+    done: false,
+    onremove: vi.fn(),
     ...changes,
   });
 
@@ -190,6 +192,21 @@ describe('finished test on step 9', () => {
     press('Step 7: Rewrite and reorder');
     expect(part.onstep.mock.calls).toEqual([[6], [7]]);
     expect(names()).not.toContain('Clearly better');
+  });
+
+  it('shows Finished with the button that removes the mark', () => {
+    const part = finish({ done: true });
+    show({ n: 9, id: 'finished', finish: part });
+    expect(document.querySelector('.finished')!.textContent!.trim()).toBe('Finished');
+    press('Remove finished mark');
+    expect(part.onremove).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the finished mark on a view-only essay', () => {
+    const part = finish({ done: true, disabled: true });
+    show({ n: 9, id: 'finished', finish: part });
+    press('Remove finished mark');
+    expect(part.onremove).not.toHaveBeenCalled();
   });
 
   it('gives no answer on a view-only essay', () => {

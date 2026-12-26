@@ -354,6 +354,7 @@
   "guide.action.restart": "البدء من جديد",
   "guide.action.hide": "إخفاء الدليل",
   "guide.finished.mark": "مكتمل",
+  "guide.finished.remove": "إزالة علامة الاكتمال",
   "guide.trial.label": "تجريبي",
   "guide.trial.original": "الأصل",
   "guide.trial.keepOriginal": "الإبقاء على الأصل",

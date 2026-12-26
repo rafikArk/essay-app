@@ -480,3 +480,23 @@ Defaults:
 User to check:
 
 - The new Arabic strings `guide.step.finished.toolParagraph` and `guide.trial.*`.
+
+## Checkpoint T060 (2026-12-27)
+
+T059 and T060 are done. The next tasks are T061 and T062. `make check` passes: 1605 frontend tests and all Go packages.
+
+What the next tasks need:
+
+- The finished step button was already in `guide/StatusStepButton.svelte` and in the gallery. T061 must check what the gallery still needs.
+- The "Finished" line is the `.mark` block in `guide/StepView.svelte`. The `finish` prop has `done` and `onremove`.
+- `resumeTrial` in `stores/guide.ts` clears a trial with no text left.
+- No window check ran. T062 must check the "Finished" line and its button in WebKit.
+
+Defaults:
+
+- The "Finished" line and "Remove finished mark" show only in the step 9 view. The status bar shows "Finished" on each step. default (D113)
+- The app clears a lost trial also when the guide is off, or on another step. A view-only essay keeps it. default (D113)
+
+User to check:
+
+- The new Arabic string `guide.finished.remove`.

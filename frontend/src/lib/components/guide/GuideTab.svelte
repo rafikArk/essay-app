@@ -23,6 +23,7 @@
     skip,
     turnOff,
     turnOn,
+    removeFinished,
   } from '../../guide/transitions';
   import type { StepState } from '../../guide/types';
   import {
@@ -206,6 +207,8 @@
           disabled: $guideReadOnly,
           onanswer: (better: boolean) => void answerTrial(better),
           onstep: (n: 6 | 7) => void changeGuide((state) => open(state, n)),
+          done: $guide!.finishedAt != null,
+          onremove: () => void changeGuide(removeFinished),
         },
   );
 
