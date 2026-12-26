@@ -187,14 +187,14 @@
 - [x] T066 [P] Write the SC-002 set for library search in `internal/search/sc002_test.go`: at least 30 searches per language, exact expected essays.
 - [x] T067 [P] (changes 005) Add the new tokens, icons, and keys to `specs/005-design-ux/contracts/tokens.md`, `icons.md`, and the 005 shortcut contract.
 - [x] T068 [P] (changes 002) Add the History tab and the icon-only tab rule to `specs/002-method-tools/contracts/screens.md`.
-- [ ] T069 Run all tests, `TestRestoreCrash`, both speed tests, and the full window check with `nmcli networking off`, only with the user's approval for that command (SC-008). Without approval, search the new code for network calls and record the manual check as open in `coordination.md`.
+- [x] T069 Run all tests, `TestRestoreCrash`, both speed tests, and the full window check with `nmcli networking off`, only with the user's approval for that command (SC-008). Without approval, search the new code for network calls and record the manual check as open in `coordination.md`.
 
 ---
 
 ## Phase 9b: Polish, manual walk
 
 - [ ] T070 Do `quickstart.md` section 3 in `en` and `ar` essays, in both interface languages and both themes. Use keyboard only for one full pass (FR-034).
-- [ ] T071 With 100 versions of a 20,000-word essay, measure in the window: list and preview under 2 s, typing under 100 ms (SC-005). Save a named version in under 10 s (SC-003).
+- [x] T071 With 100 versions of a 20,000-word essay, measure in the window: list and preview under 2 s, typing under 100 ms (SC-005). Save a named version in under 10 s (SC-003).
 - [ ] T072 Record the results and the open defaults D1 to D13 in `specs/003-history-search/coordination.md`. Fix each defect or add a task for it.
 
 ---

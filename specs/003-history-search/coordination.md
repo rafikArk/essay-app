@@ -420,3 +420,41 @@ User review list:
 
 - In the `ar` interface, the pane title "البحث في كل المقالات" is cut at 800x600.
 - In a narrow pane, the essay name in a result head shows only two or three words.
+
+### Checkpoint phase 9 tests and speed (2026-12-27)
+
+T069 and T071 are done. T070 is not part of this run.
+
+Tests: `make check` passes, with 1675 frontend tests. `go test -count=1 ./...` passes: 147 tests and 66 subtests pass, and 2 crash helpers skip. `TestRestoreCrash`, `TestSpeed` (history and search), and `TestFilterSpeed` pass.
+
+Network search: the added lines of 003 have no network call. The only URLs are `example.com` links in test data.
+
+Open manual check (SC-008): run the full window check with `nmcli networking off`. The user did not approve this command.
+
+SC-003 and SC-005 in the window: 1280x800, Xephyr :97, release build, 1,000 essays, one 20,000-word essay with 100 versions. The load average was 3 to 5, because another agent ran at the same time.
+
+| Measure | `en` essay | `ar` essay |
+| --- | --- | --- |
+| History list shows | 0.14 to 0.33 s | 0.15 to 0.37 s |
+| Preview shows | 0.6 to 0.9 s | 1.2 to 1.7 s |
+| Restore shows | 1.2 s | 1.8 s |
+| Version stored after Enter | 0.04 s | 0.04 to 0.09 s |
+| New version row shows | 1.3 s | 1.3 s |
+| Typing, History open: median / p95 / max (80 keys) | 63 / 86 / 122 ms | 77 / 109 / 140 ms |
+| Typing, pane closed: median / p95 / max (80 keys) | 56 / 76 / 104 ms | 57 / 81 / 104 ms |
+
+- The times stop at the last change of the picture. They do not include the fade of the scrollbar.
+- One earlier `en` run with History open gave a median of 139 ms. Two later runs gave 62 and 63 ms.
+- `tools/samplelib` has a new `-versions` flag for this library.
+
+Defaults:
+
+- default (D113): T069 is ticked. The task permits the network search when the user does not approve `nmcli`.
+- default (D113): T071 is ticked. It records the typing result below, and no app code changed.
+- default (D113): A save of a named version passes SC-003. The script does the whole flow in 2 s, with its own waits.
+
+User review list:
+
+- SC-005 typing is not a clean pass in the `ar` essay with History open: p95 is 97 to 112 ms. 002 had the same limit with its pane open (100 to 136 ms in Xephyr with software rendering).
+- Do the network-off window check.
+
