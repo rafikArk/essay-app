@@ -112,6 +112,9 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D100 | 002 | A2 open question | Linked paragraph into list or quote | "a linked paragraph that goes into a list or a quote loses its link" | 002 coordination.md (A2 notes), spec.md FR-008 | decision | T2 | 002 A5 | decided |
 | D101 | 002 | A3 open question | Opening quote that never closes | "A span that never closes ends at the end of the block." | 002 contracts/sentence-rules.md:53 | decision | T2 | 002 A4 counts | decided (changed) |
 | D102 | 002 | D100 follow-up | Joined paragraphs with different links | "D100 does not say which id a list gets when paragraphs with different links join into it." | 002 amender report, spec.md FR-008 | decision | T2 | 002 A5 | decided |
+| D103 | 002 | D101 follow-up | Bracket that never closes | "D101 names quote marks only, so an unclosed `(` or `[` still holds its span to the block end." | 002 contracts/sentence-rules.md | decision | T2 | 002 Part A close | decided |
+| D104 | 002 | D102 follow-up | First joined paragraph has no link | "if the first joined paragraph has no link but a later one has, does the new block get no link?" | 002 spec.md FR-008, TA034 test.todo | decision | T2 | 002 Part A close | decided (changed) |
+| D105 | 002 | TA040 open question | Link label in a narrow margin | "in a 24px margin (800x600, three panes) the link label breaks into parts of words" | 002 contracts/screens.md:47, state 36 | decision | T2 | 002 Part A close | decided |
 
 Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
 
@@ -493,3 +496,11 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - Rejected: B link only if all share it (the writer links again); C one list for each link (more code, surprising result). Matches Claude's lean.
 - Undo: easy (no A5 code yet).
 - Conflicts: none with D100. Cascade: 002 spec.md (FR-008 edge case), tasks-a.md TA034. Not applied yet: after Phase A4.
+
+### D103, D104, D105 — decided 2026-12-26
+- Answer (user, verbatim): "AAB" (A for D103, A for D104, B for D105). All three match Claude's lean.
+- D103 (bracket that never closes): an unclosed `(` or `[` counts as plain text, the same as a quote mark (D101). Rejected: B keep the span to the block end. Cascade: `contracts/sentence-rules.md`, `lib/text/sentences.ts` and its tests.
+- D104 (first joined paragraph has no link): the new list or quote takes the first link that it finds among the joined paragraphs. This changes D102 ("the link of the first paragraph"). Rejected: B no link. Cascade: spec.md FR-008 line, TA034, the `test.todo` in the outline-link tests, `outline-link.ts`.
+- D105 (link label in a narrow margin): if the label does not fit in the inline-start margin (`--link-label-width`), a thin bar in the section color shows in the margin. The item text shows as a tooltip on hover or focus of the bar, and the outline highlights the item. Rejected: A label above the block (covers text); C cut label (two letters say nothing). Cascade: `contracts/screens.md:47`, the link label code (53095c1), state `36-block-link-label` at 800x600.
+- Undo: easy for all three (small rules with tests).
+- Conflicts: D104 changes D102 for one case only. Not applied yet: after TA043.
