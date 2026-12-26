@@ -8,12 +8,21 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 
 | Part | Place | Surface | Rules |
 |---|---|---|---|
-| Method pane | Inline-end of the editor pane, after the essay column. The Arabic interface mirrors it to the left. | `--color-surface-pane` | Width `--pane-method-width`. 005 pane header with a tab list (Outline, Notes, Set aside) and `close` at the inline-end. A 1px `--color-separator` line at most. |
+| Method pane | Inline-end of the editor pane, after the essay column. The Arabic interface mirrors it to the left. In a narrow window, see "Narrow windows". | `--color-surface-pane` | Width `--pane-method-width`. 005 pane header with a tab list (Outline, Notes, Set aside) and `close` at the inline-end. A 1px `--color-separator` line at most. |
 | Rewrite mode | The editor pane, in place of the essay column | `--color-surface-page` | Same column width (`--editor-measure`). Topic at the top, on the 005 essay header rules (FR-001). Then the paragraph with the sentence marked, then the version list. |
 | Reorder mode | The editor pane, in place of the essay column | `--color-surface-page` | Topic at the top (FR-001). A tab list for the level: Sentences, Paragraphs, Sections. Then the row list. |
 | Word target | Status bar, inline-end, after the counts | status bar | A quiet text button "1,250 / 1,000" or "Set target". It opens the target popover. |
 
-**Narrow windows** (spec edge case "small window"): when the method pane opens and the essay column then holds fewer than 40 characters, the app hides the library pane, then the sheet list, for the session. The saved `ui.panes` setting does not change. The panes come back when the method pane closes. The 005 rule that keeps `library-pane` and `sheet-list-pane` in the editor top bar stays.
+**Narrow windows** (spec edge case "small window", 005 FR-003 and plan Q1): 002 does not hide or close a pane on its own.
+
+- The window is narrow when a method pane at the inline-end makes the editor pane narrower than at 800x600 with three panes.
+- In a narrow window, the method pane opens in the sheet list place, with the width `--pane-sheet-list-width`. It covers the sheet list while the writer keeps it open.
+- If the writer closed the sheet list, the method pane opens in the same place with the same width.
+- The library pane does not change. The essay column keeps about 40 characters.
+- The saved `ui.panes` setting does not change when the method pane opens or closes.
+- If the writer uses the sheet list button or its key, the method pane closes and the sheet list shows.
+- `Mod-0` also closes the method pane in a narrow window.
+- The 005 rule that keeps `library-pane` and `sheet-list-pane` in the editor top bar stays.
 
 **Hierarchy**: the essay text stays level 1 of the 005 hierarchy. The method pane is level 3 (navigation). Rewrite and Reorder modes show the writer's text at level 1 sizes.
 
@@ -120,7 +129,7 @@ Each story phase ends with a window check of its states: `--lang en,ar`, `--them
 
 | Story | States |
 |---|---|
-| US1 | `30-outline-empty`, `31-outline-items` (10 items, 3 levels, colors), `32-outline-narrow` (800x600, panes hidden), `33-block-link-label` |
+| US1 | `30-outline-empty`, `31-outline-items` (10 items, 3 levels, colors), `32-outline-narrow` (800x600, method pane in the sheet list place), `33-block-link-label` |
 | US2 | `34-status-counts`, `35-target-popover`, `36-status-selection-counts` |
 | US3 | `37-rewrite-versions`, `38-rewrite-chosen-toast`, `39-rewrite-foreign-term` |
 | US4 | `40-reorder-sentences`, `41-reorder-paragraphs`, `42-reorder-sections`, `43-reorder-dragging` |

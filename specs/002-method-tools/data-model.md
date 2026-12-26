@@ -157,7 +157,7 @@ Go cleans it with `doc.SanitizeNote`, which reuses the 001 cleaners. The directi
 |---|---|---|
 | Sentence cache | `WeakMap<ProseNode, Sentence[]>` in `lib/text/sentences.ts` | Per textblock node. Rebuilt for changed blocks only (research R7). |
 | Method stats | `stats` store (001), new fields | Essay and selection: words, characters, sentences, paragraphs. Target and draft target. |
-| Method pane | `ui` store | Open, tab (`outline`, `notes`, `setAside`), auto-hidden panes for the session (research R12). Not saved. |
+| Method pane | `ui` store | Open and tab (`outline`, `notes`, `setAside`). The window width sets the place of the pane (research R12). Not saved. |
 | Editor mode | `ui` store | `write`, `rewrite`, `reorder`. Not saved. |
 | Note savers | `notes` store | One saver for each note editor that has changes. |
 

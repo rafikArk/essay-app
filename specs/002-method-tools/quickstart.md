@@ -23,7 +23,7 @@ Run the 005 capture tool with the states of the story ([contracts/screens.md](co
 tools/audit/capture.py "${TMPDIR:-/tmp}/check-002-<story>" --only <states> > "${TMPDIR:-/tmp}/check-002-<story>".log 2>&1
 ```
 
-Open each image. Check direction, mirroring, clipping, contrast, the 005 hierarchy, and the 40-character floor at 800x600.
+Open each image. Check direction, mirroring, clipping, contrast, the 005 hierarchy, and about 40 characters per line at 800x600. No pane must close on its own.
 
 ## 3. Manual checks
 

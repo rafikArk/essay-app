@@ -56,5 +56,5 @@ export function setAsideEntries(doc: ProseNode): SetAsideEntry[];
 | Store | Change |
 |---|---|
 | `stats` | Adds `sentences`, `paragraphs`, `wordTarget`, `draftTarget` for the essay, and `sentences`, `paragraphs` for the selection. |
-| `ui` | Adds `methodPane: { open, tab }`, `editorMode: 'write' \| 'rewrite' \| 'reorder'`, `autoHidden: { library, sheetList }`. |
+| `ui` | Adds `methodPane: { open, tab }`, `editorMode: 'write' \| 'rewrite' \| 'reorder'`. |
 | `notes` (new) | Notes of the open sheet, the effective target of each note (missing target shows as `essay`), and one saver for each changed note. |

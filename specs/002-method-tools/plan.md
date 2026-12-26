@@ -6,7 +6,7 @@
 
 ## Summary
 
-Feature 002 adds the tools of the essay method: an outline with links to paragraphs, a word target with full counts, Rewrite with sentence versions, Reorder, notes, and Save for Later.
+Feature 002 adds the tools of the essay method. The tools are an outline with links to paragraphs, a word target with full counts, and Rewrite with sentence versions. The other tools are Reorder, notes, and Save for Later.
 
 Most method data lives inside the essay document (`sheets.doc_json`): the outline, the sentence versions, and the set-aside material are document attributes. A block attribute links a block to an outline item. A mark gives a sentence its identity. One ProseMirror history then covers text and method data, so each move, choice, and Save for Later is one undo step. The 001 saver and crash safety cover the new data with no new save path.
 Notes live in a new `notes` table with their own editors. The word target is a new column of `sheets`.
@@ -28,7 +28,7 @@ An own sentence splitter gives one rule set for counts, Rewrite, Reorder, and 00
 
 **Performance Goals**: typing under 100 ms and counts within 1 s in a 20,000-word essay with 1,000 sentence versions (SC-005). A 10-item outline in under 5 minutes by keyboard (SC-001). Edit to commit under 2 s (FR-039).
 
-**Constraints**: no network, no generated or suggested text (FR-044). No hidden bidi controls in stored text, versions, notes, and items (FR-045). No 001 or 005 key changes (FR-042). 005 tokens and components only (FR-043). The essay column keeps at least 40 characters at 800x600 (005 plan Q1, accepted by the user).
+**Constraints**: no network, no generated or suggested text (FR-044). No hidden bidi controls in stored text, versions, notes, and items (FR-045). No 001 or 005 key changes (FR-042). 005 tokens and components only (FR-043). At 800x600 the essay column holds about 40 characters (005 FR-003 and plan Q1, accepted by the user). 002 does not hide or close a pane on its own.
 
 **Scale/Scope**: one writer, essays up to 20,000 words, up to 1,000 versions and about 200 notes for each essay. Five stories, 45 FRs, two content languages, two interface languages.
 
@@ -49,7 +49,7 @@ No item is "NEEDS CLARIFICATION". [research.md](research.md) records each decisi
 | Constraint: data | All method data commits within 2 s: document data through the 001 saver, notes through a saver with the 001 timings. Crash test with typing in all tools (SC-006). | Pass |
 | Constraint: target | Ubuntu 24.04, WebKitGTK 4.1. | Pass |
 
-**Post-design check (after Phase 1)**: the data model, the contracts, and the quickstart add no network path, no generated text, no runtime tool, and no dependency. The method pane and the modes use only 005 tokens, plus one width token with a named use. Result: Pass.
+**Post-design check (after Phase 1)**: the data model, contracts, and quickstart add no network path, generated text, runtime tool, or dependency. The method pane and the modes use only 005 tokens, plus one width token with a named use. Result: Pass.
 
 ## Project Structure
 
@@ -118,11 +118,11 @@ The user is away. Each decision below uses the default. The user can change any 
 
 | # | Decision | Default | Effect of the other choice |
 |---|---|---|---|
-| D1 | Spec open questions 1 to 5 | Spec defaults: `؛` ends an Arabic sentence; no library notes; the outline view moves the outline only; no manual sentence boundary; versions do not survive a sentence delete. | Each change touches [contracts/sentence-rules.md](contracts/sentence-rules.md) or the notes target set. |
+| D1 | Spec open questions 1 to 5 | Spec defaults. `؛` ends an Arabic sentence. There are no library notes. The outline view moves the outline only. There is no manual sentence boundary. A sentence delete also deletes its versions. | Each change touches [contracts/sentence-rules.md](contracts/sentence-rules.md) or the notes target set. |
 | D2 | A heading directly before the first linked block of a section | Moves with the section in Reorder. | Without it, a section move leaves its heading behind. |
 | D3 | Copy and paste of a linked block | The copy keeps the link. | The paste rule then also clears `outlineItem` on a copy. |
 | D4 | Cut and paste of a sentence from one essay to another | The paste drops the versions. Notes stay in the source essay. | Versions travel only with a copy of the entry, which needs a cross-essay clipboard store. |
-| D5 | Method pane at a narrow window | Hides the library pane, then the sheet list, for the session, to keep 40 characters. The saved setting does not change. | The method pane then overlays the essay, or the column falls under 40 characters. |
+| D5 | Method pane at a narrow window (changed to follow 005 Q1) | The writer opens the method pane, and it covers the sheet list place while it is open. No pane closes on its own. The essay column keeps about 40 characters. | An overlay on the essay hides text that the writer works on. A fourth column makes the essay column too narrow. |
 | D6 | Keys | [contracts/ui-shortcuts.md](contracts/ui-shortcuts.md). | Registry entries only. |
 | D7 | A new version in Rewrite | Starts as a copy of the focused version. | An empty version. The writer then retypes the whole sentence. |
 | D8 | Section colors | The 8 group colors of 005 and "none". | New color roles with checked contrast pairs. |
@@ -141,7 +141,7 @@ The user is away. Each decision below uses the default. The user can change any 
 **Start condition**: 005 is merged into `main`, and `002-method-tools` is rebased on `main`. Phase A1 checks that `tools/audit/capture.py`, `frontend/src/lib/shortcuts.ts`, and the 005 gallery exist.
 
 **Gates**: each phase ends with `go test ./...`, `npm run test`, `npm run check`, and `wails build -tags webkit2_41`.
-Each story phase also ends with a window check: its states of [contracts/screens.md](contracts/screens.md) in `en` and `ar` essays, `en` and `ar` interface, `light` and `dark`, at 800x600 and 1280x800 ([quickstart.md](quickstart.md) section 2).
+Each story phase also ends with a window check of its states in [contracts/screens.md](contracts/screens.md). The check uses `en` and `ar` essays and interface, `light` and `dark`, and 800x600 and 1280x800 ([quickstart.md](quickstart.md) section 2).
 
 The plan has 15 phases, so it is split into three parts (research R17). Each part gets its own tasks file. Each phase has at most 8 tasks.
 
@@ -186,7 +186,7 @@ The plan has 15 phases, so it is split into three parts (research R17). Each par
 | Paste rule misses a path (drag copy, middle-click paste) | B1 tests each path. The SC-004 random test checks one owner for each id. |
 | Sentence heuristics (D11) give wrong boundaries in real text | Vectors from real essays in both languages. The writer can change punctuation (D1). |
 | 005 changes its contracts before it merges | A1 reads the merged 005 contracts and updates [contracts/screens.md](contracts/screens.md) first. |
-| Narrow-window rule (D5) feels like lost panes | The top bar buttons stay. The panes come back when the method pane closes. US1 window check at 800x600. |
+| The writer thinks that the covered sheet list is lost (D5) | The sheet list button stays. It closes the method pane and shows the list. The list also comes back when the method pane closes. US1 window check at 800x600. |
 
 ## Complexity Tracking
 

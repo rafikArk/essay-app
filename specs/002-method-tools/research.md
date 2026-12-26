@@ -196,16 +196,19 @@ One transaction gives one undo (FR-030).
 - A **method pane** at the inline-end of the editor pane. It has tabs: Outline, Notes, Set aside. It uses `--color-surface-pane` and the 005 pane header.
 - **Rewrite** and **Reorder** are modes of the editor pane. They replace the essay column until Escape. Each shows the topic at the top (FR-001), on the 005 essay header rules.
 - The word target sits in the 005 status bar: the counts at the inline-end get a target item that opens a popover.
-- If the method pane leaves the essay column with fewer than 40 characters, the app hides the library pane, then the sheet list, for that session. The saved pane setting does not change. The 40-character floor is the 005 rule at 800 px (005 plan Q1, accepted by the user).
+- Changed to follow 005 Q1: 002 does not hide or close a pane on its own.
+- In a narrow window, the method pane covers the sheet list place while the writer keeps it open. The rule is in [contracts/screens.md](contracts/screens.md). The essay column keeps about 40 characters (005 FR-003).
 - New components, icons, and tokens are in [contracts/screens.md](contracts/screens.md). They follow the 005 checklist for a new screen.
 
-**Why**: the 005 window minimum is 800 by 600, with about 40 characters at three panes. A fourth pane does not fit at that size, so it must take space from a navigation pane. Rewrite and Reorder need the full column to show several versions or a list of sentences.
+**Why**: the 005 window minimum is 800 by 600, with about 40 characters at three panes. A fourth column does not fit at that size. The method pane must thus use the place of a navigation pane. Rewrite and Reorder need the full column to show several versions or a list of sentences.
 
 **Rejected**:
 
 - Rewrite in a popover over the sentence. Three or more versions with formatting do not fit, and a popover hides the text around the sentence.
 - Rewrite and outline in modal dialogs. A dialog blocks the editor, and the writer writes from the outline.
-- A fourth pane that never hides other panes. At 800 px the text column falls under 30 characters, which breaks the 005 floor.
+- A fourth column next to the other panes. At 800 px the text column falls under 30 characters, which breaks 005 FR-003.
+- The app hides the library pane and the sheet list on its own. It breaks the user answer to 005 Q1.
+- An overlay on the essay column. It hides the text that the writer works on.
 
 ## R13. Keyboard
 
