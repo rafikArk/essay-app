@@ -9,11 +9,11 @@ import (
 	"essayapp/internal/bidi"
 	"essayapp/internal/doc"
 	"essayapp/internal/library"
+	"essayapp/internal/notes"
 )
 
-// Build makes the model of a sheet. Outline and Notes stay empty until Phase 4,
-// which needs the data of 002.
-func Build(sheet library.Sheet, _ []Note, _ Options) (Document, error) {
+// Build makes the model of a sheet. The options add Outline and Notes (FR-020).
+func Build(sheet library.Sheet, list []notes.Note, opts Options) (Document, error) {
 	root, err := doc.Parse(sheet.DocJSON)
 	if err != nil {
 		return Document{}, err
@@ -24,6 +24,9 @@ func Build(sheet library.Sheet, _ []Note, _ Options) (Document, error) {
 	}
 	b := builder{d: &d}
 	d.Blocks = b.blocks(root.Content)
+	if err := b.method(root, sheet.Topic, list, opts); err != nil {
+		return Document{}, err
+	}
 	return d, nil
 }
 
@@ -113,7 +116,7 @@ func (b builder) textblock(block Block, n *doc.Node) Block {
 	return block
 }
 
-// footnote makes the paragraph of a footnote. It has the isolation of the text (001 FR-031).
+// footnote makes the paragraph of a footnote or of a line of the optional sections. It has the isolation of the text (001 FR-031).
 func (b builder) footnote(text string) Block {
 	block := Block{Kind: Paragraph, LeadDir: bidi.FirstStrong(text)}
 	if text != "" {
