@@ -671,3 +671,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - The coordinator started a 006 agent from T017 (006 is on the critical path: it merges before 003 and 007). Running: 006 and 004. The next free slot goes to 003 Phase 3 (T013-T019).
 - 004 Phase 4: T034-T038 done (last fa9d4b8, 1336 frontend tests, Windows vet passes). Defaults (D113) in 004 coordination.md: labels in `model/labels.go`; heading and bold-label layout; TXT link and indent rules; read-only `notes.Read`; contract format order; a duplicate i18n key removed. Next: T039 (gate and window run), then T047, then Phase 6b, Phase 8.
 - The coordinator started a 003 Phase 3 agent. Running: 006 and 003. The next free slot goes to 004 T039.
+- 006 Phase 3a: T017-T022 done (checkpoint d7978c4, 1416 frontend tests). Defaults (D113) in "Checkpoint P3a": icon rows in docs/design/icons.md; the Guide tab has its own header; `Mod-Shift-G` does not open the pane; trash rows open no step; the pane still opens on Outline. Next: T023, then T024 (window check to its own agent).
+- The coordinator started a 004 agent for T039 (gate, window on :97) and T047. Running: 003 Phase 3 and 004. The next free slot goes to 006 T023.
+- Coordinator context is at 202K. Restart the coordinator session soon.
