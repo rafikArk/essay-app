@@ -335,5 +335,6 @@
   "guide.finished.mark": "Finished",
   "empty.guide.title": "The guide is off",
   "empty.guide.reason": "The guide leads you through the essay method one step at a time.",
-  "empty.guide.action": "Turn on guide"
+  "empty.guide.action": "Turn on guide",
+  "guide.menu": "Guide actions"
 }

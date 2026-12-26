@@ -335,5 +335,6 @@
   "guide.finished.mark": "مكتمل",
   "empty.guide.title": "الدليل متوقف",
   "empty.guide.reason": "يقودك الدليل في طريقة كتابة المقال خطوة بعد خطوة.",
-  "empty.guide.action": "تشغيل الدليل"
+  "empty.guide.action": "تشغيل الدليل",
+  "guide.menu": "إجراءات الدليل"
 }

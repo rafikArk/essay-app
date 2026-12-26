@@ -80,7 +80,7 @@
 <style>
   .number {
     flex: none;
-    min-inline-size: 2ch;
+    min-inline-size: var(--space-4);
     color: var(--color-text-muted);
   }
 
