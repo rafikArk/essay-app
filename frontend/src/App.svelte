@@ -10,8 +10,7 @@
   import Settings from './lib/components/Settings.svelte';
   import Sidebar from './lib/components/Sidebar.svelte';
   import StatusBar from './lib/components/StatusBar.svelte';
-  import Toolbar from './lib/components/Toolbar.svelte';
-  import UiIcon from './lib/components/icons/UiIcon.svelte';
+  import TopBar from './lib/components/TopBar.svelte';
   import { blockNativeMenu } from './lib/editor/contextMenu';
   import Editor from './lib/editor/Editor.svelte';
   import { essayLangKey } from './lib/editor/essayLang';
@@ -35,7 +34,7 @@
     start,
   } from './lib/stores/sheet';
   import { countDoc } from './lib/stores/stats';
-  import { paneKey, panes, togglePane, watchUi } from './lib/stores/ui';
+  import { paneKey, panes, watchUi } from './lib/stores/ui';
 
   let editor = $state.raw<TipTap>();
   // Not null while the close dialog is open.
@@ -44,6 +43,13 @@
   // The trashed essay that waits for the delete confirmation.
   let doomed = $state<number | null>(null);
   let settingsOpen = $state(false);
+
+  // True when the essay text scrolls under the top bar. A new essay starts at the top.
+  let scrolled = $state(false);
+  $effect(() => {
+    void $current?.id;
+    scrolled = false;
+  });
 
   const create = () => void newSheet(get(language));
 
@@ -138,38 +144,11 @@
       </div>
 
       <section class="essay" data-pane="editor" tabindex="-1" aria-label={$t('essay.label')}>
-        <div class="bar">
-          <button
-            type="button"
-            aria-pressed={$panes.library}
-            aria-keyshortcuts="Control+1"
-            aria-label={$t('pane.library')}
-            title={$t('pane.library')}
-            onclick={() => togglePane('library')}
-          >
-            <UiIcon name="library-pane" />
-          </button>
-          <button
-            type="button"
-            aria-pressed={$panes.sheetList}
-            aria-keyshortcuts="Control+2"
-            aria-label={$t('pane.sheetList')}
-            title={$t('pane.sheetList')}
-            onclick={() => togglePane('sheetList')}
-          >
-            <UiIcon name="sheet-list-pane" />
-          </button>
-          <button
-            type="button"
-            class="end"
-            aria-keyshortcuts="Control+,"
-            aria-label={$t('settings.open')}
-            title={$t('settings.open')}
-            onclick={() => (settingsOpen = true)}
-          >
-            <UiIcon name="settings" />
-          </button>
-        </div>
+        <TopBar
+          editor={$current && !$current.trashed ? editor : undefined}
+          {scrolled}
+          onsettings={() => (settingsOpen = true)}
+        />
         {#if $current}
           {#if $current.trashed}
             <div class="notice" role="status">
@@ -190,10 +169,7 @@
               readOnly={$current.trashed || $locked}
               onchange={editMeta}
             />
-            {#if editor && !$current.trashed}
-              <Toolbar {editor} />
-            {/if}
-            <div class="scroll">
+            <div class="scroll" onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}>
               <Editor
                 content={JSON.parse($current.docJson) as JSONContent}
                 lang={$current.lang}
@@ -285,35 +261,6 @@
     grid-column: 3;
     flex-direction: column;
     min-block-size: 0;
-  }
-
-  .bar {
-    display: flex;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-2);
-  }
-
-  .bar button {
-    display: inline-flex;
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid transparent;
-    border-radius: var(--radius-small);
-    background: none;
-    color: var(--color-text-muted);
-  }
-
-  .bar button:hover,
-  .bar button:focus-visible {
-    border-color: var(--color-border-control);
-  }
-
-  .bar button[aria-pressed='true'] {
-    background: var(--color-selected);
-    color: var(--color-text);
-  }
-
-  .bar .end {
-    margin-inline-start: auto;
   }
 
   .scroll {

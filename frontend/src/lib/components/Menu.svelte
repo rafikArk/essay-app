@@ -18,10 +18,15 @@
     section?: string;
     /** The depth of the item in a tree. */
     depth?: number;
+    /** The keys of the item, in the aria-keyshortcuts syntax. The item shows the first key. */
+    keys?: string;
+    /** A new priority starts a new set. The parent can hide a set by its `data-priority`. */
+    priority?: number;
   }
 </script>
 
 <script lang="ts">
+  import { displayKeys } from '../shortcuts';
   import Button from './Button.svelte';
   import { floating } from './floating';
   import IconButton from './IconButton.svelte';
@@ -36,9 +41,17 @@
     /** The visible text of a text button, for example the current block type. */
     text?: string;
     open?: boolean;
+    disabled?: boolean;
   }
 
-  let { label, items, icon = 'more', text, open = $bindable(false) }: Props = $props();
+  let {
+    label,
+    items,
+    icon = 'more',
+    text,
+    open = $bindable(false),
+    disabled,
+  }: Props = $props();
 
   let root: HTMLElement;
   const opener = () => root.querySelector('button')!;
@@ -47,12 +60,14 @@
   const sorted = $derived([...items].sort((a, b) => Number(!!a.danger) - Number(!!b.danger)));
   // Adjacent items with the same section make one group.
   const parts = $derived.by(() => {
-    const made: { section?: string; danger: boolean; items: MenuItem[] }[] = [];
+    const made: { section?: string; danger: boolean; priority?: number; items: MenuItem[] }[] = [];
     for (const item of sorted) {
       const last = made.at(-1);
-      if (last && last.section === item.section && last.danger === !!item.danger) {
+      const { section, priority } = item;
+      const danger = !!item.danger;
+      if (last && last.section === section && last.priority === priority && last.danger === danger) {
         last.items.push(item);
-      } else made.push({ section: item.section, danger: !!item.danger, items: [item] });
+      } else made.push({ section, danger, priority, items: [item] });
     }
     return made;
   });
@@ -60,7 +75,11 @@
 
   const toggle = () => (open = !open);
   const close = () => (open = false);
-  const list = (menu: Element) => [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
+  // The keys skip an item that the parent hides. jsdom has no `checkVisibility`.
+  const list = (menu: Element) =>
+    [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]')].filter(
+      (item) => item.checkVisibility?.() ?? true,
+    );
   // Run this after `floating`, so that the menu is visible.
   const focusFirst = (menu: HTMLElement) => list(menu)[0]?.focus();
 
@@ -98,9 +117,17 @@
 
 <span bind:this={root} class="menu-root">
   {#if text === undefined}
-    <IconButton {icon} {label} aria-haspopup="menu" aria-expanded={open} onclick={toggle} />
+    <IconButton
+      {icon}
+      {label}
+      {disabled}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      onclick={toggle}
+    />
   {:else}
     <Button
+      {disabled}
       aria-label={`${label}: ${text}`}
       aria-haspopup="menu"
       aria-expanded={open}
@@ -126,6 +153,8 @@
           role={item.role ?? 'menuitem'}
           tabindex="-1"
           class={{ danger: item.danger }}
+          data-priority={item.priority}
+          aria-keyshortcuts={item.keys}
           style:padding-inline-start={item.depth
             ? `calc(var(--space-2) + ${item.depth} * var(--space-4))`
             : undefined}
@@ -141,11 +170,16 @@
             </span>
           {/if}
           <bdi>{item.label}</bdi>
+          {#if item.keys}
+            <bdi class="keys" dir="ltr" aria-hidden="true">
+              {displayKeys(item.keys.split(' ')[0])}
+            </bdi>
+          {/if}
         </button>
       {/snippet}
       {#each parts as part, index (index)}
         {#if index > 0}
-          <div role="separator"></div>
+          <div role="separator" data-priority={part.priority}></div>
         {/if}
         {#if part.section}
           <div role="group" aria-label={part.section}>
@@ -203,6 +237,14 @@
   [role^='menuitem'] bdi {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  [role^='menuitem'] .keys {
+    margin-inline-start: auto;
+    padding-inline-start: var(--space-4);
+    overflow: visible;
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
   }
 
   .heading {

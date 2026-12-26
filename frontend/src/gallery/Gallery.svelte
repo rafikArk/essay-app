@@ -9,8 +9,10 @@
   import IconButton from '../lib/components/IconButton.svelte';
   import Menu, { type MenuItem } from '../lib/components/Menu.svelte';
   import Popover from '../lib/components/Popover.svelte';
+  import TopBar from '../lib/components/TopBar.svelte';
   import UiIcon, { icons, type IconName } from '../lib/components/icons/UiIcon.svelte';
   import { fillTooltip } from '../lib/components/Tooltip';
+  import { createEditor } from '../lib/editor/createEditor';
   import { t, type MessageKey } from '../lib/i18n';
   import { keysOf } from '../lib/shortcuts';
   import { loadSettings } from '../lib/stores/settings';
@@ -37,6 +39,7 @@
     { label: $t('list.duplicate'), onselect: none, disabled: true },
     { label: $t('trash.delete'), onselect: none, danger: true },
   ]);
+  const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
   let anchor = $state<HTMLElement>();
   let main: HTMLElement;
   let samples: HTMLElement;
@@ -139,6 +142,14 @@
     </section>
   </div>
 
+  <section class="wide">
+    <h2 dir="ltr">TopBar</h2>
+    <TopBar {editor} scrolled onsettings={none} />
+    <div class="small">
+      <TopBar {editor} onsettings={none} onshortcuts={none} />
+    </div>
+  </section>
+
   <div class="samples" bind:this={samples}>
     <section>
       <h2 dir="ltr">Menu</h2>
@@ -168,6 +179,14 @@
     block-size: 100%;
     overflow: auto;
     padding: var(--space-3);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .small {
+    max-inline-size: calc(var(--space-12) * 9);
   }
 
   h2 {

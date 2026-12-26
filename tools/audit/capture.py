@@ -87,28 +87,6 @@ class Screen:
                 return C.c_ulong(children[i])
         return None
 
-    def popup(self):
-        """True if a small popup window shows. A native tooltip is such a window."""
-        class Attributes(C.Structure):
-            _fields_ = ([(n, C.c_int) for n in ('x', 'y', 'w', 'h', 'border', 'depth')]
-                        + [('visual', C.c_void_p), ('root', C.c_ulong)]
-                        + [(n, C.c_int) for n in ('kind', 'bit_gravity', 'win_gravity', 'backing_store')]
-                        + [('backing_planes', C.c_ulong), ('backing_pixel', C.c_ulong),
-                           ('save_under', C.c_int), ('colormap', C.c_ulong), ('map_installed', C.c_int),
-                           ('map_state', C.c_int)]
-                        + [(n, C.c_long) for n in ('all_events', 'your_events', 'do_not_propagate')]
-                        + [('override_redirect', C.c_int), ('screen', C.c_void_p)])
-        r, p, n = C.c_ulong(), C.c_ulong(), C.c_uint()
-        children = C.POINTER(C.c_ulong)()
-        self.x.XQueryTree(self.d, self.root, C.byref(r), C.byref(p), C.byref(children), C.byref(n))
-        for i in range(n.value):
-            a = Attributes()
-            self.x.XGetWindowAttributes(self.d, C.c_ulong(children[i]), C.byref(a))
-            # Map state 2 is "viewable".
-            if a.map_state == 2 and a.override_redirect and 20 < a.w < 600 and 10 < a.h < 400:
-                return True
-        return False
-
     def place(self, width, height):
         w = self.window()
         self.x.XMoveResizeWindow(self.d, w, 0, 0, width, height)
@@ -230,7 +208,15 @@ class Case:
     def writing_area(self):
         """The x center, the top, and the bottom of the area between toolbar and status bar."""
         bar = self.box(self.find(lambda n: n.get_role_name() == 'tool bar', 'toolbar'))
-        return bar.x + bar.width // 2, bar.y + bar.height, self.height - 34
+        top = bar.y + bar.height
+        # The essay header is above the text area. A header that scrolled out of view is higher.
+        name = self.text('header.topic')
+        try:
+            topic = self.box(self.find(lambda n: n.get_name() == name, name, wait=1))
+            top = max(top, topic.y + topic.height)
+        except LookupError:
+            pass
+        return self.width // 2 if bar.width == 0 else bar.x + bar.width // 2, top, self.height - 34
 
     def inside(self, box, full=True):
         """True if the box, or with full=False its center, is inside the writing area."""
@@ -413,13 +399,17 @@ def act_filter(c):
 
 
 def act_tooltip(c):
+    from PIL import ImageChops, ImageGrab
     b = c.box(c.button('toolbar.bold'))
+    # The tooltip shows below the button. It has no AT-SPI node, so the proof is new pixels there.
+    area = (max(b.x - 100, 0), b.y + b.height + 2, b.x + b.width + 100, b.y + b.height + 40)
+    before = ImageGrab.grab(bbox=area, xdisplay=DISPLAY).convert('RGB')
     c.screen.move(b.x + b.width // 2, b.y + b.height // 2)
     time.sleep(0.3)
     c.screen.move(b.x + b.width // 2 + 2, b.y + b.height // 2)
     time.sleep(1.5)
-    # The native tooltip has no AT-SPI node. The proof is its popup window.
-    if not c.screen.popup():
+    after = ImageGrab.grab(bbox=area, xdisplay=DISPLAY).convert('RGB')
+    if not ImageChops.difference(before, after).getbbox():
         raise LookupError('tooltip')
 
 

@@ -9,6 +9,8 @@
   "error.unknown": "حدث خطأ: {detail}",
   "toolbar.label": "تنسيق النص",
   "toolbar.foreignTerm": "مصطلح أجنبي",
+  "toolbar.blockType": "نوع الفقرة",
+  "toolbar.more": "تنسيقات أخرى",
   "toolbar.paragraph": "فقرة",
   "toolbar.heading1": "عنوان 1",
   "toolbar.heading2": "عنوان 2",

@@ -40,7 +40,15 @@ it('has a button for each block type, format, undo, and redo', () => {
   flushSync();
   const button = (keys: string) =>
     target.querySelector<HTMLButtonElement>(`[aria-keyshortcuts~="Control+${keys}"]`)!;
-  const commands = ['Alt+0', 'Alt+1', 'Alt+2', 'Alt+3', 'Shift+8', 'Shift+7', 'Shift+9', 'Shift+B'];
+  const blockType = () => target.querySelector<HTMLButtonElement>('[aria-label^="Block type"]')!;
+  const openBlocks = () => {
+    blockType().click();
+    flushSync();
+  };
+  openBlocks();
+  for (const keys of ['Alt+0', 'Alt+1', 'Alt+2', 'Alt+3'])
+    expect(button(keys), keys).not.toBeNull();
+  const commands = ['Shift+8', 'Shift+7', 'Shift+9', 'Shift+B'];
   for (const keys of [...commands, 'B', 'I', 'Shift+X', 'Shift+H', 'Alt+F', 'K', 'Z', 'Shift+Z']) {
     expect(button(keys), keys).not.toBeNull();
   }
@@ -48,7 +56,9 @@ it('has a button for each block type, format, undo, and redo', () => {
   button('Alt+2').click();
   flushSync();
   expect(editor.isActive('heading', { level: 2 })).toBe(true);
-  expect(button('Alt+2').getAttribute('aria-pressed')).toBe('true');
+  expect(blockType().textContent).toContain('Heading 2');
+  openBlocks();
+  expect(button('Alt+2').getAttribute('aria-checked')).toBe('true');
   button('Z').click();
   flushSync();
   expect(editor.isActive('heading')).toBe(false);
@@ -81,6 +91,29 @@ it('adds a link from the dialog, and refuses another scheme (FR-024)', () => {
   save('example.com');
   expect(target.querySelector('dialog')).toBeNull();
   expect(editor.getAttributes('link').href).toBe('https://example.com');
+  unmount(toolbar);
+  editor.destroy();
+  target.remove();
+});
+
+// The container queries hide a group in the bar. The same commands must be in "More".
+it('has each command of groups 2 to 4 in the "More" menu, with no title attribute', () => {
+  const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
+  const target = document.body.appendChild(document.createElement('div'));
+  const toolbar = mount(Toolbar, { target, props: { editor } });
+  flushSync();
+  const inBar = (group: number) =>
+    [...target.querySelectorAll(`[data-group="${group}"] [aria-keyshortcuts]`)].map((button) =>
+      button.getAttribute('aria-keyshortcuts'),
+    );
+  target.querySelector<HTMLButtonElement>('[aria-label="More formatting"]')!.click();
+  flushSync();
+  for (const group of [2, 3, 4]) {
+    const items = [...target.querySelectorAll(`[role^="menuitem"][data-priority="${group}"]`)];
+    expect(items.map((item) => item.getAttribute('aria-keyshortcuts'))).toEqual(inBar(group));
+    expect(inBar(group)).toHaveLength(4);
+  }
+  expect(target.querySelector('[title]')).toBeNull();
   unmount(toolbar);
   editor.destroy();
   target.remove();

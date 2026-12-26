@@ -119,7 +119,11 @@ export const shortcuts = [
 
 export type ShortcutId = (typeof shortcuts)[number]['id'];
 
-export const keysOf = (id: ShortcutId): string => shortcuts.find((entry) => entry.id === id)!.keys;
+const entryOf = (id: ShortcutId) => shortcuts.find((entry) => entry.id === id)!;
+
+export const keysOf = (id: ShortcutId): string => entryOf(id).keys;
+
+export const labelOf = (id: ShortcutId): MessageKey => entryOf(id).label;
 
 /** The form that the writer reads. It is the same in both interface languages. */
 export const displayKeys = (keys: string): string => keys.replaceAll('Control', 'Ctrl');

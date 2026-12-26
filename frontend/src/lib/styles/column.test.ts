@@ -1,10 +1,9 @@
-// The title, the toolbar, and the editor text form one column (T088a).
+// The title and the editor text form one column (T088a). The toolbar is in the top bar.
 import { expect, it } from 'vitest';
 
 const sources = import.meta.glob<string>(
   [
     '/src/lib/components/EssayHeader.svelte',
-    '/src/lib/components/Toolbar.svelte',
     '/src/lib/styles/editor.css',
     '/src/lib/styles/tokens.css',
   ],
@@ -21,7 +20,6 @@ function rule(name: string, selector: string): string {
 
 it.each([
   ['EssayHeader.svelte', '.essay-header'],
-  ['Toolbar.svelte', '.toolbar'],
   ['editor.css', '.essay-editor > .ProseMirror'],
 ])('%s uses the shared column', (name, selector) => {
   const found = rule(name, selector);

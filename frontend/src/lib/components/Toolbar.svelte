@@ -2,30 +2,34 @@
   import type { ChainedCommands, Editor } from '@tiptap/core';
   import { addFootnote } from '../editor/extensions/footnote';
   import { applyLink, LINK_REQUEST } from '../editor/linkPolicy';
-  import { t, type MessageKey } from '../i18n';
-  import { displayKeys, keysOf } from '../shortcuts';
+  import { t } from '../i18n';
+  import { keysOf, labelOf, type ShortcutId } from '../shortcuts';
+  import IconButton from './IconButton.svelte';
+  import type { IconName } from './icons/UiIcon.svelte';
   import LinkDialog from './LinkDialog.svelte';
+  import Menu, { type MenuItem } from './Menu.svelte';
 
   let { editor }: { editor: Editor } = $props();
 
-  interface Button {
-    label: MessageKey;
-    /** The shortcut of contracts/ui-shortcuts.md. */
-    keys: string;
+  type CommandId = Extract<ShortcutId, `editor.${string}`>;
+
+  interface Command {
+    id: CommandId;
+    /** The block types have no icon. */
+    icon?: IconName;
     run: (chain: ChainedCommands) => unknown;
-    /** A button with this has a pressed state. */
+    /** A command with this has a pressed state. */
     mark?: [name: string, attributes?: Record<string, unknown>];
     /** False when the command can do nothing. */
     can?: () => boolean;
   }
 
-  const heading = (level: 1 | 2 | 3): Button => ({
-    label: `toolbar.heading${level}`,
-    keys: keysOf(`editor.heading${level}`),
-    run: (chain) => chain.toggleHeading({ level }).run(),
-    mark: ['heading', { level }],
-  });
-
+  const toggle = (
+    id: CommandId,
+    icon: IconName,
+    mark: string,
+    run: Command['run'],
+  ): Command => ({ id, icon, run, mark: [mark] });
   /** The target that the link dialog shows. Null while it is closed. */
   let linkHref = $state<string | null>(null);
 
@@ -42,127 +46,87 @@
     return () => dom.removeEventListener(LINK_REQUEST, openLinkDialog);
   });
 
-  const groups: Button[][] = [
+  // The block types of the block type menu.
+  const blocks: Command[] = [
+    { id: 'editor.paragraph', run: (chain) => chain.setParagraph().run(), mark: ['paragraph'] },
+    ...([1, 2, 3] as const).map((level): Command => ({
+      id: `editor.heading${level}`,
+      run: (chain) => chain.toggleHeading({ level }).run(),
+      mark: ['heading', { level }],
+    })),
+  ];
+
+  // The groups by priority. Group 1 stays in the bar longest (contracts/components.md).
+  const groups: Command[][] = [
     [
-      {
-        label: 'toolbar.paragraph',
-        keys: keysOf('editor.paragraph'),
-        run: (chain) => chain.setParagraph().run(),
-        mark: ['paragraph'],
-      },
-      heading(1),
-      heading(2),
-      heading(3),
-      {
-        label: 'toolbar.bulletList',
-        keys: keysOf('editor.bulletList'),
-        run: (chain) => chain.toggleBulletList().run(),
-        mark: ['bulletList'],
-      },
-      {
-        label: 'toolbar.orderedList',
-        keys: keysOf('editor.orderedList'),
-        run: (chain) => chain.toggleOrderedList().run(),
-        mark: ['orderedList'],
-      },
-      {
-        label: 'toolbar.taskList',
-        keys: keysOf('editor.taskList'),
-        run: (chain) => chain.toggleTaskList().run(),
-        mark: ['taskList'],
-      },
-      {
-        label: 'toolbar.blockquote',
-        keys: keysOf('editor.blockquote'),
-        run: (chain) => chain.toggleBlockquote().run(),
-        mark: ['blockquote'],
-      },
+      toggle('editor.bold', 'bold', 'bold', (chain) => chain.toggleBold().run()),
+      toggle('editor.italic', 'italic', 'italic', (chain) => chain.toggleItalic().run()),
+      // The dialog and the popover take the focus, so no chain command moves it back.
+      toggle('editor.link', 'link', 'link', openLinkDialog),
+    ],
+    [
+      toggle('editor.bulletList', 'bullet-list', 'bulletList', (chain) =>
+        chain.toggleBulletList().run(),
+      ),
+      toggle('editor.orderedList', 'numbered-list', 'orderedList', (chain) =>
+        chain.toggleOrderedList().run(),
+      ),
+      toggle('editor.taskList', 'checklist', 'taskList', (chain) => chain.toggleTaskList().run()),
+      toggle('editor.blockquote', 'quote', 'blockquote', (chain) =>
+        chain.toggleBlockquote().run(),
+      ),
+    ],
+    [
+      toggle('editor.strike', 'strike', 'strike', (chain) => chain.toggleStrike().run()),
+      toggle('editor.highlight', 'highlight', 'highlight', (chain) =>
+        chain.toggleHighlight().run(),
+      ),
+      toggle('editor.foreignTerm', 'foreign-term', 'foreignTerm', (chain) =>
+        chain.toggleForeignTerm().run(),
+      ),
+      { id: 'editor.footnote', icon: 'footnote', run: () => addFootnote(editor) },
     ],
     [
       {
-        label: 'toolbar.bold',
-        keys: keysOf('editor.bold'),
-        run: (chain) => chain.toggleBold().run(),
-        mark: ['bold'],
-      },
-      {
-        label: 'toolbar.italic',
-        keys: keysOf('editor.italic'),
-        run: (chain) => chain.toggleItalic().run(),
-        mark: ['italic'],
-      },
-      {
-        label: 'toolbar.strike',
-        keys: keysOf('editor.strike'),
-        run: (chain) => chain.toggleStrike().run(),
-        mark: ['strike'],
-      },
-      {
-        label: 'toolbar.highlight',
-        keys: keysOf('editor.highlight'),
-        run: (chain) => chain.toggleHighlight().run(),
-        mark: ['highlight'],
-      },
-      {
-        label: 'toolbar.foreignTerm',
-        keys: keysOf('editor.foreignTerm'),
-        run: (chain) => chain.toggleForeignTerm().run(),
-        mark: ['foreignTerm'],
-      },
-      {
-        label: 'toolbar.link',
-        keys: keysOf('editor.link'),
-        run: openLinkDialog,
-        mark: ['link'],
-      },
-      {
-        label: 'toolbar.footnote',
-        keys: keysOf('editor.footnote'),
-        // The popover takes the focus, so no chain command moves it back.
-        run: () => addFootnote(editor),
-      },
-    ],
-    [
-      {
-        label: 'toolbar.moveUp',
-        keys: keysOf('editor.moveUp'),
-        run: (chain) => chain.moveBlockUp().run(),
-        can: () => editor.can().moveBlockUp(),
-      },
-      {
-        label: 'toolbar.moveDown',
-        keys: keysOf('editor.moveDown'),
-        run: (chain) => chain.moveBlockDown().run(),
-        can: () => editor.can().moveBlockDown(),
-      },
-    ],
-    [
-      {
-        label: 'toolbar.undo',
-        keys: keysOf('editor.undo'),
+        id: 'editor.undo',
+        icon: 'undo',
         run: (chain) => chain.undo().run(),
         can: () => editor.can().undo(),
       },
       {
-        label: 'toolbar.redo',
-        keys: keysOf('editor.redo'),
+        id: 'editor.redo',
+        icon: 'redo',
         run: (chain) => chain.redo().run(),
         can: () => editor.can().redo(),
+      },
+      {
+        id: 'editor.moveUp',
+        icon: 'move-up',
+        run: (chain) => chain.moveBlockUp().run(),
+        can: () => editor.can().moveBlockUp(),
+      },
+      {
+        id: 'editor.moveDown',
+        icon: 'move-down',
+        run: (chain) => chain.moveBlockDown().run(),
+        can: () => editor.can().moveBlockDown(),
       },
     ],
   ];
 
-  let states = $state.raw(new Map<Button, { pressed?: boolean; disabled: boolean }>());
+  let states = $state.raw(new Map<CommandId, { pressed?: boolean; disabled: boolean }>());
+  let editable = $state(false);
 
   $effect(() => {
     const current = editor;
     const update = () => {
+      editable = current.isEditable;
       states = new Map(
-        groups.flat().map((button) => [
-          button,
+        [...blocks, ...groups.flat()].map((command) => [
+          command.id,
           {
-            pressed: button.mark && current.isActive(...button.mark),
-            disabled: !current.isEditable || button.can?.() === false,
+            pressed: command.mark && current.isActive(...command.mark),
+            disabled: !current.isEditable || command.can?.() === false,
           },
         ]),
       );
@@ -172,32 +136,67 @@
     return () => current.off('transaction', update);
   });
 
-  function press(button: Button): void {
+  function press(command: CommandId, run: Command['run']): void {
     // The focus command of a chain is late. The popover must not lose the focus to it.
-    if (button.label === 'toolbar.footnote' || button.label === 'toolbar.link') button.run(editor.chain());
-    else button.run(editor.chain().focus());
+    if (command === 'editor.footnote' || command === 'editor.link') run(editor.chain());
+    else run(editor.chain().focus());
   }
+
+  function item(command: Command, role?: MenuItem['role'], priority?: number): MenuItem {
+    const state = states.get(command.id);
+    return {
+      label: $t(labelOf(command.id)),
+      keys: keysOf(command.id),
+      role: role ?? (command.mark && 'menuitemcheckbox'),
+      checked: state?.pressed,
+      disabled: state?.disabled,
+      icon: role ? undefined : command.icon,
+      priority,
+      onselect: () => press(command.id, command.run),
+    };
+  }
+
+  const current = $derived(blocks.find((block) => states.get(block.id)?.pressed) ?? blocks[0]);
+  const blockItems = $derived(blocks.map((block) => item(block, 'menuitemradio')));
+  const moreItems = $derived(
+    groups
+      .slice(1)
+      .flatMap((group, index) =>
+        group.map((command) => item(command, undefined, index + 2)),
+      ),
+  );
 </script>
 
 <div class="toolbar" role="toolbar" aria-label={$t('toolbar.label')}>
   {#each groups as group, index (index)}
-    <div class="group" role="group">
-      {#each group as button (button.label)}
+    <div class="group" role="group" data-group={index + 1}>
+      {#if index === 0}
+        <span class="block-type">
+          <Menu
+            label={$t('toolbar.blockType')}
+            text={$t(labelOf(current.id))}
+            items={blockItems}
+            disabled={!editable}
+          />
+        </span>
+      {/if}
+      {#each group as command (command.id)}
         <!-- A press must not move the focus out of the editor. -->
-        <button
-          type="button"
-          aria-pressed={states.get(button)?.pressed}
-          aria-keyshortcuts={button.keys}
-          title="{$t(button.label)} ({displayKeys(button.keys.split(' ')[0])})"
-          disabled={states.get(button)?.disabled}
+        <IconButton
+          icon={command.icon!}
+          label={$t(labelOf(command.id))}
+          shortcut={command.id}
+          pressed={states.get(command.id)?.pressed}
+          disabled={states.get(command.id)?.disabled}
           onmousedown={(event) => event.preventDefault()}
-          onclick={() => press(button)}
-        >
-          {$t(button.label)}
-        </button>
+          onclick={() => press(command.id, command.run)}
+        />
       {/each}
     </div>
   {/each}
+  <span class="more">
+    <Menu label={$t('toolbar.more')} items={moreItems} disabled={!editable} />
+  </span>
 </div>
 
 {#if linkHref !== null}
@@ -212,24 +211,90 @@
 {/if}
 
 <style>
+  /* The queries below read the width that the top bar gives to the toolbar. */
   .toolbar {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    inline-size: 100%;
-    max-inline-size: var(--editor-measure);
-    margin-inline: auto;
-    padding-block: var(--space-2);
-    padding-inline: var(--column-padding);
+    align-items: center;
+    min-inline-size: 0;
+    container-type: inline-size;
   }
 
-  .group {
+  .group,
+  .block-type,
+  .more {
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
     gap: var(--space-1);
   }
 
-  [aria-pressed='true'] {
-    background: var(--color-highlight);
+  .group + .group {
+    margin-inline-start: var(--space-1);
+    padding-inline-start: var(--space-1);
+    border-inline-start: 1px solid var(--color-separator);
+  }
+
+  .more {
+    display: none;
+    margin-inline-start: var(--space-1);
+  }
+
+  /* A fixed width, so that the current type does not move the other buttons. */
+  .block-type :global(button) {
+    gap: var(--space-1);
+    inline-size: calc(var(--space-12) * 2 + var(--space-2));
+    padding-inline: var(--space-1);
+    border-color: transparent;
+    color: var(--color-text-muted);
+  }
+
+  .block-type :global(button:hover) {
+    color: var(--color-text);
+  }
+
+  .block-type :global(bdi) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /*
+    The widths are sums of the sizes above. Block type 104 px, icon button 32 px, gap 4 px.
+    Group 1: 212 px. Groups 2 to 4: 149 px each, with the separator. "More": 36 px.
+    All groups: 659 px. Without group 4: 546 px. Without groups 3 and 4: 397 px.
+  */
+  @container (inline-size < 659px) {
+    [data-group='4'] {
+      display: none;
+    }
+
+    .more {
+      display: flex;
+    }
+  }
+
+  @container (inline-size < 546px) {
+    [data-group='3'] {
+      display: none;
+    }
+  }
+
+  @container (inline-size < 397px) {
+    [data-group='2'] {
+      display: none;
+    }
+  }
+
+  /* "More" shows only the groups that are not in the bar. A separator needs a set before it. */
+  @container (inline-size >= 546px) {
+    .more :global([data-priority='3']),
+    .more :global([role='separator'][data-priority='4']) {
+      display: none;
+    }
+  }
+
+  @container (inline-size >= 397px) {
+    .more :global([data-priority='2']),
+    .more :global([role='separator'][data-priority='3']) {
+      display: none;
+    }
   }
 </style>

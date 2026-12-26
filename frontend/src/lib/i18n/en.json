@@ -9,6 +9,8 @@
   "error.unknown": "An error occurred: {detail}",
   "toolbar.label": "Text formatting",
   "toolbar.foreignTerm": "Foreign term",
+  "toolbar.blockType": "Block type",
+  "toolbar.more": "More formatting",
   "toolbar.paragraph": "Paragraph",
   "toolbar.heading1": "Heading 1",
   "toolbar.heading2": "Heading 2",
