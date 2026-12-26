@@ -10,7 +10,7 @@
   import { historyBusy, saveVersion } from '../stores/history';
   import { report } from '../stores/library';
   import { settings, updateSettings } from '../stores/settings';
-  import { findRequest, replaceNotice } from '../stores/ui';
+  import { findRequest, replaceNotice, type FindPlace } from '../stores/ui';
   import type { EssayLang } from '../text/bidi';
   import { showNotice } from '../ui/undoNotice';
   import { FIND_REPLACE_ALL, replaceAll, replaceOne } from './commands';
@@ -44,14 +44,20 @@
     return () => current.off('transaction', update);
   });
 
-  // The options are the same in all essays (FR-007).
-  $effect(() => {
-    const options = $settings?.find;
+  // The options are the same in all essays (FR-007). Each effect runs only when its saved
+  // value changes, so a search result keeps its own options.
+  const savedCase = $derived($settings?.find.matchCase);
+  const savedMarks = $derived($settings?.find.ignoreDiacritics);
+  const sync = (name: keyof FindState['options'], value: boolean | undefined) => {
     const current = editor;
     untrack(() => {
-      if (options && !current.isDestroyed) set({ options });
+      if (value !== undefined && !current.isDestroyed) {
+        set({ options: { ...now().options, [name]: value } });
+      }
     });
-  });
+  };
+  $effect(() => sync('matchCase', savedCase));
+  $effect(() => sync('ignoreDiacritics', savedMarks));
 
   // Ctrl+F, Ctrl+H, and F3 ask for the bar.
   $effect(() => {
@@ -61,19 +67,43 @@
     untrack(() => void open(request));
   });
 
-  async function open({ replace, query }: { replace: boolean; query?: string }): Promise<void> {
+  async function open({ replace, query, at }: NonNullable<typeof $findRequest>): Promise<void> {
     // The essay column can still be hidden after Rewrite or Reorder.
     await tick();
     if (editor.isDestroyed) return;
     const shown = now();
+    // A new open shows a footnote popover that the writer closed before.
+    if (at) set({ open: false });
     set({
       open: true,
       replace: replace || (shown.open && shown.replace),
       ...(query === undefined ? {} : { query }),
+      // The rule of the library search. The saved options do not change.
+      ...(at ? { options: { matchCase: false, ignoreDiacritics: true } } : {}),
     });
     await tick();
     queryField?.focus();
     queryField?.select();
+    if (at && !editor.isDestroyed) goTo(at);
+  }
+
+  /** Makes the first match of the block or the footnote current. */
+  function goTo({ kind, ref }: FindPlace): void {
+    let from = -1;
+    let to = -1;
+    editor.state.doc.descendants((node, pos) => {
+      if (from < 0 && node.attrs.id === ref) [from, to] = [pos, pos + node.nodeSize];
+      return from < 0;
+    });
+    const inside = now().matches.map(({ where }, index) => {
+      const at = where.kind === 'text' ? where.from : where.pos;
+      return { index, kind: where.kind, in: at >= from && at < to };
+    });
+    // A block result matched the text of the block, not of its footnotes.
+    const wanted = kind === 'block' ? 'text' : 'footnote';
+    const found =
+      inside.find((m) => m.in && m.kind === wanted) ?? inside.find((m) => m.in);
+    if (found) set({ current: found.index });
   }
 
   const dir = $derived(lang === 'ar' ? 'rtl' : 'ltr');
@@ -102,11 +132,13 @@
     const { options } = now();
     const next = { ...options, [name]: !options[name] };
     set({ options: next });
-    updateSettings({ find: next }).catch(report);
+    // Only this option. The other one can be the temporary value of a search result.
+    const saved = $settings?.find ?? options;
+    updateSettings({ find: { ...saved, [name]: next[name] } }).catch(report);
   }
 
   function close(): void {
-    set({ open: false });
+    set({ open: false, ...($settings ? { options: $settings.find } : {}) });
     editor.view.focus();
   }
 

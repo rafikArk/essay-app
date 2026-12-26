@@ -5,7 +5,7 @@ import { get } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEditor } from '../editor/createEditor';
 import { loadSettings } from '../stores/settings';
-import { findRequest, openFind, replaceNotice } from '../stores/ui';
+import { findRequest, openFind, openFindAt, replaceNotice } from '../stores/ui';
 import FindBar from './FindBar.svelte';
 import { findKey, setFind, type FindState } from './plugin';
 
@@ -303,5 +303,76 @@ describe('replace row', () => {
     textButton('Replace all').click();
     await settle();
     expect(versions.texts).toEqual([]);
+  });
+});
+
+describe('a request of a search result (FR-030)', () => {
+  const content = {
+    type: 'doc',
+    content: [
+      { type: 'paragraph', attrs: { id: 'block000000a' }, content: [{ type: 'text', text: 'River one.' }] },
+      {
+        type: 'paragraph',
+        attrs: { id: 'block000000b' },
+        content: [
+          { type: 'footnote', attrs: { id: 'note0000000a', text: 'A river note.' } },
+          { type: 'text', text: 'The RIVER two.' },
+        ],
+      },
+    ],
+  };
+  const SAVED = { matchCase: true, ignoreDiacritics: false };
+
+  async function ask(kind: 'block' | 'footnote', ref: string): Promise<void> {
+    openFindAt('river', { kind, ref });
+    await new Promise((resolve) => setTimeout(resolve));
+    flushSync();
+  }
+
+  async function ready(): Promise<void> {
+    saved.settings = { resolvedLanguage: 'en', find: SAVED };
+    await loadSettings();
+    start(content as never, { open: false });
+  }
+
+  const current = () => {
+    const { matches, current } = state();
+    return matches[current].where;
+  };
+
+  it('makes the first text match of the block current, with its own options', async () => {
+    await ready();
+    await ask('block', 'block000000b');
+    expect(state().query).toBe('river');
+    expect(state().options).toEqual({ matchCase: false, ignoreDiacritics: true });
+    expect(saved.settings.find).toEqual(SAVED);
+    const where = current();
+    expect(where.kind).toBe('text');
+    expect(where.kind === 'text' && editor.state.doc.textBetween(where.from, where.to)).toBe('RIVER');
+  });
+
+  it('opens the popover of a footnote match', async () => {
+    await ready();
+    await ask('footnote', 'note0000000a');
+    expect(current().kind).toBe('footnote');
+    expect(element.querySelector('.footnote-popover .find-match-current')!.textContent).toBe('river');
+  });
+
+  it('gives the saved options back when the bar closes', async () => {
+    await ready();
+    await ask('block', 'block000000a');
+    field('Find')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    flushSync();
+    expect(state().open).toBe(false);
+    expect(state().options).toEqual(SAVED);
+  });
+
+  it('saves only the option that the writer changes', async () => {
+    await ready();
+    await ask('block', 'block000000a');
+    button('Match case').click();
+    flushSync();
+    expect(saved.settings.find).toEqual({ matchCase: true, ignoreDiacritics: false });
+    expect(state().options).toEqual({ matchCase: true, ignoreDiacritics: true });
   });
 });

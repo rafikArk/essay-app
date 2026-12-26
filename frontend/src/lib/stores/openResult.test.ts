@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { Place, SearchResult } from '../api/search';
 import EssayHeader from '../components/EssayHeader.svelte';
 import { openResult } from './search';
-import { editorMode } from './ui';
+import { editorMode, findRequest } from './ui';
 
 const fake = vi.hoisted(() => ({
   opened: [] as number[],
@@ -50,6 +50,7 @@ afterEach(async () => {
   view = undefined;
   fake.fails = false;
   fake.opened = [];
+  findRequest.set(null);
   (await import('./sheet')).current.set(null);
 });
 
@@ -88,4 +89,18 @@ it('moves no focus when the essay does not open', async () => {
   (document.activeElement as HTMLElement | null)?.blur();
   await openResult(result, place('title', '', 'river'));
   expect(document.activeElement).toBe(document.body);
+});
+
+it('opens the find bar at the block of a text result', async () => {
+  await openResult(result, { ...place('block', 'the ', 'river'), ref: 'block000000a' });
+  expect(get(findRequest)).toEqual({
+    replace: false,
+    query: 'river',
+    at: { kind: 'block', ref: 'block000000a' },
+  });
+});
+
+it('opens the find bar at the footnote of a footnote result', async () => {
+  await openResult(result, { ...place('footnote', '', 'river'), ref: 'note0000000a' });
+  expect(get(findRequest)?.at).toEqual({ kind: 'footnote', ref: 'note0000000a' });
 });

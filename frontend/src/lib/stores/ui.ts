@@ -43,13 +43,30 @@ export const choiceNotice = writable<(UndoNotice & { notes: VersionNotice[] }) |
 /** The toast after "replace all". */
 export const replaceNotice = writable<(UndoNotice & { count: number }) | null>(null);
 
-/** A request to open the find bar. The bar takes it. A query replaces the old one. */
-export const findRequest = writable<{ replace: boolean; query?: string } | null>(null);
+/** A block or a footnote of the essay, by its id. */
+export interface FindPlace {
+  kind: 'block' | 'footnote';
+  ref: string;
+}
+
+/**
+ * A request to open the find bar. The bar takes it. A query replaces the old one.
+ * With `at`, the first match of that place becomes current, and the bar ignores diacritics.
+ */
+export const findRequest = writable<{ replace: boolean; query?: string; at?: FindPlace } | null>(
+  null,
+);
 
 /** Find needs the essay column, so Rewrite and Reorder close first (003 research R9). */
 export function openFind(replace: boolean, query?: string): void {
   editorMode.set('write');
   findRequest.set({ replace, query });
+}
+
+/** Opens the find bar at the place of a search result (003 research R21). */
+export function openFindAt(query: string, at: FindPlace): void {
+  editorMode.set('write');
+  findRequest.set({ replace: false, query, at });
 }
 
 // A different essay starts in the essay text.

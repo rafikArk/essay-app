@@ -7,7 +7,7 @@ import { closePreview } from "./history";
 import { report } from "./library";
 import { flushAll } from "./saver";
 import { current, openSheet } from "./sheet";
-import { editorMode } from "./ui";
+import { editorMode, openFindAt } from "./ui";
 
 export type { Place, SearchResponse, SearchResult };
 
@@ -99,5 +99,7 @@ export async function openResult(
   if (get(current)?.id !== sheet.id) return;
   if (place.kind === "title" || place.kind === "topic") {
     selectInHeader(place.kind, place);
+  } else if (place.kind === "block" || place.kind === "footnote") {
+    openFindAt(place.term, { kind: place.kind, ref: place.ref ?? "" });
   }
 }
