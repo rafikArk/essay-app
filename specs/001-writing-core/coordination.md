@@ -1,0 +1,133 @@
+# Coordination notes: 001-writing-core
+
+## Notes for later phases
+
+- Phase 9, T062a: title and topic inputs use `dir` from the essay language with `unicode-bidi: isolate`, not `plaintext`. The essay language always sets the field direction (FR-021). Update the FR-031 scope note in spec.md when you do T062a.
+- Footnotes are plain text in 001 and have no foreign-term mark (FR-032 note).
+- Phase 4, T029: Go `Fold` uses simple case folding (`ß` stays, final sigma folds). `fold.ts` must match `testdata/text/fold.json`.
+- Reviewer: Go does not check the 2,000-character footnote limit. data-model.md "Go validation" does not list it. Decide if Go must check it.
+- Phase 6: Wails runs `OnStartup` at the same time as the single-instance check. `OnBeforeClose` must allow the close when the library is not open.
+- Phase 6: bind `library` services in `main.go`. Attach the store in `OnStartup` with a package function, as `settings.Attach` does. Bound methods must wait for it.
+- Phase 17: `settings.Get` returns `systemScheme: "unknown"`. The portal reader must set it.
+- Reviewer: WebKit writes `storage/`, `mediakeys/`, and `hsts-storage.sqlite` into `$XDG_DATA_HOME/essayapp/`, next to `library.db`.
+- Reviewer: SIGTERM does not end a second process while its lock dialog is open. This case occurs only with no D-Bus session.
+- Phase 8: `findBidiSpans` returns UTF-16 offsets and a `dir` for each span. Set that `dir`, not `dir="auto"` (research R2). Pass U+FFFC for each inline node, for example with `textBetween`.
+- Reviewer: in an Arabic essay, an unquoted `C++` or `C#` shows the signs on the wrong side. Runs do not take trailing punctuation or signs.
+- Reviewer: in Arabic, a `"` after an attached prefix (`بـ"`) gives `»`, not `«`. This follows research R7.
+- Phase 6: add the `CloseNow` and `CancelClose` wrappers in `api/index.ts` through `call`, which registers the event listeners first. Subscribe with `onEvent`.
+- Phase 17: `stores/settings.ts` sets the interface language only. It does not set `data-theme`, and it does not listen to `system:color-scheme`. `themes.css` has the light theme only.
+- Later phases: add each text to `en.json` and `ar.json`, and use `$t` in components. `formatNumber` and `formatDate` give Western digits. Editor fonts apply under `.ProseMirror`.
+- Phase 9, T065: until the frontend answers `app:flush-request`, a window close takes 5 s. The frontend must make one bound call at start, so that the listeners exist.
+- Phase 9, T065: a close click after `CancelClose` sends `app:flush-request` again. If the dialog is open, the frontend must not open a second one.
+- Phase 11: `library.AttachSheets` attaches the store to `Sheets`. `library.OnSave(sheets, fn)` adds a `SaveListener` (`func(sheetID int64)`). `sheetColumns` and `scanSheet` in `sheets.go` read a row.
+- Phase 8: `schema.ts` has a minimal `foreignTerm` mark (`lang` only). Move or extend it, and do not register a second one. Register extensions in `createEditor.ts`.
+- Phase 9: `createEditor` calls `onUpdate(editor)`. Read `editor.getJSON()` at save time. Make a new `Editor.svelte` for each essay with `{#key}`.
+- Phase 22: a link click in a view-only essay is not blocked yet. The webview can follow it until T122.
+- Phase 9: `components/Toolbar.svelte` takes an `editor` prop. It is not mounted yet. Mount it with `Editor.svelte`.
+- Phase 10: a quote against the essay direction is now one `<bdi>`. Marks and footnotes inside it still split it. Phase 12+ footnotes must check this. Ctrl and arrows are reversed in RTL blocks (walk-log.md).
+- Reviewer: marks and footnotes still split a quote whose direction is opposite to the essay. Essay-language words inside such a quote lose spell check. No task covers this.
+- Walk method (phases 13, 16, 18, 21): run the app in `Xephyr :99`, send keys with XTest, read caret with AT-SPI. Disable the Xephyr host devices with `xinput disable`. `xdotool` is not installed.
+- Phase 9: `Sheets.List` has a minimal form for the sheet list: scope `all`, no filter, `updated` `desc`. Other queries give `invalid_input`. T074 must complete it and replace `internal/library/list_test.go` as needed.
+- Phase 9, T111: saves send `wordCount: 0` and `charCount: 0` until `counts.ts` exists. Set them in `changed` in `App.svelte`.
+- Phase 9: `stores/sheet.ts` holds the sheet list, the open essay, and the saver. Phase 12 can move the list to `library.ts`. Call `flush()` before trash, duplicate, or group delete. `EssayHeader.svelte` has no view-only mode (T081).
+
+- Phase 11: the 16 icon names are in `internal/library/styles.go`; T078 must use the same names. Wrappers for groups and sheet actions are in `api/index.ts`. Group scope lists direct sheets only. Move of a trashed sheet gives `read_only`. A group delete sends one `group` event and one `sheet` event.
+- Phase 12: the sheet list, groups, scope, filter, and sort are in `stores/library.ts`. Essay actions are in `stores/sheet.ts`. `shortcuts.ts` has `isModKey` and `dialogOpen`.
+- Phase 12: Prettier has no config file. Run it with `--single-quote --print-width 100`.
+- Phase 14: `essayLanguage` is now in `editor/essayLang.ts`. `Footnote` is in `editor/extensions/footnote.ts`. The footnote popover is a TipTap editor in `.footnote-popover`.
+- Phase 14: the main editor selector is `.essay-editor > .ProseMirror`, because the popover also has `.ProseMirror`.
+- Phase 16: check the column alignment, the toolbar wrap, and the footnote popover near the inline end of a line. Do both languages.
+- Reviewer: no task covers `Mod-K` (add or edit link, contracts/ui-shortcuts.md). FR-024 needs it.
+- Phase 15: check the drag handle in the window in both languages: position, drag, drop, and undo. jsdom cannot do a drag.
+- Phase 15: a pasted image becomes its `alt` text. A pasted table gives one paragraph for each cell. Check a paste from a real web page in Phase 16.
+
+## Phase log
+
+| Phase | Status | Commit | Notes |
+|---|---|---|---|
+| 1 Setup | done | e1c13de | `make check` passes (1 Vitest smoke test, no Go tests). Window exists in X tree; pixels not checked. `jsdom` 31 needs Node 22.22.2+ (have 22.20.0): install warns. Added TipTap drag-handle peers `extension-collaboration`, `extension-node-range`. |
+| 2 Go data layer | done | 09e2f03 | `make check` passes. Removed `tools.go`. `doc.Sanitize` also repairs list and item structure. `Fold` uses simple case folding (`ß` stays): `fold.ts` must match `testdata/text/fold.json`. Footnote 2,000-character limit is not checked in Go. |
+| 3 Go platform services | done | 8221a31 | `make check` passes. Focus checked on X11 (`GDK_BACKEND=x11`): a second copy exits and `_NET_ACTIVE_WINDOW` goes to the first. Native Wayland focus not checked. Lock dialog checked with no D-Bus. |
+| 4 Frontend text logic | done | 3bac8d3 | `make check` passes. 64 bidi sentences (32 per language). `fold` matches Go on all Unicode 15 code points. Visual order is not checked in WebKit yet. `jsdom` 31.3.0 works on Node 22.20.0, so no pin. |
+| 5 Frontend i18n, styles, API | done | c26d889 | `make check` passes (202 Vitest tests). `vitest.config.ts` sets `css: true` for the CSS scan. The built window is not checked by eye: fonts, theme, and settings load. |
+| 6 US1 Go sheets and close flow | done | 0733aaa | `make check` passes (202 Vitest tests, Go tests). 50-kill crash test passes in 2 s. A window close on X11 quits after 5 s, because the frontend does not answer before T065. |
+| 7 US1 editor core | done | 7155ce3 | `make check` passes (217 Vitest tests). `Editor.svelte` is not mounted in the app yet. Added direct dependency `@tiptap/extension-link`. The editor core needs no collaboration package: only the drag handle pulls in Yjs. `injectCSS` is off, so `editor.css` holds the ProseMirror rules. |
+| 8 US1 typography, foreign terms, bidi | done | 6445f61 | `make check` passes (246 Vitest tests). Visual order is not checked in WebKit. `vitest.config.ts` has the `browser` condition for component tests. See the quote limit in the notes. |
+| 9 US1 saver and essay screen | done | 64d08da | `make check` passes (272 Vitest tests, Go tests). Added a minimal `Sheets.List` (see notes). The app is not started in the real window: Phase 10 does the walk. |
+| 10 US1 walk | done | 157f7d3 | `make check` passes (281 Vitest tests, Go tests). Story 1 steps 1-7 pass. Fixed mixed quotes, `Shift` arrows in RTL (`logical-arrows.ts`), and the foreign-term style. USER steps are in `walk-log.md`. |
+| 11 US2 Go library | done | 85e3417 | `make check` passes (281 Vitest tests, Go tests). `Sheets.List` is complete. The library UI does not exist yet, so nothing is checked in the window. |
+| 12 US2 library UI | done | bf2e4a0 | `make check` passes (292 Vitest tests, Go tests). The library UI is not checked in the window: Phase 13 does the walk. Group and essay actions are inline panels. The reformatting of older store files in ee407bf is reverted in this commit. |
+| 13 US2 walk | done | a1244bd | `make check` passes (294 Vitest tests, Go tests). Story 2 steps 1-6 pass. Fixed the text loss during a trash call (e56bcfa) and the disabled toolbar after a restore (b89d453). No USER steps. |
+| 14 US3 blocks, formats, footnotes | done | 75eeea6 | `make check` passes (350 Vitest tests, Go tests). Not checked in the window: Phase 16 does the walk. The column width is now `--editor-measure: 40rem`. |
+| 15 US3 block move and paste | done | 4060fff | `make check` passes (371 Vitest tests, Go tests). Not checked in the window: Phase 16 does the walk. No new packages: the drag handle uses the Yjs packages that are installed. |
+| 16 US3 walk | done | da0d8be | `make check` passes (379 Vitest tests, Go tests). Story 3 steps 1-5 pass in both languages. Fixed: block drag, footnote popover, word arrows with digits, header placeholders (bae55b5, ef390ab). Open: formatted English text in an Arabic sentence shows in the wrong order. |
+| 17 US4 interface, themes, panes | done | 380f2a3 | `make check` passes (397 Vitest tests, Go tests). Not checked in the window: Phase 18 does the walk. Portal value 0 gives `light`. |
+| 18 US4 walk | done | 79e5f2a | `make check` passes. Story 4 steps 1-5 and the Phase 17 checks pass. Fixed: clipped topic placeholder in a narrow window. Open: the list of an open `<select>` is light in the dark theme (GTK draws it). |
+| 19 US5 counts | done | 65773c7 | `make check` passes (422 Vitest tests, Go tests). Not checked in the window: check the status bar in the US5 walk. |
+| 20 US5 spell | done | 0092984 | `make check` passes (432 Vitest tests, Go tests). Not checked in the window: the walk checks the underlines, the menu, and the notice. Also check that Enchant reads `~/.local/share/hunspell`: Go reports it as available. |
+| 21 US5 walk | done | 628f005 | `make check` passes (435 Vitest tests, Go tests). Story 5 steps 1-4 pass. Fixed: disabled "Learn Spelling", wrong dictionary folder. Step 5 is USER (simulation passes). See walk-log.md open items. |
+| 22 links | done | 301ad33 | `make check` passes (462 Vitest tests, Go tests). Walk passes in both languages. Fixed: "Open Link" menu item, stale counts. The menu is now blocked on a link, so a link word has no spell menu. |
+| 23 polish and performance | done | 493a2b9 | `make check` passes (463 Vitest tests, Go tests). SC-005 and SC-006 pass. The sheet list now draws 100 rows and more on scroll (3a8ecb7). `unshare -rn` is not permitted: SC-009 used `ss` and `strace`. USER: SC-001 and the offline walk. |
+| 24 review fixes | done | e84853a, cdf2521, e5233d8 | `make check` passes (505 Vitest tests, Go tests). Findings 1 to 9 are fixed. Not checked in the window: Phase 25 walks the drop guard and an IPv6 link. |
+| 25 review walk and check | done | df58c67, e0af207, caf39ae | T144, T145, and a file drop on the editor are fixed. The second walk passes (`walk-log.md`). `make check` passes (512 Vitest tests, Go tests). |
+
+## Coordinator handoff (2026-12-26, after Phase 23)
+
+State: Phases 1 to 23 done (last commit 725be06). All tasks are ticked. `make check` passes (463 Vitest tests, Go tests). Next: run `speckit-lean:usage`, then one `speckit-lean:reviewer` for feature 001, then features 002-004 (see docs/essayapp-brief.md).
+
+Rules for each implementer prompt:
+- Use Go 1.22.2 with `GOTOOLCHAIN=local`. The Wails CLI is v2.12.0 at `~/.local/bin/wails`. Build with `-tags webkit2_41`.
+- Run `source ~/.nvm/nvm.sh && nvm use 22` before node or npm. GOPATH is malformed: do not rely on GOPATH/bin.
+- Tick the tasks, commit, add a row to the phase log, and return in 10 lines or fewer.
+- End the prompt with the lean prompt block from the speckit-lean coordinator skill.
+- Walks: `xdotool` is not installed. Use XTest in `Xephyr :99`, screenshots, and AT-SPI. Use a scratch `XDG_DATA_HOME`. Use a fake `xdg-open` in `PATH`.
+
+USER steps (in `walk-log.md`):
+- Phase 10: offline run (SC-009), caret drawing at isolate edges, `Shift` arrows with a physical keyboard.
+- Phase 21: Story 5 step 5 (remove `hunspell-ar` with `sudo`, then check the notice).
+- Phase 23: SC-001 (first sentence in under 1 minute, new writer) and the offline walk. `unshare -rn` is not permitted here.
+
+Open items for the reviewer:
+- Phase 16: in an Arabic essay, English text with bold or a link inside a sentence shows in the wrong order. The mark splits the `bidi-run` decoration (FR-031).
+- Marks and footnotes split a quote whose direction is opposite to the essay. Essay-language words inside such a quote lose spell check.
+- The drag handle pulls in Yjs (`@tiptap/extension-collaboration`, `@tiptap/y-tiptap`). Keep them, or write a custom drag handle.
+- Phase 18: an open `<select>` list stays light in the dark theme. GTK draws it.
+- Phase 21: a right click on a word selects it. `Mod-A` outside a text field selects the whole window.
+- Phase 22: the native menu does not open on a link, so link words get no spell menu. Wails refuses `()~;` in URLs, so the app percent-encodes them.
+- Phase 23: the sheet list draws 100 rows, then more on scroll. A screen reader sees only the drawn rows.
+- Go does not check the 2,000-character footnote limit.
+- Minor: the actions panel of an essay row stays open after a change of view. Essays saved before Phase 19 keep zero counts until the next edit.
+
+## Review decisions (user, 2026-12-26)
+
+Review: `review.md`. Phase 24 fixes findings 1 to 9. Finding 10 waits.
+- Fix in Phase 24: 1 save retry, 2 marks split English in Arabic, 3 `Mod-Enter`, 4 footnote splits a quote, 5 footnote limit in Go and paste, 6 plan.md `isolate`, 7 `storage:error`, 8 IPv6 links, 9 drop of a link or file.
+- Accept: Yjs packages for the drag handle, light `<select>` list in dark, right-click word selection, no spell menu on links, URL percent-encoding, open actions panel, zero counts on old essays.
+- Defer to a later feature: `Mod-A` outside a text field selects the window; a screen reader sees only drawn list rows.
+
+## Coordinator handoff (2026-12-26, during Phase 25)
+
+State when the coordinator stopped at 120K:
+- Phase 25: T144 and T145 are fixed and checked in the window (e0af207). The cause of the hang was `unicode-bidi: isolate` on `sup[data-footnote]`. That rule is removed, so the footnote number now joins the bidi order of the nearby text.
+- Next: one implementer walks the rest of T142 (`ar` bold and link, drop guard, block drag, IPv6 `App.OpenLink`), then T143. Also check the place of the footnote number in mixed text. Use a fake `xdg-open`.
+- Feature 005 design and UX runs after 001 and before 002 (user decision). Spec: branch `005-design-ux`, commit 08e6610, worktree `.claude/worktrees/agent-a1b77ea1938ae69b6`. Merge it after 001 is done.
+- User answers for the 005 open points: FR-005 parts stay visible but quiet while typing. FR-006 density is airy. FR-011 accent stays teal. An amender must write these into spec.md and remove the markers.
+- The 005 spec puts the `Mod-A` fix in scope (FR-033). The screen reader list item stays deferred.
+- 005 order: amender (open points), audit with screenshots (both languages, both themes), planner, tasker, implement phases with window checks.
+
+## App icon (2026-12-26, user request, outside tasks.md)
+
+- Source: `docs/assets/icon/essayapp-icon-source.jpeg` (1024 px, abstract pen nib, indigo-to-teal gradient, no text). All icon files come from this one image.
+- `python3 tools/icons/make_icons.py` makes `build/appicon.png` and `docs/assets/icon/essayapp-<N>.png` with the macOS icon grid (824 px body, radius 185, soft shadow). It needs Pillow.
+- `README.md` shows the icon.
+- `main.go` embeds `build/appicon.png` as the Linux window icon (user approved). Not checked in a running window yet. Packaging in 004 uses the derived sizes.
+- The original Gemini download was the same file as the source. The user approved its deletion, and it is deleted.
+
+## Coordinator handoff (2026-12-26, after Phase 25)
+
+State:
+- Feature 001 is done. Phase 25 passes (caf39ae, b2c45d1). All tasks are ticked. `make check` passes (512 Vitest tests, Go tests). svelte-check gives 2 warnings that nobody has read.
+- `001-writing-core` is not merged into `main`. No remote is set. The user decides the merge.
+- 005: the amender wrote the FR-005, FR-006, and FR-011 answers (6be5e25). The 005 branch is rebased onto `001-writing-core` (now b0bb564), in worktree `.claude/worktrees/agent-a1b77ea1938ae69b6`.
+- 005 next: an implementer captures the "before" audit (FR-038, FR-039) into `specs/005-design-ux/audit/`, with a fixture script in `tools/audit/`. Then planner, tasker, and implement phases with window checks.
+- Open: run `speckit-lean:usage` for 001.

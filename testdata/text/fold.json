@@ -1,0 +1,17 @@
+[
+  {"name": "empty", "in": "", "out": ""},
+  {"name": "ascii case", "in": "Hello WORLD", "out": "hello world"},
+  {"name": "accented Latin", "in": "ÉCOLE Ünïcode", "out": "école ünïcode"},
+  {"name": "sharp s stays", "in": "Straße", "out": "straße"},
+  {"name": "Greek final sigma", "in": "ΟΔΟΣ οδος οδοσ", "out": "οδοσ οδοσ οδοσ"},
+  {"name": "Kelvin sign", "in": "\u212A", "out": "k"},
+  {"name": "tashkeel", "in": "ك\u064Eت\u064Eب\u064E", "out": "كتب"},
+  {"name": "shadda, sukun, tanween", "in": "م\u064Fح\u064Eم\u0651\u064Eد\u064C م\u0650ن\u0652", "out": "محمد من"},
+  {"name": "first and last tashkeel code points", "in": "ب\u064B\u065F", "out": "ب"},
+  {"name": "superscript alef", "in": "ه\u0670ذا", "out": "هذا"},
+  {"name": "tatweel", "in": "ع\u0640\u0640\u0640ربي", "out": "عربي"},
+  {"name": "alef forms stay", "in": "أإآاةه", "out": "أإآاةه"},
+  {"name": "Arabic digits stay", "in": "٠٩", "out": "٠٩"},
+  {"name": "mixed direction", "in": "The ك\u0650ت\u064Eاب Book", "out": "the كتاب book"},
+  {"name": "LIKE characters stay", "in": "100%_A\\B", "out": "100%_a\\b"}
+]

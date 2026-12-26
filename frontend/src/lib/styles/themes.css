@@ -1,0 +1,63 @@
+/* Light theme. An original quiet, paper-like look (FR-007). */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-editor: #fffefb;
+  --color-sheet-list: #f7f5f0;
+  --color-library: #ebe8e1;
+  --color-raised: #ffffff;
+  --color-text: #24221e;
+  --color-text-muted: #6b665d;
+  --color-border: #dcd7cc;
+  --color-accent: #2f6f6a;
+  --color-accent-text: #ffffff;
+  --color-selection: #cfe5e0;
+  --color-highlight: #fbe7a1;
+  --color-danger: #a8382c;
+  --color-group-red: #b3362b;
+  --color-group-orange: #c0661a;
+  --color-group-yellow: #a8860a;
+  --color-group-green: #4a7d32;
+  --color-group-teal: #1f7a74;
+  --color-group-blue: #2f62a8;
+  --color-group-purple: #7a4a9e;
+  --color-group-gray: #7b766d;
+  --shadow-raised: 0 6px 24px rgb(40 34 24 / 14%);
+}
+
+/* Dark theme. It sets each variable of the light theme. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-editor: #1c1b19;
+  --color-sheet-list: #222120;
+  --color-library: #282624;
+  --color-raised: #2f2d2a;
+  --color-text: #e7e3da;
+  --color-text-muted: #a8a296;
+  --color-border: #423f39;
+  --color-accent: #7cc0b9;
+  --color-accent-text: #10211f;
+  --color-selection: #2e4a47;
+  --color-highlight: #685619;
+  --color-danger: #f08a7d;
+  --color-group-red: #e8776c;
+  --color-group-orange: #e8995a;
+  --color-group-yellow: #d9bc4a;
+  --color-group-green: #8fbf72;
+  --color-group-teal: #63bfb8;
+  --color-group-blue: #7fa9e6;
+  --color-group-purple: #bd93d8;
+  --color-group-gray: #a6a197;
+  --shadow-raised: 0 6px 24px rgb(0 0 0 / 50%);
+}
+
+body {
+  background: var(--color-editor);
+  color: var(--color-text);
+}
+
+::selection {
+  background: var(--color-selection);
+}

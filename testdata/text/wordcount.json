@@ -1,0 +1,19 @@
+[
+  {"name": "empty", "lang": "en", "text": "", "words": 0, "chars": 0},
+  {"name": "English sentence", "lang": "en", "text": "The essay is short.", "words": 4, "chars": 19},
+  {"name": "apostrophe", "lang": "en", "text": "It isn't done", "words": 3, "chars": 13},
+  {"name": "well-known is two words", "lang": "en", "text": "well-known", "words": 2, "chars": 10},
+  {"name": "numbers", "lang": "en", "text": "In 2025 the rate was 3.5", "words": 6, "chars": 24},
+  {"name": "words that end with a digit", "lang": "en", "text": "mp3 and H2", "words": 3, "chars": 10},
+  {"name": "lone punctuation", "lang": "en", "text": "— . , ? ! - …", "words": 0, "chars": 13},
+  {"name": "combining accent", "lang": "en", "text": "cafe\u0301", "words": 1, "chars": 4},
+  {"name": "Arabic sentence", "lang": "ar", "text": "هذا مقال قصير.", "words": 3, "chars": 14},
+  {"name": "tashkeel", "lang": "ar", "text": "كَتَبَ", "words": 1, "chars": 3},
+  {"name": "tatweel", "lang": "ar", "text": "المـــدرسة", "words": 1, "chars": 7},
+  {"name": "lone tatweel", "lang": "ar", "text": "ـــ", "words": 0, "chars": 0},
+  {"name": "attached prefixes", "lang": "ar", "text": "وبالكتابِ", "words": 1, "chars": 8},
+  {"name": "Arabic lone punctuation", "lang": "ar", "text": "، ؛ ؟", "words": 0, "chars": 5},
+  {"name": "Western digits in Arabic", "lang": "ar", "text": "عام 2025", "words": 2, "chars": 8},
+  {"name": "Arabic-Indic digits", "lang": "ar", "text": "عام ٢٠٢٥", "words": 2, "chars": 8},
+  {"name": "mixed scripts", "lang": "ar", "text": "كَتَبَ ab", "words": 2, "chars": 6}
+]
