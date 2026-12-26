@@ -684,3 +684,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - The coordinator started the 006 T024 window agent (renumber states to 52 and up first). Running: 003 Phase 4 and 006 T024. The next free slot goes to 004 Phase 6b.
 - 003 Phase 4: T020-T025 done (checkpoint 2c816f1, 1506 frontend tests). Defaults (D113): `FindBar` mounts in `App.svelte`. Text gets top padding under the bar. Find fields use the essay direction. Escape and close keep the cursor. F3 opens a closed bar. Ctrl+F keeps an open replace row. A footnote match opens its popover without focus. Next: T026 (find button on the top bar), then T027 window check in its own agent.
 - The coordinator started a 004 Phase 6b agent (T054-T057, T058 if room). Running: 006 T024 and 004. The next free slot goes to 003 T026.
+- 006 T024 is done (aba89c0, 1417 frontend tests). 40 state images and 8 gallery cases pass. No app defect. Capture states: 006 uses 52-69 and 90-93. 003 uses 70-89, then 100 and up. Next for 006: T025.
+- Add to the user review list (006): at 800x600, the step 7 name wraps to two lines, and the status bar takes two or three lines. No text is cut.
+- The coordinator started a 003 agent for T026 and T027 (window check). Running: 004 Phase 6b and 003. The next free slot goes to 006 T025.
