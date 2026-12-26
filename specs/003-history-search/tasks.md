@@ -46,7 +46,7 @@
 - [x] T009 [P] (changes 001) Write `frontend/src/lib/text/fold.test.ts` with the same vectors, then add `foldSearch` and `foldMap` to `frontend/src/lib/text/fold.ts` (`contracts/find-api.md`). The 001 `fold` stays unchanged.
 - [x] T010 (changes 001) Write the migration test in `internal/store/store_test.go`: upgrade from the last version, and `DeleteForever` removes versions, search rows, and FTS rows through the cascade. It must fail.
 - [x] T011 (changes 001) Add `internal/store/migrations/000N_history_search.sql` with `essay_versions`, `search_rows`, `search_fts`, its three triggers, and `search_sheets` (`data-model.md`). T010 must pass. If the cascade does not fire the delete trigger, record the plan fallback in `coordination.md`.
-- [ ] T012 [P] (changes 001) Write the test in `internal/settings/settings_test.go`, then add `FindOptions` to `internal/settings/types.go` and `service.go`: keys `find.matchCase` (default `false`) and `find.ignoreDiacritics` (default `true`).
+- [x] T012 [P] (changes 001) Write the test in `internal/settings/settings_test.go`, then add `FindOptions` to `internal/settings/types.go` and `service.go`: keys `find.matchCase` (default `false`) and `find.ignoreDiacritics` (default `true`).
 
 **Checkpoint**: Foundation is ready. Phases 3 and 5 can run in parallel.
 

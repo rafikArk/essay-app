@@ -9,6 +9,7 @@ import * as SettingsService from '../../../wailsjs/go/settings/Service';
 import * as Spell from '../../../wailsjs/go/spell/Service';
 import { BrowserOpenURL } from '../../../wailsjs/runtime/runtime';
 import type { Lang } from '../i18n';
+import type { FoldOptions } from '../text/fold';
 import { parseError } from './errors';
 import { registerEvents } from './events';
 
@@ -40,6 +41,7 @@ export interface Settings {
   lastSheetId: number | null;
   scope: Scope;
   sort: Sort;
+  find: FoldOptions;
 }
 
 /** A change to the settings. An absent field stays unchanged. */
@@ -51,6 +53,7 @@ export interface SettingsPatch {
   clearLastSheet?: boolean;
   scope?: Scope;
   sort?: Sort;
+  find?: FoldOptions;
 }
 
 export interface SpellStatus {
