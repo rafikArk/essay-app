@@ -10,7 +10,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 1b Audit unopened states | Done | 492cae0 | Gate pass. P28 to P33 added. 88 of 216 images checked by eye. No difference outside the gaps in the recaptured images. T098 (README images) added to Phase 10c. |
 | 2a Tokens | Done | 2e6c673 | Gate pass. 702 frontend tests and `go test ./...` pass. Seven files are in the raw-value baseline. No window check: Phase 2b does it. |
 | 2b Global rules and window check | Done | 174d975 | Gate pass. 705 frontend tests and `go test ./...` pass. Window check: 40 images, 0 failed. It found a clipped ring on sheet rows and an off-token dark selection color. Both are fixed. |
-| 3a Shared parts | Not started | | |
+| 3a Shared parts | Done | aa6bb37 | Gate pass. 726 frontend tests and `go test ./...` pass. Window check: `01-main`, en and ar, light, 1280x800, 0 failed. |
 | 3b Gallery | Not started | | |
 | 4a Menu and popover parts | Not started | | |
 | 4b Menus and popovers in use | Not started | | |
