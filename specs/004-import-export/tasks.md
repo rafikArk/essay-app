@@ -219,7 +219,7 @@
 
 - [X] T069 Add to `tools/audit/capture.py` the states of contracts/ui.md "Capture states" (export dialog with PDF, error dialog, import report) in both languages and both themes. Run only these states. Check the images.
 - [X] T070 Run quickstart "Export flow in the app" in the English and Arabic interfaces, with the network off (SC-001, SC-007, FR-043).
-- [ ] T071 Run quickstart "US3" and the PDF steps 5 and 6 in the app, with the network off. Open the DOCX and HTML files of both languages in two viewers (SC-005).
+- [X] T071 Run quickstart "US3" and the PDF steps 5 and 6 in the app, with the network off. Open the DOCX and HTML files of both languages in two viewers (SC-005).
 - [ ] T072 Run the gate. Write SC-001 to SC-007 with results and open items in `specs/004-import-export/walk-log.md`.
 
 ---
