@@ -3,10 +3,13 @@
   import { onMount } from 'svelte';
   import ReorderMode from '../components/method/ReorderMode.svelte';
   import RewriteMode from '../components/method/RewriteMode.svelte';
+  import { t } from '../i18n';
+  import { notes } from '../stores/notes';
   import { editorMode } from '../stores/ui';
   import '../styles/editor.css';
   import type { EssayLang } from '../text/bidi';
   import { createEditor, setEditable, setEssayLang } from './createEditor';
+  import { setNoteMarkers } from './extensions/note-marker';
 
   // To show another essay, create a new component. Then the undo history starts empty.
   let {
@@ -53,6 +56,14 @@
 
   $effect(() => {
     if (editor) setEditable(editor, !readOnly);
+  });
+
+  $effect(() => {
+    if (!editor) return;
+    const refs = ($notes ?? []).flatMap((note) =>
+      note.target.kind === 'sentence' ? [note.target.ref!] : [],
+    );
+    setNoteMarkers(editor, refs, $t('note.has'));
   });
 </script>
 

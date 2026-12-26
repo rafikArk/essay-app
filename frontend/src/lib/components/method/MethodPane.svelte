@@ -7,6 +7,7 @@
   import type { EssayLang } from '../../text/bidi';
   import IconButton from '../IconButton.svelte';
   import PaneHeader from '../PaneHeader.svelte';
+  import NotesTab from './NotesTab.svelte';
   import OutlineTab from './OutlineTab.svelte';
   import TabList, { type Tab } from './TabList.svelte';
 
@@ -58,6 +59,8 @@
     >
       {#if tab.id === 'outline' && $methodPane.tab === 'outline'}
         <OutlineTab {editor} {topic} {lang} />
+      {:else if tab.id === 'notes' && $methodPane.tab === 'notes'}
+        <NotesTab {editor} {lang} />
       {/if}
     </div>
   {/each}

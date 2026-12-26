@@ -42,6 +42,7 @@
     start,
   } from './lib/stores/sheet';
   import { BLOCK_MENU } from './lib/editor/extensions/drag-handle';
+  import { NOTE_OPEN } from './lib/editor/extensions/note-marker';
   import { isLinkedType } from './lib/editor/extensions/outline-link';
   import { mergeSentenceIds } from './lib/method/commands';
   import { itemOfBlock, sentenceAt, sentenceIds } from './lib/method/query';
@@ -52,6 +53,8 @@
     editorMode,
     methodPane,
     narrow,
+    noteFocus,
+    openMethodPane,
     openOutline,
     paneKey,
     panes,
@@ -237,9 +240,15 @@
     const offDrop = guardDrops(window);
     const blockMenu = (event: Event) => openItemMenu((event as CustomEvent<string>).detail);
     window.addEventListener(BLOCK_MENU, blockMenu);
+    const openNotes = (event: Event) => {
+      openMethodPane('notes');
+      noteFocus.set({ sentence: (event as CustomEvent<string>).detail });
+    };
+    window.addEventListener(NOTE_OPEN, openNotes);
     void start();
     return () => {
       window.removeEventListener(BLOCK_MENU, blockMenu);
+      window.removeEventListener(NOTE_OPEN, openNotes);
       offMenu();
       offUi();
       offLibrary();

@@ -277,5 +277,21 @@
   "shortcuts.nextLevel": "Next level",
   "shortcuts.reorderCursor": "Close and put the cursor at the row",
   "shortcuts.closeReorder": "Close Reorder",
-  "shortcuts.reorder": "Reorder"
+  "shortcuts.reorder": "Reorder",
+  "note.has": "Has notes",
+  "note.add": "Add note",
+  "note.empty": "Empty note",
+  "note.field": "Note",
+  "note.delete": "Delete note",
+  "note.delete.title": "Delete this note?",
+  "note.delete.message": "You cannot undo this.",
+  "note.group.essay": "Essay",
+  "note.group.setAside": "In set-aside material",
+  "empty.notes.title": "No notes",
+  "empty.notes.reason": "Notes keep ideas next to the essay, an item, or a sentence.",
+  "empty.notes.action": "Add essay note",
+  "shortcuts.addNote": "Add a note to the sentence",
+  "shortcuts.addItemNote": "Add a note to the item",
+  "shortcuts.openNote": "Open the note",
+  "shortcuts.deleteNote": "Delete the note"
 }

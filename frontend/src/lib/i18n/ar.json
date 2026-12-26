@@ -277,5 +277,21 @@
   "shortcuts.nextLevel": "المستوى التالي",
   "shortcuts.reorderCursor": "الإغلاق ووضع المؤشر عند الصف",
   "shortcuts.closeReorder": "إغلاق إعادة الترتيب",
-  "shortcuts.reorder": "إعادة الترتيب"
+  "shortcuts.reorder": "إعادة الترتيب",
+  "note.has": "لها ملاحظات",
+  "note.add": "إضافة ملاحظة",
+  "note.empty": "ملاحظة فارغة",
+  "note.field": "ملاحظة",
+  "note.delete": "حذف الملاحظة",
+  "note.delete.title": "حذف هذه الملاحظة؟",
+  "note.delete.message": "لا يمكن التراجع عن هذا.",
+  "note.group.essay": "المقال",
+  "note.group.setAside": "في النص المُنحّى جانبًا",
+  "empty.notes.title": "لا توجد ملاحظات",
+  "empty.notes.reason": "تحفظ الملاحظات الأفكار بجانب المقال أو البند أو الجملة.",
+  "empty.notes.action": "إضافة ملاحظة للمقال",
+  "shortcuts.addNote": "إضافة ملاحظة للجملة",
+  "shortcuts.addItemNote": "إضافة ملاحظة للبند",
+  "shortcuts.openNote": "فتح الملاحظة",
+  "shortcuts.deleteNote": "حذف الملاحظة"
 }
