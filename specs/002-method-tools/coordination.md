@@ -32,6 +32,7 @@
   - A3: `lib/text/sentences.ts`, `lib/method/query.ts` with `methodCounts`, `paragraphs`, `sentenceAt`.
   - A5: `lib/method/reorder.ts` with `moveSection`, and the paste rule for `outlineItem` in `outline-link.ts`.
   - A5: D100. A change between a paragraph and a list or a quote keeps the outline link, in both directions. A heading never gets a link. See TA034.
+  - A5: D102. When paragraphs with different links join into one list or quote, the new block takes the link of the first paragraph. One undo brings the other links back. See TA034.
   - A6: `MethodPane.svelte` with all three tabs, `ui.methodPane`, the `method-pane` button.
 - Part B adds `versionCount` and `sentenceVersionStats` to `query.ts`, the paste rule, and the open-time cleanup. B adds `ui.editorMode`.
 - Part C adds the content of the Notes and Set aside panels, "Add note" in the item menu, the item note icon, `Mod-Alt-N`, and `setAsideEntries`.
@@ -63,7 +64,7 @@
 
 - The contract `sentence-rules.md` changed. In an `en` essay, `He said “no.” She left.` has two sentences. The old span rule gave one, against the example table.
 - Rule 5 now reads the next letter or digit, so a sentence that starts with a year splits. A `'` can close its own span. An apostrophe closes no span.
-- A straight or curly opening quote with no closing mark stops all splits to the end of the block. `’90s` typed as `‘90s` does this.
+- D101 (user, 2026-12-26): an opening quote mark with no closing mark is plain text, so splits continue after it. An unclosed bracket still holds its span to the end of the block.
 - `sentencesOfBlock` gives sentences for `paragraph` nodes only.
 - `sentenceAt` gives `range` as offsets inside the block at `blockPos`, not as document positions.
 - A4: `query.ts` imports `countDoc` from `stores/stats.ts`. If `stats.ts` calls `methodCounts`, the two files import each other. Move `countDoc` to `lib/text/counts.ts` then.

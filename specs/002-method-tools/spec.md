@@ -169,6 +169,7 @@ A writer attaches notes to the essay, an outline item, or a sentence. The writer
 - **FR-008**: A paragraph, list, or quote MUST link to at most one outline item. An item can have many linked blocks.
   - When a linked top-level paragraph becomes a list or a quote, the new block MUST keep the link (D100).
   - When a linked list or quote becomes a paragraph, each new paragraph MUST keep the link (D100).
+  - When paragraphs with different outline links join into one list or quote, the new block MUST take the link of the first paragraph. The other links are dropped, and one undo MUST bring them back (D102).
   - A heading MUST NOT carry a link.
 - **FR-009**: The writer MUST be able to start a linked paragraph from an item, and to link, move to another item, or unlink an existing block.
 - **FR-010**: A link MUST stay through move, block drag, split, cut and paste inside one essay, undo, and reopen. A new paragraph made inside a linked paragraph MUST take the same link. A copy and paste MUST give a copy with no link.
