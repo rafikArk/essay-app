@@ -377,5 +377,16 @@
   "empty.search.reason": "اكتب كلمات من العنوان أو النص أو ملاحظة أو المخطط.",
   "empty.searchNone.title": "لم يُعثر على مقالات",
   "empty.searchNone.reason": "لا يوجد مقال يحتوي على كل هذه الكلمات. لا يشمل البحث المقالات التي في سلة المهملات.",
-  "empty.searchNone.action": "مسح البحث"
+  "empty.searchNone.action": "مسح البحث",
+  "shortcuts.area.find": "البحث والاستبدال",
+  "shortcuts.area.history": "السجل",
+  "shortcuts.openReplace": "البحث والاستبدال",
+  "shortcuts.replaceAll": "استبدال الكل",
+  "shortcuts.moveFocus": "التنقل بين الحقول والأزرار",
+  "shortcuts.historyPane": "إظهار السجل أو إخفاؤه",
+  "shortcuts.confirmSave": "حفظ النسخة بالاسم",
+  "shortcuts.cancelSave": "إغلاق دون حفظ نسخة",
+  "shortcuts.previousPlace": "الموضع السابق في النتائج",
+  "shortcuts.nextPlace": "الموضع التالي في النتائج",
+  "shortcuts.openPlace": "فتح المقال عند الموضع"
 }

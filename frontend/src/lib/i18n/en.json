@@ -377,5 +377,16 @@
   "empty.search.reason": "Type words from a title, the text, a note, or the outline.",
   "empty.searchNone.title": "No essays found",
   "empty.searchNone.reason": "No essay has all these words. Trashed essays are not searched.",
-  "empty.searchNone.action": "Clear search"
+  "empty.searchNone.action": "Clear search",
+  "shortcuts.area.find": "Find and replace",
+  "shortcuts.area.history": "History",
+  "shortcuts.openReplace": "Find and replace",
+  "shortcuts.replaceAll": "Replace all",
+  "shortcuts.moveFocus": "Move through the fields and buttons",
+  "shortcuts.historyPane": "Show or hide the history",
+  "shortcuts.confirmSave": "Save the version with the name",
+  "shortcuts.cancelSave": "Close with no version",
+  "shortcuts.previousPlace": "Previous place in the results",
+  "shortcuts.nextPlace": "Next place in the results",
+  "shortcuts.openPlace": "Open the essay at the place"
 }

@@ -55,6 +55,8 @@ describe('the shortcut registry', () => {
       'set-aside',
       'rewrite',
       'reorder',
+      'find',
+      'history',
     ]);
     for (const area of areas) {
       expect(en[`shortcuts.area.${area}`], area).toBeTruthy();
@@ -138,5 +140,38 @@ describe('Save for Later (FR-035)', () => {
   it('is Mod-Alt-S in the essay text', () => {
     const entry = shortcuts.find(({ id }) => id === 'editor.saveForLater');
     expect(entry).toMatchObject({ keys: 'Control+Alt+S', area: 'editor-text' });
+  });
+});
+
+describe('the keys of find, history, and search (003 contracts/ui-shortcuts.md)', () => {
+  it.each([
+    ['app.search', 'Control+Shift+F', 'app'],
+    ['find.open', 'Control+F', 'find'],
+    ['find.openReplace', 'Control+H', 'find'],
+    ['find.next', 'F3 Enter', 'find'],
+    ['find.previous', 'Shift+F3 Shift+Enter', 'find'],
+    ['find.replaceOne', 'Enter', 'find'],
+    ['find.replaceAll', 'Control+Enter', 'find'],
+    ['find.matchCase', 'Alt+C', 'find'],
+    ['find.diacritics', 'Alt+D', 'find'],
+    ['find.move', 'Tab Shift+Tab', 'find'],
+    ['find.close', 'Escape', 'find'],
+    ['history.save', 'Control+S', 'history'],
+    ['history.pane', 'Control+5', 'history'],
+    ['history.confirmSave', 'Enter', 'history'],
+    ['history.cancelSave', 'Escape', 'history'],
+    ['history.previous', 'ArrowUp', 'history'],
+    ['history.next', 'ArrowDown', 'history'],
+    ['history.preview', 'Enter', 'history'],
+    ['history.rename', 'F2', 'history'],
+    ['history.delete', 'Delete', 'history'],
+    ['history.closePreview', 'Escape', 'history'],
+    ['search.previous', 'ArrowUp', 'library'],
+    ['search.next', 'ArrowDown', 'library'],
+    ['search.open', 'Enter', 'library'],
+    ['search.clear', 'Escape', 'library'],
+    ['search.close', 'Escape', 'library'],
+  ])('%s is %s in %s', (id, keys, area) => {
+    expect(shortcuts.find((entry) => entry.id === id)).toMatchObject({ keys, area });
   });
 });
