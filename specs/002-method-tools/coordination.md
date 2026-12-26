@@ -6,7 +6,7 @@
 
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
-| A1 | Not started | | |
+| A1 | Done | 8318c93 | `make check` passes: 808 frontend tests and all Go tests. |
 | A2 | Not started | | |
 | A3 | Not started | | |
 | A4 | Not started | | |
@@ -36,3 +36,14 @@
 - Part C adds the content of the Notes and Set aside panels, "Add note" in the item menu, the item note icon, `Mod-Alt-N`, and `setAsideEntries`.
 - C1 must not add a second migration for `notes`. It registers the `OnDuplicate` hook in `main.go`.
 - `commands.ts`: each command calls `closeHistory`. A `DocAttrStep` has no range, so history grouping can join two commands.
+
+## Notes from A1
+
+- The 005 contracts are in `docs/design/`, not in `specs/005-design-ux/contracts/`. No 005 rule differs from the 002 layout or keys.
+- 005 added capture states `30` to `32`. The 002 states are now `33` to `51`. The 002 files use the new numbers.
+- `doc.Refs` returns `doc.RefSet`. Go cannot have a type and a function with the name `Refs`.
+- `doc.Sanitize` removes an empty `outline`, `versions`, or `setAside`. The frontend must read a missing attribute as empty.
+- `doc.Sanitize` gives a new id to a set-aside entry with a bad id, so the text stays.
+- `doc.ReassignIDs` gives a body block and a slice block with the same old id the same new id.
+- The generated `wailsjs` types have the new fields. The types in `frontend/src/lib/api/index.ts` do not have them yet. TA023 adds `wordTarget`. It must also add `clearWordTarget` to `MetaPatch`.
+

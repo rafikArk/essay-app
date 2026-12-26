@@ -25,13 +25,13 @@
 
 **Goal**: the library stores the word target, the `notes` table exists, and Go keeps the method data of a document.
 
-- [ ] TA001 Check that `main` contains the 005 merge, and rebase `002-method-tools` on `main`. Check that `tools/audit/capture.py`, `frontend/src/lib/shortcuts.ts`, and `frontend/src/gallery/Gallery.svelte` exist. If one check fails, stop and record it in `specs/002-method-tools/coordination.md`. Read `docs/design/` (the 005 contracts). If a 005 rule differs from `specs/002-method-tools/contracts/screens.md` or `ui-shortcuts.md`, update the 002 file first.
-- [ ] TA002 Write a failing test in `internal/store/store_test.go` for migration `0002`: `sheets.word_target` is NULL on old rows, `notes` has the columns, check, indexes, and cascade of data-model.md. Then add `internal/store/migrations/0002_method.sql`. Do not edit `0001_init.sql`.
-- [ ] TA003 [P] Write failing tests in `internal/doc/doc_test.go` for `Sanitize` rules 7 to 12 of data-model.md, body-only `PlainText`, `Refs` (items, sentences, aliases, set-aside slices), and `ReassignIDs` with block ids in slices and `origin`. Include a bidi control in an item text and in a version (FR-045). Include a 001 document that stays unchanged.
-- [ ] TA004 Make TA003 pass in `internal/doc/sanitize.go`, `plaintext.go`, `ids.go`, and a new `refs.go`. `Refs` has the fields `Items`, `Sentences`, and `Aliases` (contracts/go-bindings.md).
-- [ ] TA005 [P] Write failing tests in `internal/library/sheets_test.go`: `UpdateMeta` sets and clears the target; 0, 1,000,001, and a value with `ClearWordTarget` give `invalid_input`; a trashed sheet gives `read_only`; `List`, `Get`, and `Duplicate` keep `wordTarget`; each `OnDuplicate` hook runs in the same transaction, and a hook error rolls it back.
-- [ ] TA006 Make TA005 pass in `internal/library/types.go`, `sheets.go`, and `validate.go`. Add `DuplicateHook` and `OnDuplicate` next to `OnSave` (contracts/go-bindings.md).
-- [ ] TA007 Gate. Check that the generated `frontend/wailsjs/` types have `wordTarget` and `clearWordTarget`.
+- [x] TA001 Check that `main` contains the 005 merge, and rebase `002-method-tools` on `main`. Check that `tools/audit/capture.py`, `frontend/src/lib/shortcuts.ts`, and `frontend/src/gallery/Gallery.svelte` exist. If one check fails, stop and record it in `specs/002-method-tools/coordination.md`. Read `docs/design/` (the 005 contracts). If a 005 rule differs from `specs/002-method-tools/contracts/screens.md` or `ui-shortcuts.md`, update the 002 file first.
+- [x] TA002 Write a failing test in `internal/store/store_test.go` for migration `0002`: `sheets.word_target` is NULL on old rows, `notes` has the columns, check, indexes, and cascade of data-model.md. Then add `internal/store/migrations/0002_method.sql`. Do not edit `0001_init.sql`.
+- [x] TA003 [P] Write failing tests in `internal/doc/doc_test.go` for `Sanitize` rules 7 to 12 of data-model.md, body-only `PlainText`, `Refs` (items, sentences, aliases, set-aside slices), and `ReassignIDs` with block ids in slices and `origin`. Include a bidi control in an item text and in a version (FR-045). Include a 001 document that stays unchanged.
+- [x] TA004 Make TA003 pass in `internal/doc/sanitize.go`, `plaintext.go`, `ids.go`, and a new `refs.go`. `Refs` has the fields `Items`, `Sentences`, and `Aliases` (contracts/go-bindings.md).
+- [x] TA005 [P] Write failing tests in `internal/library/sheets_test.go`: `UpdateMeta` sets and clears the target; 0, 1,000,001, and a value with `ClearWordTarget` give `invalid_input`; a trashed sheet gives `read_only`; `List`, `Get`, and `Duplicate` keep `wordTarget`; each `OnDuplicate` hook runs in the same transaction, and a hook error rolls it back.
+- [x] TA006 Make TA005 pass in `internal/library/types.go`, `sheets.go`, and `validate.go`. Add `DuplicateHook` and `OnDuplicate` next to `OnSave` (contracts/go-bindings.md).
+- [x] TA007 Gate. Check that the generated `frontend/wailsjs/` types have `wordTarget` and `clearWordTarget`.
 
 ---
 
