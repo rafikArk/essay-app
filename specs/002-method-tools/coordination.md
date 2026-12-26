@@ -325,3 +325,42 @@ TC006 to TC009 are done. `make check` passes: 1241 frontend tests, all Go packag
 - An alias counts in the frontend only when its entry id is in the body or in set-aside material. Go counts all aliases.
 - `createNoteEditor` is in `noteSchema.ts`, with `spellcheck="true"`.
 - TC006 to TC009 named no editor menu entry.
+
+## Checkpoint C2 part 2 (2026-12-26)
+
+TC010 to TC014 are done. `make check` passes: 1268 frontend tests, all Go packages, 0 `svelte-check` errors. TC015 has no work yet. No window check ran.
+
+### For TC015: states
+
+- `47-notes-list`: open the method pane (`Mod-3`), then the Notes tab (`Ctrl+PageDown` from a pane control). Show all four groups.
+- `48-note-editor`: focus a row, then press `Enter`. `Escape` closes the editor and focuses the row.
+- `49-sentence-note-marker`: the essay text with `.note-marker` at the end of a sentence. A click on it opens the pane and focuses the first row of that sentence.
+- `Mod-Alt-N` in the essay text or in an outline field adds a note and opens its editor.
+
+### For TC015: seed data
+
+- A sentence note needs a `sentenceRef` mark in the essay text and a `versions` entry `{"list":[null],"aliases":[]}`. The id has 12 characters, base 36.
+- An item note needs `target_ref` equal to an outline item id. A note with a missing target moves to the essay at load.
+- A note row in `notes`: see data-model.md "`notes`". `plain_text` gives the excerpt.
+- "In set-aside material" needs a note on a sentence id that is only in the `setAside` attribute.
+- Include a long excerpt, an empty note, and lists and task lists in one note.
+
+### For TC015: risks
+
+- `.note-editor` has its own padding. Check the list markers and task check boxes there, in both directions.
+- The marker is a button in the text line. Check its height, its place in RTL text, and that the line height does not change.
+- The item row now has two marks (note, written). Check a long item text at 800x600.
+- The group headers cut a long sentence with an ellipsis.
+- The gallery has `NoteRow` and `NoteEditor`. No agent looked at them in the window.
+
+### default (D113)
+
+- The note editor opens under its row in the pane. One editor is open at a time. A second click on the row closes it.
+- A marker click opens the Notes tab and focuses the first row of the sentence. It does not open an editor.
+- The note row has a delete button for the pointer. The delete dialog says that the writer cannot undo it.
+- "Add essay note" shows above the list too, with no key.
+- A new note opens in its editor and takes the focus.
+- Two sentence ids in one sentence give one marker.
+- `noteRefs` and `effectiveTarget` moved to `lib/method/noteRefs.ts`. `stores/notes` exports them again.
+- D112: there is no editor menu path for "add note".
+- `NotesTab.test.ts` was written before `NotesTab.svelte`, but its first run was after it. The other new tests failed first.
