@@ -431,3 +431,28 @@ User to check:
 - The new Arabic strings (`guide.rebuild.*`, `guide.draft.*`, `guide.list.rebuild`, `empty.rebuilds.*`).
 - The look of the earlier draft view and of the placement rows. T054 gives the captures.
 - The method pane tabs can still show the old outline for a moment on reopen, before the guide loads.
+
+## Checkpoint T054 (2026-12-27)
+
+T054 is done, and Phase 7 is complete. The next task is Phase 8. `make check` passes: 1561 frontend tests and all Go packages.
+
+Results:
+
+- States `66` to `69` and `90`: 80 images, 0 failed. They cover `en` and `ar`, `same` and `other` essay, both themes, and both sizes.
+- The 8 contact sheets show no clipped or overlapping control. No app defect found. No app code changed.
+- The draft view and the placement rows now have captures. A check without a saved state also covered "Link to item", "Set aside", and "Close" in `en`, light, both sizes. All three work.
+- Old material on a change to an essay in phase `outline`: not visible. With the Notes tab open, 3 burst captures showed an empty pane, then the Guide tab. At app start the method pane is closed. So no code changed.
+- The seed `-guide=step8` is new. The capture makes the rebuild copy in the app.
+- The first run of state `67` made only one item, because the capture pressed Return. It now presses Ctrl+Return.
+
+Images: `/tmp/claude-1000/s/029897560752/scratchpad/006/t054` (`img/` and `s_<lang>_<theme>_<width>.png`).
+
+Defaults:
+
+- The check covers both window sizes. default (D113)
+- The "Clear the old outline?" view has no capture state. The task list does not name one, and its tests cover it. default (D113)
+- The placement buttons stay active while an earlier draft shows. They close the draft first. default (D113)
+
+User to check:
+
+- The new Arabic strings of checkpoint T053, and the look of the draft view and the placement rows.

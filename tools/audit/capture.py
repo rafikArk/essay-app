@@ -971,6 +971,66 @@ def act_guide_lapsed(c):
     step_row(c, 5, 'draft', 'd', 'noLongerMet')
 
 
+def open_rebuild(c):
+    """Step 8 with its start button. Gives the button."""
+    open_guide(c)
+    guide_heading(c, 8, 'rebuild')
+    return c.button('guide.step.rebuild.tool')
+
+
+def dialog_button(c, key):
+    """A button of the open dialog. The view behind it can have a button with the same name."""
+    name, box = c.text(key), c.modal(key)
+    return c.find(lambda n: 'button' in n.get_role_name() and n.get_name() == name
+                  and any(p == box for p in parents(n)), name)
+
+
+def parents(node):
+    while node := node.get_parent():
+        yield node
+
+
+def act_rebuild_dialog(c):
+    c.activate(open_rebuild(c))
+    c.modal('start rebuild dialog')
+
+
+def act_rebuild_outline(c):
+    act_rebuild_dialog(c)
+    c.activate(dialog_button(c, 'guide.rebuild.start.title'))
+    c.activate(c.button('empty.outline.action'))
+    paste(c, essay_word(c, 'Shade before machines', 'الظل قبل الآلات'))
+    c.screen.key('Ctrl+Return')
+    second = essay_word(c, 'What a street can learn from a courtyard', 'ما يتعلمه الشارع من الفناء')
+    paste(c, second)
+    # Proof: the second text has its own item.
+    c.find(lambda n: 'Text' in n.get_interfaces() and own_text(n) == second, second)
+    c.button('guide.rebuild.outlineDone')
+    # Proof: the tabs with the old material are off.
+    name = c.text('method.tab.notes')
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and not c.state(n, 'ENABLED'), 'the Notes tab is off')
+
+
+def act_rebuild_show(c):
+    act_rebuild_outline(c)
+    c.activate(c.button('guide.rebuild.showEssay.title'))
+    c.modal('show essay dialog')
+
+
+def act_rebuild_place(c):
+    act_rebuild_show(c)
+    c.activate(dialog_button(c, 'guide.rebuild.showEssay.title'))
+    bring_up(c, c.button('guide.rebuild.setAside'))
+
+
+def act_rebuild_draft(c):
+    act_rebuild_place(c)
+    part = c.text('guide.rebuild.words').split('{n}')[0]
+    c.activate(c.find(lambda n: 'button' in n.get_role_name() and part in (n.get_name() or ''), part))
+    c.button('guide.draft.close')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -1080,6 +1140,11 @@ STATES = [
     ('63-guide-step6-short', {'guide': 'step6'}, act_guide_short),
     ('64-guide-step7-versions', {'guide': 'step7'}, act_guide_versions),
     ('65-guide-no-longer-met', {'guide': 'lapsed'}, act_guide_lapsed),
+    ('66-rebuild-dialog', {'guide': 'step8'}, act_rebuild_dialog),
+    ('67-rebuild-outline-hidden', {'guide': 'step8'}, act_rebuild_outline),
+    ('68-rebuild-show-dialog', {'guide': 'step8'}, act_rebuild_show),
+    ('69-rebuild-place', {'guide': 'step8'}, act_rebuild_place),
+    ('90-rebuild-earlier-draft', {'guide': 'step8'}, act_rebuild_draft),
 ]
 
 

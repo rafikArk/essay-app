@@ -263,6 +263,7 @@ var guideSteps = map[string]struct {
 	"step5":  {5, "ddssnnnnn"},
 	"step6":  {6, "ddsssnnnn"},
 	"step7":  {7, "ddssssnnn"},
+	"step8":  {8, "dddddddnn"}, // step 7 becomes done at the seed time, so the wait is 0 days
 	"lapsed": {5, "dddddnnnn"},
 }
 
@@ -375,7 +376,7 @@ func main() {
 	flag.StringVar(&o.scope, "scope", "all", "all, starred, trash, or group (the empty group)")
 	flag.StringVar(&o.panes, "panes", "both", "both or none")
 	flag.BoolVar(&o.notes, "notes", false, "give the long essays sentence ids, set-aside material, and notes")
-	flag.StringVar(&o.guide, "guide", "", "guide of the long essays: empty (off), on, steps, step3 to step7, or lapsed")
+	flag.StringVar(&o.guide, "guide", "", "guide of the long essays: empty (off), on, steps, step3 to step8, or lapsed")
 	flag.BoolVar(&o.intro, "intro", false, "show the note that comes before the first guide step")
 	flag.Parse()
 	if err := run(o); err != nil {
