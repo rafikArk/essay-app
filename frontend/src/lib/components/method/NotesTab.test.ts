@@ -184,6 +184,8 @@ describe('NotesTab', () => {
     await settle();
     expect(field()!.textContent).toBe('On item a');
     expect(rows()[1].getAttribute('aria-expanded')).toBe('true');
+    // In a paragraph, the editor keymap also takes Escape. The note must still close.
+    (field() as HTMLElement & { editor: Editor }).editor.commands.setTextSelection(3);
     await press(field()!, 'Escape');
     expect(field()).toBeNull();
     expect(document.activeElement).toBe(rows()[1]);

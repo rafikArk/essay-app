@@ -471,3 +471,19 @@ Method: release build in `Xephyr :99` (software rendering), scratch `XDG_DATA_HO
 - The likely cause is WebKit layout and paint with software rendering (not proved).
 
 default (D113): no code change for the pane result. For the user: type in the long essay on the real desktop with the pane open (`make sample-library` with a scratch `XDG_DATA_HOME`).
+
+## Checkpoint C5 part 1 (2026-12-26, context ceiling)
+
+Done: TC029, TC030. Open: TC032, TC033, TC034 (not ticked). `make check` did not run after the last commit.
+
+TC032 so far:
+- Each key in `shortcuts.ts` agrees with `contracts/ui-shortcuts.md`.
+- By keyboard only in the window: a 10-item outline, three versions, and a choice. Pass (SC-001 and SC-003 keys).
+- Fixed: Shift+Tab did not outdent in WebKitGTK (09b1ab4).
+- Fix in the last commit, not yet checked in a window: one Escape did not close the note editor (the editor keymap took it). Build, then check: add a note with `Mod-Alt-N`, type, press `Escape` one time. The editor must close.
+- Paths: Save for Later and the sentence note have keys only (D112, correct). `Mod-Alt-J` has no menu item. The Method pane button shows the current item with a highlight. Link has the block grip menu and the item `more` menu.
+- Names: no 002 control without a name. The essay text box has no accessible name (from 001, for TC036).
+
+For TC035: after `Ctrl+3` at 1280x800 with the long essay, a horizontal bar showed under the essay one time. Check it.
+
+For TC031, TC036, TC037: see "TC030 results" (typing with the pane open has some keys of 100 to 136 ms).

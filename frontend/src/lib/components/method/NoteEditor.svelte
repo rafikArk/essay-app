@@ -62,7 +62,7 @@
 
 <!-- The keys come from the editor inside. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="note-editor" bind:this={element} onkeydown={keydown}></div>
+<div class="note-editor" bind:this={element} onkeydowncapture={keydown}></div>
 
 <style>
   .note-editor {
