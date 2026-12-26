@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { setEditable } from '../../editor/createEditor';
 import { blocks, heading, open, para, shape } from '../../method/test-helpers';
 import { editorMode } from '../../stores/ui';
+import { notes } from '../../stores/notes';
 import ReorderMode from './ReorderMode.svelte';
 
 let editor: Editor;
@@ -215,5 +216,47 @@ describe('ReorderMode', () => {
     window.dispatchEvent(new MouseEvent('pointerup'));
     await settle();
     expect(body()).toBe('One. Two. Three.');
+  });
+});
+
+describe('note markers (FR-031)', () => {
+  test('marks each sentence row with notes, and finds an alias', async () => {
+    const mark = (value: string, ref: string) => ({
+      type: 'text',
+      text: value,
+      marks: [{ type: 'sentenceRef', attrs: { id: ref } }],
+    });
+    editorMode.set('reorder');
+    editor = open([
+      {
+        type: 'paragraph',
+        attrs: { id: 'block0000000a' },
+        content: [mark('One.', 'sentenceaaaa'), { type: 'text', text: ' Two. ' }, mark('Three.', 'sentencecccc')],
+      },
+    ]);
+    editor.commands.command(({ tr }) => {
+      tr.setDocAttribute('versions', {
+        sentenceaaaa: { list: [null], aliases: ['sentenceoldo'] },
+        sentencecccc: { list: [null], aliases: [] },
+      });
+      return true;
+    });
+    editor.commands.setTextSelection(1);
+    component = mount(ReorderMode, {
+      target: document.body,
+      props: { editor, topic: 'Topic', lang: 'en' },
+    });
+    await settle();
+    const noted = () => rows().map((row) => !!row.querySelector('.note'));
+    expect(noted()).toEqual([false, false, false]);
+    notes.set([
+      { id: 1, target: { kind: 'sentence', ref: 'sentenceoldo' } } as never,
+      { id: 2, target: { kind: 'sentence', ref: 'sentencecccc' } } as never,
+    ]);
+    await settle();
+    expect(noted()).toEqual([true, false, true]);
+    await moveDown();
+    expect(noted()).toEqual([false, true, true]);
+    notes.set(null);
   });
 });

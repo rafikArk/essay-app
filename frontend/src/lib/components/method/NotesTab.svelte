@@ -129,14 +129,14 @@
       await tick();
       open = request.note;
       await tick();
-      rowOf(request.note)?.scrollIntoView({ block: 'nearest' });
+      rowOf(request.note)?.scrollIntoView?.({ block: 'nearest' });
       return;
     }
     await tick();
     const target = effectiveTarget({ kind: 'sentence', ref: request.sentence }, noteRefs(doc));
     const row = root.querySelector<HTMLElement>(`[data-group="${target.ref}"] .row-main`);
     row?.focus();
-    row?.scrollIntoView({ block: 'nearest' });
+    row?.scrollIntoView?.({ block: 'nearest' });
   }
 </script>
 

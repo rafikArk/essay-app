@@ -24,6 +24,8 @@
     collapsed?: boolean;
     hasChildren?: boolean;
     written?: boolean;
+    /** The item has notes. */
+    noted?: boolean;
     /** The item of the block at the cursor. */
     current?: boolean;
     /** The pointer or the focus is on a link bar of the item. */
@@ -47,6 +49,7 @@
     collapsed = false,
     hasChildren = false,
     written = false,
+    noted = false,
     current = false,
     highlighted = false,
     readOnly = false,
@@ -113,8 +116,13 @@
       }}
       {onblur}></textarea>
   </div>
+  {#if noted}
+    <span class="mark" role="img" aria-label={$t('note.has')}>
+      <UiIcon name="note" />
+    </span>
+  {/if}
   {#if written}
-    <span class="written" role="img" aria-label={$t('outline.written')}>
+    <span class="mark" role="img" aria-label={$t('outline.written')}>
       <UiIcon name="check" />
     </span>
   {/if}
@@ -228,7 +236,7 @@
     background: var(--color-surface-page);
   }
 
-  .written {
+  .mark {
     display: inline-flex;
     flex: none;
     align-items: center;

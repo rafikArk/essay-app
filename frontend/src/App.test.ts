@@ -35,6 +35,14 @@ vi.mock('../wailsjs/go/app/App', () => ({
 vi.mock('../wailsjs/go/spell/Service', () => ({
   SetLanguage: async (lang: string) => ({ lang, dictionary: 'en_US', available: true }),
 }));
+vi.mock('../wailsjs/go/notes/Service', () => ({
+  List: async () => [],
+  Create: async (sheetId: number, target: { kind: string; ref: string }) => {
+    state.calls.push(`Note ${target.kind}`);
+    const docJson = '{"type":"doc","content":[{"type":"paragraph"}]}';
+    return { id: 7, sheetId, target, docJson, excerpt: '', revision: 0, createdAt: 1, updatedAt: 1 };
+  },
+}));
 vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
 vi.mock('../wailsjs/go/library/Sheets', () => ({
   List: async () => [],
@@ -301,5 +309,35 @@ it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async (
   await settle();
   expect(field.editor.state.doc.textContent).toBe('Old.');
   expect(toast()).toBeNull();
+  unmount(app);
+});
+
+it('adds a sentence note with Mod-Alt-N, and opens it from its marker (FR-031)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field.editor.commands.setContent('<p>One. Two.</p>');
+  field.editor.commands.setTextSelection(2);
+  state.calls.length = 0;
+  field.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, altKey: true, bubbles: true }),
+  );
+  await settle();
+  expect(state.calls).toContain('Note sentence');
+  const note = () => target.querySelector('.note-editor .ProseMirror');
+  expect(note()).not.toBeNull();
+  const marker = field.querySelector<HTMLButtonElement>('.note-marker')!;
+
+  target.querySelector<HTMLButtonElement>('.method-pane .icon-button:last-child')!.click();
+  await settle();
+  expect(note()).toBeNull();
+  marker.click();
+  await settle();
+  expect(document.activeElement).toBe(target.querySelector('.note-row .row-main'));
   unmount(app);
 });

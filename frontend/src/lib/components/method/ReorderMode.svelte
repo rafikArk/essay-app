@@ -10,9 +10,11 @@
   import { TextSelection, type Transaction } from '@tiptap/pm/state';
   import { flushSync, onMount, tick, untrack } from 'svelte';
   import { formatNumber, language, t, type MessageKey } from '../../i18n';
+  import { noteRefs, sentencePlaces } from '../../method/noteRefs';
   import { itemOfBlock, linkedBlocks, outlineItems, subtreeEnd } from '../../method/query';
   import { moveBlock, moveSection, moveSentence, sentenceUnits } from '../../method/reorder';
   import { dialogOpen, isModKey } from '../../shortcuts';
+  import { notes } from '../../stores/notes';
   import { editorMode } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import Button from '../Button.svelte';
@@ -33,6 +35,8 @@
     text: string;
     label?: string;
     meta?: string;
+    /** A sentence with notes. */
+    noted?: boolean;
     /** The place of the cursor for this row, or -1. */
     at: number;
     /** The block id or the item id. */
@@ -70,12 +74,22 @@
   const count = (key: 'subItems' | 'blocks', n: number): string =>
     $t(`reorder.${key}.count.${plural.select(n)}` as MessageKey, { count: formatNumber(n) });
 
+  /** The end of each sentence with notes. */
+  const noteEnds = $derived.by(() => {
+    const live = noteRefs(doc).sentences;
+    const ids = ($notes ?? []).flatMap((n) =>
+      n.target.kind === 'sentence' ? (live.get(n.target.ref!) ?? []) : [],
+    );
+    return [...sentencePlaces(doc, essayLang, new Set(ids)).values()].map((place) => place.end);
+  });
+
   function sentenceRows(): Row[] {
     if (!paragraph) return [];
     const { node, pos } = paragraph;
     return sentenceUnits(node, essayLang).map(({ from, to }) => ({
       text: plain(node, from, to, ' '),
       at: pos + 1 + from,
+      noted: noteEnds.some((end) => end > pos + 1 + from && end <= pos + 1 + to),
     }));
   }
 
@@ -372,6 +386,7 @@
             text={row.text}
             label={row.label}
             meta={row.meta}
+          noted={row.noted}
             lang={essayLang}
             oneLine={level === 'paragraphs'}
             selected={index === selected}

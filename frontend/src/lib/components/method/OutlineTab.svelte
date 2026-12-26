@@ -11,6 +11,7 @@
   import { writable } from 'svelte/store';
   import { isLinkedType } from '../../editor/extensions/outline-link';
   import { t } from '../../i18n';
+  import { addNote } from '../../method/addNote';
   import {
     addItem,
     deleteItem,
@@ -31,7 +32,9 @@
     writtenItems,
   } from '../../method/query';
   import type { OutlineItem, SectionColor } from '../../method/types';
+  import { isModAltKey } from '../../shortcuts';
   import { linkHover } from '../../stores/linkHover';
+  import { notes } from '../../stores/notes';
   import { editorMode, outlineFocus } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import { showNotice, type UndoNotice } from '../../ui/undoNotice';
@@ -76,6 +79,9 @@
 
   const items = $derived(outlineItems(doc));
   const count = $derived(outlineStats(doc).topLevel);
+  const noted = $derived(
+    new Set(($notes ?? []).flatMap((n) => (n.target.kind === 'item' ? [n.target.ref] : []))),
+  );
   const current = $derived(doc.maybeChild(cursorBlock)?.attrs.outlineItem as string | undefined);
   // The items that show, with the number and the color of their section.
   const rows = $derived.by(() => {
@@ -248,6 +254,12 @@
             onselect: () => void run(setSectionColor(editor.state, item.id, color)),
           }))),
       {
+        label: $t('note.add'),
+        keys: 'Control+Alt+N',
+        disabled: readOnly,
+        onselect: () => void addNote({ kind: 'item', ref: item.id }),
+      },
+      {
         label: $t('outline.delete'),
         keys: 'Control+Shift+Backspace',
         danger: true,
@@ -282,7 +294,12 @@
     const plain = !ctrl && !shift && !alt;
     const at = rows.findIndex((row) => row.item.id === id);
     let action: () => void;
-    if (key === 'Enter' && ctrl && !shift && !alt) {
+    if (isModAltKey(event, 'n')) {
+      action = () => {
+        commit(id, true);
+        void addNote({ kind: 'item', ref: id });
+      };
+    } else if (key === 'Enter' && ctrl && !shift && !alt) {
       action = () => {
         commit(id, true);
         add(id, item.level);
@@ -390,6 +407,7 @@
             collapsed={row.item.collapsed}
             hasChildren={row.hasChildren}
             written={written.has(row.item.id)}
+            noted={noted.has(row.item.id)}
             current={current === row.item.id}
             highlighted={$linkHover === row.item.id}
             {readOnly}

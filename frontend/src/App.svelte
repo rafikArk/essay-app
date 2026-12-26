@@ -44,6 +44,7 @@
   import { BLOCK_MENU } from './lib/editor/extensions/drag-handle';
   import { NOTE_OPEN } from './lib/editor/extensions/note-marker';
   import { isLinkedType } from './lib/editor/extensions/outline-link';
+  import { addSentenceNote } from './lib/method/addNote';
   import { mergeSentenceIds } from './lib/method/commands';
   import { itemOfBlock, sentenceAt, sentenceIds } from './lib/method/query';
   import { countDoc } from './lib/text/counts';
@@ -206,6 +207,10 @@
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
       openRewrite();
+    } else if (isModAltKey(event, 'n')) {
+      if (!inEssayText(event.target) || event.isComposing) return;
+      event.preventDefault();
+      if (editor && !editor.isDestroyed) void addSentenceNote(editor);
     } else if (isModAltKey(event, 'r')) {
       event.preventDefault();
       if ($current) openReorder();

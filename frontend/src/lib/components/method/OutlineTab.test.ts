@@ -1,10 +1,16 @@
 import type { Editor, JSONContent } from '@tiptap/core';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { blocks, open, para, shape } from '../../method/test-helpers';
+import { blocks, id, open, para, shape } from '../../method/test-helpers';
+import { notes } from '../../stores/notes';
 import { linkHover } from '../../stores/linkHover';
 import { openOutline } from '../../stores/ui';
 import OutlineTab from './OutlineTab.svelte';
+
+const added = vi.hoisted(() => [] as unknown[]);
+vi.mock('../../method/addNote', () => ({
+  addNote: async (target: unknown) => void added.push(target),
+}));
 
 const done: (() => void)[] = [];
 afterEach(() => {
@@ -130,5 +136,37 @@ describe('OutlineTab', () => {
     const { root } = show([para('p', 'a')], 'a1 b2 c1');
     expect(root.querySelector('.count')!.textContent).toContain('2 items (10 to 15 advised)');
     expect(root.querySelectorAll('[role="img"][aria-label="Written"]')).toHaveLength(1);
+  });
+});
+
+describe('OutlineTab notes (FR-031)', () => {
+  const item = { kind: 'item', ref: id('a') };
+
+  it('adds a note to the item with Mod-Alt-N and from its menu', async () => {
+    added.length = 0;
+    const { root } = show([para('p')], 'a1');
+    root.querySelector('textarea')!.focus();
+    await press('n', { ctrlKey: true, altKey: true });
+    expect(added).toEqual([item]);
+    root.querySelector<HTMLButtonElement>('.more button')!.click();
+    await settle();
+    [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((entry) => entry.textContent!.includes('Add note'))!
+      .click();
+    await settle();
+    expect(added).toEqual([item, item]);
+  });
+
+  it('shows the note mark on an item with notes', async () => {
+    const { root } = show([para('p')], 'a1 b1');
+    const marked = () =>
+      [...root.querySelectorAll('.outline-row')].map(
+        (row) => !!row.querySelector('[aria-label="Has notes"]'),
+      );
+    expect(marked()).toEqual([false, false]);
+    notes.set([{ id: 1, target: { kind: 'item', ref: id('b') } } as never]);
+    await settle();
+    expect(marked()).toEqual([false, true]);
+    notes.set(null);
   });
 });

@@ -71,6 +71,7 @@ export const shortcuts = [
   },
   { id: 'editor.rewrite', keys: 'Control+Enter', area: 'editor-text', label: 'shortcuts.rewrite' },
   { id: 'editor.reorder', keys: 'Control+Alt+R', area: 'editor-text', label: 'shortcuts.reorder' },
+  { id: 'editor.note', keys: 'Control+Alt+N', area: 'editor-text', label: 'shortcuts.addNote' },
   {
     id: 'editor.paragraph',
     keys: 'Control+Alt+0',
@@ -146,6 +147,9 @@ export const shortcuts = [
   { id: 'outline.delete', keys: 'Control+Shift+Backspace', area: 'method-pane', label: 'shortcuts.deleteItem' },
   { id: 'outline.goToText', keys: 'Alt+Enter', area: 'method-pane', label: 'shortcuts.goToText' },
   { id: 'outline.leave', keys: 'Escape', area: 'method-pane', label: 'shortcuts.leaveItem' },
+  { id: 'outline.addNote', keys: 'Control+Alt+N', area: 'method-pane', label: 'shortcuts.addItemNote' },
+  { id: 'notes.open', keys: 'Enter', area: 'method-pane', label: 'shortcuts.openNote' },
+  { id: 'notes.delete', keys: 'Delete', area: 'method-pane', label: 'shortcuts.deleteNote' },
   { id: 'rewrite.add', keys: 'Control+Enter', area: 'rewrite', label: 'rewrite.add' },
   { id: 'rewrite.choose', keys: 'Control+Shift+Enter', area: 'rewrite', label: 'shortcuts.chooseVersion' },
   { id: 'rewrite.previous', keys: 'ArrowUp', area: 'rewrite', label: 'shortcuts.previousVersion' },
