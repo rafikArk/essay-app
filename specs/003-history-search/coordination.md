@@ -10,7 +10,7 @@
 
 | Phase | Tasks | Content | Status | Commit | Notes |
 |---|---|---|---|---|---|
-| 1 | T001-T006 | Setup | not started | | |
+| 1 | T001-T006 | Setup | done | 5e43972 | `make check` passes, 1358 frontend tests |
 | 2 | T007-T012 | Foundation | not started | | |
 | 3 | T013-T019 | US1a find logic | not started | | |
 | 4 | T020-T027 | US1b find screen | not started | | |
@@ -79,3 +79,21 @@ The user is away (D113). Each open item takes the default of its source.
 - 002 change for T036 and later: use `flush()` of `lib/stores/sheet.ts`, not a new `saver.flushAll`.
 
 ### Checkpoints
+
+### Checkpoint phase 1 (2026-12-26)
+
+Result: T001-T006 are done. `make check` passes: 1358 frontend tests, all Go packages, `wails build`. No window check: phase 1 has no capture state.
+
+Notes for phase 2:
+
+- Migration file: `0004_history_search.sql`. This branch has `0001` and `0002` only. `migrate.go` accepts the gap.
+- A library that 003 opened at version 4 skips `0003_guide.sql`. Merge 006 first, and use a scratch library for tests by hand.
+- `node_modules` is installed in this worktree.
+
+Notes for later phases:
+
+- Message keys: `find.*`, `history.*`, `search.*`, and `empty.*` exist in `en.json` and `ar.json` (T002, T006). Counts use the six plural suffixes. Unnamed versions have their own preview, restore, and delete texts.
+- Shortcut ids: `find.*`, `history.*`, `search.*`, and `app.search`. The search keys are in the `library` area.
+- The registry test allows two fields of one area to share a key only through its `apart` list.
+- The current find match takes `--color-surface-page` as its text color.
+- The Arabic strings have no native reader check (user review).
