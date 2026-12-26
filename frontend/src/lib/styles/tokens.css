@@ -25,6 +25,11 @@
   --size-dialog-form: 480px;
   --size-dialog-list: 60vh;
   --size-target-min: 24px;
+  --size-footnote-popover: 18rem;
+  --size-gap-cursor: 20px;
+  --underline-offset: 0.2em;
+  --space-marker: 0.15em;
+  --shape-check: polygon(15% 52%, 27% 40%, 41% 54%, 73% 22%, 85% 34%, 41% 78%);
   --pane-library-width: clamp(176px, 18vw, 240px);
   --pane-sheet-list-width: clamp(216px, 24vw, 320px);
   /* The title, the toolbar, and the text use this column. A font-relative unit is not correct here. */

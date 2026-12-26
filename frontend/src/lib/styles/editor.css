@@ -111,7 +111,7 @@
   position: absolute;
   inset: var(--space-1);
   background: var(--color-text-on-accent);
-  clip-path: polygon(15% 52%, 27% 40%, 41% 54%, 73% 22%, 85% 34%, 41% 78%);
+  clip-path: var(--shape-check);
 }
 
 .ProseMirror ul[data-type='taskList'] li > div {
@@ -132,7 +132,7 @@
 
 .ProseMirror a {
   color: var(--color-accent);
-  text-underline-offset: 0.2em;
+  text-underline-offset: var(--underline-offset);
 }
 
 .ProseMirror-gapcursor {
@@ -149,7 +149,7 @@
   content: '';
   display: block;
   position: absolute;
-  inline-size: 20px;
+  inline-size: var(--size-gap-cursor);
   border-block-start: 1px solid var(--color-text);
 }
 
@@ -165,7 +165,7 @@
 /* The writer sees which terms have the mark (FR-032). */
 .ProseMirror .foreign-term {
   text-decoration: underline dotted;
-  text-underline-offset: 0.2em;
+  text-underline-offset: var(--underline-offset);
 }
 
 /* The footnote marker shows its number. The popover opens below the marker. */
@@ -176,14 +176,14 @@
 /* No `unicode-bidi: isolate` here. With it, a caret movement next to the footnote does not
    end in WebKitGTK, and the app hangs (T144). */
 .ProseMirror sup[data-footnote] {
-  padding-inline: 0.15em;
+  padding-inline: var(--space-marker);
   color: var(--color-accent);
   cursor: pointer;
   line-height: 0;
 }
 
 .ProseMirror .ProseMirror-selectednode sup[data-footnote] {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
 }
 
 .footnote-popover {
@@ -193,7 +193,7 @@
   box-sizing: border-box;
   overflow: auto;
   margin: 0;
-  inline-size: 18rem;
+  inline-size: var(--size-footnote-popover);
   padding: var(--space-2);
   border: 1px solid var(--color-separator);
   border-radius: var(--radius-medium);

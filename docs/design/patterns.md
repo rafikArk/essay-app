@@ -109,7 +109,7 @@ Each empty state has a reason and one next action with its shortcut. Keys are ne
 
 ## Motion (FR-013, FR-014)
 
-- Motion explains a change: a menu, dialog, or toast shows or hides. Nothing in the essay column moves while the writer types.
+- Motion explains a change: a toast shows or hides, or a hover fill appears. Dialogs and menus show at once. Nothing in the essay column moves while the writer types.
 - Durations come from the tokens contract only. Reduced motion removes all of it.
 
 ## System parts

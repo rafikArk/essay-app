@@ -12,9 +12,7 @@ const sources = import.meta.glob<string>(
 );
 
 /** Files that still have raw values. This list only becomes shorter. */
-const baseline: string[] = [
-  '/src/lib/styles/editor.css',
-];
+const baseline: string[] = [];
 
 const length =
   /(?<![\w.#-])-?(\d*\.?\d+)(%|(px|r?em|ch|ex|r?lh|[sld]?v(w|h|i|b|min|max)|cq(w|h|i|b|min|max)|pt|pc|cm|mm|in|q)(?![\w-]))/gi;

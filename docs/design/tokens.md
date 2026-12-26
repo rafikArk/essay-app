@@ -127,6 +127,11 @@ A 4 px grid. Only these steps exist.
 | `--size-dialog-list` | 60vh | Height limit of the list in the shortcut list dialog |
 | `--size-row` | 36px | Minimum height of a library row and a menu item |
 | `--size-target-min` | 24px | The smallest pointer target |
+| `--size-footnote-popover` | 18rem | Width of the footnote popover |
+| `--size-gap-cursor` | 20px | Length of the gap cursor line in the editor |
+| `--underline-offset` | 0.2em | Underline of links and foreign terms |
+| `--space-marker` | 0.15em | Inline padding of a footnote marker |
+| `--shape-check` | a `polygon()` | The check mark of a checklist box |
 | `--pane-library-width` | `clamp(176px, 18vw, 240px)` | Library pane |
 | `--pane-sheet-list-width` | `clamp(216px, 24vw, 320px)` | Sheet list pane |
 | `--editor-measure` | 40rem | Maximum width of the text column (about 72 Latin characters at 18 px) |
@@ -159,7 +164,7 @@ The shadows and the backdrop are theme values, so they live in `themes.css`.
 | Token | Value | Use |
 |---|---|---|
 | `--motion-fast` | 120ms | Hover and press fills, tooltip fade |
-| `--motion-base` | 200ms | Dialog, menu, toast, and pane show and hide |
+| `--motion-base` | 200ms | Toast show and hide. Dialogs, menus, and panes show at once, with no motion |
 | `--motion-ease` | `cubic-bezier(0.2, 0, 0, 1)` | All motion |
 
 Under `@media (prefers-reduced-motion: reduce)`, both durations are `0ms`, and a global rule sets each `transition-duration` and `animation-duration` to `0s`.

@@ -25,7 +25,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 9b Shortcut list and keyboard | Done | cdca833 | Gate pass. `make check` passes, with 798 frontend tests. Keyboard walk passes, `en` (light, 1280x800) and `ar` (dark, 800x600). Window check: `08`, `10`, `22`, `29`, en and ar, light and dark, both sizes, 0 failed. |
 | 10a "After" capture and English review | Done | 0ad00ff | Gate pass. `make check` passes. Capture: 240 images, 0 failed. Contrast: no failure. No app defect found in the `en` sample. |
 | 10b Arabic review and audit | Done | e34dce7 | Gate pass: no "After" cell is empty. `make check` passes. 60 of 120 `ar` images and the dark gallery viewed. One open item: the cut of a mixed-direction name. |
-| 10c Final checks and user review | Not started | | |
+| 10c Final checks and user review | In progress | 94a5d7d | T099 and T096 done. T095: checks measured, audit.md record left. `make check` passes, 806 tests. |
 
 ## Notes for later phases
 
@@ -116,3 +116,4 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 10b: the dark gallery passed at 1280x800 in `en` and `ar`. The `after/` set is unchanged from 10a, because the app did not change.
 - User decisions (2026-12-26): D02 group collapse chevron (state not stored), D03 star always visible on starred essays, D05 footnote popover as built (P22), and D06 "Open link" button in the link dialog are each kept by the user (2026-12-26).
 - User decision D81 (2026-12-26): disabled controls are exempt from the FR-016 3:1 minimum. A disabled icon targets about 2:1. T099 builds it with `--color-icon-disabled`.
+- 10c checkpoint: T099, T096 done. T095 open: only write the results in `audit/audit.md` and tick. Results: reduced motion pass (hover fill frames 5 to 11 with animations, 0 without); latency median/p95/max ms en 47/63/80, ar 55/71/111 (1 of 142 over 100); scale 200% pass for 01, 11, 12, 17, 22, 29 (en, ar) and 20 (ar), no new clip (08 and en 20 not driven at 200%); offline: strace shows AF_UNIX only, netns isolation not permitted (USER: real offline run); raw-value baseline now empty; USER: pressed states, SC-006, SC-007, felt latency, SC-010.
