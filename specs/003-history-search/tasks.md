@@ -95,8 +95,8 @@
 
 **Independent test**: `go test ./internal/history` passes for `en` and `ar` essays.
 
-- [ ] T028 [US2] Write `internal/history/service_test.go`: Save (name cleaning, bidi controls removed, 200-character limit, origins, `conflict`, `storage_full`), List (newest first, no `doc_json`), Get, Rename, Delete, trash rules, duplicate has no history, a version never changes except its name.
-- [ ] T029 [US2] Add the types of `contracts/go-bindings.md` in `internal/history/types.go`. Write `Save`, `List`, `Get`, `Rename`, and `Delete` in `internal/history/service.go`.
+- [x] T028 [US2] Write `internal/history/service_test.go`: Save (name cleaning, bidi controls removed, 200-character limit, origins, `conflict`, `storage_full`), List (newest first, no `doc_json`), Get, Rename, Delete, trash rules, duplicate has no history, a version never changes except its name.
+- [x] T029 [US2] Add the types of `contracts/go-bindings.md` in `internal/history/types.go`. Write `Save`, `List`, `Get`, `Rename`, and `Delete` in `internal/history/service.go`.
 - [ ] T030 [US2] Write `internal/history/restore_test.go`: all FR-013 and FR-014 data equal after many changes, in both languages (SC-004), `before_restore` version, unchanged columns of FR-021, `guides` and `rebuilds` unchanged when 006 is merged, language change, a lower `format` restores empty data, `conflict`, `read_only`.
 - [ ] T031 [US2] Write `Restore` in `internal/history/restore.go`: one transaction (research R12), `doc.Sanitize`, then the `OnSave` listeners and `library:changed`. A failed version save restores nothing.
 - [ ] T032 [P] [US2] Write `TestRestoreCrash` in `internal/history/crash_test.go`: 50 forced stops during save, restore, and replace all. No lost version and no half-changed essay (SC-007).
