@@ -11,7 +11,7 @@
 | A3 | Done | d97d8b8 | `make check` passes: 946 frontend tests and all Go tests. TA015 to TA021. |
 | A4 | Done | 2cd8c4f, decce89 | TA022 to TA028. The window check (24/24), `gallery`, and `make check` pass (957 frontend tests, all Go packages). |
 | A5 | Done | 46bd6f0 | TA029 to TA034 and TA044. `make check` passes: 1051 frontend tests, 1 todo, all Go packages. |
-| A6 | Not started | | |
+| A6 | In progress | | TA036 done. TA037 to TA039 have code. See "Checkpoint A6". |
 | B1 | Not started | | |
 | B2 | Not started | | |
 | B3 | Not started | | |
@@ -91,3 +91,14 @@
 - `createEditor` and `Editor.svelte` have a new `essayId`. The paste rule keeps the block ids of each essay with it.
 - D100 code: `carryLinks` in `outline-link.ts` does not run for undo, redo, paste, or drop.
 - Node 16 is the shell default. Run Vitest with Node 22 from nvm.
+
+## Checkpoint A6 (2026-12-26)
+
+- Done: TA036 (f1bef2d). `svelte-check` and Vitest pass at the WIP commit of TA037 to TA039. `make check` did not run.
+- TA037 code is complete: `MethodPane.svelte`, `App.svelte`, the `method-pane` button, the keys. Left: tests of `Mod-3`, `Mod-Shift-O`, `Ctrl+PageUp/Down`, and `F6`.
+- TA038 code is complete: `OutlineTab.svelte`, `OutlineRow.svelte`. Left: gallery sections for each state.
+- TA039 code is complete. Left: `method/OutlineTab.test.ts` (10 items by keyboard, move and one undo, delete toast). Then tick TA037 to TA039.
+- Left after that: TA040 to TA043. `openOutline(id)` in `stores/ui.ts` is ready for `Mod-Alt-J`. `editor.linkBlock` and `editor.goToItem` are already in the registry (TA041 adds the handlers).
+- Design note for TA040: the column margin is only 24px at many widths, so a margin label does not fit. Proposal: above the block when the margin is narrow. Record it in `contracts/screens.md`.
+- TA039 decision: the field sends text each 500 ms (FR-039). `editItem` has a new 4th argument `join`, so one field edit stays one undo step. Add it to `contracts/method-api.md`.
+- `PaneHeader` has an optional `title`. `Toast` has a `message` prop.

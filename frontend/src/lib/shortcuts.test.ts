@@ -42,13 +42,20 @@ describe('the shortcut registry', () => {
   it('gives each id and each key to one command', () => {
     const ids = shortcuts.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
-    // Escape and Mod-Z have one command for each place of the focus.
-    const global = listed.filter((keys) => keys !== 'Escape' && keys !== 'Control+Z');
-    expect(new Set(global).size).toBe(global.length);
-  });
-
-  it('keeps Ctrl+Enter free for feature 002', () => {
-    expect(listed).not.toContain('Control+Enter');
+    // A key can have one command for each place of the focus.
+    for (const area of areas) {
+      const inArea = shortcuts
+        .filter((entry) => entry.area === area)
+        .flatMap((entry) => entry.keys.split(' '))
+        // In the library and in the text, one area has one command for each of these.
+        .filter((keys) => keys !== 'Escape' && keys !== 'Control+Z');
+      expect(new Set(inArea).size, area).toBe(inArea.length);
+    }
+    // An app key works in all places, so no other command has it.
+    for (const app of shortcuts.filter((entry) => entry.area === 'app')) {
+      if (app.keys === 'Escape') continue;
+      expect(listed.filter((keys) => keys === app.keys), app.id).toHaveLength(1);
+    }
   });
 
   it('gives the keys of an id, and their display form', () => {

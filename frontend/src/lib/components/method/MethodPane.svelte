@@ -1,0 +1,84 @@
+<!-- The pane of the method tools (specs/002-method-tools/contracts/screens.md "Layout"). -->
+<script lang="ts">
+  import type { Editor } from '@tiptap/core';
+  import { tick } from 'svelte';
+  import { t } from '../../i18n';
+  import { closeMethodPane, methodPane, type MethodTab } from '../../stores/ui';
+  import type { EssayLang } from '../../text/bidi';
+  import IconButton from '../IconButton.svelte';
+  import PaneHeader from '../PaneHeader.svelte';
+  import OutlineTab from './OutlineTab.svelte';
+  import TabList, { type Tab } from './TabList.svelte';
+
+  let { editor, topic, lang }: { editor: Editor; topic: string; lang: EssayLang } = $props();
+
+  const id = $props.id();
+  const tabs = $derived<(Tab & { id: MethodTab })[]>([
+    { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
+    { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
+    { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
+  ]);
+  const select = (tab: string) => methodPane.set({ open: true, tab: tab as MethodTab });
+
+  // `Ctrl+PageUp` and `Ctrl+PageDown` go to the tab before and after (FR-042).
+  async function keydown(event: KeyboardEvent): Promise<void> {
+    if (!event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    const step = { PageUp: -1, PageDown: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const at = tabs.findIndex((tab) => tab.id === $methodPane.tab);
+    const next = tabs[(at + step + tabs.length) % tabs.length].id;
+    // The focused field goes away with its panel, so the tab takes the focus first.
+    document.getElementById(`${id}-tab-${next}`)?.focus();
+    select(next);
+    await tick();
+  }
+</script>
+
+<!-- The keys come from the controls inside. -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div class="method-pane" role="region" aria-label={$t('pane.method')} onkeydown={keydown}>
+  <PaneHeader>
+    <TabList
+      {tabs}
+      selected={$methodPane.tab}
+      label={$t('pane.method')}
+      prefix={id}
+      onselect={select}
+    />
+    <IconButton icon="close" label={$t('method.close')} onclick={closeMethodPane} />
+  </PaneHeader>
+  {#each tabs as tab (tab.id)}
+    <div
+      class="panel"
+      role="tabpanel"
+      id="{id}-panel-{tab.id}"
+      aria-labelledby="{id}-tab-{tab.id}"
+      hidden={$methodPane.tab !== tab.id}
+    >
+      {#if tab.id === 'outline' && $methodPane.tab === 'outline'}
+        <OutlineTab {editor} {topic} {lang} />
+      {/if}
+    </div>
+  {/each}
+</div>
+
+<style>
+  .method-pane {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    background: var(--color-surface-pane);
+  }
+
+  .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .panel[hidden] {
+    display: none;
+  }
+</style>

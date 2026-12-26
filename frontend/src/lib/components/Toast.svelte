@@ -1,7 +1,7 @@
 <!-- The undo notice after a move to the trash (docs/design/components.md "Toast"). -->
 <script lang="ts">
   import type { Writable } from 'svelte/store';
-  import { t } from '../i18n';
+  import { t, type MessageKey } from '../i18n';
   import { undoNotice, undoTrash } from '../stores/sheet';
   import { isolate } from '../text/isolate';
   import { setPaused, tick, type UndoNotice } from '../ui/undoNotice';
@@ -12,11 +12,14 @@
     store = undoNotice,
     onundo = () => void undoTrash(),
     inline = false,
+    message = 'toast.trashed',
   }: {
     store?: Writable<UndoNotice | null>;
     onundo?: () => void;
     /** For the gallery: the toast is in the page, not above the status bar. */
     inline?: boolean;
+    /** The text of the notice. It has the parameter `title`. */
+    message?: MessageKey;
   } = $props();
 
   const STEP = 200;
@@ -87,7 +90,7 @@
   onfocusout={focusout}
 >
   {#if last}
-    <p>{$t('toast.trashed', { title: isolate(last.title.trim() || $t('list.untitled')) })}</p>
+    <p>{$t(message, { title: isolate(last.title.trim() || $t('list.untitled')) })}</p>
     <Button variant="link" onclick={undo}>{$t('toast.undo')}</Button>
     <IconButton icon="close" label={$t('banner.dismiss')} onclick={close} />
   {/if}

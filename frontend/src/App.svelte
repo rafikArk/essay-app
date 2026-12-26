@@ -3,6 +3,7 @@
   import { onMount, tick } from 'svelte';
   import { get } from 'svelte/store';
   import { cancelClose, closeNow, onEvent } from './lib/api';
+  import MethodPane from './lib/components/method/MethodPane.svelte';
   import Banner from './lib/components/Banner.svelte';
   import Button from './lib/components/Button.svelte';
   import ConfirmDialog from './lib/components/ConfirmDialog.svelte';
@@ -40,7 +41,16 @@
   } from './lib/stores/sheet';
   import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
-  import { paneKey, panes, restoreFocus, watchUi } from './lib/stores/ui';
+  import {
+    methodPane,
+    narrow,
+    openOutline,
+    paneKey,
+    panes,
+    restoreFocus,
+    toggleMethodPane,
+    watchUi,
+  } from './lib/stores/ui';
 
   let editor = $state.raw<TipTap>();
   // Not null while the close dialog is open.
@@ -54,6 +64,10 @@
   let settingsOpen = $state(false);
   let shortcutsOpen = $state(false);
   let targetOpen = $state(false);
+  // The method pane needs the editor of the open essay.
+  const method = $derived($methodPane.open && !!$current && !!editor && !editor.isDestroyed);
+  // In a narrow window, it takes the place of the sheet list (plan D5).
+  const covered = $derived(method && $narrow);
 
   // True when the essay text scrolls under the top bar. A new essay starts at the top.
   let scrolled = $state(false);
@@ -121,6 +135,12 @@
     } else if (isModAltKey(event, 'g')) {
       event.preventDefault();
       if ($current) targetOpen = true;
+    } else if (isModCode(event, 'Digit3', '3')) {
+      event.preventDefault();
+      if ($current) toggleMethodPane();
+    } else if (isModKey(event, 'o', true)) {
+      event.preventDefault();
+      if ($current) openOutline();
     } else {
       paneKey(event);
     }
@@ -179,7 +199,7 @@
       <div class="pane library" data-pane="library" hidden={!$panes.library}>
         <Sidebar />
       </div>
-      <div class="pane list" data-pane="sheetList" hidden={!$panes.sheetList}>
+      <div class="pane list" data-pane="sheetList" hidden={!$panes.sheetList || covered}>
         <SheetList
           sheets={$sheets}
           openId={$current?.id}
@@ -193,6 +213,7 @@
         <TopBar
           editor={$current && !$current.trashed ? editor : undefined}
           {scrolled}
+          method={!!$current}
           onsettings={() => (settingsOpen = true)}
           onshortcuts={() => (shortcutsOpen = true)}
         />
@@ -253,6 +274,14 @@
           />
         {/if}
       </section>
+
+      {#if method && editor && $current}
+        <div class={['pane', 'method', { covering: covered }]} data-pane="method">
+          {#key editor}
+            <MethodPane {editor} topic={$current.topic} lang={$current.lang} />
+          {/key}
+        </div>
+      {/if}
     </div>
   {:else}
     <!-- The library did not load. -->
@@ -303,7 +332,7 @@
     display: grid;
     flex: 1;
     /* A closed pane leaves its column with no width. */
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
     grid-template-rows: minmax(0, 1fr);
     min-block-size: 0;
   }
@@ -321,19 +350,36 @@
 
   .library {
     grid-column: 1;
+    grid-row: 1;
     inline-size: var(--pane-library-width);
   }
 
   .list {
     grid-column: 2;
+    grid-row: 1;
     inline-size: var(--pane-sheet-list-width);
   }
 
   .essay {
     display: flex;
     grid-column: 3;
+    grid-row: 1;
     flex-direction: column;
     min-block-size: 0;
+  }
+
+  .method {
+    grid-column: 4;
+    grid-row: 1;
+    inline-size: var(--pane-method-width);
+    border-inline-start: 1px solid var(--color-separator);
+  }
+
+  .method.covering {
+    grid-column: 2;
+    inline-size: var(--pane-sheet-list-width);
+    border-inline: 0 solid var(--color-separator);
+    border-inline-end-width: 1px;
   }
 
   /* `position` keeps the block drag handle inside this area, so it scrolls with its block. */

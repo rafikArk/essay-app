@@ -27,9 +27,11 @@ function normalize(items: OutlineItem[]): OutlineItem[] {
   });
 }
 
-function setOutline(state: EditorState, items: OutlineItem[]): Transaction {
+/** With `join`, the change goes into the undo step of that transaction. */
+function setOutline(state: EditorState, items: OutlineItem[], join?: Transaction): Transaction {
   const outline = items.length ? normalize(items) : null;
-  return closeHistory(state.tr.setDocAttribute('outline', outline));
+  const tr = state.tr.setDocAttribute('outline', outline);
+  return join ? tr.setMeta('appendedTransaction', join) : closeHistory(tr);
 }
 
 /** The outline and the index of the item, or null when a command cannot change it. */
@@ -41,10 +43,16 @@ function find(state: EditorState, id: string) {
 }
 
 /** Replaces one item. */
-const change = (state: EditorState, items: OutlineItem[], changed: OutlineItem): Transaction =>
+const change = (
+  state: EditorState,
+  items: OutlineItem[],
+  changed: OutlineItem,
+  join?: Transaction,
+): Transaction =>
   setOutline(
     state,
     items.map((item) => (item.id === changed.id ? changed : item)),
+    join,
   );
 
 /**
@@ -72,11 +80,20 @@ export function addItem(
   );
 }
 
-export function editItem(state: EditorState, id: string, text: string): Transaction | null {
+/**
+ * `join` is the first transaction of the same field edit. Then one undo reverses the whole
+ * edit. No other change of the document can come between the two.
+ */
+export function editItem(
+  state: EditorState,
+  id: string,
+  text: string,
+  join?: Transaction,
+): Transaction | null {
   const found = find(state, id);
   const value = clean(text);
   if (!found || found.item.text === value) return null;
-  return change(state, found.items, { ...found.item, text: value });
+  return change(state, found.items, { ...found.item, text: value }, join);
 }
 
 /** Moves the item and its sub-items by one level. */
