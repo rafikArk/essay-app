@@ -225,7 +225,7 @@ Guided mode is built after 002.
 - The target numbers are advice. The writer can always continue.
 - A step that has a count is met at the lower bound of its range.
 - The same numbers apply to English and Arabic essays.
-- The interface uses Western digits (0-9), as in feature 001.
+- The interface uses Western digits (0-9), as in feature 001. This rule covers the interface, not generated numbers in essay content (see 004 plan D9).
 - A paragraph meets the step 6 rule with 10 sentences or with 100 words.
 - Steps 7 to 9 use the tools of feature 002. They do not add a second rewrite tool.
 
