@@ -162,3 +162,6 @@ Standard implementer prompt: feature dir, worktree path, phase and task IDs, env
 - DONE: 005-phase1b merged into 005-design-ux, worktree and branch removed (3d625f9). 005 Phase 2a done (2e6c673). Phase 2b running.
 - 002 plan done (f529272): 15 phases, parts A (6), B (4), C (5), one tasks file per part (`tasks-a.md` ...). D1-D17 defaults in plan.md. Conflict found: the plan hid panes in a narrow window, against 005 Q1. Amender running to change it. Next: tasker for `tasks-a.md`, then B and C.
 - 002 D5 amended to follow 005 Q1 (c008ebd). 002 tasks: A 43 tasks (7b7dea1), B 29 (48d3fe8), C 37 (24c270e); 109 tasks in 15 phases. Amender running for the cross-part findings (footnote U+FFFC in sentence rules, C2 note data for Reorder, quickstart count, TB006 ownership). After it, 002 is ready; implement after 005 merges into main.
+- 002 cross-part amend done (e76ef8d). 002 is ready; implement after 005 merges into main. Order notes are in `specs/002-method-tools/coordination.md`.
+- 006 planner running (Opus) in the 006 worktree. Next: tasker for 006. 006 is implemented after 005 and 002.
+- Coordinator context passed 160K. It keeps turns short. If this session ends, a new coordinator resumes from this section and from `specs/005-design-ux/coordination.md`.
