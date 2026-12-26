@@ -571,3 +571,46 @@ What the next tasks need:
 User to check:
 
 - A trashed essay with the guide on: the muted rows and buttons.
+
+## Checkpoint T076 (2026-12-27)
+
+T071, T072, and T076 are done. Each one has open checks for the user. T077 is the next task. `make check` passes: 1629 frontend tests and all Go packages.
+
+T071 (originality and meaning, SC-008):
+
+- I compared the English step texts with `docs/research/essay-guide-steps.md`. The meaning of steps 1 to 9 matches.
+- No step text copies a sentence of the source page, as far as the summary shows. Short word groups match the summary, which is in our own words.
+- `originality.test.ts` passes: no author name and no source brand.
+- Two differences from the summary. Step 1 does not say "read more if no topic holds your interest". The intro does not name the mouse, and it adds "notifications" and "this app only". Both follow `contracts/guide-content.md`.
+- One defect fixed, with a test first. `guide.step.reading.done` showed "at least 1 entries" for a small target. Three Arabic strings showed "2 يومًا". The new strings put no counted noun after these numbers.
+
+T072 (network, SC-007, FR-018):
+
+- I searched the added lines of the 006 code for `http`, `net` imports, `fetch`, `WebSocket`, `XMLHttpRequest`, `EventSource`, `sendBeacon`, URL opens, `@import`, and `url(`. No match.
+- `go.mod` and `package.json` did not change in 006.
+- The window check with the network off did not run. The user did not approve `nmcli networking off`.
+
+Defaults:
+
+- The step texts and the intro stay as the contract gives them. default (D113)
+- The network check is the code search only. default (D113)
+- The number strings use a neutral form in place of plural keys. default (D113)
+- T076 gives line ranges and does not copy the strings here. default (D113)
+
+Open checks for the user:
+
+1. T071: compare the English step texts with the source page (https://essay.app/guide/). Check the two differences above.
+2. T072: run the US1 to US4 checks of `quickstart.md` with the network off (SC-007).
+3. T076: check the Arabic text. There are 167 new strings in `frontend/src/lib/i18n/ar.json`.
+   - Lines 307 to 364, 368 to 456, and 459 to 465: `guide.*` (names, states, progress, actions, trial, step texts, intro, advice, rebuild).
+   - Lines 365 to 367 and 457 to 458: `empty.guide.*` and `empty.rebuilds.*`.
+   - Lines 466 to 473: `shortcuts.*` for the guide.
+4. T076 open points in the Arabic text:
+   - Lines 389, 420, 423, and 449 have new wording from this task.
+   - A number before a fixed noun can have the wrong form for some targets. Examples: `{max} مدخلات`, `{count} كلمة`, `{n} من البنود`.
+5. SC-001 (not run, needs a person): a writer who does not know the method turns on the guide and states the next action in under 30 seconds.
+6. SC-002 (not run, needs a person): for each of the nine steps, the writer finds the goal, actions, numbers, and finish condition without help.
+
+What the next task needs:
+
+- T077: the changed strings are in step 3, step 8, and the "days since" line.
