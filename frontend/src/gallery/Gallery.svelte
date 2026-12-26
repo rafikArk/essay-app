@@ -11,9 +11,13 @@
   import EmptyState from '../lib/components/EmptyState.svelte';
   import Button from '../lib/components/Button.svelte';
   import Toast from '../lib/components/Toast.svelte';
+  import StatusStepButton from '../lib/components/guide/StatusStepButton.svelte';
+  import StepList from '../lib/components/guide/StepList.svelte';
+  import StepRow from '../lib/components/guide/StepRow.svelte';
+  import StepView from '../lib/components/guide/StepView.svelte';
   import { showNotice } from '../lib/ui/undoNotice';
   import IconButton from '../lib/components/IconButton.svelte';
-  import type { SheetSummary } from '../lib/api';
+  import type { GuideState, SheetSummary } from '../lib/api';
   import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
   import '../lib/components/listRow.css';
   import ItemMenu from '../lib/components/method/ItemMenu.svelte';
@@ -36,6 +40,7 @@
   import UiIcon, { icons, type IconName } from '../lib/components/icons/UiIcon.svelte';
   import { fillTooltip } from '../lib/components/Tooltip';
   import { createEditor } from '../lib/editor/createEditor';
+  import type { StepState } from '../lib/guide/types';
   import { t, type MessageKey } from '../lib/i18n';
   import { keysOf } from '../lib/shortcuts';
   import { loadSettings } from '../lib/stores/settings';
@@ -205,6 +210,29 @@
       content: [{ type: 'paragraph', attrs: { id: 'galleryblock1' } }],
     },
   });
+  // Hover and focus-visible show on the rest row.
+  const stepRows: ComponentProps<typeof StepRow>[] = [
+    { n: 1, id: 'topic', state: 'n' },
+    { n: 4, id: 'outline', state: 'n', current: true },
+    { n: 2, id: 'length', state: 'd' },
+    { n: 3, id: 'reading', state: 's' },
+    { n: 5, id: 'draft', state: 'n', met: true },
+    { n: 6, id: 'edit', state: 'd', met: false },
+    { n: 7, id: 'rewrite', state: 'n', readOnly: true },
+  ];
+  // The views are: rest, the first step, done, skipped, and view-only.
+  const stepViews: { n: number; id: 'topic' | 'outline'; state: StepState; readOnly?: boolean }[] = [
+    { n: 4, id: 'outline', state: 'n' },
+    { n: 1, id: 'topic', state: 'n' },
+    { n: 4, id: 'outline', state: 'd' },
+    { n: 4, id: 'outline', state: 's' },
+    { n: 4, id: 'outline', state: 'n', readOnly: true },
+  ];
+  // The buttons are: rest and finished. Hover and focus-visible show on the rest button.
+  const stepButtons = [null, 1].map(
+    (finishedAt) => ({ enabled: true, currentStep: 4, finishedAt }) as GuideState,
+  );
+
   let main: HTMLElement;
   let samples: HTMLElement;
 
@@ -537,6 +565,35 @@
       <h2 dir="ltr">OutlineTab: empty, view-only</h2>
       <OutlineTab editor={emptyOutline} topic="" lang="en" />
       <OutlineTab editor={readOnlyOutline} topic="Why do old streets stay cool?" lang="en" />
+    </section>
+
+    <section>
+      <h2 dir="ltr">StepRow</h2>
+      <div class="list-pane">
+        {#each stepRows as row (row.n)}
+          <StepRow {...row} />
+        {/each}
+      </div>
+    </section>
+
+    <section>
+      <h2 dir="ltr">StepList: rest and view-only</h2>
+      <StepList states="ddsnnnnnn" current={4} onopen={none} />
+      <StepList states="ddsnnnnnn" current={4} readOnly onopen={none} />
+    </section>
+
+    <section>
+      <h2 dir="ltr">StepView</h2>
+      {#each stepViews as view, index (index)}
+        <StepView {...view} onmarkdone={none} onmarknotdone={none} onskip={none} onback={none} />
+      {/each}
+    </section>
+
+    <section>
+      <h2 dir="ltr">StatusStepButton</h2>
+      {#each stepButtons as sample (sample.finishedAt)}
+        <StatusStepButton {sample} />
+      {/each}
     </section>
 
     <section>

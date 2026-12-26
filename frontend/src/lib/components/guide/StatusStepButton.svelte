@@ -3,14 +3,19 @@
   import { fromAction } from 'svelte/attachments';
   import { formatNumber, t } from '../../i18n';
   import { STEPS } from '../../guide/steps';
+  import type { GuideState } from '../../api';
   import { keysOf } from '../../shortcuts';
   import { guide } from '../../stores/guide';
   import { methodPane, toggleGuideTab } from '../../stores/ui';
   import UiIcon from '../icons/UiIcon.svelte';
   import { tooltip } from '../Tooltip';
 
-  const step = $derived($guide?.enabled ? STEPS[$guide.currentStep - 1] : undefined);
-  const finished = $derived($guide?.finishedAt != null);
+  // The gallery gives a sample, because it has no open essay.
+  let { sample }: { sample?: GuideState } = $props();
+
+  const state = $derived(sample ?? $guide);
+  const step = $derived(state?.enabled ? STEPS[state.currentStep - 1] : undefined);
+  const finished = $derived(state?.finishedAt != null);
   const text = $derived(
     !step
       ? ''

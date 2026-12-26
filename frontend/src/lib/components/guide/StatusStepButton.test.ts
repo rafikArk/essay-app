@@ -67,4 +67,11 @@ describe('status bar step button', () => {
     click();
     expect(get(methodPane)).toEqual({ open: true, tab: 'guide' });
   });
+
+  it('shows a sample in place of the open guide, for the gallery', () => {
+    guide.set(null);
+    component = mount(StatusStepButton, { target: document.body, props: { sample: on as never } });
+    flushSync();
+    expect(button()!.textContent!.trim()).toBe('Step 4 of 9: Outline');
+  });
 });
