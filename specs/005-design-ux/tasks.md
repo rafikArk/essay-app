@@ -117,12 +117,12 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 **Goal**: one row at 800x600 and 1280x800 in both languages (components.md "Editor top bar").
 
-- [ ] T038 [US1] Create `frontend/src/lib/components/TopBar.svelte` and use it in `frontend/src/App.svelte`: pane buttons, separator, toolbar, then `keyboard` and `settings`. Use `IconButton`. Show the block-end line only when text scrolls under the bar. The `keyboard` button opens the list in Phase 9b; hide it until then (P19).
-- [ ] T039 [US1] In `frontend/src/lib/components/Toolbar.svelte`, use icon toggles and the block type menu with the current type as text (P01, P02).
-- [ ] T040 [US2] In `Toolbar.svelte`, show the pressed state with `--color-accent-subtle` and `--color-accent` (P20).
-- [ ] T041 [US1] In `Toolbar.svelte`, add the four priority groups and the "More" menu with CSS container queries. No script measures widths (research R9).
-- [ ] T042 [US5] Read keys and labels from the registry in `Toolbar.svelte` and `TopBar.svelte`. Remove each `title` attribute. Update `frontend/src/lib/components/Toolbar.test.ts`, and add the top bar to the gallery.
-- [ ] T043 [US3] Window check: `01-main,07-link-cursor,09-toolbar-tooltip,10-keyboard-focus,11-panes-closed`. In `01-main`, check that each hidden item is in "More". With both panes closed, both pane buttons must show.
+- [x] T038 [US1] Create `frontend/src/lib/components/TopBar.svelte` and use it in `frontend/src/App.svelte`: pane buttons, separator, toolbar, then `keyboard` and `settings`. Use `IconButton`. Show the block-end line only when text scrolls under the bar. The `keyboard` button opens the list in Phase 9b; hide it until then (P19).
+- [x] T039 [US1] In `frontend/src/lib/components/Toolbar.svelte`, use icon toggles and the block type menu with the current type as text (P01, P02).
+- [x] T040 [US2] In `Toolbar.svelte`, show the pressed state with `--color-accent-subtle` and `--color-accent` (P20).
+- [x] T041 [US1] In `Toolbar.svelte`, add the four priority groups and the "More" menu with CSS container queries. No script measures widths (research R9).
+- [x] T042 [US5] Read keys and labels from the registry in `Toolbar.svelte` and `TopBar.svelte`. Remove each `title` attribute. Update `frontend/src/lib/components/Toolbar.test.ts`, and add the top bar to the gallery.
+- [x] T043 [US3] Window check: `01-main,07-link-cursor,09-toolbar-tooltip,10-keyboard-focus,11-panes-closed`. In `01-main`, check that each hidden item is in "More". With both panes closed, both pane buttons must show.
 
 **Gate**: `make check` passes. The bar is one row in all 8 cases of `01-main`. Commit.
 

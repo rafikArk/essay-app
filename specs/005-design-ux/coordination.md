@@ -14,7 +14,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 3b Gallery | Done | 5b62c2c | Gate pass. 726 frontend tests and `go test ./...` pass. Window check: `gallery`, 8 images, 0 failed. `frontend/dist/` of `make build` has no gallery code. |
 | 4a Menu and popover parts | Done | 5882639 | Gate pass. `make check` passes, with 753 frontend tests. Window check: `gallery`, en and ar, light, 800x600, 0 failed. |
 | 4b Menus and popovers in use | Done | e6a0446, 0941864 | Gate pass. `make check` passes, with 751 frontend tests. Window check: `06-footnote`, `12-row-actions`, `13-group-actions`, `19-confirm-group-delete`, and `gallery`, en and ar, light and dark, both sizes, 0 failed. |
-| 5 Top bar and toolbar | Not started | | |
+| 5 Top bar and toolbar | Done | 290b88b | Gate pass. `make check` passes, with 751 frontend tests. Window check: the 5 states of T043, en and ar, light and dark, both sizes, and `gallery` (en, light). The bar is one row, and each hidden item is in "More". |
 | 6a Essay page | Not started | | |
 | 6b Status bar | Not started | | |
 | 7a Pane headers and library | Not started | | |
@@ -64,3 +64,8 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 4b: WebKit gives a button with `aria-haspopup` the AT-SPI role "combo box". `capture.py` accepts this role.
 - 4b: `popoverOffset` is removed.
 - 4b: the capture does not test `Escape` or outside click in the real window. Only jsdom tests them.
+- 5: `TopBar.svelte` shows the `keyboard` button only with an `onshortcuts` prop. Phase 9b passes it. The width budget at 800x600 already holds 36 px for this button.
+- 5: the toolbar widths are token sums. A change of an icon button, a gap, or the block type button (104 px) must change the query widths in `Toolbar.svelte`.
+- 5: `MenuItem` has `keys` and `priority`. The menu keys skip hidden items (`checkVisibility`).
+- 5: `capture.py` proves the tooltip by new pixels below the button. The writing area starts below the topic field until T047 moves the header into the scroll area.
+- 5: the block-end line of the bar shows when the scroll position of the text is above 0.
