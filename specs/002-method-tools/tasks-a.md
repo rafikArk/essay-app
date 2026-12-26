@@ -107,7 +107,7 @@
 - [x] TA040 [US1] Add the link label decoration to `editor/extensions/outline-link.ts` and `lib/styles/editor.css`: it shows on hover, focus, or cursor in the block, in the inline-start margin. The essay column must not move. Test the decoration.
 - [x] TA041 [US1] Add the block item menu (items by level and "No item") on `Mod-Alt-K` and on the block drag handle, and `Mod-Alt-J` to the item of the block (FR-009, FR-012). Put the menu in `method/ItemMenu.svelte` on the 005 `Menu`, with a gallery section.
 - [x] TA042 [US1] Add the states `33-outline-empty`, `34-outline-items`, `35-outline-narrow`, and `36-block-link-label` with AT-SPI proofs to `tools/audit/capture.py`. Add an outline with 10 items, 3 levels, and colors to one English essay and one Arabic essay in `tools/audit/seed/`.
-- [ ] TA043 [US1] Window check: `33-outline-empty,34-outline-items,35-outline-narrow,36-block-link-label`. Then `gallery` as a second command. Check about 40 characters per line at 800x600. Run the US1 steps of quickstart.md that need the real window (items 4 to 10). Then the gate.
+- [X] TA043 [US1] Window check: `33-outline-empty,34-outline-items,35-outline-narrow,36-block-link-label`. Then `gallery` as a second command. Check about 40 characters per line at 800x600. Run the US1 steps of quickstart.md that need the real window (items 4 to 10). Then the gate.
 
 ---
 

@@ -11,7 +11,7 @@
 | A3 | Done | d97d8b8 | `make check` passes: 946 frontend tests and all Go tests. TA015 to TA021. |
 | A4 | Done | 2cd8c4f, decce89 | TA022 to TA028. The window check (24/24), `gallery`, and `make check` pass (957 frontend tests, all Go packages). |
 | A5 | Done | 46bd6f0 | TA029 to TA034 and TA044. `make check` passes: 1051 frontend tests, 1 todo, all Go packages. |
-| A6 | In progress | | TA036 done. TA037 to TA039 have code. See "Checkpoint A6". |
+| A6 | Done | f1bef2d, e04bb1f, daddc61, 82084c6, 53095c1, 62eee98 | TA036 to TA043. `make check` passes: 1070 frontend tests, 1 todo, all Go packages. The window check, `gallery`, and quickstart US1 items 4 to 10 pass. |
 | B1 | Not started | | |
 | B2 | Not started | | |
 | B3 | Not started | | |
@@ -103,3 +103,8 @@
 ## Checkpoint A6 (2026-12-26, second agent)
 
 - Done: TA037 to TA042, and TA040. Vitest and `svelte-check` pass. The window check of states 33 to 36 passed (32 cases), and the gallery capture ran (images in no commit). Next for TA043: look at the gallery pages, run quickstart.md US1 items 4 to 10, run `make check`, tick TA043, update the A6 row. In the 24px margin, the label of state 36 breaks into parts of words (waits for the user).
+
+## TA043 result (2026-12-26)
+
+- Fixed: a cut of all the text of a linked paragraph, then a paste into an empty paragraph, lost the link (quickstart US1 item 10).
+- Still waiting for user: the narrow link label (24px margin), the D102 `test.todo`, and the unclosed `(` or `[` rule.
