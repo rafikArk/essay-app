@@ -3,7 +3,7 @@
 
 Usage: tools/audit/capture.py OUT_DIR [--only STATE,STATE] [--lang en] [--theme light] [--size 800x600]
 
-The state "gallery" shows the component gallery. It runs only with --only gallery.
+The "gallery" states show the component gallery. They run only with --only, without app states.
 
 The script builds the app and the fixture seeder. Then it runs the app in Xephyr :99 on a
 private session bus, with a scratch XDG_DATA_HOME, and saves one PNG for each case.
@@ -429,6 +429,53 @@ def act_tooltip(c):
         raise LookupError('tooltip')
 
 
+def act_block_type_menu(c):
+    # The name of the button holds the current type too, so match its start.
+    name = c.text('toolbar.blockType')
+    c.activate(c.find(lambda n: n.get_role_name() in ('button', 'combo box')
+                      and n.get_name().startswith(name), name))
+    heading = c.text('toolbar.heading3')
+    c.find(lambda n: 'menu item' in n.get_role_name() and heading in n.get_name(), heading)
+
+
+def hover(c, node):
+    """Puts the pointer on the node. Two moves start the hover state in WebKit."""
+    b = c.box(node)
+    y = b.y + b.height // 2
+    c.screen.move(b.x + b.width // 2, y)
+    time.sleep(0.3)
+    c.screen.move(b.x + b.width // 2 + 2, y)
+
+
+def act_primary_hover(c):
+    hover(c, c.button('empty.library.action'))
+
+
+def act_danger_hover(c):
+    act_delete_forever(c)
+    # The banner behind the dialog has a button with the same name.
+    name, node = c.text('trash.delete'), c.modal('delete dialog')
+
+    def inside(n):
+        while n and n != node:
+            n = n.get_parent()
+        return bool(n)
+
+    hover(c, c.find(lambda n: 'button' in n.get_role_name() and n.get_name() == name and inside(n), name))
+
+
+def act_gallery_hover(key):
+    """Hovers the first disabled button with this name in the gallery."""
+    def act(c):
+        name = c.text(key)
+        for _ in range(80):  # A sample can scroll the page. The buttons are at the top.
+            c.screen.click(c.width // 2, c.height // 2, button=4)
+        time.sleep(0.8)
+        hover(c, c.find(lambda n: n.get_role_name().endswith('button') and n.get_name() == name
+                        and not c.state(n, 'ENABLED'), f'disabled {name}'))
+    return act
+
+
 def act_shortcut_list(c):
     lead(c)
     c.screen.key('Ctrl+/')
@@ -489,6 +536,13 @@ def grab_pages(screen, case, path):
 
 # Not in the default run: it needs its own build.
 GALLERY = ('gallery', {}, None)
+# These use the gallery build too.
+GALLERY_STATES = [
+    GALLERY,
+    ('gallery-hover-primary-disabled', {}, act_gallery_hover('list.new')),
+    ('gallery-hover-danger-disabled', {}, act_gallery_hover('trash.delete')),
+]
+GALLERY_NAMES = [state[0] for state in GALLERY_STATES]
 
 # State name, seed flags, actions.
 STATES = [
@@ -522,6 +576,9 @@ STATES = [
     ('28-sort-menu', {}, act_sort_menu),
     ('28-undo-toast', {}, act_undo_toast),
     ('29-shortcut-list', {}, act_shortcut_list),
+    ('30-block-type-menu', {}, act_block_type_menu),
+    ('31-primary-hover', {'variant': 'empty', 'open': 'none'}, act_primary_hover),
+    ('32-danger-hover', {'scope': 'trash', 'open': 'none'}, act_danger_hover),
 ]
 
 
@@ -551,7 +608,7 @@ def run_case(screen, work, out, state, lang, theme, size):
         screen.move(SCREEN[0] - 1, SCREEN[1] - 1)
         screen.place(case.width, case.height)
         # The page is ready when the settings button has a name in the interface language.
-        if name == GALLERY[0]:
+        if name in GALLERY_NAMES:
             gallery_ready(case)
         else:
             case.button('settings.open')
@@ -601,9 +658,9 @@ def inner(args):
     for lang in args.lang.split(','):
         for theme in args.theme.split(','):
             for size in args.size.split(','):
-                for state in STATES + [GALLERY]:
+                for state in STATES + GALLERY_STATES:
                     if (args.only and state[0] not in args.only.split(',')
-                            or not args.only and state == GALLERY):
+                            or not args.only and state[0] in GALLERY_NAMES):
                         continue
                     label = f'{state[0]}_{lang}_{theme}_{size}'
                     try:
@@ -634,11 +691,12 @@ def main():
         sys.exit(inner(args))
 
     only = args.only.split(',') if args.only else []
-    if GALLERY[0] in only and only != [GALLERY[0]]:
-        parser.error('the gallery needs its own build. Use --only gallery alone.')
+    gallery = [name for name in only if name in GALLERY_NAMES]
+    if gallery and gallery != only:
+        parser.error('the gallery needs its own build. Do not mix gallery and app states.')
     os.makedirs(args.out, exist_ok=True)
     work = tempfile.mkdtemp(prefix='essay-audit-')
-    build(work, gallery=only == [GALLERY[0]])
+    build(work, gallery=bool(gallery))
     os.makedirs(f'{work}/bin')
     with open(f'{work}/bin/xdg-open', 'w') as fake:
         fake.write('#!/bin/sh\nexit 0\n')
