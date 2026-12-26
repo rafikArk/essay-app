@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest';
 import App from './App.svelte';
 import ar from './lib/i18n/ar.json';
 import { sentenceAt } from './lib/method/query';
+import { guideProgress } from './lib/stores/guideProgress';
 import { failure } from './lib/stores/library';
 import { editorMode, targetPopover } from './lib/stores/ui';
 
@@ -435,6 +436,8 @@ it('offers the guide for a new essay, and opens its tab (006 FR-002)', async () 
   expect(offer()).toBeNull();
   expect(target.querySelector('button.guide-step')).not.toBeNull();
   expect(target.querySelector('[data-pane="method"] .guide-tab')).not.toBeNull();
+  // The guide counts the text of the editor that shows (006 FR-019).
+  expect(get(guideProgress)?.draft.met).toBe(false);
   unmount(app);
 });
 
