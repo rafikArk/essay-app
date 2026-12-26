@@ -669,3 +669,17 @@ Runs: states 33 to 51, and 5 extra actions (write paragraph, add item, set targe
 - `strace -f -e trace=socket,connect,sendto` shows no IPv4 or IPv6 attempt.
 - CSP: a probe build logged each `securitypolicyviolation` event. Each run shows one violation only, from the test request of the probe to `probe.invalid`. So the log works, and the app has no blocked request.
 - The probe listener was in `main.ts` during the build only. No file of the app changed.
+
+## Checkpoint TC035 (2026-12-26, partial, context ceiling)
+
+Done: TC031 (commit 2491e2b). Open: TC035. No code fix yet. `make check` did not run.
+
+TC035 state:
+- All 800x600 images of states 33 to 51 are checked: English and Arabic, light and dark, both essay languages. The column keeps about 40 characters. No pane closes on its own.
+- Images: `/tmp/claude-1000/s/321242687304/scratchpad/p031/m`. Log: `p031/m.log`. Script: `p031/matrix.sh` (it runs `gallery` last, to `p031/g`). If `pgrep -f matrix.sh` finds it, `:99` is in use. If the images are gone, run the script again.
+- Next: check a sample of 1280x800 and `gallery`. Check the horizontal bar from "Checkpoint C5 part 1".
+- Run these states again, they failed in the capture: 41 (`en_light_1280x800_other`), 40 (`en_dark_800x600_other`), 43 (`ar_light_800x600`, `ar_light_1280x800`), all with "The application no longer exists". Find if the app crashed or if AT-SPI failed.
+- Run again: 34 `_other` in `ar_light_800x600` and `ar_dark_800x600` ("What the records cannot show" not found). Look for a cause.
+- Possible defect: in state 36 the link bar tooltip does not show when the essay direction differs from the interface direction (8 images of 8 at 800x600 show no tooltip with `_other` in the file name). `place` in `ui/place.ts` keeps a tooltip inside the window, so the cause can be the capture hover. Probe it first.
+- Minor, for TC036: in the Set aside row with focus, line clamp cuts the first letter of "wind" ("ind …") in Arabic text.
+- For the user: the Arabic interface shows the target as "2,000 / 1,295", which reads right to left as 1,295 of 2,000. Check that this is correct.
