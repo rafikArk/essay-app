@@ -5,8 +5,8 @@ import { get } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Note, NoteTarget } from '../../api';
 import { setEditable } from '../../editor/createEditor';
-import { deleteItem, mergeSentenceIds } from '../../method/commands';
-import { methodCounts } from '../../method/query';
+import { deleteItem, deleteSetAside, mergeSentenceIds, saveForLater } from '../../method/commands';
+import { methodCounts, setAsideEntries } from '../../method/query';
 import { id as itemId, open, para } from '../../method/test-helpers';
 import { current } from '../../stores/sheet';
 import { notes } from '../../stores/notes';
@@ -256,6 +256,22 @@ describe('notes follow their targets (FR-034, FR-038)', () => {
     editor.commands.undo();
     await settle();
     expect(groups()).toEqual(['First one.: One', 'Second one.: Two']);
+  });
+
+  it('moves a note with its set-aside sentence, and to the essay when the entry is deleted', async () => {
+    await show(sentences());
+    editor.commands.setTextSelection({ from: 12, to: 23 });
+    editor.view.dispatch(saveForLater(editor.state)!);
+    await settle();
+    expect(groups()).toEqual(['First one.: One', 'In set-aside material: Two']);
+    const entry = setAsideEntries(editor.state.doc)[0].id;
+    editor.view.dispatch(deleteSetAside(editor.state, entry)!);
+    await settle();
+    expect(groups()).toEqual(['Essay: Two', 'First one.: One']);
+    expect(get(notes)![1].target).toEqual({ kind: 'sentence', ref: B });
+    editor.commands.undo();
+    await settle();
+    expect(groups()).toEqual(['First one.: One', 'In set-aside material: Two']);
   });
 
   it('keeps the note on the first part of a split sentence', async () => {

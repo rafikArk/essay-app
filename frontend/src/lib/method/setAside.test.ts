@@ -359,6 +359,22 @@ describe('what the material keeps', () => {
     expect(lines()[0]).toBe('Keep this. Move this.');
   });
 
+  it('drops the mark of a pasted sentence that is in set-aside material', () => {
+    essay();
+    const end = editor.state.doc.child(0).nodeSize - 1;
+    editor.commands.setTextSelection({ from: at('Move'), to: end });
+    save();
+    cursor(editor.state.doc.content.size - 1);
+    editor.view.pasteHTML(
+      `<p><span data-sentence-ref="${S}">Move this.</span></p>`,
+      new Event('paste') as ClipboardEvent,
+    );
+    expect(lines().at(-1)).toBe('Text q.Move this.');
+    const pasted = editor.state.doc.lastChild!.lastChild!;
+    expect(pasted.marks.map((m) => m.type.name)).not.toContain('sentenceRef');
+    expect(entries()[0].slice.content[0].marks).toContainEqual(mark);
+  });
+
   it('does not count in the essay counts', () => {
     editor = open([para('p', undefined, 'One two. Three four.')]);
     select('Three four.');

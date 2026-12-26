@@ -93,7 +93,7 @@
 - [x] TC017 [US5] Implement the three commands in `frontend/src/lib/method/commands.ts` and `setAsideEntries` in `query.ts` until TC016 passes.
 - [x] TC018 [US5] Add Save for Later to `Mod-Alt-S` and the editor menu, with the sentence at the cursor when there is no selection (D13). Update `frontend/src/lib/shortcuts.ts` and add its test.
 - [x] TC019 [US5] Build `SetAsideTab.svelte` in `frontend/src/lib/components/method/`. Include the rows newest first, saved date, origin label, `empty.setAside`, `Enter`, `Shift+Enter`, `Delete`, the danger dialog, and view-only. Add component tests.
-- [ ] TC020 [US5] Add the group "In set-aside material" and its test to `frontend/src/lib/components/method/NotesTab.svelte`. A deleted entry moves its notes under "Essay".
+- [x] TC020 [US5] Add the group "In set-aside material" and its test to `frontend/src/lib/components/method/NotesTab.svelte`. A deleted entry moves its notes under "Essay".
 - [ ] TC021 [P] [US5] Add the set-aside strings to `frontend/src/lib/i18n/en.json` and `ar.json`. Add the set-aside row, all states, to `frontend/src/gallery/`.
 - [ ] TC022 [US5] Add a test in `frontend/src/lib/method/setAside.test.ts`: cut and paste of a sentence whose id is in `setAside` drops the mark. Run the common gate.
 - [ ] TC023 [US5] Add states `50-set-aside-list` and `51-set-aside-delete-dialog` to `tools/audit/capture.py`, with seed data. Run the window check in both essay languages and both themes. Fix each defect.
