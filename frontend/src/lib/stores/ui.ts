@@ -123,6 +123,21 @@ export function openOutline(id: string | null = null): void {
   outlineFocus.set({ id });
 }
 
+/** A request to select one set-aside entry. */
+export const setAsideFocus = writable<{ id: string } | null>(null);
+
+/** Opens the notes tab with this note in its editor. */
+export function openNote(note: number): void {
+  openMethodPane('notes');
+  noteFocus.set({ note });
+}
+
+/** Opens the set-aside tab and selects the entry. */
+export function openSetAside(id: string): void {
+  openMethodPane('setAside');
+  setAsideFocus.set({ id });
+}
+
 /**
  * The panes in their order from the start side. The editor is always open.
  * The toast is in the order only while it shows.

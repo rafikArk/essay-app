@@ -174,7 +174,7 @@
 - [x] T060 [US3] (changes 005) Handle `Ctrl+Shift+F` in `frontend/src/App.svelte`: show the sheet list pane, and close the method pane cover first in a narrow window.
 - [x] T061 [US3] (changes 001) Open a title or topic result: open the essay, focus the field in `frontend/src/lib/components/EssayHeader.svelte`, and select the match. Test first.
 - [x] T062 [US3] Open a text result with the find bar (ignore diacritics on, match case off) and a footnote result with its popover, in `frontend/src/lib/stores/search.ts`. Do not change the saved find options. Test first.
-- [ ] T063 [US3] (changes 002) Open an outline, note, or set-aside result: open the method pane tab, select the item, and scroll to it, in `frontend/src/lib/stores/ui.ts` and `frontend/src/lib/components/method/`. Test first.
+- [x] T063 [US3] (changes 002) Open an outline, note, or set-aside result: open the method pane tab, select the item, and scroll to it, in `frontend/src/lib/stores/ui.ts` and `frontend/src/lib/components/method/`. Test first.
 - [ ] T064 [US3] (changes 005) Add the states `search-results` and `search-empty` to `tools/audit/capture.py` and the seed text to `tools/audit/seed/content.go`. Then do the window check.
 
 **Checkpoint**: All three stories work.

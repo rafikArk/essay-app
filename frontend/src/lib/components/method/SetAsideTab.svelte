@@ -12,6 +12,7 @@
   import { outlineItems, setAsideEntries, setAsideText } from '../../method/query';
   import { isolate } from '../../text/isolate';
   import type { EssayLang } from '../../text/bidi';
+  import { setAsideFocus } from '../../stores/ui';
   import { rowDate } from '../../ui/rowDate';
   import BidiText from '../BidiText.svelte';
   import ConfirmDialog from '../ConfirmDialog.svelte';
@@ -77,6 +78,25 @@
     if (!tr) return;
     editor.view.dispatch(tr);
     await focusNear(at);
+  }
+
+  // A search result asks for one entry.
+  $effect(() => {
+    const request = $setAsideFocus;
+    if (!request) return;
+    untrack(() => {
+      setAsideFocus.set(null);
+      void reveal(request.id);
+    });
+  });
+
+  async function reveal(id: string): Promise<void> {
+    await tick();
+    selected = id;
+    const at = entries.findIndex((entry) => entry.id === id);
+    const row = root.querySelectorAll<HTMLElement>('.set-aside-row .row-main')[at];
+    row?.focus();
+    row?.scrollIntoView?.({ block: 'nearest' });
   }
 
   // Undo and redo use the essay history from each place of the tab (research R14).

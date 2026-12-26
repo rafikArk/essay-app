@@ -46,8 +46,8 @@
 
   // The options are the same in all essays (FR-007). Each effect runs only when its saved
   // value changes, so a search result keeps its own options.
-  const savedCase = $derived($settings?.find.matchCase);
-  const savedMarks = $derived($settings?.find.ignoreDiacritics);
+  const savedCase = $derived($settings?.find?.matchCase);
+  const savedMarks = $derived($settings?.find?.ignoreDiacritics);
   const sync = (name: keyof FindState['options'], value: boolean | undefined) => {
     const current = editor;
     untrack(() => {
@@ -138,7 +138,7 @@
   }
 
   function close(): void {
-    set({ open: false, ...($settings ? { options: $settings.find } : {}) });
+    set({ open: false, ...($settings?.find ? { options: $settings.find } : {}) });
     editor.view.focus();
   }
 

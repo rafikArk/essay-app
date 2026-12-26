@@ -5,7 +5,14 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { Place, SearchResult } from '../api/search';
 import EssayHeader from '../components/EssayHeader.svelte';
 import { openResult } from './search';
-import { editorMode, findRequest } from './ui';
+import {
+  editorMode,
+  findRequest,
+  methodPane,
+  noteFocus,
+  outlineFocus,
+  setAsideFocus,
+} from './ui';
 
 const fake = vi.hoisted(() => ({
   opened: [] as number[],
@@ -103,4 +110,16 @@ it('opens the find bar at the block of a text result', async () => {
 it('opens the find bar at the footnote of a footnote result', async () => {
   await openResult(result, { ...place('footnote', '', 'river'), ref: 'note0000000a' });
   expect(get(findRequest)?.at).toEqual({ kind: 'footnote', ref: 'note0000000a' });
+});
+
+it.each([
+  ['outline', 'outline', outlineFocus, { id: 'item0000000a' }, 'item0000000a'],
+  ['note', 'notes', noteFocus, { note: 7 }, '7'],
+  ['setAside', 'setAside', setAsideFocus, { id: 'aside000000a' }, 'aside000000a'],
+] as const)('opens the method pane at a %s result', async (kind, tab, store, request, ref) => {
+  methodPane.set({ open: false, tab: 'history' });
+  store.set(null);
+  await openResult(result, { ...place(kind, '', 'river'), ref });
+  expect(get(methodPane)).toEqual({ open: true, tab });
+  expect(get<unknown>(store)).toEqual(request);
 });

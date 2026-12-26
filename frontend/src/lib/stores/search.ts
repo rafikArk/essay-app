@@ -7,7 +7,13 @@ import { closePreview } from "./history";
 import { report } from "./library";
 import { flushAll } from "./saver";
 import { current, openSheet } from "./sheet";
-import { editorMode, openFindAt } from "./ui";
+import {
+  editorMode,
+  openFindAt,
+  openNote,
+  openOutline,
+  openSetAside,
+} from "./ui";
 
 export type { Place, SearchResponse, SearchResult };
 
@@ -97,9 +103,19 @@ export async function openResult(
   await tick();
   // The open can fail, or the writer can open another essay during it.
   if (get(current)?.id !== sheet.id) return;
-  if (place.kind === "title" || place.kind === "topic") {
-    selectInHeader(place.kind, place);
-  } else if (place.kind === "block" || place.kind === "footnote") {
-    openFindAt(place.term, { kind: place.kind, ref: place.ref ?? "" });
+  const ref = place.ref ?? "";
+  switch (place.kind) {
+    case "title":
+    case "topic":
+      return selectInHeader(place.kind, place);
+    case "block":
+    case "footnote":
+      return openFindAt(place.term, { kind: place.kind, ref });
+    case "outline":
+      return openOutline(ref);
+    case "note":
+      return openNote(Number(ref));
+    case "setAside":
+      return openSetAside(ref);
   }
 }
