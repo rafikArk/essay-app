@@ -658,3 +658,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - Add to the user review list: SC-001 and SC-003 timing, and the clamp cut in `SheetRow.svelte` and toasts.
 - 006 is rebased on main (no conflicts). T001-T006 done (checkpoint 8896e25, 1320 frontend tests). D42-D59 are "default (D113)" in 006 coordination.md. Migration `0003_guide.sql`. Agent choices: `ListRebuilds` gives `not_found` for an unknown sheet. `Restart` keeps `step7_done_at`. A trial needs `startedAt` above 0.
 - The coordinator started a 006 agent for T007-T008 and the next tasks (up to 6). 003 rebase starts when the 004 agent ends.
+- 004 is rebased on main (fix fce227f). T032 (374b35d) and T033 (bd6475b) done. Left in Phase 4: T034-T039 and the rest of T047. Read "Checkpoint Phase 4 part 1" in 004 coordination.md. No full `make check` after T033. Defaults (D113): the MD direction mark has the essay direction. Numbered-list indent follows the marker width. The title has no isolates.
+- The coordinator started a 003 agent (rebase and first phase). Running: 006 (T007+) and 003. 004 T034 starts when a slot is free (max 2 implementers).
