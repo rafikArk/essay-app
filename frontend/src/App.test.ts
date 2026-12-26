@@ -44,7 +44,27 @@ vi.mock('../wailsjs/go/notes/Service', () => ({
     return { id: 7, sheetId, target, docJson, excerpt: '', revision: 0, createdAt: 1, updatedAt: 1 };
   },
 }));
-vi.mock('../wailsjs/go/history/Service', () => ({ List: async () => [] }));
+const version = vi.hoisted(() => ({
+  id: 5,
+  sheetId: 1,
+  createdAt: 1,
+  name: 'Draft',
+  origin: 'writer',
+  wordCount: 2,
+  lang: 'en',
+  format: 1,
+  title: 'Old title',
+  topic: '',
+  docJson:
+    '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Old words"}]}]}',
+  wordTarget: null,
+  charCount: 9,
+  notes: [],
+}));
+vi.mock('../wailsjs/go/history/Service', () => ({
+  List: async () => [version],
+  Get: async () => version,
+}));
 vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
 vi.mock('../wailsjs/go/library/Sheets', () => ({
   List: async () => [],
@@ -428,5 +448,50 @@ it('moves the sentence at the cursor out with Mod-Alt-S (FR-035, D13)', async ()
   await settle();
   expect(field.editor.state.doc.textContent).toBe('Two.');
   expect(field.editor.state.doc.attrs.setAside).toHaveLength(1);
+  unmount(app);
+});
+
+it('previews a version view-only and keeps the essay (003 FR-017)', async () => {
+  state.fail = false;
+  methodPane.set({ open: false, tab: 'outline' });
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+  const essay = target.querySelector('.ProseMirror')!;
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit5', ctrlKey: true }));
+  await settle();
+
+  const row = () => target.querySelector<HTMLButtonElement>('[data-version="5"] .row-main')!;
+  row().click();
+  await settle();
+  const text = target.querySelector<HTMLElement>('.preview-banner ~ .scroll .ProseMirror')!;
+  expect(text.textContent).toContain('Old words');
+  expect(text.getAttribute('contenteditable')).toBe('false');
+  expect(text.getAttribute('dir')).toBe('ltr');
+  expect(essay.isConnected).toBe(true);
+  expect(essay.closest('.scroll')!.hasAttribute('hidden')).toBe(true);
+  const close = document.activeElement!;
+  expect(close.textContent!.trim()).toBe(ar['history.closePreview']);
+
+  // Ctrl+F finds in the preview. Replace is disabled there.
+  text.dispatchEvent(
+    new KeyboardEvent('keydown', { code: 'KeyF', key: 'f', ctrlKey: true, bubbles: true }),
+  );
+  await settle();
+  const replace = target.querySelector(`[aria-label="${ar['find.toggleReplace']}"]`)!;
+  expect(replace.getAttribute('aria-disabled')).toBe('true');
+  const field = target.querySelector<HTMLInputElement>('.find-bar input')!;
+  field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  expect(target.querySelector('.preview-banner')).not.toBeNull();
+
+  text.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  expect(target.querySelector('.preview-banner')).toBeNull();
+  expect(essay.closest('.scroll')!.hasAttribute('hidden')).toBe(false);
+  expect(document.activeElement).toBe(row());
   unmount(app);
 });

@@ -60,7 +60,7 @@
   }
 </script>
 
-<div class="version-row list-row">
+<div class="version-row list-row" data-version={version.id}>
   <button
     type="button"
     class="row-main"

@@ -5,6 +5,7 @@
   import type { EssayVersion } from '../../api/history';
   import HistoryTab from '../../history/HistoryTab.svelte';
   import { t } from '../../i18n';
+  import { openPreview } from '../../stores/history';
   import { closeMethodPane, methodPane, type MethodTab } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import IconButton from '../IconButton.svelte';
@@ -78,7 +79,7 @@
       {:else if tab.id === 'setAside' && $methodPane.tab === 'setAside'}
         <SetAsideTab {editor} {lang} {version} />
       {:else if tab.id === 'history' && $methodPane.tab === 'history'}
-        <HistoryTab lang={essayLang} />
+        <HistoryTab lang={essayLang} onpreview={(picked) => void openPreview(picked.id)} />
       {/if}
     </div>
   {/each}

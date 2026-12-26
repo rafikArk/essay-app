@@ -244,3 +244,21 @@ Notes:
 - The row menu has no "Preview" item until T043.
 - `tools/audit/capture.py` reads `ESSAY_AUDIT_DISPLAY`. The default stays `:99`. Use `:97` for 003.
 - The seeder flag `-history` gives the long essays four versions plus one "Before restore" version.
+
+### Checkpoint phase 6b, part 1a (2026-12-26)
+
+Result: T043-T045 are done. `make check` passes: 1557 frontend tests, all Go packages, `wails build`. Left: T046 and T047, then T048 and T049.
+
+Defaults:
+
+- default (D113): In a preview, the status bar, the text toolbar, and Reorder do not show. `Mod-Alt-N` and `Mod-Alt-S` do nothing.
+- default (D113): The focus goes to "Close preview" when a preview opens. After the close, it goes back to the version row.
+- default (D113): In a preview, the Set aside tab shows each whole text as selectable text, with no buttons.
+
+Notes for T046 and T047:
+
+- `stores/history.ts` has `preview`, `openPreview`, and `closePreview`. `notesReadOnly` is true during a preview.
+- T046: `history/PreviewBanner.svelte` takes `onrestore`. `App.svelte` does not give it yet, so the button is disabled. Put the dialog there, with a "primary" confirm button.
+- T046: `App.svelte` keys the essay column on `$current.id`. A restore needs a second key, so the editor starts again with an empty undo history.
+- T046: the i18n keys of `history.restore.*` and `history.restored` are there in `en` and `ar`.
+- T047: `saveVersion('', 'before_replace_all')` calls `flushAll` and returns null on a failure.

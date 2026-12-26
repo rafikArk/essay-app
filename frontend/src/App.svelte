@@ -23,13 +23,14 @@
   import Editor from './lib/editor/Editor.svelte';
   import { essayLangKey } from './lib/editor/essayLang';
   import FindBar from './lib/find/FindBar.svelte';
+  import PreviewBanner from './lib/history/PreviewBanner.svelte';
   import SaveVersionPopover from './lib/history/SaveVersionPopover.svelte';
   import { findShortcut } from './lib/find/keys';
   import { guardDrops } from './lib/dropGuard';
   import { formatNumber, language, t, type MessageKey } from './lib/i18n';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
-  import { historyNotice } from './lib/stores/history';
+  import { closePreview, historyNotice, preview } from './lib/stores/history';
   import { createCloseFlow } from './lib/stores/saver';
   import {
     current,
@@ -90,8 +91,14 @@
   let saveAnchor = $state.raw<HTMLElement>();
   // The block whose item menu is open.
   let linking = $state.raw<{ editor: TipTap; blockId: string } | null>(null);
-  // The method pane needs the editor of the open essay.
-  const method = $derived($methodPane.open && !!$current && !!editor && !editor.isDestroyed);
+  // The version that shows in place of the essay, and its view-only editor. The essay editor
+  // stays, so its undo history stays.
+  const shown = $derived($preview && $preview.sheetId === $current?.id ? $preview : null);
+  let previewEditor = $state.raw<TipTap>();
+  /** The editor that the writer sees. */
+  const active = $derived(shown ? previewEditor : editor);
+  // The method pane needs that editor.
+  const method = $derived($methodPane.open && !!$current && !!active && !active.isDestroyed);
   // In a narrow window, it takes the place of the sheet list (plan D5).
   const covered = $derived(method && $narrow);
 
@@ -173,30 +180,51 @@
     else openMethodPane('history');
   }
 
+  /** Closes the preview. The focus goes back to the row of the version, or to the essay. */
+  async function leavePreview(): Promise<void> {
+    const id = shown!.id;
+    closePreview();
+    await tick();
+    const row = document.querySelector<HTMLElement>(`[data-version="${id}"] .row-main`);
+    if (row) row.focus();
+    else restoreFocus('editor');
+  }
+
+  /** True when `Escape` must close the preview. A popover, a menu, and a dialog come first. */
+  const closesPreview = (event: KeyboardEvent): boolean =>
+    !!shown &&
+    event.key === 'Escape' &&
+    !event.defaultPrevented &&
+    !event.isComposing &&
+    $editorMode === 'write' &&
+    event.target instanceof Element &&
+    (event.target === document.body || event.target.closest('[data-pane="editor"]') !== null) &&
+    event.target.closest('.popover-panel, [role="menu"], dialog') === null;
+
   const cursorBlock = (at: TipTap) => at.state.doc.maybeChild(at.state.selection.$from.index(0));
 
   /** Opens the item menu of a block that can have a link. */
   function openItemMenu(blockId?: string): void {
-    if (!editor || editor.isDestroyed || !editor.isEditable || $editorMode !== 'write') return;
-    let block = blockId ? undefined : cursorBlock(editor);
-    editor.state.doc.forEach((node) => {
+    if (!active || active.isDestroyed || !active.isEditable || $editorMode !== 'write') return;
+    let block = blockId ? undefined : cursorBlock(active);
+    active.state.doc.forEach((node) => {
       if (node.attrs.id === blockId) block = node;
     });
-    if (block && isLinkedType(block.type.name)) linking = { editor, blockId: block.attrs.id };
+    if (block && isLinkedType(block.type.name)) linking = { editor: active, blockId: block.attrs.id };
   }
 
   /** Opens the outline at the item of the block at the cursor (FR-012). */
   function goToItem(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
-    const block = cursorBlock(editor);
-    const item = block && itemOfBlock(editor.state.doc, block.attrs.id);
+    if (!active || active.isDestroyed || $editorMode !== 'write') return;
+    const block = cursorBlock(active);
+    const item = block && itemOfBlock(active.state.doc, block.attrs.id);
     if (item) openOutline(item.id);
   }
 
   /** Shows the versions of the sentence at the cursor (FR-023). */
   function openRewrite(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
-    const { state } = editor;
+    if (!active || active.isDestroyed || $editorMode !== 'write') return;
+    const { state } = active;
     if (!state.selection.$from.parent.isTextblock) return;
     const found = sentenceAt(state);
     if (!found) return;
@@ -206,13 +234,13 @@
       state,
       sentenceIds(state.doc, found.blockPos, found.range, lang),
     );
-    if (merged) editor.view.dispatch(merged);
+    if (merged) active.view.dispatch(merged);
     editorMode.set('rewrite');
   }
 
   /** Shows the sentences of the current paragraph as rows (FR-029). */
   function openReorder(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
+    if (shown || !active || active.isDestroyed || $editorMode !== 'write') return;
     editorMode.set('reorder');
   }
 
@@ -225,7 +253,7 @@
   function keydown(event: KeyboardEvent): void {
     if (stopsSelectAll(event)) event.preventDefault();
     if (answer || dialogOpen()) return;
-    if ($current && editor && !editor.isDestroyed && findShortcut(event, editor)) return;
+    if ($current && active && !active.isDestroyed && findShortcut(event, active)) return;
     if (isModKey(event, 'n')) {
       event.preventDefault();
       if (!event.repeat) void create();
@@ -254,11 +282,11 @@
     } else if (isModAltKey(event, 'n')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
-      if (editor && !editor.isDestroyed) void addSentenceNote(editor);
+      if (!shown && editor && !editor.isDestroyed) void addSentenceNote(editor);
     } else if (isModAltKey(event, 's')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
-      if (editor && !editor.isDestroyed) {
+      if (!shown && editor && !editor.isDestroyed) {
         const tr = saveForLater(editor.state);
         if (tr) editor.view.dispatch(tr);
       }
@@ -274,6 +302,9 @@
     } else if (isModKey(event, 'o', true)) {
       event.preventDefault();
       if ($current) openOutline();
+    } else if (closesPreview(event)) {
+      event.preventDefault();
+      void leavePreview();
     } else {
       paneKey(event);
     }
@@ -336,6 +367,18 @@
     {/if}
   {/snippet}
 
+  {#snippet findBar(of: TipTap | undefined, lang: 'en' | 'ar', viewOnly: boolean)}
+    {#if of && !of.isDestroyed && $editorMode === 'write'}
+      <div class="find-anchor">
+        <div class="find-place">
+          {#key of}
+            <FindBar editor={of} {lang} {viewOnly} />
+          {/key}
+        </div>
+      </div>
+    {/if}
+  {/snippet}
+
   {#if $sheets}
     <div class="panes">
       <div class="pane library" data-pane="library" hidden={!$panes.library}>
@@ -353,12 +396,12 @@
 
       <section class="essay" data-pane="editor" tabindex="-1" aria-label={$t('essay.label')}>
         <TopBar
-          editor={$current && !$current.trashed && $editorMode === 'write' ? editor : undefined}
+          editor={$current && !$current.trashed && !shown && $editorMode === 'write' ? editor : undefined}
           {scrolled}
           method={!!$current}
           onfind={$current ? () => openFind(false) : undefined}
           onrewrite={$current && $editorMode === 'write' ? openRewrite : undefined}
-          onreorder={$current && $editorMode === 'write' ? openReorder : undefined}
+          onreorder={$current && !shown && $editorMode === 'write' ? openReorder : undefined}
           onsettings={() => (settingsOpen = true)}
           onshortcuts={() => (shortcutsOpen = true)}
         />
@@ -383,19 +426,40 @@
             </Banner>
           {/if}
           {#key $current.id}
-            {#if editor && !editor.isDestroyed && $editorMode === 'write'}
-              <div class="find-anchor">
-                <div class="find-place">
-                  {#key editor}
-                    <FindBar {editor} lang={$current.lang} viewOnly={$current.trashed || $locked} />
-                  {/key}
+            {#if shown}
+              {#key shown.id}
+                <PreviewBanner version={shown} onclose={leavePreview} />
+                {@render findBar(previewEditor, shown.lang, true)}
+                <div
+                  class="scroll"
+                  dir={$editorMode !== 'write' ? undefined : shown.lang === 'ar' ? 'rtl' : 'ltr'}
+                  onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
+                >
+                  <div hidden={$editorMode !== 'write'} dir={$language === 'ar' ? 'rtl' : 'ltr'}>
+                    <EssayHeader
+                      title={shown.title}
+                      topic={shown.topic}
+                      lang={shown.lang}
+                      preview
+                      onchange={() => {}}
+                    />
+                  </div>
+                  <Editor
+                    version={shown}
+                    lang={shown.lang}
+                    topic={shown.topic}
+                    oneditor={(created) => (previewEditor = created)}
+                  />
                 </div>
-              </div>
+              {/key}
+            {:else}
+              {@render findBar(editor, $current.lang, $current.trashed || $locked)}
             {/if}
             <!-- In Write, the scrollbar is at the end side of the essay. There it does not cover
                  the handle and the link bars. Rewrite and Reorder keep the interface direction. -->
             <div
               class="scroll"
+              hidden={!!shown}
               dir={$editorMode !== 'write' ? undefined : $current.lang === 'ar' ? 'rtl' : 'ltr'}
               onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
             >
@@ -417,11 +481,12 @@
                 lang={$current.lang}
                 topic={$current.topic}
                 readOnly={$current.trashed || $locked}
+                active={!shown}
                 oneditor={(created) => (editor = created)}
                 onupdate={changed}
               />
             </div>
-            {#if editor}
+            {#if editor && !shown}
               <StatusBar
                 {editor}
                 save={$saveState}
@@ -454,10 +519,16 @@
         {/key}
       {/if}
 
-      {#if method && editor && $current}
+      {#if method && active && $current}
         <div class={['pane', 'method', { covering: covered }]} data-pane="method">
-          {#key editor}
-            <MethodPane {editor} topic={$current.topic} lang={$current.lang} />
+          {#key active}
+            <MethodPane
+              editor={active}
+              topic={shown?.topic ?? $current.topic}
+              lang={shown?.lang ?? $current.lang}
+              version={shown ?? undefined}
+              essayLang={$current.lang}
+            />
           {/key}
         </div>
       {/if}
