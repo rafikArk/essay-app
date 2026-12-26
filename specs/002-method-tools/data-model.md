@@ -147,7 +147,7 @@ Go cleans it with `doc.SanitizeNote`, which reuses the 001 cleaners. The directi
 11. `outlineItem` must be a string of 12 base-36 characters or `null`. Else it becomes `null`.
 12. `sentenceRef.id` must be 12 base-36 characters. Else the mark is dropped.
 
-`doc.PlainText` reads `content` only (FR-038). `doc.Refs` returns item ids, `sentenceRef` ids in the body and in slices, and alias ids. `doc.ReassignIDs` also gives new ids to the blocks in slices and maps the `origin` block ids.
+`doc.PlainText` reads `content` only (FR-038). `doc.Refs` returns a `RefSet` with item ids, `sentenceRef` ids in the body and in slices, and alias ids. `doc.ReassignIDs` also gives new ids to the blocks in slices and maps the `origin` block ids.
 
 ---
 

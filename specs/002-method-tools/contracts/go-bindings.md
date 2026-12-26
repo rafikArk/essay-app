@@ -90,7 +90,7 @@ type NoteSaveResult struct {
 | `Sanitize(docJSON) (string, error)` | 001 rules plus rules 7 to 12 of [data-model.md](../data-model.md). |
 | `SanitizeNote(docJSON) (string, error)` | Note schema. Same size limit and bidi rule. |
 | `PlainText(docJSON) (string, error)` | Body only. Notes use it too. |
-| `Refs(docJSON) (Refs, error)` | `Refs{Items, Sentences, Aliases map[string]bool}`. Reads the outline, the `sentenceRef` marks in the body and in `setAside`, and the `aliases` lists. |
+| `Refs(docJSON) (RefSet, error)` | `RefSet{Items, Sentences, Aliases map[string]bool}`. Reads the outline, the `sentenceRef` marks in the body and in `setAside`, and the `aliases` lists. |
 | `ReassignIDs(docJSON) (string, error)` | 001 behavior, plus new block ids inside `setAside` slices and the mapped `origin` ids. Item ids and `sentenceRef` ids stay. |
 
 ## Events
