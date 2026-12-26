@@ -11,7 +11,7 @@
 | Phase | Tasks | Content | Status | Commit | Notes |
 |---|---|---|---|---|---|
 | 1 | T001-T006 | Setup | done | 5e43972 | `make check` passes, 1358 frontend tests |
-| 2 | T007-T012 | Foundation | not started | | |
+| 2 | T007-T012 | Foundation | done | 904076e | `make check` passes, 1441 frontend tests |
 | 3 | T013-T019 | US1a find logic | not started | | |
 | 4 | T020-T027 | US1b find screen | not started | | |
 | 5 | T028-T034 | US2a history service | not started | | |
@@ -97,3 +97,20 @@ Notes for later phases:
 - The registry test allows two fields of one area to share a key only through its `apart` list.
 - The current find match takes `--color-surface-page` as its text color.
 - The Arabic strings have no native reader check (user review).
+
+### Checkpoint phase 2 (2026-12-26)
+
+Result: T007-T012 are done. `make check` passes: 1441 frontend tests, all Go packages, `wails build`. No window check: phase 2 has no capture state.
+
+Default (D113):
+
+- Tatweel does not stop the composition of a base letter and a hamza or madda. So `FoldSearch` gives the same result when it runs two times.
+
+Notes for phase 3 and later:
+
+- `foldMap(text, options)` in `lib/text/fold.ts` gives `folded`, `start`, and `end`. The end of a cluster also covers the removed text after it.
+- Go: `textfold.FoldMap(s, textfold.Options{...})` returns `folded, start, end`. The offsets are bytes. The zero `Options` ignores case and keeps diacritics.
+- The TypeScript `Settings` has `find: FoldOptions` (keys `find.matchCase` and `find.ignoreDiacritics`). Phase 4 reads and saves it.
+- The cascade from `sheets` fires the FTS delete trigger. The plan fallback is not necessary.
+- Run npm commands after `nvm use 22`, or use `make`. The default Node 16 fails.
+
