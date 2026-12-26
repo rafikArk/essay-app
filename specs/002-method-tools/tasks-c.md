@@ -44,7 +44,7 @@
 - [x] TC004 [US5] Add failing tests to `internal/notes/notes_test.go` for the life cycle. Cover `read_only` in the trash, `List` in the trash with no move, the move of a missing target to `essay`, a kept alias or set-aside target, duplicate, and cascade delete (FR-034, FR-040).
 - [x] TC005 [US5] Implement the types and methods in `internal/notes/notes.go`.
 - [x] TC006 [US5] Implement the duplicate hook in `internal/notes/notes.go`. Bind `notes.Service` and register the hook with `library.OnDuplicate` in `main.go`.
-- [ ] TC007 [US5] Generate the Wails bindings. Add the typed notes calls and their tests in `frontend/src/lib/api/index.ts` and `frontend/src/lib/api/index.test.ts`. Run the common gate.
+- [x] TC007 [US5] Generate the Wails bindings. Add the typed notes calls and their tests in `frontend/src/lib/api/index.ts` and `frontend/src/lib/api/index.test.ts`. Run the common gate.
 
 **Checkpoint**: the Go side of notes is complete.
 
