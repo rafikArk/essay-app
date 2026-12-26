@@ -1,12 +1,12 @@
-import type { Editor } from "@tiptap/core";
-import { flushSync, mount, unmount } from "svelte";
-import { get } from "svelte/store";
-import { expect, it, vi } from "vitest";
-import App from "./App.svelte";
-import ar from "./lib/i18n/ar.json";
-import { sentenceAt } from "./lib/method/query";
-import { failure } from "./lib/stores/library";
-import { editorMode } from "./lib/stores/ui";
+import type { Editor } from '@tiptap/core';
+import { flushSync, mount, unmount } from 'svelte';
+import { get } from 'svelte/store';
+import { expect, it, vi } from 'vitest';
+import App from './App.svelte';
+import ar from './lib/i18n/ar.json';
+import { sentenceAt } from './lib/method/query';
+import { failure } from './lib/stores/library';
+import { editorMode, targetPopover } from './lib/stores/ui';
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
@@ -17,88 +17,59 @@ const state = vi.hoisted(() => ({
   guideIntroSeen: false,
 }));
 
-vi.mock("../wailsjs/runtime/runtime", () => ({
+vi.mock('../wailsjs/runtime/runtime', () => ({
   EventsOn: (name: string, callback: (payload: unknown) => void) =>
     state.handlers.set(name, callback),
 }));
-vi.mock("../wailsjs/go/settings/Service", () => ({
+vi.mock('../wailsjs/go/settings/Service', () => ({
   Get: async () => ({
-    resolvedLanguage: "ar",
+    resolvedLanguage: 'ar',
     lastSheetId: null,
-    scope: { kind: "all" },
-    sort: { field: "updated", order: "desc" },
+    scope: { kind: 'all' },
+    sort: { field: 'updated', order: 'desc' },
   }),
   Update: async (patch: { guideIntroSeen?: boolean }) => {
     state.guideIntroSeen ||= !!patch.guideIntroSeen;
-    return { resolvedLanguage: "ar", guideIntroSeen: state.guideIntroSeen };
+    return { resolvedLanguage: 'ar', guideIntroSeen: state.guideIntroSeen };
   },
 }));
-vi.mock("../wailsjs/go/app/App", () => ({
+vi.mock('../wailsjs/go/app/App', () => ({
   SetWindowTitle: async () => {},
-  CloseNow: async () => void state.calls.push("CloseNow"),
-  CancelClose: async () => void state.calls.push("CancelClose"),
+  CloseNow: async () => void state.calls.push('CloseNow'),
+  CancelClose: async () => void state.calls.push('CancelClose'),
 }));
-vi.mock("../wailsjs/go/spell/Service", () => ({
-  SetLanguage: async (lang: string) => ({
-    lang,
-    dictionary: "en_US",
-    available: true,
-  }),
+vi.mock('../wailsjs/go/spell/Service', () => ({
+  SetLanguage: async (lang: string) => ({ lang, dictionary: 'en_US', available: true }),
 }));
-vi.mock("../wailsjs/go/guide/Service", () => {
-  const guide = {
-    sheetId: 1,
-    enabled: false,
-    currentStep: 1,
-    stepStates: "nnnnnnnnn",
-  };
+vi.mock('../wailsjs/go/guide/Service', () => {
+  const guide = { sheetId: 1, enabled: false, currentStep: 1, stepStates: 'nnnnnnnnn' };
   return {
     Get: async (id: number) => ({ ...Object.assign(guide, { sheetId: id }) }),
-    Save: async (_: number, patch: object) => ({
-      ...Object.assign(guide, patch),
-    }),
+    Save: async (_: number, patch: object) => ({ ...Object.assign(guide, patch) }),
     SaveReadingList: async () => 0,
   };
 });
-vi.mock("../wailsjs/go/notes/Service", () => ({
+vi.mock('../wailsjs/go/notes/Service', () => ({
   List: async () => [],
   Create: async (sheetId: number, target: { kind: string; ref: string }) => {
     state.calls.push(`Note ${target.kind}`);
     const docJson = '{"type":"doc","content":[{"type":"paragraph"}]}';
-    return {
-      id: 7,
-      sheetId,
-      target,
-      docJson,
-      excerpt: "",
-      revision: 0,
-      createdAt: 1,
-      updatedAt: 1,
-    };
+    return { id: 7, sheetId, target, docJson, excerpt: '', revision: 0, createdAt: 1, updatedAt: 1 };
   },
 }));
-vi.mock("../wailsjs/go/library/Groups", () => ({ List: async () => [] }));
-vi.mock("../wailsjs/go/library/Sheets", () => ({
+vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
+vi.mock('../wailsjs/go/library/Sheets', () => ({
   List: async () => [],
   Create: async (_: null, lang: string) => {
     state.calls.push(`Create ${lang}`);
     const docJson = '{"type":"doc","content":[{"type":"paragraph"}]}';
-    return {
-      id: state.nextId,
-      lang,
-      title: "",
-      topic: "",
-      excerpt: "",
-      revision: 0,
-      updatedAt: 1,
-      docJson,
-    };
+    return { id: state.nextId, lang, title: '', topic: '', excerpt: '', revision: 0, updatedAt: 1, docJson };
   },
   // An earlier test leaves a changed essay. The next switch saves it.
   SaveContent: async () => ({ revision: 1, updatedAt: 2 }),
   UpdateMeta: async () => {
-    state.calls.push("UpdateMeta");
-    if (state.fail) throw "ESSAY:storage_full:disk";
+    state.calls.push('UpdateMeta');
+    if (state.fail) throw 'ESSAY:storage_full:disk';
     return { updatedAt: 2 };
   },
 }));
@@ -114,467 +85,364 @@ const settle = async () => {
   flushSync();
 };
 
-it("creates an essay, shows a save failure, and runs the close flow", async () => {
-  const target = document.body.appendChild(document.createElement("div"));
+it('creates an essay, shows a save failure, and runs the close flow', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
 
   // Mod-N uses the interface language (FR-020).
-  window.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "ى", code: "KeyN", ctrlKey: true }),
-  );
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ى', code: 'KeyN', ctrlKey: true }));
   await settle();
-  expect(state.calls).toEqual(["Create ar"]);
+  expect(state.calls).toEqual(['Create ar']);
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
-  expect(document.activeElement).toBe(target.querySelector("textarea.title"));
-  expect(target.querySelector(".ProseMirror")?.getAttribute("dir")).toBe("rtl");
-  expect(target.querySelector(".ProseMirror")?.getAttribute("aria-label")).toBe(
-    ar["essay.label"],
-  );
+  expect(document.activeElement).toBe(target.querySelector('textarea.title'));
+  expect(target.querySelector('.ProseMirror')?.getAttribute('dir')).toBe('rtl');
+  expect(target.querySelector('.ProseMirror')?.getAttribute('aria-label')).toBe(ar['essay.label']);
   // The scrollbar is at the end side of the essay, away from the link bars.
-  expect(target.querySelector(".scroll")?.getAttribute("dir")).toBe("rtl");
+  expect(target.querySelector('.scroll')?.getAttribute('dir')).toBe('rtl');
   expect(target.querySelector('[role="toolbar"]')).not.toBeNull();
 
   state.fail = true;
   state.calls.length = 0;
-  const title = target.querySelector<HTMLTextAreaElement>("textarea.title")!;
-  title.value = "T";
-  title.dispatchEvent(new Event("input", { bubbles: true }));
-  state.handlers.get("app:flush-request")!({});
+  const title = target.querySelector<HTMLTextAreaElement>('textarea.title')!;
+  title.value = 'T';
+  title.dispatchEvent(new Event('input', { bubbles: true }));
+  state.handlers.get('app:flush-request')!({});
   await settle();
-  expect(state.calls).toEqual(["UpdateMeta", "CancelClose"]);
+  expect(state.calls).toEqual(['UpdateMeta', 'CancelClose']);
   expect(target.querySelector('[role="alert"]')).not.toBeNull();
-  const [stay, quit] =
-    target.querySelectorAll<HTMLButtonElement>("dialog button");
+  const [stay, quit] = target.querySelectorAll<HTMLButtonElement>('dialog button');
   expect(document.activeElement).toBe(stay);
 
   quit.click();
   await settle();
-  expect(state.calls).toEqual(["UpdateMeta", "CancelClose", "CloseNow"]);
-  expect(target.querySelector("dialog")).toBeNull();
+  expect(state.calls).toEqual(['UpdateMeta', 'CancelClose', 'CloseNow']);
+  expect(target.querySelector('dialog')).toBeNull();
   unmount(app);
 });
 
-it("moves the focus to the essay after a banner closes (FR-029)", async () => {
+it('moves the focus to the essay after a banner closes (FR-029)', async () => {
   state.fail = false;
-  const target = document.body.appendChild(document.createElement("div"));
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
-  window.dispatchEvent(
-    new KeyboardEvent("keydown", { code: "KeyN", ctrlKey: true }),
-  );
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
   await settle();
 
-  failure.set({ code: "storage_full", detail: "" });
+  failure.set({ code: 'storage_full', detail: '' });
   flushSync();
-  const dismiss = target.querySelector<HTMLButtonElement>(
-    '[role="alert"] button',
-  )!;
+  const dismiss = target.querySelector<HTMLButtonElement>('[role="alert"] button')!;
   dismiss.focus();
   dismiss.click();
   await settle();
   expect(target.querySelector('[role="alert"]')).toBeNull();
-  expect(
-    document.activeElement?.closest('[data-pane="editor"]'),
-  ).not.toBeNull();
+  expect(document.activeElement?.closest('[data-pane="editor"]')).not.toBeNull();
   unmount(app);
 });
 
-it("opens the method pane with its keys, and F6 goes to it", async () => {
-  const target = document.body.appendChild(document.createElement("div"));
+it('opens the method pane with its keys, and F6 goes to it', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
   const press = async (keys: KeyboardEventInit, from: EventTarget = window) => {
-    from.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        bubbles: true,
-        cancelable: true,
-        ...keys,
-      }),
-    );
+    from.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys }));
     await settle();
   };
-  await press({ code: "KeyN", ctrlKey: true });
+  await press({ code: 'KeyN', ctrlKey: true });
   const pane = () => target.querySelector('[data-pane="method"]');
-  const tab = () =>
-    pane()!.querySelector('[role="tab"][aria-selected="true"]')!.id;
+  const tab = () => pane()!.querySelector('[role="tab"][aria-selected="true"]')!.id;
 
-  await press({ key: "3", code: "Digit3", ctrlKey: true });
+  await press({ key: '3', code: 'Digit3', ctrlKey: true });
   expect(pane()).not.toBeNull();
-  await press({ key: "3", code: "Digit3", ctrlKey: true });
+  await press({ key: '3', code: 'Digit3', ctrlKey: true });
   expect(pane()).toBeNull();
 
-  await press({ key: "O", code: "KeyO", ctrlKey: true, shiftKey: true });
+  await press({ key: 'O', code: 'KeyO', ctrlKey: true, shiftKey: true });
   expect(pane()!.contains(document.activeElement)).toBe(true);
   expect(tab()).toMatch(/-tab-outline$/);
-  await press({ key: "PageDown", ctrlKey: true }, document.activeElement!);
+  await press({ key: 'PageDown', ctrlKey: true }, document.activeElement!);
   expect(tab()).toMatch(/-tab-notes$/);
-  await press({ key: "PageUp", ctrlKey: true }, document.activeElement!);
+  await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
   expect(tab()).toMatch(/-tab-outline$/);
-  await press({ key: "PageUp", ctrlKey: true }, document.activeElement!);
+  await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
   expect(tab()).toMatch(/-tab-guide$/);
-  await press({ key: "PageUp", ctrlKey: true }, document.activeElement!);
+  await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
   expect(tab()).toMatch(/-tab-setAside$/);
 
-  await press({ key: "F6", shiftKey: true });
+  await press({ key: 'F6', shiftKey: true });
   expect(pane()!.contains(document.activeElement)).toBe(false);
-  await press({ key: "F6" });
+  await press({ key: 'F6' });
   expect(pane()!.contains(document.activeElement)).toBe(true);
   unmount(app);
 });
 
-it("opens the item menu with Mod-Alt-K and from the drag handle", async () => {
-  const target = document.body.appendChild(document.createElement("div"));
+it('opens the item menu with Mod-Alt-K and from the drag handle', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
   const press = async (code: string) => {
-    window.dispatchEvent(
-      new KeyboardEvent("keydown", { code, ctrlKey: true, altKey: true }),
-    );
+    window.dispatchEvent(new KeyboardEvent('keydown', { code, ctrlKey: true, altKey: true }));
     await settle();
   };
   const menu = () => target.querySelector('.item-menu [role="menu"]');
-  window.dispatchEvent(
-    new KeyboardEvent("keydown", { code: "KeyN", ctrlKey: true }),
-  );
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
   await settle();
-  await press("KeyK");
-  expect(menu()!.textContent).toContain("بلا بند");
-  menu()!.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-  );
+  await press('KeyK');
+  expect(menu()!.textContent).toContain('بلا بند');
+  menu()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await settle();
   expect(menu()).toBeNull();
   // The block has no item, so Mod-Alt-J does not move the focus.
   const focused = document.activeElement;
-  await press("KeyJ");
+  await press('KeyJ');
   expect(document.activeElement).toBe(focused);
 
-  const essay = target.querySelector<HTMLElement>(
-    ".essay-editor > .ProseMirror",
-  )!;
-  const id = essay.querySelector("p")!.getAttribute("data-block-id");
-  essay.dispatchEvent(
-    new CustomEvent("essay:block-menu", { bubbles: true, detail: id }),
-  );
+  const essay = target.querySelector<HTMLElement>('.essay-editor > .ProseMirror')!;
+  const id = essay.querySelector('p')!.getAttribute('data-block-id');
+  essay.dispatchEvent(new CustomEvent('essay:block-menu', { bubbles: true, detail: id }));
   await settle();
   expect(menu()).not.toBeNull();
-  menu()!.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-  );
+  menu()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await settle();
 
   // With a linked block, Mod-Alt-J opens its item (FR-012).
   window.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      code: "KeyO",
-      ctrlKey: true,
-      shiftKey: true,
-    }),
+    new KeyboardEvent('keydown', { code: 'KeyO', ctrlKey: true, shiftKey: true }),
   );
   await settle();
   document.activeElement!.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      key: "Enter",
-      ctrlKey: true,
-      bubbles: true,
-    }),
+    new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }),
   );
   await settle();
   const field = document.activeElement;
-  expect(field?.tagName).toBe("TEXTAREA");
-  await press("KeyK");
+  expect(field?.tagName).toBe('TEXTAREA');
+  await press('KeyK');
   menu()!.querySelector<HTMLElement>('[role="menuitemradio"]')!.click();
   await settle();
   essay.focus();
-  await press("KeyJ");
+  await press('KeyJ');
   expect(document.activeElement).toBe(field);
   unmount(app);
 });
 
-it("opens Reorder with Mod-Alt-R and from the top bar button (FR-029, D112)", async () => {
-  const target = document.body.appendChild(document.createElement("div"));
+it('opens Reorder with Mod-Alt-R and from the top bar button (FR-029, D112)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
-  window.dispatchEvent(
-    new KeyboardEvent("keydown", { code: "KeyN", ctrlKey: true }),
-  );
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
   await settle();
 
-  const field = target.querySelector<HTMLElement & { editor: Editor }>(
-    ".essay-editor > div",
-  )!;
-  field.editor.commands.setContent("<p>One. Two.</p>");
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field.editor.commands.setContent('<p>One. Two.</p>');
   field.editor.commands.setTextSelection(7);
   field.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      key: "r",
-      ctrlKey: true,
-      altKey: true,
-      bubbles: true,
-    }),
+    new KeyboardEvent('keydown', { key: 'r', ctrlKey: true, altKey: true, bubbles: true }),
   );
   await settle();
-  expect(get(editorMode)).toBe("reorder");
-  expect(target.querySelectorAll(".reorder-row")).toHaveLength(2);
+  expect(get(editorMode)).toBe('reorder');
+  expect(target.querySelectorAll('.reorder-row')).toHaveLength(2);
   const button = () =>
-    target.querySelector<HTMLButtonElement>(
-      '.icon-button[aria-keyshortcuts="Control+Alt+R"]',
-    );
+    target.querySelector<HTMLButtonElement>('.icon-button[aria-keyshortcuts="Control+Alt+R"]');
   expect(button()).toBeNull();
 
-  editorMode.set("write");
+  editorMode.set('write');
   flushSync();
   button()!.click();
   await settle();
-  expect(get(editorMode)).toBe("reorder");
-  expect(
-    target.querySelector(".reorder [aria-current]")!.textContent!.trim(),
-  ).toBe("Two.");
-  editorMode.set("write");
+  expect(get(editorMode)).toBe('reorder');
+  expect(target.querySelector('.reorder [aria-current]')!.textContent!.trim()).toBe('Two.');
+  editorMode.set('write');
   unmount(app);
 });
 
-it("opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)", async () => {
-  const target = document.body.appendChild(document.createElement("div"));
+it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
-  window.dispatchEvent(
-    new KeyboardEvent("keydown", { code: "KeyN", ctrlKey: true }),
-  );
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
   await settle();
 
-  const field = target.querySelector<HTMLElement & { editor: Editor }>(
-    ".essay-editor > div",
-  )!;
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
   const press = () => {
     field.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        key: "Enter",
-        code: "Enter",
-        ctrlKey: true,
-        bubbles: true,
-      }),
+      new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', ctrlKey: true, bubbles: true }),
     );
     flushSync();
   };
-  const button = () =>
-    target.querySelector<HTMLButtonElement>(
-      '.icon-button[aria-keyshortcuts="Control+Enter"]',
-    );
+  const button = () => target.querySelector<HTMLButtonElement>('.icon-button[aria-keyshortcuts="Control+Enter"]');
   // With no sentence at the cursor, nothing opens.
   press();
   button()!.click();
   flushSync();
-  expect(get(editorMode)).toBe("write");
+  expect(get(editorMode)).toBe('write');
 
   // The sentence has two ids, as after a join. They become one.
   const part = (text: string, id: string) => ({
-    type: "text",
+    type: 'text',
     text,
-    marks: [{ type: "sentenceRef", attrs: { id } }],
+    marks: [{ type: 'sentenceRef', attrs: { id } }],
   });
   field.editor.commands.setContent({
-    type: "doc",
-    content: [
-      {
-        type: "paragraph",
-        content: [part("One and ", "a"), part("two.", "b")],
-      },
-    ],
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [part('One and ', 'a'), part('two.', 'b')] }],
   });
   field.editor.commands.setTextSelection(3);
   press();
-  expect(get(editorMode)).toBe("rewrite");
-  expect(sentenceAt(field.editor.state)?.id).toBe("a");
-  expect(field.editor.state.doc.attrs.versions.a.aliases).toEqual(["b"]);
+  expect(get(editorMode)).toBe('rewrite');
+  expect(sentenceAt(field.editor.state)?.id).toBe('a');
+  expect(field.editor.state.doc.attrs.versions.a.aliases).toEqual(['b']);
   expect(button()).toBeNull();
 
-  editorMode.set("write");
+  editorMode.set('write');
   flushSync();
   button()!.click();
   flushSync();
-  expect(get(editorMode)).toBe("rewrite");
+  expect(get(editorMode)).toBe('rewrite');
 
   // A choice shows the toast, with the notice of the kept link. Undo reverses the choice.
   const card = (slot: number) =>
-    target.querySelectorAll<HTMLElement & { editor: Editor }>(
-      ".version-card .ProseMirror",
-    )[slot];
+    target.querySelectorAll<HTMLElement & { editor: Editor }>('.version-card .ProseMirror')[slot];
   const click = async (name: string) => {
-    [...target.querySelectorAll("button")]
-      .find((b) => b.textContent!.trim() === name)!
-      .click();
+    [...target.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!.click();
     await settle();
   };
   const toast = () => target.querySelector('[data-pane="toast"]');
-  const link = { type: "link", attrs: { href: "https://example.com" } };
+  const link = { type: 'link', attrs: { href: 'https://example.com' } };
   card(0).editor.commands.setContent({
-    type: "doc",
-    content: [
-      {
-        type: "paragraph",
-        content: [{ type: "text", text: "Old.", marks: [link] }],
-      },
-    ],
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Old.', marks: [link] }] }],
   });
   flushSync();
-  await click(ar["rewrite.add"]);
-  card(1).editor.commands.setContent("<p>New.</p>", { emitUpdate: true });
+  await click(ar['rewrite.add']);
+  card(1).editor.commands.setContent('<p>New.</p>', { emitUpdate: true });
   flushSync();
-  await click(ar["rewrite.choose"]);
-  expect(field.editor.state.doc.textContent).toBe("New.");
-  expect(toast()?.textContent).toContain(ar["rewrite.linkKept"]);
-  expect(toast()?.textContent).not.toContain(ar["rewrite.footnotesMoved"]);
-  [...toast()!.querySelectorAll("button")]
-    .find((b) => b.textContent!.trim() === ar["toast.undo"])!
-    .click();
+  await click(ar['rewrite.choose']);
+  expect(field.editor.state.doc.textContent).toBe('New.');
+  expect(toast()?.textContent).toContain(ar['rewrite.linkKept']);
+  expect(toast()?.textContent).not.toContain(ar['rewrite.footnotesMoved']);
+  [...toast()!.querySelectorAll('button')].find((b) => b.textContent!.trim() === ar['toast.undo'])!.click();
   await settle();
-  expect(field.editor.state.doc.textContent).toBe("Old.");
+  expect(field.editor.state.doc.textContent).toBe('Old.');
   expect(toast()).toBeNull();
   unmount(app);
 });
 
-it("adds a sentence note with Mod-Alt-N, and opens it from its marker (FR-031)", async () => {
-  const target = document.body.appendChild(document.createElement("div"));
+it('adds a sentence note with Mod-Alt-N, and opens it from its marker (FR-031)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
-  window.dispatchEvent(
-    new KeyboardEvent("keydown", { code: "KeyN", ctrlKey: true }),
-  );
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
   await settle();
 
-  const field = target.querySelector<HTMLElement & { editor: Editor }>(
-    ".essay-editor > div",
-  )!;
-  field.editor.commands.setContent("<p>One. Two.</p>");
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field.editor.commands.setContent('<p>One. Two.</p>');
   field.editor.commands.setTextSelection(2);
   state.calls.length = 0;
   field.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      key: "n",
-      ctrlKey: true,
-      altKey: true,
-      bubbles: true,
-    }),
+    new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, altKey: true, bubbles: true }),
   );
   await settle();
-  expect(state.calls).toContain("Note sentence");
-  const note = () => target.querySelector(".note-editor .ProseMirror");
+  expect(state.calls).toContain('Note sentence');
+  const note = () => target.querySelector('.note-editor .ProseMirror');
   expect(note()).not.toBeNull();
-  const marker = field.querySelector<HTMLButtonElement>(".note-marker")!;
+  const marker = field.querySelector<HTMLButtonElement>('.note-marker')!;
 
-  target
-    .querySelector<HTMLButtonElement>(".method-pane .icon-button:last-child")!
-    .click();
+  target.querySelector<HTMLButtonElement>('.method-pane .icon-button:last-child')!.click();
   await settle();
   expect(note()).toBeNull();
   marker.click();
   await settle();
-  expect(document.activeElement).toBe(
-    target.querySelector(".note-row .row-main"),
-  );
+  expect(document.activeElement).toBe(target.querySelector('.note-row .row-main'));
   unmount(app);
 });
 
-it("moves the sentence at the cursor out with Mod-Alt-S (FR-035, D13)", async () => {
-  const target = document.body.appendChild(document.createElement("div"));
+it('moves the sentence at the cursor out with Mod-Alt-S (FR-035, D13)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
-  window.dispatchEvent(
-    new KeyboardEvent("keydown", { code: "KeyN", ctrlKey: true }),
-  );
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
   await settle();
 
-  const field = target.querySelector<HTMLElement & { editor: Editor }>(
-    ".essay-editor > div",
-  )!;
-  field.editor.commands.setContent("<p>One. Two.</p>");
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field.editor.commands.setContent('<p>One. Two.</p>');
   field.editor.commands.setTextSelection(2);
   field.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      key: "s",
-      ctrlKey: true,
-      altKey: true,
-      bubbles: true,
-    }),
+    new KeyboardEvent('keydown', { key: 's', ctrlKey: true, altKey: true, bubbles: true }),
   );
   await settle();
-  expect(field.editor.state.doc.textContent).toBe("Two.");
+  expect(field.editor.state.doc.textContent).toBe('Two.');
   expect(field.editor.state.doc.attrs.setAside).toHaveLength(1);
   unmount(app);
 });
 
-it("turns the guide on with Mod-Shift-G, and shows its tab with Mod-4 (006 FR-001, FR-010)", async () => {
-  const target = document.body.appendChild(document.createElement("div"));
+it('turns the guide on with Mod-Shift-G, and shows its tab with Mod-4 (006 FR-001, FR-010)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
   const press = async (keys: KeyboardEventInit) => {
-    window.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        bubbles: true,
-        cancelable: true,
-        ...keys,
-      }),
-    );
+    window.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys }));
     await settle();
   };
-  await press({ code: "KeyN", ctrlKey: true });
-  const step = () => target.querySelector("button.guide-step");
+  await press({ code: 'KeyN', ctrlKey: true });
+  const step = () => target.querySelector('button.guide-step');
   expect(step()).toBeNull();
 
-  await press({ key: "G", code: "KeyG", ctrlKey: true, shiftKey: true });
+  await press({ key: 'G', code: 'KeyG', ctrlKey: true, shiftKey: true });
   expect(step()).not.toBeNull();
-  await press({ key: "4", code: "Digit4", ctrlKey: true });
-  const tab = () =>
-    target.querySelector(
-      '[data-pane="method"] [role="tab"][aria-selected="true"]',
-    );
+  await press({ key: '4', code: 'Digit4', ctrlKey: true });
+  const tab = () => target.querySelector('[data-pane="method"] [role="tab"][aria-selected="true"]');
   expect(tab()!.id).toMatch(/-tab-guide$/);
   // The note shows once, over the tab (FR-013).
-  target.querySelector<HTMLButtonElement>("dialog [data-autofocus]")!.click();
+  target.querySelector<HTMLButtonElement>('dialog [data-autofocus]')!.click();
   await settle();
-  await press({ key: "4", code: "Digit4", ctrlKey: true });
+  await press({ key: '4', code: 'Digit4', ctrlKey: true });
   expect(target.querySelector('[data-pane="method"]')).toBeNull();
 
-  await press({ key: "G", code: "KeyG", ctrlKey: true, shiftKey: true });
+  await press({ key: 'G', code: 'KeyG', ctrlKey: true, shiftKey: true });
   expect(step()).toBeNull();
   unmount(app);
 });
 
-it("offers the guide for a new essay, and opens its tab (006 FR-002)", async () => {
-  // An earlier app can leave parts, such as an open dialog.
-  document.body.innerHTML = "";
-  const target = document.body.appendChild(document.createElement("div"));
+it('offers the guide for a new essay, and opens its tab (006 FR-002)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
   flushSync();
   await settle();
   state.nextId = 2;
   window.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      bubbles: true,
-      cancelable: true,
-      code: "KeyN",
-      ctrlKey: true,
-    }),
+    new KeyboardEvent('keydown', { bubbles: true, cancelable: true, code: 'KeyN', ctrlKey: true }),
   );
   await settle();
   const offer = () => target.querySelector('[data-pane="editor"] .banner.info');
-  offer()!.querySelector<HTMLButtonElement>(".actions button")!.click();
+  offer()!.querySelector<HTMLButtonElement>('.actions button')!.click();
   await settle();
   expect(offer()).toBeNull();
-  expect(target.querySelector("button.guide-step")).not.toBeNull();
-  expect(
-    target.querySelector('[data-pane="method"] .guide-tab'),
-  ).not.toBeNull();
+  expect(target.querySelector('button.guide-step')).not.toBeNull();
+  expect(target.querySelector('[data-pane="method"] .guide-tab')).not.toBeNull();
+  unmount(app);
+});
+
+it('opens the word target popover from the store (006 step 2)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  const field = () => target.querySelector('[role="dialog"] input[inputmode="numeric"]');
+  expect(field()).toBeNull();
+  targetPopover.set(true);
+  await settle();
+  expect(field()).not.toBeNull();
+  targetPopover.set(false);
+  await settle();
+  expect(field()).toBeNull();
   unmount(app);
 });

@@ -61,6 +61,9 @@ const covers = () => get(methodPane).open && get(narrow);
 /** A request to show one note in its editor, or the notes of one sentence. */
 export const noteFocus = writable<{ note: number } | { sentence: string } | null>(null);
 
+/** True when the word target popover of the status bar is open. Guide step 2 opens it, too. */
+export const targetPopover = writable(false);
+
 /** A request to focus one outline item. A null id asks for the current item. */
 export const outlineFocus = writable<{ id: string | null } | null>(null);
 

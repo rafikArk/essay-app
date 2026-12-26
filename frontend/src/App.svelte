@@ -57,6 +57,7 @@
     choiceNotice,
     editorMode,
     methodPane,
+    targetPopover,
     narrow,
     noteFocus,
     openMethodPane,
@@ -80,7 +81,6 @@
   );
   let settingsOpen = $state(false);
   let shortcutsOpen = $state(false);
-  let targetOpen = $state(false);
   // The block whose item menu is open.
   let linking = $state.raw<{ editor: TipTap; blockId: string } | null>(null);
   // The method pane needs the editor of the open essay.
@@ -93,7 +93,7 @@
   $effect(() => {
     void $current?.id;
     scrolled = false;
-    targetOpen = false;
+    $targetPopover = false;
   });
 
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
@@ -213,7 +213,7 @@
       shortcutsOpen = true;
     } else if (isModAltKey(event, 'g')) {
       event.preventDefault();
-      if ($current) targetOpen = true;
+      if ($current) $targetPopover = true;
     } else if (isModCode(event, 'Digit3', '3')) {
       event.preventDefault();
       if ($current) toggleMethodPane();
@@ -395,7 +395,7 @@
                 save={$saveState}
                 readOnly={$current.trashed || $locked}
                 onchange={editMeta}
-                bind:targetOpen
+                bind:targetOpen={$targetPopover}
               />
             {/if}
           {/key}

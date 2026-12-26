@@ -1,12 +1,12 @@
 // The Guide tab (006 contracts/screens.md "Guide tab content", FR-001, FR-004 to FR-012).
-import { flushSync, mount, tick, unmount } from "svelte";
-import { get, type Writable } from "svelte/store";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GuideState, StatePatch } from "../../api";
-import { settings } from "../../stores/settings";
-import { current } from "../../stores/sheet";
-import { methodPane } from "../../stores/ui";
-import GuideTab from "./GuideTab.svelte";
+import { flushSync, mount, tick, unmount } from 'svelte';
+import { get, type Writable } from 'svelte/store';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GuideState, StatePatch } from '../../api';
+import { settings } from '../../stores/settings';
+import { current } from '../../stores/sheet';
+import { methodPane } from '../../stores/ui';
+import GuideTab from './GuideTab.svelte';
 
 const fake = vi.hoisted(() => ({
   state: {} as Record<string, unknown>,
@@ -14,7 +14,7 @@ const fake = vi.hoisted(() => ({
   settingsPatches: [] as unknown[],
 }));
 
-vi.mock("../../api", () => ({
+vi.mock('../../api', () => ({
   getGuide: async () => ({ ...fake.state }),
   saveGuide: async (_id: number, patch: StatePatch) => {
     fake.patches.push(patch);
@@ -24,8 +24,8 @@ vi.mock("../../api", () => ({
   saveReadingList: async () => 0,
 }));
 
-vi.mock("../../stores/settings", async () => {
-  const { writable } = await import("svelte/store");
+vi.mock('../../stores/settings', async () => {
+  const { writable } = await import('svelte/store');
   const settings = writable({ guideIntroSeen: true });
   return {
     settings,
@@ -36,10 +36,10 @@ vi.mock("../../stores/settings", async () => {
   };
 });
 
-vi.mock("../../stores/library", () => ({ report: () => {} }));
+vi.mock('../../stores/library', () => ({ report: () => {} }));
 
-vi.mock("../../stores/sheet", async () => {
-  const { writable } = await import("svelte/store");
+vi.mock('../../stores/sheet', async () => {
+  const { writable } = await import('svelte/store');
   return {
     current: writable(null),
     locked: writable(false),
@@ -56,25 +56,22 @@ const settle = async () => {
   flushSync();
 };
 
-async function show(
-  changes: Partial<GuideState> = {},
-  trashed = false,
-): Promise<void> {
+async function show(changes: Partial<GuideState> = {}, trashed = false): Promise<void> {
   fake.state = {
     sheetId: 1,
     enabled: true,
     currentStep: 4,
-    stepStates: "dddnnnnnn",
-    readingList: "",
+    stepStates: 'dddnnnnnn',
+    readingList: '',
     rebuildPhase: null,
     ...changes,
   };
-  current.set({ id: 1, trashed, topic: "", wordTarget: null } as never);
+  current.set({ id: 1, trashed, topic: '', wordTarget: null } as never);
   component = mount(GuideTab, { target: document.body });
   await settle();
 }
 
-beforeEach(() => methodPane.set({ open: true, tab: "outline" }));
+beforeEach(() => methodPane.set({ open: true, tab: 'outline' }));
 
 afterEach(() => {
   if (component) void unmount(component);
@@ -83,18 +80,14 @@ afterEach(() => {
   fake.patches = [];
   fake.settingsPatches = [];
   (settings as Writable<object>).set({ guideIntroSeen: true });
-  document.body.innerHTML = "";
+  document.body.innerHTML = '';
 });
 
-const buttons = () => [...document.querySelectorAll("button")];
+const buttons = () => [...document.querySelectorAll('button')];
 const button = (name: string) =>
-  buttons().find(
-    (b) => (b.getAttribute("aria-label") ?? b.textContent!.trim()) === name,
-  );
-const heading = () => document.querySelector("h3")?.textContent;
-const menuItems = () => [
-  ...document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-];
+  buttons().find((b) => (b.getAttribute('aria-label') ?? b.textContent!.trim()) === name);
+const heading = () => document.querySelector('h3')?.textContent;
+const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
 
 async function press(name: string): Promise<void> {
   button(name)!.click();
@@ -102,148 +95,133 @@ async function press(name: string): Promise<void> {
 }
 
 async function choose(name: string): Promise<void> {
-  await press("Guide actions");
+  await press('Guide actions');
   menuItems()
     .find((item) => item.textContent!.trim() === name)!
     .click();
   await settle();
 }
 
-describe("guide tab", () => {
-  it("shows the header, the nine steps, and the current step", async () => {
+describe('guide tab', () => {
+  it('shows the header, the nine steps, and the current step', async () => {
     await show();
-    expect(document.querySelector("h2")!.textContent!.trim()).toBe("Guide");
-    expect(document.querySelectorAll("ol li")).toHaveLength(9);
-    expect(heading()).toBe("Step 4: Outline");
+    expect(document.querySelector('h2')!.textContent!.trim()).toBe('Guide');
+    expect(document.querySelectorAll('ol li')).toHaveLength(9);
+    expect(heading()).toBe('Step 4: Outline');
   });
 
-  it("marks a step done and goes to the next one", async () => {
+  it('marks a step done and goes to the next one', async () => {
     await show();
-    await press("Mark done");
-    expect(fake.patches).toEqual([{ stepStates: "ddddnnnnn", currentStep: 5 }]);
-    expect(heading()).toBe("Step 5: First draft");
+    await press('Mark done');
+    expect(fake.patches).toEqual([{ stepStates: 'ddddnnnnn', currentStep: 5 }]);
+    expect(heading()).toBe('Step 5: First draft');
   });
 
-  it("skips a step, goes back, and marks it as not done", async () => {
+  it('skips a step, goes back, and marks it as not done', async () => {
     await show();
-    await press("Skip");
-    await press("Back");
-    expect(heading()).toBe("Step 4: Outline");
-    await press("Mark as not done");
-    expect(fake.state.stepStates).toBe("dddnnnnnn");
-    expect(heading()).toBe("Step 4: Outline");
+    await press('Skip');
+    await press('Back');
+    expect(heading()).toBe('Step 4: Outline');
+    await press('Mark as not done');
+    expect(fake.state.stepStates).toBe('dddnnnnnn');
+    expect(heading()).toBe('Step 4: Outline');
   });
 
-  it("opens a step from the list with no state change", async () => {
+  it('opens a step from the list with no state change', async () => {
     await show();
-    await press("2. Length, Done");
+    await press('2. Length, Done');
     expect(fake.patches).toEqual([{ currentStep: 2 }]);
-    expect(heading()).toBe("Step 2: Length");
+    expect(heading()).toBe('Step 2: Length');
   });
 
-  it("opens the previous and the next step with Alt and the page keys", async () => {
+  it('opens the previous and the next step with Alt and the page keys', async () => {
     await show();
     const key = async (name: string) => {
-      const from = document.querySelector("h3")!;
-      from.dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: name,
-          altKey: true,
-          bubbles: true,
-        }),
-      );
+      const from = document.querySelector('h3')!;
+      from.dispatchEvent(new KeyboardEvent('keydown', { key: name, altKey: true, bubbles: true }));
       await settle();
     };
-    await key("PageDown");
-    await key("PageUp");
-    await key("PageUp");
-    expect(fake.patches).toEqual([
-      { currentStep: 5 },
-      { currentStep: 4 },
-      { currentStep: 3 },
-    ]);
-    expect(fake.state.stepStates).toBe("dddnnnnnn");
+    await key('PageDown');
+    await key('PageUp');
+    await key('PageUp');
+    expect(fake.patches).toEqual([{ currentStep: 5 }, { currentStep: 4 }, { currentStep: 3 }]);
+    expect(fake.state.stepStates).toBe('dddnnnnnn');
   });
 
-  it("turns the guide off and on", async () => {
+  it('turns the guide off and on', async () => {
     await show();
-    await choose("Turn off guide");
-    expect(document.querySelector("ol")).toBeNull();
-    expect(document.body.textContent).toContain("The guide is off");
-    expect(button("Turn on guide")!.getAttribute("aria-keyshortcuts")).toBe(
-      "Control+Shift+G",
-    );
-    await press("Turn on guide");
-    expect(heading()).toBe("Step 4: Outline");
+    await choose('Turn off guide');
+    expect(document.querySelector('ol')).toBeNull();
+    expect(document.body.textContent).toContain('The guide is off');
+    expect(button('Turn on guide')!.getAttribute('aria-keyshortcuts')).toBe('Control+Shift+G');
+    await press('Turn on guide');
+    expect(heading()).toBe('Step 4: Outline');
   });
 
-  it("hides the guide and keeps it on", async () => {
+  it('hides the guide and keeps it on', async () => {
     await show();
-    await choose("Hide guide");
+    await choose('Hide guide');
     expect(get(methodPane).open).toBe(false);
     expect(fake.patches).toEqual([]);
   });
 
-  it("disables the actions of an essay in the trash", async () => {
+  it('disables the actions of an essay in the trash', async () => {
     await show({}, true);
-    await press("Mark done");
-    await press("2. Length, Done");
-    await press("Guide actions");
-    const off = menuItems().find(
-      (item) => item.textContent!.trim() === "Turn off guide",
-    )!;
-    expect(off.getAttribute("aria-disabled")).toBe("true");
-    expect(button("Skip")!.getAttribute("aria-disabled")).toBe("true");
+    await press('Mark done');
+    await press('2. Length, Done');
+    await press('Guide actions');
+    const off = menuItems().find((item) => item.textContent!.trim() === 'Turn off guide')!;
+    expect(off.getAttribute('aria-disabled')).toBe('true');
+    expect(button('Skip')!.getAttribute('aria-disabled')).toBe('true');
     expect(fake.patches).toEqual([]);
   });
 
-  it("gives no turn-on action for an essay in the trash", async () => {
+  it('gives no turn-on action for an essay in the trash', async () => {
     await show({ enabled: false }, true);
-    expect(document.body.textContent).toContain("The guide is off");
-    expect(button("Turn on guide")).toBeUndefined();
+    expect(document.body.textContent).toContain('The guide is off');
+    expect(button('Turn on guide')).toBeUndefined();
   });
 });
 
 describe('the "Before you start" note', () => {
-  const note = () => document.querySelector("dialog");
-  const notSeen = () =>
-    (settings as Writable<object>).set({ guideIntroSeen: false });
+  const note = () => document.querySelector('dialog');
+  const notSeen = () => (settings as Writable<object>).set({ guideIntroSeen: false });
 
-  it("shows with the guide on, until the writer closes it", async () => {
+  it('shows with the guide on, until the writer closes it', async () => {
     notSeen();
     await show();
-    expect(note()!.querySelector("h2")!.textContent).toBe("Before you start");
-    expect(note()!.querySelectorAll("li")).toHaveLength(5);
-    await press("Close");
+    expect(note()!.querySelector('h2')!.textContent).toBe('Before you start');
+    expect(note()!.querySelectorAll('li')).toHaveLength(5);
+    await press('Close');
     expect(note()).toBeNull();
     expect(fake.settingsPatches).toEqual([{ guideIntroSeen: true }]);
   });
 
-  it("closes with Escape, and the flag is set", async () => {
+  it('closes with Escape, and the flag is set', async () => {
     notSeen();
     await show();
-    note()!.dispatchEvent(new Event("cancel", { cancelable: true }));
+    note()!.dispatchEvent(new Event('cancel', { cancelable: true }));
     await settle();
     expect(note()).toBeNull();
     expect(fake.settingsPatches).toEqual([{ guideIntroSeen: true }]);
   });
 
-  it("does not show again after the writer saw it", async () => {
+  it('does not show again after the writer saw it', async () => {
     await show();
     expect(note()).toBeNull();
   });
 
-  it("does not show with the guide off", async () => {
+  it('does not show with the guide off', async () => {
     notSeen();
     await show({ enabled: false });
     expect(note()).toBeNull();
   });
 
-  it("opens again from the menu, also for a view-only essay", async () => {
+  it('opens again from the menu, also for a view-only essay', async () => {
     await show({}, true);
-    await choose("Before you start");
+    await choose('Before you start');
     expect(note()).not.toBeNull();
-    await press("Close");
+    await press('Close');
     expect(note()).toBeNull();
     expect(fake.settingsPatches).toEqual([]);
   });

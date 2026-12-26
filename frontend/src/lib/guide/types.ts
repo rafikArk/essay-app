@@ -1,38 +1,38 @@
 // The shapes of guided mode (006 contracts/guide-api.md).
 
 export type StepId =
-  | "topic"
-  | "length"
-  | "reading"
-  | "outline"
-  | "draft"
-  | "edit"
-  | "rewrite"
-  | "rebuild"
-  | "finished";
+  | 'topic'
+  | 'length'
+  | 'reading'
+  | 'outline'
+  | 'draft'
+  | 'edit'
+  | 'rewrite'
+  | 'rebuild'
+  | 'finished';
 
-export type StepState = "n" | "d" | "s";
+export type StepState = 'n' | 'd' | 's';
 
 /** The tool that a step uses (FR-015). */
 export type ToolLink =
-  | "topicField"
-  | "targetPopover"
-  | "readingListField"
-  | "outlineTab"
-  | "writeFromItem"
-  | "shortParagraph"
-  | "rewriteOrReorder"
-  | "rebuild"
-  | "trial";
+  | 'topicField'
+  | 'targetPopover'
+  | 'readingListField'
+  | 'outlineTab'
+  | 'writeFromItem'
+  | 'shortParagraph'
+  | 'rewriteOrReorder'
+  | 'rebuild'
+  | 'trial';
 
 /** The text key of an advice is `guide.advice.<id>`. */
 export type AdviceId =
-  | "draftFirst"
-  | "readMore"
-  | "skipItem"
-  | "tooLong"
-  | "subOutline"
-  | "smallTarget";
+  | 'draftFirst'
+  | 'readMore'
+  | 'skipItem'
+  | 'tooLong'
+  | 'subOutline'
+  | 'smallTarget';
 
 export interface StepDef {
   n: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
