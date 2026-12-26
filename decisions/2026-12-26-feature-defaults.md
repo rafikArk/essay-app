@@ -601,3 +601,5 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - The coordinator started a 002 C1 part 1 agent (TC001-TC005). Next: TC006-TC007, then C2 to C5.
 - 002 C1 part 1 is done (TC001-TC005, last f6e4f4e). Defaults (D113): `SanitizeNote` keeps heading and quote text, removes footnotes, and keeps only the `start` and `checked` node attributes. `Retarget` and the move in `List` keep `revision` and `updated_at`. `doc.validID` is now `doc.ValidID`.
 - The coordinator started a 002 agent for TC006-TC009 (end of C1, start of C2).
+- 002 C1 is done, and C2 part 1 is done (TC006-TC009, last 3fc476c, 1241 frontend tests). Defaults (D113): a failed note save shows the banner one time and tries again after 5 s. A save conflict reads the revision with `List` and sends again. The frontend counts an alias only when its entry id is in the body or set-aside (Go counts all).
+- The coordinator started a 002 agent for TC010-TC014. TC015 (window check) goes to its own agent.
