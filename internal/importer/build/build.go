@@ -4,6 +4,8 @@ package build
 
 import (
 	"math"
+	"path/filepath"
+	"strings"
 
 	"essayapp/internal/doc"
 )
@@ -13,6 +15,14 @@ type Essay struct {
 	Title   string
 	Doc     *doc.Node
 	Dropped []string // codes of dropped content (004 data-model)
+	Text    string   // the text that sets the language of the essay
+}
+
+// FileTitle is the title of a file that gives no title: its name with no extension.
+func FileTitle(path string) string {
+	name := filepath.Base(path)
+	name = strings.ToValidUTF8(strings.TrimSuffix(name, filepath.Ext(name)), "")
+	return doc.StripBidi(name)
 }
 
 func node(typ string, content []*doc.Node) *doc.Node {

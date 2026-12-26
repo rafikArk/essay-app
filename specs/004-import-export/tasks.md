@@ -158,7 +158,7 @@
 - [x] T042 [P] [US3] Write `internal/library/import.go` (`CreateImported`, research R14) with a test: sanitize, new block ids, `plain_text`, `excerpt`, `name_fold`, title cut to 500, and word and character counts that match `frontend/src/lib/text/counts.ts` on `testdata/text/wordcount.json`.
 - [x] T043 [P] [US3] Make the MD and TXT source files and expected JSON of quickstart "US3" in `testdata/import/` in both languages (`ar-article.md`, `good.md`, `empty.txt`, `cp1256.txt`, `digits-only.txt`, `bidi-controls.md`, UTF-16 files).
 - [x] T044 [US3] Write `internal/importer/txt/txt.go` with a test: paragraphs, `hardBreak`, no symbol becomes a format, title from the file name (FR-028).
-- [ ] T045 [US3] Add `github.com/yuin/goldmark` v1.7.17 to `go.mod` and write `internal/importer/md/md.go` and `highlight.go` with tests: research R9 and contracts/formats.md "Import mapping", title rule, footnotes, task lists, dropped codes. No fetch.
+- [x] T045 [US3] Add `github.com/yuin/goldmark` v1.7.17 to `go.mod` and write `internal/importer/md/md.go` and `highlight.go` with tests: research R9 and contracts/formats.md "Import mapping", title rule, footnotes, task lists, dropped codes. No fetch.
 - [ ] T046 [US3] Write `internal/importer/service.go` with tests and bind it in `main.go`: `Import` (native open dialog) and `ImportPaths`, one transaction for each file, report and error codes, one `library:changed` event, `invalid_input` and `not_found`. Test that a failed file changes nothing.
 - [ ] T047 [US3] Add the MD round-trip test for `ref-en` and `ref-ar` (compare title, body tree, footnotes, language; ignore `foreignTerm`, which MD does not record). Run the gate. Export both to MD, import them, and compare the output files.
 

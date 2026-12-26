@@ -2,7 +2,6 @@
 package txt
 
 import (
-	"path/filepath"
 	"strings"
 
 	"essayapp/internal/doc"
@@ -31,7 +30,5 @@ func Read(text, path string) build.Essay {
 		inline = append(inline, build.Text(line))
 	}
 	flush()
-	name := filepath.Base(path)
-	name = strings.ToValidUTF8(strings.TrimSuffix(name, filepath.Ext(name)), "")
-	return build.Essay{Title: doc.StripBidi(name), Doc: build.Doc(blocks...)}
+	return build.Essay{Title: build.FileTitle(path), Doc: build.Doc(blocks...), Text: text}
 }
