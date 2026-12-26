@@ -18,7 +18,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 6a Essay page | Done | 003fc58 | Gate pass. `make check` passes. Window check: `01-main`, `02`, `03`, `04`, `07`, `16`, en and ar, light and dark, both sizes. |
 | 6b Status bar | Done | 146ff3c | Gate pass. `make check` passes, with 762 frontend tests. Window check: `01-main`, `16`, `20`, en and ar, light and dark, both sizes, and `11` at 1280x800. Latency check in Notes. |
 | 7a Pane headers and library | Done | ec63816 | Gate pass. `make check` passes, with 766 frontend tests. Window check: `01-main`, `13`, `14`, `15`, `23`, `28-sort-menu`, and `gallery`, en and ar, light and dark, both sizes. |
-| 7b Sheet rows and filter | Not started | | |
+| 7b Sheet rows and filter | Done | 7c9b9b8 | Gate pass. `make check` passes, with 771 frontend tests. Window check: `01-main`, `05`, `10`, `12`, `15`, `26`, and `gallery`, en and ar, light and dark, both sizes, 0 failed. |
 | 8a Banners and undo | Not started | | |
 | 8b Dialogs | Not started | | |
 | 9a Empty states | Not started | | |
@@ -85,3 +85,8 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 7a: `Name.svelte` cuts a name at its logical end. The direction comes from the first letter. The tooltip option `onlyIfCut` shows the full name.
 - 7a: the capture has a new state `28-sort-menu`.
 - 7a: at 800x600 the library pane is 176 px. A long group name is still cut there, and the tooltip gives the full name.
+- 7b: `SheetRow.svelte` holds one sheet row. Its actions are above the end of the date line. So a hover moves no text. It does not use `.row-action`.
+- 7b: a starred essay shows its star at all times. The contract names hover, focus, and selection only. The user review (10c) can change this.
+- 7b: `ui/rowDate.ts` uses the app locale, so `en` shows `Mar 12`, not `12 Mar`. The list reads the clock again at each load, not at midnight.
+- 7b: the filter has the same padding at both sides, because the text can have the other direction.
+- 7b: the capture skips the sheet list when it looks for essay text, because a preview has the same words. `10-keyboard-focus` needs one `Tab` since 7a.
