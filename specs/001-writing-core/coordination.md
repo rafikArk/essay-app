@@ -199,3 +199,8 @@ USER review list for 10c:
 Other features (spec, plan, tasks done; implement after 005 merges):
 - 002 (e76ef8d), 006 (6bef0c6, user to check D6, D7, D9/D10, R10 undo rule), 003 (318f131, user to confirm the `more` menu commands), 004 (157e03a, user must set D14 version and D15 license and maintainer; D13 heading rule to check).
 - Order: 005 → 002 → 006 and 003 (either order) → 004 phase 4 needs 002.
+
+## Decision walkthrough (2026-12-26)
+
+Ledger: `decisions/2026-12-26-feature-defaults.md`. 79 open defaults from 002-006. Mode: blockers only. D01-D05 are decided (005 design items). The "Queue" section lists the next prompts. Resume with `/decision-walkthrough decisions/2026-12-26-feature-defaults.md`.
+Update: the blocker walk, the Windows walk (D84-D97), and the 004 walk (D60-D77, D98, D99) are done. 005 is merged into main (0fc2f1c). Open: 003 and 006 items wait until those features start; D78, D79, and D92 wait for the public release. See the ledger "Next session" block.
