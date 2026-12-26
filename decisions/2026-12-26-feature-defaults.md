@@ -757,3 +757,5 @@ Resume rule: read D113 and D114 first. The user is away or returns soon. Take de
 - 006 Phase 5 is done (T039-T040, ee61797, 1484 frontend tests, `make check` passes). States 60-65: 48 images, 0 failed. No app defect found. Default (D113): state 64 makes its 3 versions in the app (1 sentence with 3 versions). Images: /tmp/claude-1000/s/029897560752/scratchpad/006/p5b and .../006/gal
 - Add to the user review list (006): at 800x600, the step 5 and 6 row lists are below the first view of the Guide tab.
 - The coordinator started a 006 agent for T041-T045 (Phase 6 US3 Arabic). T046 (window) goes to its own agent. Running: 003 T069, T071.
+- 006 Phase 6 part 1 is done (T041-T045, last 74f93a3, 1521 frontend tests, `make check` passes). No app behavior changed. Defaults (D113): the reading list text field takes the essay direction, with no isolate for each line. The SC-003 test needs 6 or more essays in each language. `؛` ends no sentence (as in 002).
+- The coordinator started a 006 agent for T046 (window :99). Next: Phase 7 (T047-T054). Running: 003 T069, T071.
