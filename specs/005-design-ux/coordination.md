@@ -46,3 +46,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 3a: `IconButton` takes `shortcut` (a registry id). It attaches the `tooltip` action with `fromAction`, because `use:` is deprecated. Other elements can use `{@attach fromAction(tooltip, () => ({ label, keys }))}`.
 - 3a: `Tooltip.ts` has its own `place` method. T025 and later: Phase 4a can change it to the shared `place()`.
 - 3a: `capture.py --work <new dir>` ended with a segfault. Run it without `--work`. A failed run can leave a `capture.py --portal` process.
+- 3b, T027: WebKitGTK 2.52 passes both checks in the real window: the Popover API (`manual`, `popovertarget` with `auto`) and a CSS container query. Light dismiss and anchor positioning are not checked.
+- 3b: add each new part to `frontend/src/gallery/Gallery.svelte`. Keep new strings out of `en.json` and `ar.json` if only the gallery uses them. The hard-coded text test skips `/src/gallery/`.
+- 3b: `--only gallery` must be alone. It saves `_p2`, `_p3` pages if the gallery is higher than the window. No run has needed a second page yet.
+- 3b: `Tooltip.ts` exports `fillTooltip` for the static tooltip sample.

@@ -10,6 +10,18 @@ export interface TooltipText {
 
 const DELAY = 500;
 
+/** Puts the name and the first key into a tooltip element. The gallery uses it too. */
+export function fillTooltip(element: HTMLElement, text: TooltipText): void {
+  element.replaceChildren(
+    Object.assign(document.createElement('span'), { textContent: text.label }),
+  );
+  if (!text.keys) return;
+  const keys = document.createElement('bdi');
+  keys.dir = 'ltr';
+  keys.textContent = displayKeys(text.keys.split(' ')[0]);
+  element.append(keys);
+}
+
 export function tooltip(node: HTMLElement, text: TooltipText) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let tip: HTMLElement | null = null;
@@ -21,23 +33,12 @@ export function tooltip(node: HTMLElement, text: TooltipText) {
     // The name is already on the control.
     tip.setAttribute('aria-hidden', 'true');
     tip.popover = 'manual';
-    fill(tip);
+    fillTooltip(tip, text);
     document.body.append(tip);
     // The top layer keeps the tooltip above dialogs and menus. jsdom has no popover.
     tip.showPopover?.();
     place(tip);
     window.addEventListener('keydown', escape, true);
-  }
-
-  function fill(element: HTMLElement): void {
-    element.replaceChildren(
-      Object.assign(document.createElement('span'), { textContent: text.label }),
-    );
-    if (!text.keys) return;
-    const keys = document.createElement('bdi');
-    keys.dir = 'ltr';
-    keys.textContent = displayKeys(text.keys.split(' ')[0]);
-    element.append(keys);
   }
 
   /** Below the control, at its start edge. Above it when there is no room below. */
@@ -82,7 +83,7 @@ export function tooltip(node: HTMLElement, text: TooltipText) {
   return {
     update(next: TooltipText): void {
       text = next;
-      if (tip) fill(tip);
+      if (tip) fillTooltip(tip, text);
     },
     destroy(): void {
       hide();

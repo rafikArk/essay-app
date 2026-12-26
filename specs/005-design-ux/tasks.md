@@ -87,10 +87,10 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 **Goal**: each shared part shows in each static state in both languages and themes (SC-005).
 
-- [ ] T025 Create `frontend/src/gallery/Gallery.svelte` and mount it from `frontend/src/main.ts`. It loads when `import.meta.env.DEV` with `?gallery`, or when the build sets `VITE_ESSAY_GALLERY=1`. A release build must not contain it. Use the language and theme of the settings. Add sections for icons, tooltip, `Button`, and `IconButton`.
-- [ ] T026 Add the `gallery` state to `tools/audit/capture.py`. It builds with `VITE_ESSAY_GALLERY=1` only for `--only gallery`, has its own ready proof, and is not in the default run.
-- [ ] T027 Check the Popover API and a CSS container query in WebKitGTK 2.52 with a sample in the gallery. If one fails, stop and record it in `specs/005-design-ux/coordination.md`. Phases 4 and 5 depend on both.
-- [ ] T028 Window check: `gallery`. Then run `make build` and check that `frontend/dist/` has no gallery code.
+- [X] T025 Create `frontend/src/gallery/Gallery.svelte` and mount it from `frontend/src/main.ts`. It loads when `import.meta.env.DEV` with `?gallery`, or when the build sets `VITE_ESSAY_GALLERY=1`. A release build must not contain it. Use the language and theme of the settings. Add sections for icons, tooltip, `Button`, and `IconButton`.
+- [X] T026 Add the `gallery` state to `tools/audit/capture.py`. It builds with `VITE_ESSAY_GALLERY=1` only for `--only gallery`, has its own ready proof, and is not in the default run.
+- [X] T027 Check the Popover API and a CSS container query in WebKitGTK 2.52 with a sample in the gallery. If one fails, stop and record it in `specs/005-design-ux/coordination.md`. Phases 4 and 5 depend on both.
+- [X] T028 Window check: `gallery`. Then run `make build` and check that `frontend/dist/` has no gallery code.
 
 **Gate**: `make check` passes. The gallery shows each part in each static state. Commit.
 

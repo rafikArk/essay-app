@@ -102,7 +102,8 @@ describe('the text scanner', () => {
 });
 
 it('has no hard-coded interface text in a component (SC-008)', () => {
-  const components = import.meta.glob<string>('/src/**/*.svelte', {
+  // The gallery is not in a release build. Its texts are names of components and checks.
+  const components = import.meta.glob<string>(['/src/**/*.svelte', '!/src/gallery/**'], {
     query: '?raw',
     import: 'default',
     eager: true,

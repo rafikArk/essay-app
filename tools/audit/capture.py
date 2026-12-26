@@ -3,6 +3,8 @@
 
 Usage: tools/audit/capture.py OUT_DIR [--only STATE,STATE] [--lang en] [--theme light] [--size 800x600]
 
+The state "gallery" shows the component gallery. It runs only with --only gallery.
+
 The script builds the app and the fixture seeder. Then it runs the app in Xephyr :99 on a
 private session bus, with a scratch XDG_DATA_HOME, and saves one PNG for each case.
 It needs: Xephyr, xinput, wails, nvm, python3-gi (Atspi), Pillow, libX11, and libXtst.
@@ -29,7 +31,7 @@ I18N = {lang: json.load(open(f'{ROOT}/frontend/src/lib/i18n/{lang}.json', encodi
         for lang in ('en', 'ar')}
 
 
-def build(work):
+def build(work, gallery=False):
     """Builds the audit binary and the seeder. No file of the app changes."""
     # The only difference from the release build: a variable can hide the system dictionaries.
     spell = f'{ROOT}/internal/platform/spell/spell.go'
@@ -45,6 +47,9 @@ def build(work):
     open(f'{work}/spell.go', 'w', encoding='utf-8').write(changed)
     json.dump({'Replace': {spell: f'{work}/spell.go'}}, open(f'{work}/overlay.json', 'w'))
     env = dict(os.environ, GOTOOLCHAIN='local')
+    env.pop('VITE_ESSAY_GALLERY', None)
+    if gallery:  # The gallery takes the place of the app (research R19).
+        env['VITE_ESSAY_GALLERY'] = '1'
     subprocess.run(
         ['bash', '-c', 'source ~/.nvm/nvm.sh && nvm use 22 >/dev/null && '
          f'{WAILS} build -tags webkit2_41 -o essayapp-audit'],
@@ -425,6 +430,34 @@ def act_focus(c):
            and c.state(n, 'FOCUSED'), 'focus on the first essay row')
 
 
+def gallery_ready(c):
+    """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
+    c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
+    for line in ('Popover API: pass', 'Container query: pass'):
+        c.find(lambda n: 'Text' in n.get_interfaces() and line in own_text(n), line)
+
+
+def grab_pages(screen, case, path):
+    """Saves one PNG for each page of the gallery. The wheel gives the next page."""
+    from PIL import ImageChops, ImageGrab
+    last = ImageGrab.grab(bbox=(0, 0, case.width, case.height), xdisplay=DISPLAY)
+    last.save(f'{path}.png', optimize=True)
+    for page in range(2, 20):
+        screen.move(case.width // 2, case.height // 2)
+        for _ in range((case.height - 100) // 60):
+            screen.click(case.width // 2, case.height // 2, button=5)
+        screen.move(SCREEN[0] - 1, SCREEN[1] - 1)
+        time.sleep(0.8)
+        image = ImageGrab.grab(bbox=(0, 0, case.width, case.height), xdisplay=DISPLAY)
+        if not ImageChops.difference(image.convert('RGB'), last.convert('RGB')).getbbox():
+            return
+        image.save(f'{path}_p{page}.png', optimize=True)
+        last = image
+
+
+# Not in the default run: it needs its own build.
+GALLERY = ('gallery', {}, None)
+
 # State name, seed flags, actions.
 STATES = [
     ('01-main', {}, None),
@@ -483,13 +516,20 @@ def run_case(screen, work, out, state, lang, theme, size):
         screen.move(SCREEN[0] - 1, SCREEN[1] - 1)
         screen.place(case.width, case.height)
         # The page is ready when the settings button has a name in the interface language.
-        case.button('settings.open')
+        if name == GALLERY[0]:
+            gallery_ready(case)
+        else:
+            case.button('settings.open')
         time.sleep(1.2)
         if act:
             act(case)
             time.sleep(0.8)
-        ImageGrab.grab(bbox=(0, 0, case.width, case.height), xdisplay=DISPLAY).save(
-            f'{out}/{name}_{lang}_{theme}_{size}.png', optimize=True)
+        path = f'{out}/{name}_{lang}_{theme}_{size}'
+        if name == GALLERY[0]:
+            grab_pages(screen, case, path)
+        else:
+            ImageGrab.grab(bbox=(0, 0, case.width, case.height), xdisplay=DISPLAY).save(
+                f'{path}.png', optimize=True)
     finally:
         if case.db:
             case.db.close()
@@ -526,8 +566,9 @@ def inner(args):
     for lang in args.lang.split(','):
         for theme in args.theme.split(','):
             for size in args.size.split(','):
-                for state in STATES:
-                    if args.only and state[0] not in args.only.split(','):
+                for state in STATES + [GALLERY]:
+                    if (args.only and state[0] not in args.only.split(',')
+                            or not args.only and state == GALLERY):
                         continue
                     label = f'{state[0]}_{lang}_{theme}_{size}'
                     try:
@@ -557,9 +598,12 @@ def main():
     if args.work:
         sys.exit(inner(args))
 
+    only = args.only.split(',') if args.only else []
+    if GALLERY[0] in only and only != [GALLERY[0]]:
+        parser.error('the gallery needs its own build. Use --only gallery alone.')
     os.makedirs(args.out, exist_ok=True)
     work = tempfile.mkdtemp(prefix='essay-audit-')
-    build(work)
+    build(work, gallery=only == [GALLERY[0]])
     os.makedirs(f'{work}/bin')
     with open(f'{work}/bin/xdg-open', 'w') as fake:
         fake.write('#!/bin/sh\nexit 0\n')
