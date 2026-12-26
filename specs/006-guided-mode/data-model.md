@@ -94,7 +94,7 @@ The "before you start" note shows when the guide turns on and `guideIntroSeen` i
 | 5 | `draft` | Write from the first item without a paragraph (002 `writeFromItem`) | `topLevel >= 1` and each top-level item is in `writtenItems` |
 | 6 | `edit` | Go to the first short paragraph | None. The writer confirms with "Mark done". |
 | 7 | `rewrite` | Open 002 Rewrite at the cursor, or 002 Reorder | `sentences >= 1` and `atLeast === sentences` (`sentenceVersionStats`, min 3) |
-| 8 | `rebuild` | Start the rebuild, or open the Outline tab | `rebuild_phase = 'place'` and `topLevel >= 10` and no unplaced block |
+| 8 | `rebuild` | Start the rebuild, or open the Outline tab | `topLevel >= 10` and no unplaced block, and either `rebuild_phase = 'place'`, or the phase is NULL and step 8 is done |
 | 9 | `finished` | Start a trial at the cursor | `finished_at !== null` |
 
 The "before you start" note has the id `intro`. It has no state and no condition.

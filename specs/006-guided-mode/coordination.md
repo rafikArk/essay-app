@@ -30,7 +30,7 @@ The defaults are in use. See the decision table in [plan.md](plan.md).
 
 ### Points from the analysis
 
-- Step 8 `met` after "Mark done" uses the rule in T013. The plan artifacts need this edit.
-- User to check: research R10 lets `Mod-Z` bring back the old outline. FR-029 hides it. T049 follows FR-029.
+- Step 8 `met` after "Mark done" uses the `step8Done` rule. `data-model.md` and `contracts/guide-api.md` state it.
+- User to check: in the rebuild outline view, `Mod-Z` does not bring back the old outline (FR-029). Research R10 rejects the old option.
 - The plan D6 row says "phase 1 and 3". The tasks add the changes in Phases 2, 3, 4, 5, and 7.
 - The plan risk "copy newer than the last outline change" has no stored time. T053 compares the two outlines.

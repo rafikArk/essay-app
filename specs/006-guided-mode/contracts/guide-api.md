@@ -32,6 +32,7 @@ export interface GuideInput {
   wordTarget: number | null;
   readingList: string;
   rebuildPhase: 'outline' | 'place' | null;
+  step8Done: boolean;           // true: with a null phase, step 8 `met` uses the outline and placement counts only
   finishedAt: number | null;
 }
 

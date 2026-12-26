@@ -116,12 +116,13 @@ The spec open questions use their defaults (plan decision D1).
 
 **Decision**: after the copy, one transaction deletes each level-1 item of the live outline with the 002 `deleteItem` command. The guide builds the transaction with a small `chain` helper that applies the steps of each command in order, so it is one undo step. The blocks keep their `outlineItem` values, which are now dangling and show as no link (002 R3). The writer then writes the new outline with the 002 outline component, shown in the place of the essay column.
 
-**Reason**: the writer writes the new outline with the tool that the writer knows. The old outline stays in the rebuild copy. A dangling link is "not placed", so placement needs no new data. `Mod-Z` can bring the old outline back.
+**Reason**: the writer writes the new outline with the tool that the writer knows. The old outline stays in the rebuild copy. A dangling link is "not placed", so placement needs no new data. In phase `'outline'`, `Mod-Z` stops at the clear: it undoes only later changes (FR-029).
 
 **Rejected**:
 
 - A second outline in 006 state, swapped in at the end. It duplicates the 002 outline editor and its commands.
 - A new 002 command `clearOutline`. It changes the 002 contract for one use. `chain` over `deleteItem` gives the same result.
+- Letting `Mod-Z` bring back the old outline in phase `'outline'`. It shows the old outline that FR-029 hides.
 - Keeping the old items and marking them "old". The old outline must be hidden (FR-029), and old and new items then mix in the item menu.
 
 ## R11. Rebuild: hidden view and placement
