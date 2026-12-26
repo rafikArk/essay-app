@@ -687,3 +687,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 006 T024 is done (aba89c0, 1417 frontend tests). 40 state images and 8 gallery cases pass. No app defect. Capture states: 006 uses 52-69 and 90-93. 003 uses 70-89, then 100 and up. Next for 006: T025.
 - Add to the user review list (006): at 800x600, the step 7 name wraps to two lines, and the status bar takes two or three lines. No text is cut.
 - The coordinator started a 003 agent for T026 and T027 (window check). Running: 004 Phase 6b and 003. The next free slot goes to 006 T025.
+- 004 Phase 6b: T054-T057 done (checkpoint 16f5e6c, 1354 frontend tests, Windows vet passes). T058 open: the English window run passed (steps 1-5, 7, 9, FR-025). Left: Arabic run with step 6, step 8 query with Python `sqlite3`, walk-log "Phase 6b". Step 10 did not run (`unshare` not permitted). Defaults (D113): busy state by `aria-busy`; import from trash, starred, or a filter shows all essays; Escape is Close; icon row in `docs/design/icons.md`. Then Phase 8.
+- The coordinator started a 006 agent from T025. Running: 003 T026-T027 and 006. The next free slot goes to 004 T058.
