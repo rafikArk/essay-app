@@ -7,8 +7,8 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
 | 1a Capture gaps | Done | e50cc2e | Gate pass. 24 "before" images captured again (G1 to G5 in audit.md). `20-banner-save-failure_en_light_800x600` failed its proof in 2 of 4 scratch runs: run it again if it fails. |
-| 1b Audit unopened states | Not started | | |
-| 2a Tokens | Done | (this commit) | Gate pass. 702 frontend tests and `go test ./...` pass. Seven files are in the raw-value baseline. No window check: Phase 2b does it. |
+| 1b Audit unopened states | Done | 492cae0 | Gate pass. P28 to P33 added. 88 of 216 images checked by eye. No difference outside the gaps in the recaptured images. T098 (README images) added to Phase 10c. |
+| 2a Tokens | Done | 2e6c673 | Gate pass. 702 frontend tests and `go test ./...` pass. Seven files are in the raw-value baseline. No window check: Phase 2b does it. |
 | 2b Global rules and window check | Not started | | |
 | 3a Shared parts | Not started | | |
 | 3b Gallery | Not started | | |
