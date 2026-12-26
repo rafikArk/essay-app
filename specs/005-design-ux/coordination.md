@@ -22,7 +22,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 8a Banners and undo | Done | 079ac75, 0e84165 | Gate pass. `make check` passes, with 779 frontend tests and 0 svelte-check warnings. Window check: `16`, `20`, `21`, `28-undo-toast`, en and ar, light and dark, both sizes, 0 failed. |
 | 8b Dialogs | Done | 9748d7b | Gate pass. `make check` passes. Window check: `08`, `17`, `18`, `19`, en and ar, light and dark, both sizes, 0 failed. |
 | 9a Empty states | Done | d54884c | Gate pass. `make check` passes, with 787 frontend tests. Window check: `22` to `27`, en and ar, light and dark, both sizes, 0 failed. `28-undo-toast` (en, light) shows "No essay open" after a move to the trash. |
-| 9b Shortcut list and keyboard | Not started | | |
+| 9b Shortcut list and keyboard | Done | cdca833 | Gate pass. `make check` passes, with 798 frontend tests. Keyboard walk passes, `en` (light, 1280x800) and `ar` (dark, 800x600). Window check: `08`, `10`, `22`, `29`, en and ar, light and dark, both sizes, 0 failed. |
 | 10a After capture, English review | Not started | | |
 | 10b Arabic review and audit | Not started | | |
 | 10c Final checks and user review | Not started | | |
@@ -104,9 +104,9 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 9a: an empty library has no essay outside the trash (`libraryEmpty` in `stores/library.ts`). Each list view then shows only "No essays", also the trash view.
 - 9a: `list.empty`, `list.first`, and `list.noMatch` are removed. The `empty.*` keys replace them. The user review (10c) must check the new Arabic strings.
 - 9a: `EmptyState.svelte` takes `icon`, `title`, `reason`, and an optional `action`. No window check of its gallery section ran.
-- 9b checkpoint (context ceiling): T084 to T087 are done. The keyboard walk (T088) is partly done. Open: T088, T089, `make check`, the phase log row.
 - 9b: fixed from the walk: focus after `Mod-N` (title), after group create or cancel, after a confirmed delete; `Shift+Tab` in a dialog. A new token `--size-dialog-list` limits the shortcut list.
 - 9b, walk passed in `en` (light, 1280x800) and `ar` (dark, 800x600): Tab order with a visible ring, `F6`, dialog `Escape`, focus return and Tab loop, `Mod-Z` and `F6` to the toast, `Mod-A` on a row, menus, group popover, filter.
-- 9b, open defects: "Restore" in the view-only notice loses the focus (plan: `await restore`, `tick`, `restoreFocus('editor')`; extend its type). The same for the banner close buttons. No keyboard path opens a link (plan: "Open link" button in `LinkDialog.svelte`; `open()` is in `linkPolicy.ts`).
-- 9b, not checked: keyboard toggle of a checklist box, keyboard open of an old footnote (`Enter` on the marker), spelling menu by the Menu key or `Shift+F10`.
-- 9b: walk scripts are in the session scratchpad `9b/` (`lib.py`, `run.py`, `s1.py` to `s4.py`). T089 capture: `29,10,22` passed 24 of 24 before the later focus fixes.
+- 9b: "Restore" and the banner close buttons now move the focus to the editor. jsdom tests the banner close; no window check ran for it.
+- 9b, decision: the link dialog has an "Open link" button (`link.open`) for a link that exists. It opens the saved address, not the typed one. The user review (10c) must check the Arabic string.
+- 9b, walk passed by keyboard: checklist box (`Tab`, then `Space`), footnote reopen (`Enter` on the selected marker), spelling menu (`Shift+F10` and the Menu key), link in a view-only essay (`Tab`, then `Enter`). The checklist, footnote, and spelling checks ran in `en` only.
+- 9b: in a list item, `Tab` indents. So a checklist box is reachable by `Tab` from text outside a list.
