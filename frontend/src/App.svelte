@@ -304,8 +304,8 @@
           {/if}
           {#key $current.id}
             <div class="scroll" onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}>
-              <!-- Rewrite shows the topic itself. The header stays for the window title. -->
-              <div hidden={$editorMode === 'rewrite'}>
+              <!-- Rewrite and Reorder show the topic. The header stays for the window title. -->
+              <div hidden={$editorMode !== 'write'}>
                 <EssayHeader
                   title={$current.title}
                   topic={$current.topic}

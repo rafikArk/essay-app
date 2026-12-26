@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Editor, JSONContent } from '@tiptap/core';
   import { onMount } from 'svelte';
+  import ReorderMode from '../components/method/ReorderMode.svelte';
   import RewriteMode from '../components/method/RewriteMode.svelte';
   import { editorMode } from '../stores/ui';
   import '../styles/editor.css';
@@ -21,7 +22,7 @@
     essayId?: number;
     lang: EssayLang;
     readOnly?: boolean;
-    /** Rewrite shows it at its top. */
+    /** Rewrite and Reorder show it at their top. */
     topic?: string;
     onupdate?: (editor: Editor) => void;
     oneditor?: (editor: Editor) => void;
@@ -29,7 +30,8 @@
 
   let element: HTMLDivElement;
   let editor = $state.raw<Editor>();
-  const rewriting = $derived($editorMode === 'rewrite' && !!editor);
+  /** Rewrite or Reorder shows in place of the essay text. */
+  const mode = $derived(editor ? $editorMode : 'write');
 
   onMount(() => {
     const created = createEditor({
@@ -54,8 +56,10 @@
   });
 </script>
 
-<!-- The essay editor stays while Rewrite shows, because Rewrite changes its document. -->
-<div class="essay-editor" hidden={rewriting} bind:this={element}></div>
-{#if rewriting}
+<!-- The essay editor stays while a mode shows, because the mode changes its document. -->
+<div class="essay-editor" hidden={mode !== 'write'} bind:this={element}></div>
+{#if mode === 'rewrite'}
   <RewriteMode editor={editor!} {topic} {lang} />
+{:else if mode === 'reorder'}
+  <ReorderMode editor={editor!} {topic} {lang} />
 {/if}

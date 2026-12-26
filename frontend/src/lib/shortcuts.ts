@@ -151,6 +151,34 @@ export const shortcuts = [
   { id: 'rewrite.next', keys: 'ArrowDown', area: 'rewrite', label: 'shortcuts.nextVersion' },
   { id: 'rewrite.delete', keys: 'Control+Shift+Backspace', area: 'rewrite', label: 'shortcuts.deleteVersion' },
   { id: 'rewrite.close', keys: 'Escape', area: 'rewrite', label: 'shortcuts.closeRewrite' },
+  { id: 'reorder.previous', keys: 'ArrowUp', area: 'reorder', label: 'shortcuts.previousRow' },
+  { id: 'reorder.next', keys: 'ArrowDown', area: 'reorder', label: 'shortcuts.nextRow' },
+  {
+    id: 'reorder.moveUp',
+    keys: 'Alt+Shift+ArrowUp',
+    area: 'reorder',
+    label: 'shortcuts.moveRowUp',
+  },
+  {
+    id: 'reorder.moveDown',
+    keys: 'Alt+Shift+ArrowDown',
+    area: 'reorder',
+    label: 'shortcuts.moveRowDown',
+  },
+  {
+    id: 'reorder.previousLevel',
+    keys: 'Control+PageUp',
+    area: 'reorder',
+    label: 'shortcuts.previousLevel',
+  },
+  {
+    id: 'reorder.nextLevel',
+    keys: 'Control+PageDown',
+    area: 'reorder',
+    label: 'shortcuts.nextLevel',
+  },
+  { id: 'reorder.cursor', keys: 'Enter', area: 'reorder', label: 'shortcuts.reorderCursor' },
+  { id: 'reorder.close', keys: 'Escape', area: 'reorder', label: 'shortcuts.closeReorder' },
 ] as const satisfies readonly Shortcut[];
 
 export type ShortcutId = (typeof shortcuts)[number]['id'];
