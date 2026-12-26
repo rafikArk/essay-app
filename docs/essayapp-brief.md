@@ -37,7 +37,7 @@ These items are out of scope: accounts, sync, sharing, comments, feedback, the c
   - the editor font
   - the spell-check dictionary
   - the smart-quote style (en `“ ”`, ar `« »`)
-  - the sentence rules (`.` `?` `!` `؟` `؛` and more)
+  - the sentence rules (`.` `?` `!` `؟` and more end a sentence; `؛` and `;` do not)
   - the direction of the exported file
 - **Quoted terms in the other language (D07)**: an Arabic article can quote an English term, and the reverse is also true. The renderer and each exporter put a bidi isolate around each quoted span and each run of the other script. With a shortcut, the user marks a span as a foreign term. The mark stores `lang` on the span. Hidden Unicode controls never go into the stored text.
 - **Interface (D08)**: the interface is in English and in Arabic. The system locale selects the language, and a setting changes it. The Arabic interface mirrors the layout. Use only logical CSS properties.

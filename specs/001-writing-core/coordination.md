@@ -168,3 +168,34 @@ Standard implementer prompt: feature dir, worktree path, phase and task IDs, env
 - 005 Phase 2b done (174d975, 2efc232). Phase 3a done (aa6bb37, 5026752). Phase 3b running. Implementer rules file: /tmp/claude-1000/s/018472476128/scratchpad/impl-rules-005.md (if it is gone, use the "Standard implementer prompt" above).
 - 006 plan done (4cf922a): 10 phases, about 70 tasks. D1-D16 defaults. User to check: D6 (006 adds `sentenceById` and a fourth tab to 002), D7 (a duplicated essay drops an open paragraph trial), D9/D10 (no arrange command, no delete of earlier drafts in v1). Tasker running.
 - 005 Phase 3b done (5b62c2c, b211eb3). USER: hover, press, and focus states in the gallery need a person (R19). Phase 4a running.
+- 006 tasks done (ad747e4): 77 tasks, 10 phases. Amender running for H1 (step 8 `met`) and H2 (R10 vs FR-029, user to check). 003 and 004 specifiers running in worktrees `.claude/worktrees/003-history-search` and `.claude/worktrees/004-import-export` (from main). After them: plan and tasks for each.
+- 006 amend done (6bef0c6). 003 spec done (c7ad63b, 37 FRs); planner running. 004 spec done (5911a77, 43 FRs; open defaults: outline/notes export opt-in off, direction marks in MD/TXT yes, PDF footnotes at end, no Windows-1256 import, no library backup); planner running.
+- 005 Phase 4a done (5882639, eb4a0e5); 4b running. 003 plan done (cea2cca): 9 phases, about 60 tasks; needs 005 and 002, not 006. Key conflicts handled: `Mod-F` area split, F3/Enter for next match, History tab `Mod-5`, new `FoldSearch` (001 `Fold` removes hamza), table `essay_versions`, method pane tabs icon-only. 003 tasker running.
+- 003 tasks done (318f131): 72 tasks. USER to confirm: find and history commands go in the editor `more` menu (T026, T041); contracts do not list them yet. 004 planner and 005 Phase 4b running.
+- 004 plan done (b45f9ab): 8 phases. PDF through the WebKitGTK print path (Arabic spike passed), own Go writers for DOCX/TXT/HTML/MD, goldmark for MD import, `dpkg-deb` script. USER must set D14 (release version) and D15 (license, maintainer) before a public release. Risk: DOCX bidi isolates not checked in Word. 004 tasker running.
+- 004 tasks done (ed5c225, 72 tasks), amend H1/H2 done (157e03a); D13 heading rule is "user to check". All six features now have spec, plan, and tasks. Only 005 code phases remain in this run (4b running).
+- 005 Phase 4b done (head e288f1e). Phase 5 running.
+- 005 Phase 5 done (290b88b, f34ab5b). Phase 6a running.
+- 005 Phase 6a done (003fc58, 05ef9a8). MVP of 005 (Phases 1a-6a) is complete. Phase 6b running.
+- 005 Phase 6b done (146ff3c, bdd6ecb). Note for 10c review: disabled toolbar icons are only a little lighter. Phase 7a running.
+- 005 Phase 7a done (ec63816, e97b74a). For 10c review: new session-only group collapse chevron (can be dropped); long group names cut at 800x600 (tooltip). Phase 7b running.
+- 005 Phase 7b done (7c9b9b8, 60bb204). For 10c review: a starred essay always shows its star; "today"/"Yesterday" refresh only on list reload. Phase 8a running.
+- 005 Phase 8a done (079ac75, 0e84165, 8e0548a). Phase 8b running.
+- 005 Phase 8b done (9748d7b, f523cad). For 10c review: new Arabic dialog strings. Phase 9a running.
+- 005 Phase 9a done (d54884c, 5345ef9). For 10c review: new Arabic empty-state strings. Phase 9b running. After 9b: 10a and 10b, then STOP before 10c (user review).
+- 005 Phase 9b partial (234e2a2, 9a14f76): agent hit its ceiling. A second agent finishes T088, T089, and the open keyboard items.
+- 005 Phase 9b done (cdca833, 18e7cd4). For 10c review: new "Open link" button string in Arabic. Phase 10a running.
+- 005 Phase 10a done (0ad00ff, 49f246d): 240 "after" images, 0 contrast failures, English review clean. Phase 10b running. Then STOP: 10c waits for the user.
+
+## Autonomous run result (2026-12-26/27): stopped before 005 Phase 10c
+
+005: Phases 1a-10b done (head f378224 on `005-design-ux`). 10c waits for the user review (SC-010), then T098 README images.
+USER review list for 10c:
+- "After" set: `specs/005-design-ux/audit/after/` (240 images); before/after table in `specs/005-design-ux/audit/audit.md`.
+- Mixed-direction names are cut at the wrong visual place ("مسودات Drafts 2026", "Spring seminar ندوة…"). A CSS clamp failed and was reverted; a real fix needs a measured cut in script.
+- P22: the footnote popover still covers 2-4 lines. P30: no capture with focus on `⋯`.
+- Disabled toolbar icons are only a little lighter. New group collapse chevron (can be dropped). A starred essay always shows its star.
+- New Arabic strings: dialogs, empty states, "Open link". Gallery hover, press, and focus need a person.
+Other features (spec, plan, tasks done; implement after 005 merges):
+- 002 (e76ef8d), 006 (6bef0c6, user to check D6, D7, D9/D10, R10 undo rule), 003 (318f131, user to confirm the `more` menu commands), 004 (157e03a, user must set D14 version and D15 license and maintainer; D13 heading rule to check).
+- Order: 005 → 002 → 006 and 003 (either order) → 004 phase 4 needs 002.
