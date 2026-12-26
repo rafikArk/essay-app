@@ -178,7 +178,7 @@
 - [X] T050 [US3] Add `internal/importer/docx/inline.go` and `lists.go` with tests: lists and nesting, checklists, run formats, links, footnotes and endnotes (cut to 2,000), `foreignTerm` from the run `w:lang` (FR-031).
 - [X] T051 [US3] Add `internal/importer/docx/dropped.go` with tests: tracked changes, fields, tables, images, comments, text boxes, charts, equations, remote relationships ignored (FR-029, FR-034).
 - [X] T052 [US3] Wire DOCX into `internal/importer/service.go`. Add the DOCX round-trip test for `ref-en` and `ref-ar`, from essayApp output and from a LibreOffice re-save.
-- [ ] T053 [US3] Run the gate. Export `ref-en` and `ref-ar` to DOCX, import both, and compare the output files. Check `tables-images-comments.docx` and `tracked.docx` against their expected JSON.
+- [X] T053 [US3] Run the gate. Export `ref-en` and `ref-ar` to DOCX, import both, and compare the output files. Check `tables-images-comments.docx` and `tracked.docx` against their expected JSON.
 
 ### Phase 6b: import UI
 

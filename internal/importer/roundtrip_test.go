@@ -10,6 +10,7 @@ import (
 
 	exportdocx "essayapp/internal/export/docx"
 	"essayapp/internal/export/model"
+	"essayapp/internal/library"
 )
 
 // An essay that goes to DOCX and back keeps its title, body, footnotes, foreign terms, and
@@ -24,18 +25,11 @@ func TestDOCXRoundTrip(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		d, err := model.Build(sheet, nil, model.Options{})
-		if err != nil {
-			t.Fatal(err)
-		}
-		var out bytes.Buffer
-		if err := exportdocx.Write(&out, d); err != nil {
-			t.Fatal(err)
-		}
+		first := exportDOCX(t, sheet)
 		want := normalize(t, sheet.DocJSON)
 
 		for source, path := range map[string]string{
-			"essayApp":    write(t, name+".docx", out.String()),
+			"essayApp":    write(t, name+".docx", string(first)),
 			"LibreOffice": "../../testdata/import/resaved/" + name + ".docx",
 		} {
 			f := newFixture(t)
@@ -53,11 +47,30 @@ func TestDOCXRoundTrip(t *testing.T) {
 				r.SheetID).Scan(&docJSON); err != nil {
 				t.Fatal(err)
 			}
+			// The export of the imported essay gives the same file as the first export.
+			again := sheet
+			again.Title, again.Lang, again.DocJSON = r.Title, r.Lang, docJSON
+			if !bytes.Equal(exportDOCX(t, again), first) {
+				t.Errorf("%s from %s: the second export differs", name, source)
+			}
 			if got := normalize(t, docJSON); !reflect.DeepEqual(got, want) {
 				t.Errorf("%s from %s:\ngot  %s\nwant %s", name, source, mustJSON(t, got), mustJSON(t, want))
 			}
 		}
 	}
+}
+
+func exportDOCX(t *testing.T, sheet library.Sheet) []byte {
+	t.Helper()
+	d, err := model.Build(sheet, nil, model.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := exportdocx.Write(&out, d); err != nil {
+		t.Fatal(err)
+	}
+	return out.Bytes()
 }
 
 // normalize removes what a round trip does not keep: the ids and the order of the marks.

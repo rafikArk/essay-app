@@ -253,3 +253,22 @@ Checkpoint: T048 to T051 are done. `make check` passes. Next: T052 and T053.
 - default (D113): a DOCX file with no text gives `empty`.
 - default (D113): the reader also limits XML to 2,000,000 elements, depth 200, and 10,000 footnotes.
 - default (D113): ordered list numbers of one abstract list continue one list, until a `w:startOverride`.
+
+## Phase 6a part 2 results (2026-12-26)
+
+T052 and T053 are done, so Phase 6a is done. `make check` passes (824 frontend tests), the Go tests pass (285), and `GOOS=windows go vet ./...` passes.
+
+- `ImportPaths` and `Import` now read DOCX files. `ReadFile` uses 50 MB for DOCX and 20 MB for MD and TXT.
+- `TestDOCXRoundTrip` covers `ref-en` and `ref-ar`, from essayApp output and from a LibreOffice 24.2.7 re-save. The title, language, body, footnotes, and foreign terms stay, and nothing drops.
+- T053: the export of each imported essay is equal, byte for byte, to the first export.
+- `TestImportTestFiles` now checks each DOCX test file against its expected JSON or error code.
+
+### For Phase 6b
+
+- The `error` of a DOCX file can be `not_docx`, `protected_or_old`, `damaged`, `empty`, `too_large`, `unreadable`, or `not_found`.
+- No window check ran. No command calls `Import` yet.
+
+### Defaults (D113)
+
+- default (D113): the LibreOffice re-saves are test files in `testdata/import/resaved/`. The Go tests then do not need `soffice`.
+- default (D113): T053 compares the DOCX files in the Go test, not in the app. The app has no import command before Phase 6b.
