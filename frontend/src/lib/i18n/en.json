@@ -30,6 +30,7 @@
   "link.refused": "The app cannot use this address. Type a web address (http or https) or an email address (mailto).",
   "link.save": "Save",
   "link.remove": "Remove link",
+  "link.open": "Open link",
   "link.cancel": "Cancel",
   "toolbar.moveUp": "Move up",
   "toolbar.moveDown": "Move down",

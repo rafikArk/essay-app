@@ -53,10 +53,10 @@ export function focusPane(step: 1 | -1): void {
 }
 
 /** Keeps a keyboard path when the focused part is gone, for example after a delete (FR-029). */
-export function restoreFocus(name: keyof Panes): void {
+export function restoreFocus(name: keyof Panes | 'editor'): void {
   const at = document.activeElement;
   if (at && at !== document.body && at.isConnected) return;
-  const pane = paneNode(get(panes)[name] ? name : 'editor');
+  const pane = paneNode(name === 'editor' || get(panes)[name] ? name : 'editor');
   if (!pane) return;
   const row =
     pane.querySelector<HTMLElement>('[aria-current="true"]') ??

@@ -30,6 +30,7 @@
   "link.refused": "يتعذّر على التطبيق استخدام هذا العنوان. اكتب عنوان ويب (http أو https) أو عنوان بريد إلكتروني (mailto).",
   "link.save": "حفظ",
   "link.remove": "إزالة الرابط",
+  "link.open": "فتح الرابط",
   "link.cancel": "إلغاء",
   "toolbar.moveUp": "نقل لأعلى",
   "toolbar.moveDown": "نقل لأسفل",

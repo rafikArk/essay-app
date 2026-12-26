@@ -89,6 +89,13 @@
     answer = null;
   }
 
+  // The action removes its own button, so the focus goes to the essay (FR-029).
+  async function thenEditor(action: () => unknown): Promise<void> {
+    await action();
+    await tick();
+    restoreFocus('editor');
+  }
+
   async function confirmDelete(): Promise<void> {
     const id = doomed!;
     doomed = null;
@@ -151,12 +158,12 @@
       </Banner>
     {/if}
     {#if $failure}
-      <Banner kind="danger" onclose={() => failure.set(null)}>
+      <Banner kind="danger" onclose={() => thenEditor(() => failure.set(null))}>
         {$t(`error.${$failure.code}`, { detail: $failure.detail })}
       </Banner>
     {/if}
     {#if $spellNotice}
-      <Banner kind="info" onclose={() => spellNotice.set(null)}>
+      <Banner kind="info" onclose={() => thenEditor(() => spellNotice.set(null))}>
         {$t(`spell.missing.${$spellNotice.lang}`, { dictionary: $spellNotice.dictionary })}
       </Banner>
     {/if}
@@ -190,7 +197,7 @@
             <Banner kind="info">
               {$t('trash.notice')}
               {#snippet actions()}
-                <Button variant="primary" onclick={() => restore($current.id)}>
+                <Button variant="primary" onclick={() => thenEditor(() => restore($current.id))}>
                   <UiIcon name="restore" />
                   {$t('trash.restore')}
                 </Button>

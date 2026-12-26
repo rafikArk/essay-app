@@ -1,6 +1,7 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { expect, it, vi } from 'vitest';
 import App from './App.svelte';
+import { failure } from './lib/stores/library';
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
@@ -80,5 +81,25 @@ it('creates an essay, shows a save failure, and runs the close flow', async () =
   await settle();
   expect(state.calls).toEqual(['UpdateMeta', 'CancelClose', 'CloseNow']);
   expect(target.querySelector('dialog')).toBeNull();
+  unmount(app);
+});
+
+it('moves the focus to the essay after a banner closes (FR-029)', async () => {
+  state.fail = false;
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  failure.set({ code: 'storage_full', detail: '' });
+  flushSync();
+  const dismiss = target.querySelector<HTMLButtonElement>('[role="alert"] button')!;
+  dismiss.focus();
+  dismiss.click();
+  await settle();
+  expect(target.querySelector('[role="alert"]')).toBeNull();
+  expect(document.activeElement?.closest('[data-pane="editor"]')).not.toBeNull();
   unmount(app);
 });

@@ -47,7 +47,8 @@ export function browserUrl(href: string): string {
 
 const failed = (error: unknown) => console.error('The app cannot open the link.', error);
 
-function open(href: string): void {
+/** Opens an allowed target in the default browser. */
+export function openLink(href: string): void {
   if (!isAllowedHref(href)) return;
   try {
     const url = new URL(href);
@@ -97,7 +98,7 @@ const linkClicks = new Plugin({
         if (!anchor) return false;
         event.preventDefault();
         if (event.button === 0 && (!view.editable || event.ctrlKey)) {
-          open(anchor.getAttribute('href')!);
+          openLink(anchor.getAttribute('href')!);
         }
         return true;
       },

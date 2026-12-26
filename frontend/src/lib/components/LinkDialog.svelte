@@ -1,5 +1,6 @@
 <!-- Adds, changes, or removes a link (FR-024). -->
 <script lang="ts">
+  import { openLink } from '../editor/linkPolicy';
   import { t } from '../i18n';
   import Button from './Button.svelte';
   import Dialog from './Dialog.svelte';
@@ -66,6 +67,16 @@
       {#if href}
         <Button variant="danger-quiet" class="remove" onclick={() => save('')}>
           {$t('link.remove')}
+        </Button>
+        <!-- The keyboard path to open a link: Mod-K, then this button (FR-029). -->
+        <Button
+          class="open"
+          onclick={() => {
+            openLink(href);
+            onclose();
+          }}
+        >
+          {$t('link.open')}
         </Button>
       {/if}
       <Button class="cancel" onclick={onclose}>{$t('link.cancel')}</Button>

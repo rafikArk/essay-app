@@ -207,8 +207,8 @@ description: "Task list for feature 005: essayApp Design and UX"
 - [x] T085 [US5] In `App.svelte` and `TopBar.svelte`, open the list with `Mod-/` and the `keyboard` button.
 - [x] T086 [US5] Write a test, then stop `Mod-A` outside a text field, the editor, and list areas (research R17), in `frontend/src/App.svelte` and `frontend/src/lib/shortcuts.ts`.
 - [x] T087 [US5] Add the state `29-shortcut-list` with its proof to `tools/audit/capture.py`.
-- [ ] T088 [US5] Do the keyboard-only walk of quickstart.md in `en` and `ar` with a script (XTest and AT-SPI) (SC-004, SC-007, SC-008). Fix each action with no keyboard path or no visible focus. Record the results in `coordination.md`.
-- [ ] T089 [US3] Window check: `29-shortcut-list,10-keyboard-focus,22-empty-library`.
+- [x] T088 [US5] Do the keyboard-only walk of quickstart.md in `en` and `ar` with a script (XTest and AT-SPI) (SC-004, SC-007, SC-008). Fix each action with no keyboard path or no visible focus. Record the results in `coordination.md`.
+- [x] T089 [US3] Window check: `29-shortcut-list,10-keyboard-focus,22-empty-library`.
 
 **Gate**: `make check` passes. Commit.
 
