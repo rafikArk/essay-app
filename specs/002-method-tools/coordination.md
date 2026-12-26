@@ -270,3 +270,29 @@ TB029 is done. Phase B4 is done. `make check` passes: 1220 frontend tests, all G
 - Drag and drag scroll need one check by hand with a real pointer.
 - The counts for 2 sub-items or 2 blocks in the `ar` interface were not in an image.
 
+
+## Checkpoint C1 part 1 (2026-12-26)
+
+TC001 to TC005 are done. `make check` passes: 1220 frontend tests, all Go packages, 0 `svelte-check` errors. No task named the editor menu.
+
+### For TC006
+
+- `notes.CopyNotes` in `internal/notes/notes.go` is a stub that returns nil. It already has the `library.DuplicateHook` signature. Write its body.
+- Copy `target_kind`, `target_ref`, `doc_json`, `plain_text`, `created_at`, and `updated_at`. The copy starts at revision 0.
+- Remove the `t.Skip` line in `TestDuplicate`. The test fails with the stub.
+- Use only `tx` in the hook. The store has one connection.
+- In `main.go`: `notes.New()`, `notes.Attach(service, store)`, `Bind`, and `library.OnDuplicate(sheets, notes.CopyNotes)`.
+
+### For TC007
+
+- Bound methods: `List`, `Create`, `Save`, `Retarget`, `Delete`. `Delete` returns only an error.
+- A missing sheet or note returns `not_found`. A bad target returns `invalid_input`.
+- `Target.ref` is null for `essay`.
+
+### default (D113)
+
+- TC004 is ticked with `TestDuplicate` skipped, because the hook belongs to TC006.
+- `SanitizeNote` keeps the text of a heading as a paragraph, and the content of a quote. It removes a footnote with its text.
+- `SanitizeNote` keeps only `start` of an ordered list and `checked` of a task item as node attributes.
+- `Retarget` and the move in `List` do not change `revision` or `updated_at`. An open note saver therefore gets no conflict.
+- `doc.validID` is now the exported `doc.ValidID`.
