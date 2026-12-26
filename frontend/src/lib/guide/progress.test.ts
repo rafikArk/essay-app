@@ -204,6 +204,34 @@ describe('progress', () => {
     expect(progress({ ...input, doc: editor.state.doc }).rebuild.met).toBe(false);
   });
 
+  it('counts with the new rules after a language change, and keeps the step states', () => {
+    // In English, "Dr." is an abbreviation and a lowercase letter continues the sentence.
+    const doc = build({
+      lang: 'en',
+      outline: 'a1',
+      blocks: [
+        { block: 'a', type: 'paragraph', link: 'a', runs: [['Dr. Ali came. he left.', 4]] },
+      ],
+    });
+    const input: GuideInput = {
+      ...(data.essays[0].input as GuideInput),
+      doc,
+      lang: 'en',
+      step8Done: true,
+      finishedAt: 1,
+    };
+    const before = progress(input);
+    const after = progress({ ...input, lang: 'ar' });
+
+    expect(before.rewrite.lines[0].values.total).toBe(4);
+    expect(after.rewrite.lines[0].values.total).toBe(12);
+    expect(before.edit.items!.map((item) => item.id)).toEqual([blockId('a')]);
+    expect(after.edit.items).toEqual([]);
+    expect(after.finished.met).toBe(true);
+    // The change back gives the first result again.
+    expect(progress(input)).toEqual(before);
+  });
+
   it('does not change the document', () => {
     const essay = data.essays[4];
     const doc = build(essay as Essay & { blocks: Block[] });
@@ -312,5 +340,11 @@ describe('daysSince', () => {
 
   it('gives 0 when the computer date moved back', () => {
     expect(daysSince(at(5, 12), at(2, 12))).toBe(0);
+  });
+
+  it('gives 0 after a move back of one week, and counts again from the stored time', () => {
+    const done = at(10, 12);
+    expect(daysSince(done, at(3, 12))).toBe(0);
+    expect(daysSince(done, at(12, 12))).toBe(2);
   });
 });
