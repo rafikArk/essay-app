@@ -91,6 +91,39 @@ WebKitGTK cuts a name at the visual edge. In a name with Arabic and Latin letter
 
 A one-line clamp (`-webkit-line-clamp`) was tried and reverted (commits `660faff`, `c454e4c`). It still cut at the visual edge when the ellipsis did not fit, and one name got shorter. A correct fix must measure the name in script and cut the text in reading order. User decision (2026-12-26): accept the CSS cut with the tooltip. This is a known limit. No script cut.
 
+## Final checks (Phase 10c, T095)
+
+Date: 2026-12-26. "USER" marks a check that needs a person. The steps are in "USER checks".
+
+| ID | Result | Evidence |
+|---|---|---|
+| SC-001 | Pass | `contrast.py` reports no failure. `contrast.test.ts` passes 168 tests. See "After capture". |
+| SC-002 | Pass | `after/` holds 240 images. Each name of `before/` is also in `after/`. |
+| SC-003 | Pass, with 1 known limit | No new clipped, overlapping, or wrongly mirrored part. The known limit is the cut of a mixed-direction name (see "Open item"). The user accepted it. |
+| SC-004 | Pass for the walked actions | The Phase 9b keyboard walk passed in `en` (light, 1280x800) and `ar` (dark, 800x600). The checklist, footnote, and spelling checks ran in `en` only. The walk did not list each action of feature 001. |
+| SC-005 | Partly pass. USER: pressed states | The reviewer viewed the gallery in `en` and `ar`. Component tests cover the states. |
+| SC-006 | USER | A new writer must do the test. |
+| SC-007 | USER | The shortcut list opens with `Ctrl+/` (9b walk). The 15 second limit needs a person. |
+| SC-008 | Pass | In the 9b walk, one `Mod-Z` restored the essay from the trash. |
+| SC-009 | Pass, with 1 value over the limit. USER: felt latency | 20,000-word sample, 30 seconds of typing at 1280x800. `en`: 146 characters, median 47 ms, p95 63 ms, maximum 80 ms. `ar`: 142 characters, median 55 ms, p95 71 ms, maximum 111 ms (1 character over 100 ms). No character was lost. |
+
+Other checks:
+
+- Reduced motion (FR-014): pass. A script set `gtk-enable-animations` in a scratch `gtk-3.0/settings.ini`. With animations on, the hover fill of a button had 5 to 11 frames between its start and end. With animations off, it had 0. The script measured the hover fill only, not a toast. Dialogs, menus, and panes have no motion in either setting.
+- Display scale 200% (`GDK_SCALE=2`, light theme): pass, with no new clipped part. Windows were 800x600 and 1280x800 logical, in `en` and `ar`. States: `01`, `08`, `11`, `12`, `17`, `20`, `22`, `29`. The first run failed for `08` and `20`, because the script clicked at logical coordinates. A second run converted the coordinates, and all 8 cases passed. The app had no defect. The dark theme was not checked at 200%.
+- Offline (FR-041): partly pass. USER: real offline run. `strace` of a run (start, new essay, typing, settings) shows `AF_UNIX` sockets only. The system did not permit a network namespace.
+- Raw-value baseline (FR-007): empty.
+
+### USER checks
+
+1. Pressed states: run `make dev`, open the printed address, and add `?gallery`. Press and hold each button, icon button, menu item, and list row. Each one must show a pressed state. Check both themes and both interface languages.
+2. Felt typing latency (SC-009): run `make sample-library`, then open the 20,000-word sample. Type for 30 seconds in the middle of the text, in `en` and in `ar`. No delay must be visible, and nothing in the column must move.
+3. Offline (FR-041): disconnect the network. Start the app, create an essay, type, and open Settings. Do the steps of the 001 quickstart offline check. No error must show.
+4. First essay (SC-006): start the app with an empty scratch `XDG_DATA_HOME`. Ask a person who has not used the app to create a first essay. The limit is 30 seconds, with no help.
+5. Shortcut search (SC-007): open the shortcut list (`Ctrl+/`). Find the shortcut for "Checklist". The limit is 15 seconds.
+
+The look review (SC-010) is task T097.
+
 ## Problems
 
 A file name in the table is in `before/`. The file of the same name in `after/` shows the "after" state. Contrast values come from `tools/audit/contrast.py` and `themes.css`. Line and character counts come from the images, so they are approximate.
