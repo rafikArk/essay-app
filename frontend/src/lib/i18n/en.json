@@ -46,6 +46,7 @@
   "list.empty": "There are no essays.",
   "list.first": "Write your first essay",
   "list.untitled": "Untitled",
+  "list.yesterday": "Yesterday",
   "banner.saveFailed": "The app cannot save your changes. Your text stays on the screen. The app tries again every 5 seconds.",
   "banner.dismiss": "Close",
   "spell.missing.en": "No English spelling dictionary ({dictionary}) is installed. You can continue to write.",

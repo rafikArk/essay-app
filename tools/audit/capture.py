@@ -181,7 +181,16 @@ class Case:
 
     def text_box(self, part):
         """The box of the first characters of part. The editor is one AT-SPI text."""
-        node = self.find(lambda n: 'Text' in n.get_interfaces() and part in own_text(n), part)
+        # A preview in the sheet list has the same words. So skip the sheet list.
+        sheets = self.text('list.label')
+
+        def in_essay(n):
+            while n and not (n.get_role_name() == 'landmark' and n.get_name() == sheets):
+                n = n.get_parent()
+            return not n
+
+        node = self.find(
+            lambda n: 'Text' in n.get_interfaces() and part in own_text(n) and in_essay(n), part)
         return self.range_box(node, own_text(node).index(part))
 
     def range_box(self, node, start):
@@ -421,9 +430,8 @@ def act_tooltip(c):
 
 def act_focus(c):
     focus_filter(c)
-    for _ in range(3):
-        c.screen.key('Tab')
-    # Filter, sort field, sort order, then the first essay row.
+    # One Tab goes from the filter to the first essay row.
+    c.screen.key('Tab')
     # The first row is the English essay in both interface languages.
     title = 'How cities keep their cool'
     c.find(lambda n: 'button' in n.get_role_name() and title in n.get_name()

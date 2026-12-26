@@ -159,12 +159,12 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 7b: Sheet rows and filter (plan Phase 7)
 
-- [ ] T060 [US2] Write `frontend/src/lib/ui/rowDate.test.ts`, then `rowDate.ts` (data-model.md "RowDate"). Use `updatedAt`, or `createdAt` for the creation sort.
-- [ ] T061 [US1] In `SheetList.svelte`, show title, preview (2 lines at most), and date at three levels, with the `star` and `more` icon buttons. The list edge must not cut their focus ring (P07, P30).
-- [ ] T062 [US2] In `SheetList.svelte`, add all row states with focused and unfocused selection, `aria-current`, ellipsis, and full-name tooltip (FR-019, P12).
-- [ ] T063 [US2] In `SheetList.svelte`, style the filter field with the `search` icon, a `--color-border-control` boundary, and a muted placeholder. `Escape` clears it (P11, P14).
-- [ ] T064 [US2] Add the library row and sheet row states to `frontend/src/gallery/Gallery.svelte`.
-- [ ] T065 [US3] Window check: `01-main,05-selection,15-trash-view,26-no-filter-match`, then `gallery` as a second command. Check a mixed Arabic and Latin long name.
+- [x] T060 [US2] Write `frontend/src/lib/ui/rowDate.test.ts`, then `rowDate.ts` (data-model.md "RowDate"). Use `updatedAt`, or `createdAt` for the creation sort.
+- [x] T061 [US1] In `SheetList.svelte`, show title, preview (2 lines at most), and date at three levels, with the `star` and `more` icon buttons. The list edge must not cut their focus ring (P07, P30).
+- [x] T062 [US2] In `SheetList.svelte`, add all row states with focused and unfocused selection, `aria-current`, ellipsis, and full-name tooltip (FR-019, P12).
+- [x] T063 [US2] In `SheetList.svelte`, style the filter field with the `search` icon, a `--color-border-control` boundary, and a muted placeholder. `Escape` clears it (P11, P14).
+- [x] T064 [US2] Add the library row and sheet row states to `frontend/src/gallery/Gallery.svelte`.
+- [x] T065 [US3] Window check: `01-main,05-selection,15-trash-view,26-no-filter-match`, then `gallery` as a second command. Check a mixed Arabic and Latin long name.
 
 **Gate**: `make check` passes. All row states show in the gallery. Commit.
 

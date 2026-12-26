@@ -2,7 +2,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import type { SheetSummary } from '../api';
-import { sort } from '../stores/library';
+import { filter, setFilter, sort } from '../stores/library';
 import SheetList from './SheetList.svelte';
 
 vi.mock('../../../wailsjs/go/settings/Service', () => ({
@@ -100,6 +100,39 @@ it('has the scope name, the sort menu, and the new essay button in its header', 
     .click();
   flushSync();
   expect(get(sort).field).toBe('name');
+  unmount(view);
+  target.remove();
+});
+
+it('shows the date of the sort field, and clears the filter with Escape', () => {
+  const sheet = {
+    id: 1,
+    title: 'First',
+    topic: '',
+    excerpt: 'Some words',
+    lang: 'en',
+    createdAt: new Date(2001, 0, 2).getTime(),
+    updatedAt: new Date(2002, 2, 4).getTime(),
+  } as SheetSummary;
+  const target = document.body.appendChild(document.createElement('div'));
+  const none = () => {};
+  sort.set({ field: 'updated', order: 'desc' });
+  const view = mount(SheetList, {
+    target,
+    props: { sheets: [sheet], openId: 1, onopen: none, onnew: none, ondeleteforever: none },
+  });
+  flushSync();
+  const date = () => target.querySelector('.date')!.textContent!.trim();
+  expect(date()).toBe('Mar 4, 2002');
+  expect(target.querySelector('.row')!.getAttribute('aria-current')).toBe('true');
+  sort.set({ field: 'created', order: 'desc' });
+  flushSync();
+  expect(date()).toBe('Jan 2, 2001');
+
+  void setFilter('qq');
+  const field = target.querySelector<HTMLInputElement>('input[type="search"]')!;
+  field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  expect(get(filter)).toBe('');
   unmount(view);
   target.remove();
 });

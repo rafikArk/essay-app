@@ -6,11 +6,12 @@
   import { dialogOpen, isModKey } from '../shortcuts';
   import { filter, flattenGroups, groups, scope, setFilter, setSort, sort } from '../stores/library';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
-  import BidiText from './BidiText.svelte';
   import './field.css';
   import IconButton from './IconButton.svelte';
+  import UiIcon from './icons/UiIcon.svelte';
   import Menu, { type MenuItem } from './Menu.svelte';
   import PaneHeader from './PaneHeader.svelte';
+  import SheetRow from './SheetRow.svelte';
 
   let {
     sheets,
@@ -26,8 +27,6 @@
     ondeleteforever: (id: number) => void;
   } = $props();
 
-  const nameOf = (sheet: SheetSummary) => sheet.title.trim() || sheet.topic.trim();
-
   let filterField: HTMLInputElement;
   let list: HTMLUListElement;
 
@@ -38,6 +37,15 @@
     void [$filter, $sort, $scope];
     limit = PAGE;
   });
+
+  // The day of "today" and "Yesterday". Each new load of the list reads the clock again.
+  const now = $derived.by(() => (void sheets, Date.now()));
+
+  function filterKey(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !$filter) return;
+    event.preventDefault();
+    setFilter('');
+  }
 
   function more(): void {
     if (list.scrollTop + 2 * list.clientHeight >= list.scrollHeight && limit < sheets.length) {
@@ -148,59 +156,37 @@
     <Menu icon="sort" label={$t('list.sort')} items={sortItems} />
     <IconButton icon="new-essay" label={$t('list.new')} shortcut="app.newEssay" onclick={onnew} />
   </PaneHeader>
-  <input
-    bind:this={filterField}
-    class="field filter"
-    type="search"
-    dir="auto"
-    aria-label={$t('list.filter')}
-    aria-keyshortcuts="Control+F"
-    placeholder={$t('list.filter')}
-    value={$filter}
-    oninput={(event) => setFilter(event.currentTarget.value)}
-  />
+  <div class="search">
+    <UiIcon name="search" />
+    <!-- With no text, the field takes the direction of the interface. -->
+    <input
+      bind:this={filterField}
+      class="field filter"
+      type="search"
+      dir={$filter ? 'auto' : undefined}
+      aria-label={$t('list.filter')}
+      aria-keyshortcuts="Control+F"
+      placeholder={$t('list.filter')}
+      value={$filter}
+      oninput={(event) => setFilter(event.currentTarget.value)}
+      onkeydown={filterKey}
+    />
+  </div>
   {#if sheets.length === 0}
     <p class="none">{$t($filter ? 'list.noMatch' : 'list.empty')}</p>
   {/if}
   <ul bind:this={list} onscroll={more}>
     {#each sheets.slice(0, limit) as sheet (sheet.id)}
-      <li data-sheet={sheet.id}>
-        <div class="line">
-          <button
-            type="button"
-            class="row"
-            aria-current={sheet.id === openId}
-            onclick={() => onopen(sheet.id)}
-            onkeydown={(event) => rowKey(event, sheet)}
-          >
-            {#if nameOf(sheet) || sheet.excerpt.trim()}
-              <span class="name" lang={sheet.lang} dir={sheet.lang === 'ar' ? 'rtl' : 'ltr'}>
-                <BidiText text={nameOf(sheet) || sheet.excerpt} lang={sheet.lang} />
-              </span>
-            {:else}
-              <span class="name">{$t('list.untitled')}</span>
-            {/if}
-            {#if nameOf(sheet) && sheet.excerpt.trim()}
-              <span class="excerpt" lang={sheet.lang} dir={sheet.lang === 'ar' ? 'rtl' : 'ltr'}>
-                <BidiText text={sheet.excerpt} lang={sheet.lang} />
-              </span>
-            {/if}
-          </button>
-          <div class="buttons">
-            {#if !sheet.trashed}
-              <button
-                type="button"
-                class="star"
-                aria-label={$t('list.star')}
-                title={$t('list.star')}
-                aria-pressed={sheet.starred}
-                onclick={() => star(sheet.id, !sheet.starred)}>{sheet.starred ? '★' : '☆'}</button
-              >
-            {/if}
-            <Menu label={$t('list.actions')} items={actionsOf(sheet)} />
-          </div>
-        </div>
-      </li>
+      <SheetRow
+        {sheet}
+        {now}
+        current={sheet.id === openId}
+        date={$sort.field === 'created' ? sheet.createdAt : sheet.updatedAt}
+        actions={actionsOf(sheet)}
+        onopen={() => onopen(sheet.id)}
+        onkeydown={(event) => rowKey(event, sheet)}
+        onstar={() => star(sheet.id, !sheet.starred)}
+      />
     {/each}
   </ul>
 </nav>
@@ -216,15 +202,26 @@
     background: var(--color-surface-pane);
   }
 
-  .filter {
+  .search {
+    position: relative;
+    display: flex;
     flex: none;
-    inline-size: auto;
+    align-items: center;
     margin-inline: var(--space-2);
+    color: var(--color-text-muted);
   }
 
-  .line {
-    display: flex;
-    gap: var(--space-1);
+  .search > :global(svg) {
+    position: absolute;
+    inset-inline-start: var(--space-2);
+    pointer-events: none;
+  }
+
+  /* The text can have the other direction, so both sides keep the space of the icon. */
+  .search > .filter {
+    padding-inline: calc(var(--size-icon) + 2 * var(--space-2));
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   .none {
@@ -238,52 +235,5 @@
     padding-block: 0;
     padding-inline: var(--space-2);
     list-style: none;
-  }
-
-  /* The list clips an outside focus ring. */
-  ul :focus-visible {
-    outline-offset: calc(-1 * var(--focus-ring-width));
-  }
-
-  .row,
-  .star {
-    border: 0;
-    border-radius: var(--radius-small);
-    background: transparent;
-    color: inherit;
-  }
-
-  .row {
-    flex: 1;
-    min-inline-size: 0;
-    padding: var(--space-2);
-    text-align: start;
-  }
-
-  .row[aria-current='true'] {
-    background: var(--color-selected);
-  }
-
-  .buttons {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .name,
-  .excerpt {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .name {
-    font-weight: 700;
-  }
-
-  .excerpt {
-    color: var(--color-text-muted);
-    font-size: var(--text-caption);
-    line-height: var(--line-caption);
   }
 </style>

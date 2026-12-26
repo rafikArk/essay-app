@@ -7,6 +7,11 @@
   import { onMount, tick } from 'svelte';
   import Button from '../lib/components/Button.svelte';
   import IconButton from '../lib/components/IconButton.svelte';
+  import type { SheetSummary } from '../lib/api';
+  import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
+  import '../lib/components/listRow.css';
+  import Name from '../lib/components/Name.svelte';
+  import SheetRow from '../lib/components/SheetRow.svelte';
   import Menu, { type MenuItem } from '../lib/components/Menu.svelte';
   import PaneHeader from '../lib/components/PaneHeader.svelte';
   import Popover from '../lib/components/Popover.svelte';
@@ -40,6 +45,21 @@
     { label: $t('list.duplicate'), onselect: none, disabled: true },
     { label: $t('trash.delete'), onselect: none, danger: true },
   ]);
+  // The rows of one list are: rest, hover, current, starred, and a long mixed name.
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  const sheet = (id: number, title: string, excerpt: string, lang: 'en' | 'ar', starred = false) =>
+    ({ id, title, topic: '', excerpt, lang, starred, trashed: false }) as SheetSummary;
+  const long = 'How cities keep their cool: الأشجار والظل in the old streets of the town';
+  const sheetRows: [SheetSummary, number, boolean][] = [
+    [sheet(1, 'Rest', 'A short preview.', 'en'), now, false],
+    [sheet(2, 'Hover', 'A short preview.', 'en'), now - day, false],
+    [sheet(3, 'Selected', 'A short preview.', 'en'), now - 40 * day, true],
+    [sheet(4, long, 'A preview of two lines at most. '.repeat(5), 'en', true), 0, false],
+    [sheet(5, 'المدن والحرارة: urban heat في الأحياء القديمة والجديدة', '', 'ar'), now, false],
+  ];
+  const groupNames = ['Rest', 'Hover', 'Selected', long];
+  let focused: HTMLElement;
   const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
   let anchor = $state<HTMLElement>();
   let main: HTMLElement;
@@ -83,7 +103,11 @@
 
   onMount(() => {
     const offUi = watchUi();
-    void settle();
+    // The popover sample takes the focus when it opens, so the row gets it after that. The second
+    // pane then shows its selected rows and one focus ring.
+    void settle().then(() =>
+      focused.querySelector<HTMLElement>('.row')?.focus({ preventScroll: true }),
+    );
     void loadSettings();
     popover = checkPopover() ? 'pass' : 'fail';
     query = answer(narrow) === 'narrow' && answer(wide) === 'wide' ? 'pass' : 'fail';
@@ -160,6 +184,47 @@
     <div class="small">
       <TopBar {editor} onsettings={none} onshortcuts={none} />
     </div>
+  </section>
+
+  {#snippet panes(focus: boolean)}
+    <div class="pane list-pane">
+      <ul class="rows">
+        {#each groupNames as name, index (name)}
+          <li class={['list-row', { hover: index === 1 }]}>
+            <button type="button" class="row-main" aria-current={index === 2}>
+              <GroupIcon name="folder" />
+              <Name text={name} />
+            </button>
+            <IconButton class="row-action" icon="more" label={$t('group.actions')} />
+          </li>
+        {/each}
+      </ul>
+    </div>
+    <div class="pane list-pane">
+      <ul class="rows">
+        {#each sheetRows as [row, date, current] (row.id)}
+          <SheetRow
+            sheet={{ ...row, id: focus ? row.id + 10 : row.id }}
+            date={date || Date.UTC(2020, 2, 12)}
+            {now}
+            {current}
+            actions={items}
+            onopen={none}
+            onstar={none}
+          />
+        {/each}
+      </ul>
+    </div>
+  {/snippet}
+
+  <section>
+    <h2 dir="ltr">List rows: pane without focus</h2>
+    <div class="panes">{@render panes(false)}</div>
+  </section>
+
+  <section bind:this={focused}>
+    <h2 dir="ltr">List rows: pane with focus</h2>
+    <div class="panes focused">{@render panes(true)}</div>
   </section>
 
   <div class="samples" bind:this={samples}>
@@ -251,6 +316,33 @@
   .corner {
     inset-block-end: var(--space-2);
     inset-inline-end: var(--space-2);
+  }
+
+  .panes {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-2);
+    align-items: start;
+  }
+
+  .pane {
+    background: var(--color-surface-pane);
+  }
+
+  .rows {
+    display: block;
+    padding: var(--space-1);
+  }
+
+  .rows li {
+    font-size: var(--text-ui);
+    line-height: var(--line-ui);
+  }
+
+  .rows .hover,
+  .rows :global([data-sheet='2']),
+  .rows :global([data-sheet='12']) {
+    background: var(--color-fill-hover);
   }
 
   .samples {
