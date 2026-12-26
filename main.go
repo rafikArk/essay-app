@@ -58,7 +58,7 @@ func main() {
 		},
 		// Wails runs OnStartup at the same time as the single-instance check.
 		// A second copy exits in that check, before GTK can show a dialog.
-		// The flock keeps the database closed in each other case.
+		// The library lock keeps the database closed in each other case.
 		OnStartup: func(ctx context.Context) {
 			app.Startup(application, ctx)
 			lib, err := app.OpenLibrary(dataDir)
