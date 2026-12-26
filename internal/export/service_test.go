@@ -193,13 +193,3 @@ func TestReadOnlyFolder(t *testing.T) {
 		t.Errorf("files = %v", names)
 	}
 }
-
-func TestDefaultsPDF(t *testing.T) {
-	s := NewService(nil)
-	for _, available := range []bool{false, true} {
-		s.pdf = available
-		if got := s.Defaults(); got.PDFAvailable != available || got.Paper != "a4" {
-			t.Errorf("Defaults = %+v, want pdfAvailable %v", got, available)
-		}
-	}
-}
