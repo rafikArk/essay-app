@@ -136,7 +136,7 @@
 **Windows (D86)**: Use pure Go only, with no Linux-only call. The code and tests must pass `GOOS=windows go vet ./...`. MD and TXT export must work on Windows.
 
 - [x] T032 [P] [US2] Make `testdata/export/input/notes-outline-en.json` and `notes-outline-ar.json`: outline, notes of each target kind, a note with a missing target, sentence versions, set-aside material, a word target (002 data-model).
-- [ ] T033 [P] [US2] Write `internal/export/md/md.go` with `md_test.go` and golden files (contracts/formats.md "MD", research R6 and R9): all escapes, `LeadDir` marks, isolates, footnotes. List markers and footnote labels stay 0 to 9 (plan D9).
+- [x] T033 [P] [US2] Write `internal/export/md/md.go` with `md_test.go` and golden files (contracts/formats.md "MD", research R6 and R9): all escapes, `LeadDir` marks, isolates, footnotes. List markers and footnote labels stay 0 to 9 (plan D9).
 - [ ] T034 [P] [US2] Write `internal/export/txt/txt.go` with `txt_test.go` and golden files (contracts/formats.md "TXT", research R10). List and footnote numbers use the digit function of the model (plan D9).
 - [ ] T035 [US2] Write `internal/export/labels.go` and `internal/export/model/method.go` with tests (research R13): outline, notes in `created_at` order with labels, missing target gives "Essay". One function reads all 002 data (risk K8). Test FR-022: no versions, set-aside, word target, or guide data in the model.
 - [ ] T036 [US2] Render `Outline` and `Notes` after the body in the MD, TXT, HTML, and DOCX writers (PDF follows HTML), before the footnote list. Add golden files for `notes-outline-*` with both options on and off.

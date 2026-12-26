@@ -290,3 +290,16 @@ T059 to T065 are done. `make check` passes (824 frontend tests, Go tests), `GOOS
 - default (D113): the higher version of the update test is `0.1.0+test1`. `VERSION` and `RELEASE` of `build-deb.sh` make it.
 - default (D113): T064 used Xephyr `:98`, not `DISPLAY=:1`, as the coordinator said.
 - default (D113): T065 used Xvfb inside Docker for the network-off export.
+
+## Checkpoint Phase 4 part 1 (2026-12-26)
+
+Done: rebase on `main` (75f6506), T032, T033. `make check` passed after the rebase (1,336 frontend tests). Next: T034, T035. Do not start T036 before T035.
+
+- T034: use `model.Flatten` and `model.LeadMark` (`internal/export/model/flat.go`). `internal/export/txt/` is empty. Golden files go in `testdata/export/golden/`.
+- T035: `model.ReadSheet` and `model.ReadNotes` read the `notes-outline-*` inputs. `model.Build` still ignores its `[]Note` argument.
+- T035 plan: put the label table in `internal/export/model/`, because `internal/export` imports `model`. Give the writers the sections as `[]Block` (heading, topic, nested list, notes).
+- T035 plan: a sentence note whose text is only in set-aside material gets the label "Essay" (FR-022). Skip empty notes. An item with no text gets "(no text)" / "(بلا نص)".
+- T047: MD export and import of `ref-en` and `ref-ar` is not tested yet.
+- default (D113): the direction mark has the essay direction, as in the example of contracts/formats.md.
+- default (D113): a numbered list indents by the width of its marker. The title has no isolates.
+- default (D113): after the rebase, `App.test.ts` mocks `SaveContent`, and `doc/sanitize.go` calls `NewID`.
