@@ -650,3 +650,9 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 002 TC035 is done (c6e4a1f, 1319 frontend tests). Fixed a capture defect only. Capture crashes of states 40, 41, 43 passed on a new run (likely NVIDIA driver segfaults in Xephyr).
 - Add to the user review list: on the real desktop, check that the app does not close during Rewrite and Reorder.
 - The coordinator started a 002 agent for TC036 and TC037, with two layout gaps (scrollbar over the link bar at 800x600; Set aside clamp cuts one letter). After it: merge 002 into main (local), then rebase 006, 003, 004 and go on.
+
+## State update: 002 merged (2026-12-26)
+- 002 is done (TC036, TC037, last cc343c8, 1320 frontend tests). FR: 45 pass. SC: 4 pass, 3 pass in part (SC-001, SC-003 timing need a person; SC-005 some keys take 100-136 ms with the pane open). Gap: the same clamp cut can occur in `SheetRow.svelte` and toasts.
+- 002 is merged into local `main` (84439ed, no conflict). Nothing pushed.
+- The coordinator started two agents: 006 rebase and its first phase; 004 rebase and Phase 4 T032-T035. 003 rebase starts when one slot is free. Then 007 after 006, 003, 004 merge.
+- Add to the user review list: SC-001 and SC-003 timing, and the clamp cut in `SheetRow.svelte` and toasts.
