@@ -207,3 +207,28 @@ Notes for T025:
 - T032 adds `52-guide-offer`, `55-guide-intro`, and `58-guide-restart-dialog`.
 - Capture `56-guide-step-list-states` again after T034, for the "Met" marks.
 - The gallery has 10 or 11 pages at 800x600. The guide sections are on the last three or four pages.
+
+## Checkpoint P4a (2026-12-26)
+
+T025 to T029 are done. The next task is T030.
+
+Results: `make check` passes with 1444 frontend tests and all Go packages.
+
+Defaults:
+
+- The "Before you start" note is a dialog with a "Close" button. `Escape` also closes it and sets `guideIntroSeen`. default (D113)
+- The offer banner button "Turn on guide" also opens the Guide tab. default (D113)
+- Step 2 with no word target shows its own numbers text with the proposed 1,000 words. default (D113)
+- The restart dialog text says "the first step" in place of "step 1". Guide text has no digits. default (D113)
+- The step views have the headings "Goal", "What to do", "Numbers", and "Done when" (`guide.label.*`).
+
+Notes for T030 to T032:
+
+- T030 needs the reading list field of T033. Do T033 before the step 3 button, or in the same run. default (D113)
+- `guide.step.<id>.tool` has the button labels. Step 7 needs one more key for "Reorder".
+- To open the target popover, set `targetPopover` in `stores/ui.ts` to true.
+- `ConfirmDialog.svelte` uses the danger button style. T031 needs a primary button (contracts/screens.md "Dialogs").
+- The dialog texts are `guide.restart.message`, `guide.rebuild.showEssay.*`, and `guide.rebuild.start.*`.
+- Progress line texts (`guide.progress.*`) are not in `en.json`. T034 adds them.
+- `frontend/` has no prettier config. Do not run `prettier` without `--single-quote --print-width 100`. Do not run it on whole old files.
+- In `App.test.ts`, the fake essay service now has `SaveContent`, a settable essay id, and a stored `guideIntroSeen`.
