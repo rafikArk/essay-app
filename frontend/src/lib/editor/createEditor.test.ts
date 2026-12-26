@@ -52,8 +52,12 @@ const open = (content?: JSONContent, lang: 'en' | 'ar' = 'en') =>
   (editor = createEditor({ content, lang }));
 
 /** Makes the JSON text comparable: `null` attributes are the same as no attribute. */
-const clean = (doc: JSONContent) =>
-  JSON.parse(JSON.stringify(doc, (_key, value) => value ?? undefined));
+const clean = (doc: JSONContent) => {
+  const result = JSON.parse(JSON.stringify(doc, (_key, value) => value ?? undefined));
+  // The document has its method attributes only, so they are all empty here.
+  if (result.attrs && !Object.keys(result.attrs).length) delete result.attrs;
+  return result;
+};
 
 const directions = () =>
   [editor.view.dom, ...editor.view.dom.querySelectorAll('p, h2, ul, ol, blockquote')].map(

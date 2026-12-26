@@ -1,11 +1,22 @@
 // The keys of the app (001 contracts/ui-shortcuts.md and docs/design/ui-shortcuts.md).
 import type { MessageKey } from './i18n';
 
+/** The shortcut list shows the areas in this order. */
+export const areas = [
+  'app',
+  'library',
+  'editor-text',
+  'editor-blocks',
+  'method-pane',
+  'rewrite',
+  'reorder',
+] as const;
+
 export interface Shortcut {
   id: string;
   /** The aria-keyshortcuts syntax. A space separates two keys for one command. */
   keys: string;
-  area: 'app' | 'library' | 'editor-text' | 'editor-blocks';
+  area: (typeof areas)[number];
   label: MessageKey;
 }
 

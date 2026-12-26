@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ar from './i18n/ar.json';
 import en from './i18n/en.json';
-import { displayKeys, keysOf, shortcuts, stopsSelectAll } from './shortcuts';
+import { areas, displayKeys, keysOf, shortcuts, stopsSelectAll } from './shortcuts';
 
 const sources = import.meta.glob<string>('/src/**/*.svelte', {
   query: '?raw',
@@ -24,6 +24,18 @@ describe('the shortcut registry', () => {
     for (const { label } of shortcuts) {
       expect(en[label], label).toBeTruthy();
       expect(ar[label], label).toBeTruthy();
+    }
+  });
+
+  it('has the areas of the method tools after the editor blocks', () => {
+    expect(areas.slice(areas.indexOf('editor-blocks') + 1)).toEqual([
+      'method-pane',
+      'rewrite',
+      'reorder',
+    ]);
+    for (const area of areas) {
+      expect(en[`shortcuts.area.${area}`], area).toBeTruthy();
+      expect(ar[`shortcuts.area.${area}`], area).toBeTruthy();
     }
   });
 

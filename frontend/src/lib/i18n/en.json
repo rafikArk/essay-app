@@ -163,5 +163,11 @@
   "empty.filter.reason": "The filter looks at essay names.",
   "empty.filter.action": "Clear filter",
   "empty.noEssay.title": "No essay open",
-  "empty.noEssay.reason": "Select an essay in the list, or create one."
+  "empty.noEssay.reason": "Select an essay in the list, or create one.",
+  "shortcuts.area.method-pane": "Method pane",
+  "shortcuts.area.rewrite": "Rewrite",
+  "shortcuts.area.reorder": "Reorder",
+  "method.tab.outline": "Outline",
+  "method.tab.notes": "Notes",
+  "method.tab.setAside": "Set aside"
 }

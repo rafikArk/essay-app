@@ -163,5 +163,11 @@
   "empty.filter.reason": "تبحث التصفية في أسماء المقالات.",
   "empty.filter.action": "مسح التصفية",
   "empty.noEssay.title": "لا يوجد مقال مفتوح",
-  "empty.noEssay.reason": "اختر مقالًا من القائمة، أو أنشئ مقالًا."
+  "empty.noEssay.reason": "اختر مقالًا من القائمة، أو أنشئ مقالًا.",
+  "shortcuts.area.method-pane": "لوحة المنهج",
+  "shortcuts.area.rewrite": "إعادة الصياغة",
+  "shortcuts.area.reorder": "إعادة الترتيب",
+  "method.tab.outline": "المخطط",
+  "method.tab.notes": "الملاحظات",
+  "method.tab.setAside": "المُنحّى جانبًا"
 }

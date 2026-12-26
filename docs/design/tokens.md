@@ -134,6 +134,7 @@ A 4 px grid. Only these steps exist.
 | `--shape-check` | a `polygon()` | The check mark of a checklist box |
 | `--pane-library-width` | `clamp(176px, 18vw, 240px)` | Library pane |
 | `--pane-sheet-list-width` | `clamp(216px, 24vw, 320px)` | Sheet list pane |
+| `--pane-method-width` | `clamp(240px, 24vw, 320px)` | Method pane (002) |
 | `--editor-measure` | 40rem | Maximum width of the text column (about 72 Latin characters at 18 px) |
 | `--column-padding` | `var(--space-6)` at all widths. The 24 px drag handle sits in this padding (FR-017) | Column padding |
 | `--focus-ring-width` | 2px | Focus ring |

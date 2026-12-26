@@ -16,6 +16,7 @@
   import type { SheetSummary } from '../lib/api';
   import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
   import '../lib/components/listRow.css';
+  import TabList, { type Tab } from '../lib/components/method/TabList.svelte';
   import Name from '../lib/components/Name.svelte';
   import SheetRow from '../lib/components/SheetRow.svelte';
   import Menu, { type MenuItem } from '../lib/components/Menu.svelte';
@@ -39,6 +40,11 @@
   ];
 
   const none = () => {};
+  const tabs = $derived<Tab[]>([
+    { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
+    { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
+    { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
+  ]);
   // The sample does not time out.
   const notice = writable({ ...showNotice(1, 'How cities keep their cool'), remainingMs: Infinity });
   const items = $derived<MenuItem[]>([
@@ -156,6 +162,25 @@
         <IconButton icon="undo" label={$t('toolbar.undo')} disabled />
         <IconButton icon="redo" label={$t('toolbar.redo')} aria-disabled="true" />
       </div>
+    </section>
+
+    <section>
+      <h2 dir="ltr">TabList</h2>
+      {#each ['rest', 'hover', 'focus-visible', 'disabled', 'icons only'] as state (state)}
+        <div class="row">
+          <bdi class="name" dir="ltr">{state}</bdi>
+          <div class={['tab-sample', state === 'icons only' ? 'short' : state]}>
+            <TabList
+              tabs={state === 'disabled'
+                ? tabs.map((tab) => ({ ...tab, disabled: tab.id !== 'outline' }))
+                : tabs}
+              selected="outline"
+              label={state}
+              onselect={none}
+            />
+          </div>
+        </div>
+      {/each}
     </section>
 
     <section>
@@ -353,6 +378,28 @@
 
   .row {
     margin-block-end: var(--space-1);
+  }
+
+  .tab-sample {
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .tab-sample.short {
+    flex: none;
+    inline-size: calc(var(--space-12) * 3);
+  }
+
+  /* The second tab shows the state that needs a pointer or the keyboard. */
+  .tab-sample.hover :global([data-tab='notes']) {
+    background: var(--color-fill-hover);
+    color: var(--color-text);
+  }
+
+  .tab-sample.focus-visible :global([data-tab='notes']) {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
 
   .name {
