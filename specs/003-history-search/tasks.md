@@ -202,14 +202,17 @@
 ## Dependencies and order
 
 ```text
-005 and 002 in main -> 1 -> 2 -> 3 -> 4 -> 6a -> 6b ----┐
-                             └──> 5 ──> 6a                  │
-                             └──> 7 -----------------------┴-> 8 -> 9a -> 9b
+005 and 002 in main -> 1 -> 2
+2 -> 3 -> 4
+2 -> 5
+4 + 5 -> 6a -> 6b
+2 -> 7
+4 + 6b + 7 -> 8 -> 9a -> 9b
 ```
 
 - Phase 6a needs Phases 4 and 5, because 4 and 6a edit `App.svelte` and `Toolbar.svelte`. Phase 6b needs Phase 6a.
 - Phase 7 needs Phase 2. It can run in parallel with Phases 3 to 6b. The restore case of T051 needs Phase 5.
-- Phase 8 needs Phases 4 and 7. T063 and Phase 6 both edit `ui.ts` and `method/`, so do not run Phase 8 with Phase 6b.
+- Phase 8 needs Phases 4, 6b, and 7. T063 and Phases 6a and 6b edit `ui.ts` and `method/`.
 - Phases 3 and 5 can run in parallel. Merge `en.json` and `ar.json` by hand.
 - Parallel agents need one worktree each. `main.go` changes in T034 and T056: merge the two by hand.
 
