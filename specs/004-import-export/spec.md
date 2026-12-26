@@ -6,11 +6,11 @@
 
 **Status**: Draft
 
-**Input**: Feature 004 of essayApp v1: brief scope item 11 (export and import, decision D11) and Linux packaging (D14). Sources: `docs/essayapp-brief.md`, `docs/research/essay-app-extraction.md` (section 7), `specs/001-writing-core/spec.md`, `specs/002-method-tools/spec.md` (branch `002-method-tools`).
+**Input**: Feature 004 of essayApp v1: brief scope item 11 (export and import, decision D11) and Linux packaging (D14). User story 5 adds a Windows build (ledger `decisions/2026-12-26-feature-defaults.md`, D84 to D88). Sources: `docs/essayapp-brief.md`, `docs/research/essay-app-extraction.md` (section 7), `specs/001-writing-core/spec.md`, `specs/002-method-tools/spec.md` (branch `002-method-tools`).
 
 ## Overview
 
-A writer must get a finished essay out of essayApp and bring existing text into it. A new user must install the app like other Linux apps. This feature adds export, import, and an installable package. All of it works with no network.
+A writer must get a finished essay out of essayApp and bring existing text into it. A new user must install the app like other Linux apps. This feature adds export, import, and an installable Linux package. It also adds a Windows build. All of it works with no network.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -85,6 +85,28 @@ A user installs essayApp from a package file, starts it from the application men
 3. **Given** an Arabic system locale, **When** the user opens the application menu, **Then** the app entry has Arabic text.
 4. **Given** a library with essays, **When** the user updates or removes the package, **Then** the library stays unchanged.
 
+---
+
+### User Story 5 - Use essayApp on Windows (Priority: P1)
+
+A writer on Windows gets one program file, starts it, and writes in English and in Arabic.
+
+**Why this priority**: The user put Windows in v1 scope (D84). This story depends on feature 001 only. It runs before the other stories of this feature and merges into `main` before feature 005 (D85).
+
+**Independent Test**: Build `essayapp.exe` on Linux and in the automated build. On a real Windows 10 or 11 system, start it, write in both languages, check spelling, change the Windows theme, close, and start again.
+
+**Acceptance Scenarios**:
+
+1. **Given** a Windows 10 or 11 x64 system with WebView2, **When** the user starts `essayapp.exe`, **Then** the app opens with no installer.
+2. **Given** the running app, **When** the writer writes an essay in each language, **Then** the functions of feature 001 work as on Linux.
+3. **Given** an essay, **When** the writer closes the app and starts it again, **Then** the text is in the library under `%LOCALAPPDATA%\essayapp`.
+4. **Given** the theme setting "system", **When** Windows changes between light and dark, **Then** the app theme follows.
+5. **Given** a misspelled word and an installed Windows language for the essay, **When** the writer opens its menu, **Then** the menu gives suggestions.
+6. **Given** a second start while the app runs, **When** it opens, **Then** the first window comes to the front and the library has one writer.
+7. **Given** a system without WebView2, **When** the user starts the app, **Then** the default browser opens the WebView2 download page.
+8. **Given** the unsigned program file from the internet, **When** SmartScreen warns, **Then** the install notes give the steps "More info" and "Run anyway".
+9. **Given** a `v*` tag on the GitHub repository, **When** the automated build ends, **Then** a GitHub Release holds `essayapp.exe`.
+
 ### Edge Cases
 
 - The title has characters that a file name cannot hold, is very long, or is empty. The app proposes a safe name, or "Untitled".
@@ -102,6 +124,8 @@ A user installs essayApp from a package file, starts it from the application men
 - An imported file has mostly neutral characters, for example only numbers. The essay takes the interface language.
 - The writer imports the same file two times. The app makes two essays.
 - The writer imports while the trash or starred view is selected. The essay goes to the top level.
+- Windows has no language pack for the essay language. Spell check does not work for that language, and writing continues.
+- The Windows user name holds spaces or Arabic letters. The library path works.
 
 ## Requirements *(mandatory)*
 
@@ -109,7 +133,7 @@ A user installs essayApp from a package file, starts it from the application men
 
 **Export: common rules**
 
-- **FR-001**: The writer MUST be able to export the current or selected essay to MD, TXT, HTML, DOCX, or PDF.
+- **FR-001**: The writer MUST be able to export the current or selected essay to MD, TXT, HTML, DOCX, or PDF. **Linux only**: PDF export. The Windows build does not offer it (D86).
 - **FR-002**: Export MUST have a menu command and a keyboard path, and MUST let the writer choose format, location, and file name.
 - **FR-003**: The app MUST propose a file name from the title. Arabic titles MUST stay in Arabic.
 - **FR-004**: The app MUST NOT replace a file without a confirmation. A failed export MUST leave no partial file and MUST show the reason.
@@ -130,7 +154,7 @@ A user installs essayApp from a package file, starts it from the application men
 **Export: each document format**
 
 - **FR-015**: An HTML export MUST be one self-contained file. It MUST NOT load anything from the network.
-- **FR-016**: A PDF export MUST have selectable and searchable text, embedded app fonts, page numbers, and black text on white.
+- **FR-016**: A PDF export MUST have selectable and searchable text, embedded app fonts, page numbers, and black text on white. **Linux only** (D86).
 - **FR-017**: The PDF paper size MUST be A4 or Letter. The system locale selects the default.
 - **FR-018**: A DOCX export MUST open in common word processors without a repair message. Its headings, lists, quotes, and footnotes MUST stay editable as such.
 
@@ -156,9 +180,9 @@ A user installs essayApp from a package file, starts it from the application men
 - **FR-033**: TXT and MD import MUST read UTF-8, and UTF-16 with a byte order mark. The app MUST reject other encodings with a message.
 - **FR-034**: Import MUST NOT fetch remote content or run any content of a file.
 
-**Packaging**
+**Packaging (Linux)**
 
-- **FR-035**: A release MUST supply a `.deb` package and a single program file.
+- **FR-035**: A Linux release MUST supply a `.deb` package and a single program file.
 - **FR-036**: The package MUST declare the system web engine and the English and Arabic spelling dictionaries as dependencies.
 - **FR-037**: The package MUST add an application menu entry with a name and description in English and Arabic.
 - **FR-038**: The package MUST install the app icon in the sizes 16, 24, 32, 48, 64, 128, 256, and 512 px from `docs/assets/icon/`.
@@ -169,7 +193,19 @@ A user installs essayApp from a package file, starts it from the application men
 **Common rules**
 
 - **FR-042**: All new interface text MUST exist in English and in Arabic. New screens MUST follow the design rules of feature 005.
-- **FR-043**: Export, import, and the installed app MUST work with no network. The app MUST NOT make network calls.
+- **FR-043**: Export, import, and the installed app MUST work with no network. The app MUST NOT make network calls. This applies to Linux and Windows.
+
+**Windows build (US5)**
+
+- **FR-044**: A Windows release MUST supply one unsigned file, `essayapp.exe`, for Windows 10 and 11 on x64. It MUST NOT need an installer.
+- **FR-045**: If WebView2 is missing, the app MUST open the WebView2 download page in the browser. The app MUST NOT download the runtime.
+- **FR-046**: The Windows build MUST give all functions of feature 001. The default interface language MUST follow the Windows display language.
+- **FR-047**: The Windows library MUST be in `%LOCALAPPDATA%\essayapp`. A second process MUST NOT open it.
+- **FR-048**: The Windows build MUST check spelling with the WebView2 spell checker. It MUST NOT show the missing-dictionary message of feature 001.
+- **FR-049**: The Windows build MUST have the light and dark themes. The default MUST follow the Windows theme, also while the app runs.
+- **FR-050**: The Windows build MUST NOT offer PDF export. DOCX, HTML, MD, and TXT export MUST work on Windows.
+- **FR-051**: The automated Windows build MUST make a GitHub Release for a `v*` tag and a build file on a manual start. It MUST build and test each push to `main`.
+- **FR-052**: The install notes MUST give the SmartScreen steps. They MUST say that Arabic spell check needs the Windows Arabic language pack (not tested).
 
 ### Key Entities
 
@@ -192,6 +228,8 @@ A user installs essayApp from a package file, starts it from the application men
 | Notes (option) | yes | yes | yes | yes | yes |
 | Other method data (FR-022) | no | no | no | no | no |
 
+The PDF column applies to Linux only.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -202,7 +240,10 @@ A user installs essayApp from a package file, starts it from the application men
 - **SC-004**: A 20,000-word essay exports to each format in under 10 seconds and imports in under 10 seconds.
 - **SC-005**: DOCX and HTML exports of both languages open in two common viewers each, with no error or repair message.
 - **SC-006**: A user installs the package and starts the app from the menu in under 3 minutes on a clean supported system.
-- **SC-007**: All tasks of the four user stories pass in both interface languages, with the network disconnected after installation.
+- **SC-007**: All tasks of user stories 1 to 4 pass in both interface languages, with the network disconnected after installation.
+- **SC-008**: One command on Linux builds `essayapp.exe`. The Windows code check reports no error.
+- **SC-009**: All Go tests pass or skip with a stated reason in the automated Windows build.
+- **SC-010**: On a real Windows system, a person writes, closes, and reopens an essay in each language with no lost text.
 
 ## Dependencies
 
@@ -210,6 +251,8 @@ A user installs essayApp from a package file, starts it from the application men
 - **002 method tools** (branch `002-method-tools`): topic display, outline, notes, sentence versions, set-aside material. Without 002, FR-019 to FR-022 reduce to title and text.
 - **005 design and UX**: design rules, menus, and shortcut list.
 - **App icon**: the files in `docs/assets/icon/`, made by `tools/icons/make_icons.py`.
+
+- **US5 Windows build** depends on 001 only. It does not need 002, 005, or the other stories of this feature. It needs a GitHub repository that the user creates, for FR-051.
 
 ## Out of Scope
 
@@ -220,11 +263,15 @@ A user installs essayApp from a package file, starts it from the application men
 - Export of several essays or a full library in one step, and library backup.
 - Direct print to a printer.
 - Opening a file from the file manager into the app.
-- macOS and Windows builds, other Linux package formats, a package repository, and automatic update.
+- macOS builds, other Linux package formats, a package repository, and automatic update.
+- On Windows: an installer, code signing, arm64, automatic update, and PDF export.
 
 ## Assumptions
 
-- A supported system is Ubuntu 24.04 or later, as the constitution says.
+- A supported system is Ubuntu 24.04 or later, or Windows 10 or 11 on x64, as the constitution says.
+- Windows 11 and current Windows 10 systems have WebView2.
+- The WebView2 runtime is a Windows part. FR-043 covers the network calls of the app, not of the runtime.
+- The user creates the GitHub repository and pushes. Public or private, the license, and the version number stay open (D78, D79).
 - The package manager can download dependencies during installation. The app itself never uses the network.
 - The single program file needs the dependencies to be on the system already.
 - DOCX names the app fonts and does not embed them. The reader's system can use other fonts.

@@ -1,4 +1,4 @@
-# Quickstart: validate import, export, and packaging (004)
+# Quickstart: validate import, export, packaging, and the Windows build (004)
 
 This guide proves each user story in both essay languages. Rules for the output are in [contracts/formats.md](contracts/formats.md). Do the checks of a story at the end of its phase (plan "Phase order").
 
@@ -162,6 +162,35 @@ done; done
 ```
 
 Expected: each export under 10 s, PDF under 5 s. Import of `long-*.md` and `long-*.docx`: under 10 s each (benchmark output).
+
+## US5: Windows build
+
+Do these steps on Linux (plan "Windows build"):
+
+```bash
+make check
+GOOS=windows go vet ./...
+make windows                        # build/bin/essayapp.exe
+file build/bin/essayapp.exe         # PE32+ executable (GUI) x86-64
+command -v actionlint && actionlint .github/workflows/windows.yml
+```
+
+A person does these steps on a real Windows 10 or 11 system:
+
+1. Copy `essayapp.exe` to the system from a download. SmartScreen warns. Click "More info", then "Run anyway".
+2. If WebView2 is missing, check that the browser opens the download page.
+3. Write one essay in English and one in Arabic. Add a quoted term, a footnote, and a link. Open the link.
+4. Close and start the app. Check the text and the library in `%LOCALAPPDATA%\essayapp`.
+5. Start a second copy. The first window comes to the front.
+6. Set the app theme to "system". Change the Windows theme. The app follows.
+7. Type a misspelled word in each language. Record the menu items. Record the result with and without the Arabic language pack.
+8. On a system with Arabic display language, check that the interface is Arabic.
+
+After the user creates the repository and pushes:
+
+1. A push to `main` builds and tests on Windows.
+2. A manual start of the workflow gives a build artifact with `essayapp.exe`.
+3. A `v*` tag makes a GitHub Release with `essayapp.exe`.
 
 ## Record
 

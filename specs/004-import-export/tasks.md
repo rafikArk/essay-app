@@ -2,7 +2,7 @@
 
 **Input**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md)
 
-**Start condition**: Phases 1 to 3 need only 005 merged into `main`. **Phase 4 needs 002 merged into `main`.** Do not start Phase 4 before that. Rebase the branch on `main` before Phase 1 and again before Phase 4.
+**Start condition**: **Phase 0 (US5, Windows build) runs first.** It needs only 001 on `main`, and it merges into `main` before 005 (D85). Phases 1 to 3 need only 005 merged into `main`. **Phase 4 needs 002 merged into `main`.** Do not start Phase 4 before that. Rebase the branch on `main` before Phase 1 and again before Phase 4.
 
 **Tests**: Constitution IV requires test-first. In each task with a test, write the test first and see it fail.
 
@@ -10,6 +10,7 @@
 
 **Rules for every phase**
 
+- Phase 0 follows these rules too, but it has its own gate.
 - One agent does one phase. Read only the files that the phase names.
 - Never test on the real library. Set `XDG_DATA_HOME` to a new scratch folder.
 - The gate is `make test` (it runs `wails build -tags webkit2_41`, `npm run test`, and `go test -tags webkit2_41 ./...`). Run it in the background and write the output to a log file.
@@ -18,10 +19,43 @@
 
 ---
 
+## Phase 0: Windows build (US5, P1) - runs first
+
+**Story goal**: a writer on Windows starts `essayapp.exe` and writes in both languages.
+**Independent test**: quickstart "US5".
+**Read**: plan.md "Windows build". Depends on 001 only. No 002 or 005 code.
+**Limits**: No task creates a GitHub repository, adds a remote, or pushes.
+
+**Gate** (end of 0a and of 0b): `make check` passes on Linux, `GOOS=windows go vet ./...` passes, and `make windows` builds `build/bin/essayapp.exe`.
+
+### Phase 0a: code fixes and tests
+
+- [ ] T073 [P] [US5] Add `//go:build !windows` to `internal/platform/lock/lock.go`. Write `lock_windows.go` (plan "Code"). Make `golang.org/x/sys` a direct dependency. In `lock_test.go`, skip `TestLockFileIsPrivate` on Windows.
+- [ ] T074 [P] [US5] Split `DataDir` into `internal/app/datadir.go` (`!windows`) and `datadir_windows.go` (`%LOCALAPPDATA%\essayapp`), each with its own test file. Use `filepath.Join` in `TestInfo`.
+- [ ] T075 [P] [US5] Move only the opener of `internal/app/openlink.go` into `openlink_unix.go` and `openlink_windows.go` (`windows.ShellExecute`). Keep the link checks. Split `openlink_test.go` so that the fake `xdg-open` tests have the tag `!windows`.
+- [ ] T076 [P] [US5] Add `//go:build !windows` to `internal/platform/theme/portal.go` and `portal_test.go`. Write `theme_windows.go` (scheme "unknown", so the WebView query sets the theme).
+- [ ] T077 [P] [US5] Make `spell.Status` report `Available: true` on Windows, with a test in `spell_windows_test.go`. Skip the Linux-only cases of `spell_test.go`. Do not change `contextMenu.ts`. Note risk K10 in `walk-log.md`.
+- [ ] T078 [P] [US5] Write `internal/platform/locale` (plan "Code") with a test, and use its `Getenv` in `main.go` for the settings service and `stopWithError`.
+- [ ] T079 [US5] Add the `windows` target to `Makefile` (plan "Build"). Run it. Commit `build/windows/`.
+- [ ] T080 [US5] Read each Go test for a Unix path, a permission bit, a symlink, a shell script, or an open file at cleanup. Fix it or skip it on Windows with the reason. Run the gate.
+
+### Phase 0b: build, workflow, and docs
+
+- [ ] T081 [P] [US5] Add `.gitattributes` with `* text=auto eol=lf`. Check that `git add --renormalize .` changes no file.
+- [ ] T082 [P] [US5] Write `.github/workflows/windows.yml` (plan "Workflow").
+- [ ] T083 [US5] If `actionlint` is installed, run it on the workflow. If not, record the gap in `walk-log.md`.
+- [ ] T084 [P] [US5] Write `docs/install-windows.md` (plan "Install notes"). In `README.md`, say that the app runs on Linux and Windows, add `make windows`, and link to the file.
+- [ ] T085 [US5] List the person checks of quickstart "US5" in `specs/004-import-export/walk-log.md` as open: start on real Windows, SmartScreen, WebView2 download page, writing in both languages, theme change, Arabic speller and its menu items, first workflow run.
+- [ ] T086 [US5] Run the gate. Record the size of `essayapp.exe` and the results in `walk-log.md`. Update [coordination.md](coordination.md). Commit, then report that US5 is ready to merge into `main`.
+
+---
+
 ## Phase 1: Foundation (all stories)
 
 **Goal**: one export model with bidi isolates, safe file names and writes, and a tool that runs exports with no UI.
 **Ends with**: model dumps of `ref-en` and `ref-ar` match the expected isolates.
+
+**Windows (D86)**: Use pure Go only, with no Linux-only call. The code and tests must pass `GOOS=windows go vet ./...`. `ProposeName` must also avoid Windows reserved names (`CON`, `NUL`, a trailing dot). `ERROR_DISK_FULL` also maps to `storage_full`.
 
 - [ ] T001 [P] Make `testdata/export/input/ref-en.json`, `ref-ar.json`, and `empty.json`, with the content in contracts/formats.md "Golden files". Make each a sheet (`title`, `topic`, `lang`, `doc_json`). Use heading level 1 (see coordination.md). Make `ref-en.words` and `ref-ar.words` for the quickstart PDF search.
 - [ ] T002 [P] Write `internal/bidi/bidi_test.go`. It reads every case of `testdata/bidi/cases.json` and compares span text and `dir`.
@@ -38,6 +72,8 @@
 
 **Story goal**: a writer exports an essay to DOCX and sends it to a reader.
 **Independent test**: quickstart "US1: DOCX" for `ref-en` and `ref-ar`.
+
+**Windows (D86)**: Use pure Go only, with no Linux-only call. The code and tests must pass `GOOS=windows go vet ./...`. DOCX export must work on Windows. Skip the read-only folder test on Windows if it cannot fail there.
 
 ### Phase 2a: DOCX writer (Go)
 
@@ -62,6 +98,8 @@
 
 **Story goal**: a writer exports to PDF and to one self-contained HTML file.
 **Independent test**: quickstart "US1: PDF" for `ref-en` and `ref-ar`; quickstart "US2" step 3 for HTML.
+
+**Windows (D86)**: Use pure Go only, with no Linux-only call. The code and tests must pass `GOOS=windows go vet ./...`. HTML export must work on Windows. PDF is **Linux only**: `bridge_stub.go` covers Windows, the dialog hides PDF there (`Defaults()` tells it), and `tools/exportref` puts the GTK loop in a Linux-only file.
 
 ### Phase 3a: HTML writer (Go)
 
@@ -88,6 +126,8 @@
 **Story goal**: a writer exports to MD and TXT, and can include the outline and the notes in all formats.
 **Independent test**: quickstart "US2" for `ref-en`, `ref-ar`, and `notes-outline-*`.
 
+**Windows (D86)**: Use pure Go only, with no Linux-only call. The code and tests must pass `GOOS=windows go vet ./...`. MD and TXT export must work on Windows.
+
 - [ ] T032 [P] [US2] Make `testdata/export/input/notes-outline-en.json` and `notes-outline-ar.json`: outline, notes of each target kind, a note with a missing target, sentence versions, set-aside material, a word target (002 data-model).
 - [ ] T033 [P] [US2] Write `internal/export/md/md.go` with `md_test.go` and golden files (contracts/formats.md "MD", research R6 and R9): all escapes, `LeadDir` marks, isolates, footnotes.
 - [ ] T034 [P] [US2] Write `internal/export/txt/txt.go` with `txt_test.go` and golden files (contracts/formats.md "TXT", research R10).
@@ -104,6 +144,8 @@
 **Story goal**: a writer imports MD and TXT files as new essays.
 **Independent test**: quickstart "US3" steps 1, 4, 6, 7, and 8 through `ImportPaths`, in both languages.
 
+**Windows (D86)**: Use pure Go only, with no Linux-only call. The code and tests must pass `GOOS=windows go vet ./...`.
+
 - [ ] T040 [P] [US3] Write `internal/importer/decode.go` and `lang.go` with tests (research R10, R11): UTF-8, UTF-8 BOM, UTF-16 LE and BE, `unsupported_encoding`, `empty`, `too_large` (20 MB), type by extension, removal of U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069.
 - [ ] T041 [P] [US3] Write `internal/importer/build.go` with a test: helper that builds ProseMirror JSON nodes and marks, and the heading level rule of plan D13: with a title (`#` or style `Title`), `##` or `Heading 1` is level 1; without one, the lowest level becomes 1; levels after 3 become 3. Test an essay with only level 2 or 3 headings.
 - [ ] T042 [P] [US3] Write `internal/library/import.go` (`CreateImported`, research R14) with a test: sanitize, new block ids, `plain_text`, `excerpt`, `name_fold`, title cut to 500, and word and character counts that match `frontend/src/lib/text/counts.ts` on `testdata/text/wordcount.json`.
@@ -119,6 +161,8 @@
 
 **Story goal**: a writer imports DOCX files and sees what the app left out.
 **Independent test**: quickstart "US3" steps 1 to 10 in both languages.
+
+**Windows (D86)**: Use pure Go only, with no Linux-only call. The code and tests must pass `GOOS=windows go vet ./...`.
 
 ### Phase 6a: DOCX reader (Go)
 
@@ -175,12 +219,15 @@
 
 ## Dependencies
 
+- Phase 0a → 0b → merge into `main`. Phase 0 runs before all other phases and before 005 merges.
+- T017 and T028: the export dialog offers PDF on Linux only.
 - Phase 1 → 2a → 2b → 3a → 3b. All need 005 on `main`.
 - Phase 4 needs Phase 3 and **002 on `main`**.
 - Phase 5 needs Phase 1. It does not need 002, but its MD round trip needs the MD writer of Phase 4. If 002 is late, do Phase 5 without T047 round trip, and run T047 after Phase 4.
 - Phase 6a needs Phases 2a and 5. Phase 6b needs 6a.
 - Phase 7 needs Phase 3. It can run in parallel with Phases 4 to 6.
 - Phase 8 needs all phases.
+- After Phase 0, each gate also runs `GOOS=windows go vet ./...`.
 
 ## Parallel examples
 
@@ -192,5 +239,6 @@
 
 ## Implementation strategy
 
+0. Phase 0 (US5: Windows build), then merge into `main`.
 1. MVP: Phases 1, 2, and 3 (US1: DOCX and PDF).
 2. Then Phase 4 (US2), Phases 5 and 6 (US3), Phase 7 (US4), Phase 8.

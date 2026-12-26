@@ -2,12 +2,16 @@
 
 **Start condition**: 005 is merged into `main`, and this branch is rebased on `main`. **Phase 4 also needs 002 merged into `main`.** Phases 1 to 3 need only 005.
 
+**Build-order exception (D85)**: Phase 0 (US5, Windows build) runs now from `main`. It depends on 001 only and merges into `main` before 005. The ledger order (005 → 002 → 006 and 003 → 004) stays for all other phases.
+
 **Tasks**: [tasks.md](tasks.md). One agent does one phase.
 
 ## Phase log
 
 | Phase | Tasks | Content | Status | Commit | Notes |
 |---|---|---|---|---|---|
+| 0a | T073-T080 | Windows code and tests (US5, runs first) | not started | | |
+| 0b | T081-T086 | Windows build, workflow, docs (US5) | not started | | |
 | 1 | T001-T008 | Foundation | not started | | |
 | 2a | T009-T012 | DOCX writer | not started | | |
 | 2b | T013-T019 | Export service and dialog | not started | | |
@@ -22,6 +26,12 @@
 | 8b | T069-T072 | Walks | not started | | |
 
 ## Notes for later phases
+
+### Windows (D84 to D88)
+
+- From Phase 1 on: pure Go, no Linux-only call, and `GOOS=windows go vet ./...` passes. PDF is Linux only.
+- Defaults for the user to check: W1 (`-webview2 browser`) and W2 (tag and `app.Version` are not compared). See plan.md.
+- The user creates the GitHub repository and pushes. Public or private, D78, and D79 stay open.
 
 ### Defaults for the user to check (plan D1 to D16)
 
@@ -46,7 +56,7 @@
 
 ### Points from the analysis (2026-12-26)
 
-No CRITICAL finding. All 43 FRs have tasks.
+No CRITICAL finding. All 43 FRs of that date have tasks. FR-044 to FR-052 (US5) came later, with T073 to T086.
 
 - **H1**: fixed. The "Round trip" line in contracts/formats.md excludes `foreignTerm` for MD, as T047 does.
 - **H2**: adopted as the default. **User to check.** D13 now says: If the file has a title (`#` or style `Title`), `##` or `Heading 1` is level 1. If not, the lowest level becomes level 1. Levels after 3 become 3. An extra `#` heading after the title also becomes level 1. An essay with an empty title and no level 1 heading can still shift levels.
