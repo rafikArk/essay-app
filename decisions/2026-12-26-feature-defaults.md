@@ -545,3 +545,11 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 4. Done in this session: rebase of 002 onto main; A1 to A6; D100 to D105 applied (last commit c859c23).
 5. For the final review: the Arabic texts that A4 added to `ar.json`; 4 of the 8 gallery sets that nobody looked at after A6.
 6. Still open from before: remove the 005 worktree `agent-a1b77ea1938ae69b6` only when the user agrees.
+
+### D113 Autonomous run and D112 scope — decided 2026-12-26
+- Answer (user, verbatim): "I'll be away for 4/5 hours, add any \"editor menu\" to \"D112\", accept defaults, as long as a clear guide and demo will be available at the end of implementation of all specs"
+- Effect 1: D112 covers every "editor menu" in all specs. No feature adds an editor menu. Each action opens from its keys, its top bar or pane button, and its item `more` menu where the spec names one. The native WebKit menu stays. Known cases: 002 TC012 (add note), TC018 (Save for Later), `contracts/screens.md:124` (`set-aside`).
+- Effect 2: during the run, each open question takes the default of its source (the spec, plan, or agent lean). This covers the open items D27-D59 of 003 and 006. The coordinator records each answer as "default (D113)". D78 and D79 (public release) stay open.
+- Effect 3: the run goes on through 002, then 006 and 003, then 004, in build order. Merges into `main` are local. Nothing is pushed.
+- Effect 4: at the end, the user gets a clear user guide and a demo. The coordinator plans these after the last feature.
+- Limit: a question that cannot be undone, or that has no default, stops that feature. Work goes on in other features.
