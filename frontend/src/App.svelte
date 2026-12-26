@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Editor as TipTap, JSONContent } from '@tiptap/core';
+  import { undo } from '@tiptap/pm/history';
   import { onMount, tick } from 'svelte';
   import { get } from 'svelte/store';
   import { cancelClose, closeNow, onEvent } from './lib/api';
@@ -47,6 +48,7 @@
   import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
   import {
+    choiceNotice,
     editorMode,
     methodPane,
     narrow,
@@ -95,6 +97,8 @@
   const empty = $derived($libraryEmpty ? 'library' : 'noEssay');
 
   function changed(changedEditor: TipTap): void {
+    // Undo in the toast must reverse the choice, not a later change.
+    choiceNotice.set(null);
     editContent(() => {
       const { doc } = changedEditor.state;
       const counts = countDoc(doc, essayLangKey.getState(changedEditor.state)!);
@@ -368,6 +372,12 @@
   {/if}
 
   <Toast />
+  <Toast
+    store={choiceNotice}
+    message="rewrite.chosen"
+    notes={$choiceNotice?.notes.map((note) => `rewrite.${note}` as const)}
+    onundo={() => editor && undo(editor.state, editor.view.dispatch)}
+  />
 
   {#if settingsOpen}
     <Settings onclose={() => (settingsOpen = false)} />

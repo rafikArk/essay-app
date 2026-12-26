@@ -3,6 +3,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import App from './App.svelte';
+import ar from './lib/i18n/ar.json';
 import { sentenceAt } from './lib/method/query';
 import { failure } from './lib/stores/library';
 import { editorMode } from './lib/stores/ui';
@@ -243,5 +244,31 @@ it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async (
   button()!.click();
   flushSync();
   expect(get(editorMode)).toBe('rewrite');
+
+  // A choice shows the toast, with the notice of the kept link. Undo reverses the choice.
+  const card = (slot: number) =>
+    target.querySelectorAll<HTMLElement & { editor: Editor }>('.version-card .ProseMirror')[slot];
+  const click = async (name: string) => {
+    [...target.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!.click();
+    await settle();
+  };
+  const toast = () => target.querySelector('[data-pane="toast"]');
+  const link = { type: 'link', attrs: { href: 'https://example.com' } };
+  card(0).editor.commands.setContent({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Old.', marks: [link] }] }],
+  });
+  flushSync();
+  await click(ar['rewrite.add']);
+  card(1).editor.commands.setContent('<p>New.</p>', { emitUpdate: true });
+  flushSync();
+  await click(ar['rewrite.choose']);
+  expect(field.editor.state.doc.textContent).toBe('New.');
+  expect(toast()?.textContent).toContain(ar['rewrite.linkKept']);
+  expect(toast()?.textContent).not.toContain(ar['rewrite.footnotesMoved']);
+  [...toast()!.querySelectorAll('button')].find((b) => b.textContent!.trim() === ar['toast.undo'])!.click();
+  await settle();
+  expect(field.editor.state.doc.textContent).toBe('Old.');
+  expect(toast()).toBeNull();
   unmount(app);
 });

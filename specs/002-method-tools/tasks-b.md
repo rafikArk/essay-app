@@ -62,7 +62,7 @@ The last task of each phase runs these commands. All MUST pass.
 - [x] TB011 [US3] Build `frontend/src/lib/components/method/RewriteMode.svelte` as in `contracts/screens.md` "Rewrite mode": topic, read-only paragraph with the sentence marked, version count, version cards, Add version, Close. Show it in place of the essay column from `frontend/src/lib/editor/Editor.svelte`. In a trashed essay, it is view-only.
 - [x] TB012 [US3] Open Rewrite with `Ctrl+Enter` in the editor and the top bar button. There is no editor menu entry (D112). Call `mergeSentenceIds` when the sentence has two ids. Do nothing when the cursor is in no sentence.
 - [x] TB013 [US3] Add the Rewrite mode keys of `contracts/ui-shortcuts.md` in `RewriteMode.svelte`, and add the entries to `frontend/src/lib/shortcuts.ts`. `Escape` puts the cursor back in the sentence. Test the keys in `frontend/src/lib/components/method/RewriteMode.test.ts`.
-- [ ] TB014 [US3] After a choice, show the 005 toast with what changed, and the `footnotesMoved` and `linkKept` notices.
+- [x] TB014 [US3] After a choice, show the 005 toast with what changed, and the `footnotesMoved` and `linkKept` notices.
 - [ ] TB015 [US3] Add all Rewrite strings to `frontend/src/lib/i18n/en.json` and `frontend/src/lib/i18n/ar.json`, with plural forms for the version count.
 - [ ] TB016 [US3] Run the common gate. Add states `40-rewrite-versions`, `41-rewrite-chosen-toast`, and `42-rewrite-foreign-term` to `tools/audit/capture.py`. Run the window check in the background with a log: essays `en` and `ar`, interface `en` and `ar`, themes `light` and `dark`, sizes 800x600 and 1280x800. Check each image and the US3 steps of quickstart.md section 3.
 

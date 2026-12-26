@@ -27,8 +27,9 @@
     versionsOf,
   } from '../../method/query';
   import { dialogOpen } from '../../shortcuts';
-  import { editorMode } from '../../stores/ui';
+  import { choiceNotice, editorMode } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
+  import { showNotice } from '../../ui/undoNotice';
   import Button from '../Button.svelte';
   import VersionCard from './VersionCard.svelte';
 
@@ -161,6 +162,9 @@
     const result = id === null ? null : chooseVersion(essay.state, id, slot);
     if (!result) return;
     dispatch(result.tr);
+    // After the change, because each change of the essay closes the toast.
+    const notes = result.notice ?? [];
+    choiceNotice.set({ ...showNotice(0, formatNumber(slot + 1)), notes });
     void focusCard(slot);
   }
 

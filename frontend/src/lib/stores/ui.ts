@@ -1,8 +1,10 @@
 // The panes and the theme of the window (FR-001 to FR-004).
 import { derived, get, writable } from 'svelte/store';
 import { onEvent, type Panes, type Settings } from '../api';
+import type { VersionNotice } from '../method/commands';
 import { isModCode, isModKey } from '../shortcuts';
 import { isNarrow } from '../ui/methodPlace';
+import type { UndoNotice } from '../ui/undoNotice';
 import { report } from './library';
 import { settings, updateSettings } from './settings';
 import { current, undoNotice, undoTrash } from './sheet';
@@ -35,12 +37,16 @@ export type EditorMode = 'write' | 'rewrite' | 'reorder';
 /** What the editor pane shows in place of the essay column. It is not saved. */
 export const editorMode = writable<EditorMode>('write');
 
+/** The toast after a chosen version (FR-025). Its title is the number of the version. */
+export const choiceNotice = writable<(UndoNotice & { notes: VersionNotice[] }) | null>(null);
+
 // A different essay starts in the essay text.
 let shownEssay: number | undefined;
 current.subscribe((sheet) => {
   if (sheet?.id === shownEssay) return;
   shownEssay = sheet?.id;
   editorMode.set('write');
+  choiceNotice.set(null);
 });
 
 const windowWidth = writable(globalThis.innerWidth ?? 1280);
