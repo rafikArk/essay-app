@@ -77,6 +77,15 @@ describe('OutlineTab', () => {
     expect(editor.getJSON()).toEqual(before);
   });
 
+  it('outdents when WebKit names Shift+Tab by its key code only (FR-042)', async () => {
+    const { editor, root } = show([para('p', 'a')], 'a1 b2');
+    root.querySelectorAll('textarea')[1].focus();
+    await press('Unidentified', { shiftKey: true, code: 'Tab' });
+    expect((editor.state.doc.attrs.outline as { level: number }[]).map((i) => i.level)).toEqual([
+      1, 1,
+    ]);
+  });
+
   it('highlights the item of the link bar under the pointer (D105)', async () => {
     const { root } = show([para('p', 'b')], 'a1 b1');
     const marked = () =>

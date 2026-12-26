@@ -277,7 +277,9 @@
 
   function rowKey(event: KeyboardEvent, item: OutlineItem): void {
     const target = event.target as HTMLElement;
-    const { key, ctrlKey: ctrl, shiftKey: shift, altKey: alt } = event;
+    const { ctrlKey: ctrl, shiftKey: shift, altKey: alt } = event;
+    // WebKitGTK does not always name Shift+Tab "Tab", so the physical key also counts.
+    const key = event.code === 'Tab' ? 'Tab' : event.key;
     if (event.isComposing || event.metaKey) return;
     // The row itself has the focus after Escape.
     if (target.dataset.row === item.id) {
@@ -316,7 +318,7 @@
       action = () => next && void focusField(next.item.id);
     } else if ((key === 'ArrowUp' || key === 'ArrowDown') && alt && shift && !ctrl) {
       action = () => move(id, key === 'ArrowUp' ? -1 : 1);
-    } else if ((key === 'Tab' || key === 'ISO_Left_Tab') && !ctrl && !alt) {
+    } else if (key === 'Tab' && !ctrl && !alt) {
       action = () => keep(id, () => (shift ? outdentItem : indentItem)(editor.state, id));
     } else if (ctrl && !alt && !shift && (key === '.' || event.code === 'Period')) {
       action = () => keep(id, () => toggleCollapsed(editor.state, id));
