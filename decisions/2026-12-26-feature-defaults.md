@@ -611,3 +611,15 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - The coordinator made worktree `.claude/worktrees/007-app-tour` (branch `007-app-tour`, from main at 7b5112e) and started a specifier for 007 (D114 tour and `make demo`). Planner and tasks come next. Build 007 after the last feature.
 - 007 spec is done (fdbf76c in the 007 worktree): US1 take the tour, US2 `make demo`, US3 tour in Arabic. 22 steps, 22 FRs. Defaults (D113): the tour drives the screens and blocks app input. It runs on any library and changes no data. It opens by itself in the demo, and offers itself one time in a normal library. Each `make demo` resets the demo. "Skip section" and "Exit" (keeps the position). Installed packages get the tour but no demo library. Steps explain only; the user does not try each function.
 - The coordinator started the 007 planner.
+
+## Next session (saved 2026-12-26, autonomous run under D113 and D114, coordinator context at 123K)
+
+Resume rule: read D113 and D114 first. The user is away. Take defaults, record them as "default (D113)", and go on. Agents started before a restart still report to the new session. Before you start an agent, check the tasks ticks and `git status` of its worktree, so that you do not start a second agent for the same work.
+
+1. 002 (worktree `002-method-tools`): A, B, C1 done. C2: TC008-TC014 done (last d13d763). Running at save: the TC015 agent (window check, Xephyr :99). Read "Checkpoint TC015" in 002 coordination.md if TC015 is not ticked. Next: C3 (TC016-TC023: TC016-TC022 to one agent, TC023 window check to another), C4 (TC024-TC029), C5 (TC030-TC037, split in two). D112: TC018 skips the editor menu path. Then merge 002 into main (local), then rebase 003, 006, 004.
+2. 004 (worktree `004-import-export`): Phases 0, 1, 2, 3, 5, 6a, 7 done (last a60574a). T047 open (MD round trip). Waits for 002 on main: Phase 4, Phase 6b (shares i18n and shortcut files with 002), Phase 8.
+3. 006 and 003: start after 002 merges (006 first by build order, 003 after or alongside). Open items D27-D59 take defaults (D113).
+4. 007 tour and demo (worktree `007-app-tour`, branch from main at 7b5112e): spec fdbf76c, plan dc6a54f (9 phases, 22 defaults in plan.md). Running at save: the tasker agent (tasks and analyze). Code starts only after 002, 006, 003, and 004 are on main (Phase 0 rebase gate). Plan found a fault on main: `SingleInstanceLock.UniqueId` "essayapp" makes `make demo` raise the user's open app. The plan hashes the folder path for a non-default folder.
+5. Give each agent 4-6 tasks. Window checks go to their own agent. Tell agents to grep before they read.
+6. User review list (collect, show on return): the items in the state updates above (004 Phase 2, 3, 7; 002 B2, B3, B4, TB029, C1, C2 defaults; 007 spec defaults). Add from 007 plan: the Arabic step and demo text, the `tour` icon, 176 tour screenshots, `make demo` on Linux only, old libraries see the tour offer banner one time.
+7. Still open: D78, D79 (public release), D14, D15 (maintainer, app license, version). Remove the 005 worktree `agent-a1b77ea1938ae69b6` only when the user agrees.
