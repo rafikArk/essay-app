@@ -43,6 +43,12 @@ const DELAY = 100;
 
 export const findKey = new PluginKey<PluginState>("find");
 
+/** The matches in one footnote, as offsets in its text. */
+export interface FootnoteMarks {
+  ranges: { from: number; to: number }[];
+  current?: { from: number; to: number };
+}
+
 /** A patch with `matches` asks for an update of the matches. */
 export function setFind(
   tr: Transaction,
@@ -65,10 +71,14 @@ function decorate(
   current: number,
 ): DecorationSet {
   const found: Decoration[] = [];
-  const notes = new Map<number, boolean>();
+  const notes = new Map<number, FootnoteMarks>();
   matches.forEach(({ where }, i) => {
     if (where.kind === "footnote") {
-      notes.set(where.pos, notes.get(where.pos) || i === current);
+      const marks: FootnoteMarks = notes.get(where.pos) ?? { ranges: [] };
+      const range = { from: where.from, to: where.to };
+      marks.ranges.push(range);
+      if (i === current) marks.current = range;
+      notes.set(where.pos, marks);
     } else {
       const name =
         i === current ? "find-match find-match-current" : "find-match";
@@ -76,10 +86,12 @@ function decorate(
     }
   });
   // A footnote match marks its marker.
-  for (const [pos, isCurrent] of notes) {
-    const name = isCurrent ? "find-match find-match-current" : "find-match";
+  for (const [pos, marks] of notes) {
+    const name = marks.current ? "find-match find-match-current" : "find-match";
+    const end = pos + doc.nodeAt(pos)!.nodeSize;
+    // The footnote popover reads the marks.
     found.push(
-      Decoration.node(pos, pos + doc.nodeAt(pos)!.nodeSize, { class: name }),
+      Decoration.node(pos, end, { class: name }, { findMarks: marks }),
     );
   }
   return DecorationSet.create(doc, found);
