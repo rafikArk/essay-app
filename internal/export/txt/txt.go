@@ -20,7 +20,7 @@ func Write(w io.Writer, d model.Document) error {
 	if d.Title != "" {
 		parts = append(parts, model.LeadMark(bidi.FirstStrong(d.Title), d.Dir)+d.Title)
 	}
-	if body := p.blocks(d.Blocks, "\n\n"); body != "" {
+	if body := p.blocks(d.Body(), "\n\n"); body != "" {
 		parts = append(parts, body)
 	}
 	var notes []string

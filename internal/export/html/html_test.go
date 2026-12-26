@@ -28,13 +28,12 @@ func write(t *testing.T, d model.Document) string {
 }
 
 func TestGolden(t *testing.T) {
-	for _, name := range []string{"ref-en", "ref-ar", "empty"} {
+	for _, name := range []string{"ref-en", "ref-ar", "empty", "notes-outline-en", "notes-outline-ar",
+		"notes-outline-en-all", "notes-outline-ar-all"} {
 		t.Run(name, func(t *testing.T) {
-			sheet, err := model.ReadSheet(testdata + "input/" + name + ".json")
-			if err != nil {
-				t.Fatal(err)
-			}
-			d, err := model.Build(sheet, nil, model.Options{})
+			// "-all" is the input with both optional sections.
+			input, all := strings.CutSuffix(name, "-all")
+			d, err := model.ReadReference(testdata+"input/"+input+".json", model.Options{Outline: all, Notes: all})
 			if err != nil {
 				t.Fatal(err)
 			}

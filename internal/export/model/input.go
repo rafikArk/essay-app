@@ -60,3 +60,16 @@ func ReadNotes(path string) ([]notes.Note, error) {
 	}
 	return out, nil
 }
+
+// ReadReference makes the model of a reference file, with its notes.
+func ReadReference(path string, opts Options) (Document, error) {
+	sheet, err := ReadSheet(path)
+	if err != nil {
+		return Document{}, err
+	}
+	list, err := ReadNotes(path)
+	if err != nil {
+		return Document{}, err
+	}
+	return Build(sheet, list, opts)
+}

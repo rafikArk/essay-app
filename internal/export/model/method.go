@@ -163,3 +163,6 @@ func bold(inlines []Inline) {
 		}
 	}
 }
+
+// Body gives the blocks of the essay and then the optional sections.
+func (d Document) Body() []Block { return append(slices.Clip(d.Blocks), d.Sections()...) }

@@ -51,7 +51,7 @@ func WritePage(w io.Writer, d model.Document, o Options) error {
 		p.open("h1", ` class="title"`)
 		p.raw(escape(d.Title), "</h1>\n")
 	}
-	p.blocks(d.Blocks)
+	p.blocks(d.Body())
 	p.footnotes(d.Footnotes)
 	p.raw("</body>\n</html>\n")
 	_, err := io.WriteString(w, p.out.String())

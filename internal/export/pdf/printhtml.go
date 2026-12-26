@@ -93,7 +93,7 @@ func faces(d model.Document) []string {
 	// Noto Serif is always there, for Latin text and for signs that Naskh does not have.
 	u := use{arabic: d.Lang == "ar", bold: d.Title != ""}
 	u.text(d.Title)
-	u.blocks(d.Blocks)
+	u.blocks(d.Body())
 	u.blocks(d.Footnotes)
 
 	out := []string{"NotoSerif-Regular"}

@@ -63,7 +63,7 @@ func (b *builder) document(d model.Document) string {
 	if d.Title != "" {
 		b.paragraph(props{style: "Title"}, b.runs([]model.Inline{{Kind: model.Text, Text: d.Title}}))
 	}
-	b.blocks(d.Blocks, place{})
+	b.blocks(d.Body(), place{})
 	if b.out.Len() == start {
 		b.paragraph(props{}, "")
 	}

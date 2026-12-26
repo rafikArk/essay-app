@@ -24,7 +24,7 @@ func Write(w io.Writer, d model.Document) error {
 		title := []model.Inline{{Kind: model.Text, Text: d.Title}}
 		parts = append(parts, "# "+model.LeadMark(bidi.FirstStrong(d.Title), d.Dir)+p.heading(title))
 	}
-	if body := p.blocks(d.Blocks, false); body != "" {
+	if body := p.blocks(d.Body(), false); body != "" {
 		parts = append(parts, body)
 	}
 	var notes []string
