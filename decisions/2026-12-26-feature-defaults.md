@@ -764,3 +764,6 @@ Resume rule: read D113 and D114 first. The user is away or returns soon. Take de
 - The coordinator started a 003 agent for T070 and T072 (window :97). Running: 006 T046.
 - 006 Phase 6 is done (T046, 53ebc53). States 52-65, four language combinations, both themes, both sizes: 224 images, 0 failed, no clipped control (SC-006). No code change.
 - Add to the user review list (006): if essay and interface languages differ, the reading list field aligns other-language lines to the essay side.
+- 006 Phase 7 part 1 is done (T047-T050, last cd4d9e6, 1533 frontend tests, `make check` passes). Defaults (D113): undo cannot go back past the outline clear in any phase. A guide that is off, or a trashed essay, hides no text. "Mark done" on step 8 keeps the outline phase. The top bar hides toolbar, Rewrite, and Reorder in phase `outline`. `shortcuts.ts` did not change.
+- Defect from T050: on reopen in phase `outline`, the essay text can show for a moment before the guide loads. The coordinator gave the fix to the T051-T053 agent (default D113: hold the essay column until the guide state loads).
+- The coordinator started a 006 agent for T051-T053 and the reopen fix. Next: T054 (window). Running: 003 T070, T072.
