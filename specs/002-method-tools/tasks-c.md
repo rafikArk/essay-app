@@ -127,7 +127,7 @@
 
 - [x] TC030 Extend `tools/samplelib/main.go`: the 20,000-word essay gets 1,000 sentence versions, an outline, and notes. With a scratch `XDG_DATA_HOME`, measure typing under 100 ms and counts within 1 s (SC-005). Fix the cause of a slow result.
 - [ ] TC031 Run all five stories with no network, in both essay languages and both interface languages (SC-007, FR-044). Do not change the host network; start the app in an isolated network namespace. Check that the CSP log shows no blocked request.
-- [ ] TC032 [P] Check `frontend/src/lib/shortcuts.ts` against [contracts/ui-shortcuts.md](contracts/ui-shortcuts.md). Check that each action has a keyboard path, a menu or button path, and an accessible name (FR-042). Enter a 10-item outline and three versions by keyboard only (SC-001, SC-003).
+- [x] TC032 [P] Check `frontend/src/lib/shortcuts.ts` against [contracts/ui-shortcuts.md](contracts/ui-shortcuts.md). Check that each action has a keyboard path, a menu or button path, and an accessible name (FR-042). Enter a 10-item outline and three versions by keyboard only (SC-001, SC-003).
 - [ ] TC033 [P] Add the 002 rows to `docs/design/`: eight icons in `icons.md`, `--pane-method-width` and "Group and section color" in `tokens.md`.
 - [ ] TC034 [P] List each new Arabic string with its English text for the user review, in the phase report. Check i18n parity and the mirrored screens (FR-041). The user does the review. Do not mark it as done for the user.
 - [ ] TC035 Run the full window check: states `33` to `51` and `gallery`, both essay languages, both themes, both sizes. Check that no pane closes on its own and that the column keeps about 40 characters at 800x600 (FR-043, D5). Fix each defect.
