@@ -44,7 +44,7 @@ func TestPragmas(t *testing.T) {
 		"synchronous":  "2", // FULL
 		"foreign_keys": "1",
 		"busy_timeout": "5000",
-		"user_version": "2",
+		"user_version": "3",
 	} {
 		if got := scalar(t, s, "PRAGMA "+pragma); got != want {
 			t.Errorf("%s = %s, want %s", pragma, got, want)
@@ -57,15 +57,16 @@ func TestPragmas(t *testing.T) {
 
 func TestSchema(t *testing.T) {
 	s := newStore(t)
-	for _, name := range []string{"groups", "sheets", "settings", "notes"} {
+	for _, name := range []string{"groups", "sheets", "settings", "notes", "guides", "rebuilds"} {
 		if got := scalar(t, s, "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='"+name+"'"); got != "1" {
 			t.Errorf("table %s is missing", name)
 		}
 	}
 	for table, columns := range map[string]string{
-		"groups": "parent_id,position",
-		"sheets": "group_id,trashed_at|name_fold|starred,trashed_at|trashed_at",
-		"notes":  "sheet_id,created_at|sheet_id,target_kind,target_ref",
+		"groups":   "parent_id,position",
+		"sheets":   "group_id,trashed_at|name_fold|starred,trashed_at|trashed_at",
+		"notes":    "sheet_id,created_at|sheet_id,target_kind,target_ref",
+		"rebuilds": "sheet_id,created_at",
 	} {
 		got := scalar(t, s, `SELECT group_concat(cols, '|') FROM (
 			SELECT (SELECT group_concat(name) FROM pragma_index_info(i.name)) AS cols
@@ -111,7 +112,7 @@ func TestSecondOpenIsNoOp(t *testing.T) {
 		t.Fatal(err)
 	}
 	s = open(t, path)
-	if got := scalar(t, s, "PRAGMA user_version"); got != "2" {
+	if got := scalar(t, s, "PRAGMA user_version"); got != "3" {
 		t.Errorf("user_version = %s", got)
 	}
 	if got := scalar(t, s, "SELECT count(*) FROM settings"); got != "1" {
@@ -208,7 +209,7 @@ func TestFullDatabase(t *testing.T) {
 	}
 }
 
-// A library of 001 gets the 002 schema, and its rows stay.
+// A library of 001 gets the later schema, and its rows stay.
 func TestMigrateFrom0001(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "library.db")
 	script, err := migrations.ReadFile("migrations/0001_init.sql")
@@ -229,11 +230,53 @@ func TestMigrateFrom0001(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := open(t, path)
-	if got := scalar(t, s, "PRAGMA user_version"); got != "2" {
+	if got := scalar(t, s, "PRAGMA user_version"); got != "3" {
 		t.Errorf("user_version = %s", got)
 	}
 	if got := scalar(t, s, "SELECT count(*) FROM sheets WHERE id = 1 AND word_target IS NULL"); got != "1" {
 		t.Error("the old row must have a NULL word_target")
+	}
+}
+
+// A library of 002 gets the two guide tables, and keeps all rows.
+func TestMigrateFrom0002(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "library.db")
+	db, err := sql.Open("sqlite", fileURI(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"0001_init.sql", "0002_method.sql"} {
+		script, err := migrations.ReadFile("migrations/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(string(script)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, err = db.Exec(`
+		INSERT INTO sheets (id, lang, doc_json, word_target, created_at, updated_at) VALUES (1, 'ar', '{}', 500, 0, 0);
+		INSERT INTO notes (sheet_id, target_kind, doc_json, created_at, updated_at) VALUES (1, 'essay', '{}', 0, 0);
+		PRAGMA user_version = 2;`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s := open(t, path)
+	if got := scalar(t, s, "PRAGMA user_version"); got != "3" {
+		t.Errorf("user_version = %s", got)
+	}
+	for query, want := range map[string]string{
+		"SELECT count(*) FROM sheets WHERE id = 1 AND word_target = 500": "1",
+		"SELECT count(*) FROM notes WHERE sheet_id = 1":                  "1",
+		"SELECT count(*) FROM guides":                                    "0",
+		"SELECT count(*) FROM rebuilds":                                  "0",
+	} {
+		if got := scalar(t, s, query); got != want {
+			t.Errorf("%s = %s", query, got)
+		}
 	}
 }
 
