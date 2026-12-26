@@ -30,6 +30,7 @@ describe('the shortcut registry', () => {
   it('has the areas of the method tools after the editor blocks', () => {
     expect(areas.slice(areas.indexOf('editor-blocks') + 1)).toEqual([
       'method-pane',
+      'set-aside',
       'rewrite',
       'reorder',
     ]);

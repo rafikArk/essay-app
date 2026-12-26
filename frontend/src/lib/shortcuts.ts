@@ -8,6 +8,7 @@ export const areas = [
   'editor-text',
   'editor-blocks',
   'method-pane',
+  'set-aside',
   'rewrite',
   'reorder',
 ] as const;
@@ -151,6 +152,9 @@ export const shortcuts = [
   { id: 'outline.addNote', keys: 'Control+Alt+N', area: 'method-pane', label: 'shortcuts.addItemNote' },
   { id: 'notes.open', keys: 'Enter', area: 'method-pane', label: 'shortcuts.openNote' },
   { id: 'notes.delete', keys: 'Delete', area: 'method-pane', label: 'shortcuts.deleteNote' },
+  { id: 'setAside.putBack', keys: 'Enter', area: 'set-aside', label: 'setAside.putBack' },
+  { id: 'setAside.putBackCursor', keys: 'Shift+Enter', area: 'set-aside', label: 'setAside.putBackCursor' },
+  { id: 'setAside.delete', keys: 'Delete', area: 'set-aside', label: 'setAside.delete' },
   { id: 'rewrite.add', keys: 'Control+Enter', area: 'rewrite', label: 'rewrite.add' },
   { id: 'rewrite.choose', keys: 'Control+Shift+Enter', area: 'rewrite', label: 'shortcuts.chooseVersion' },
   { id: 'rewrite.previous', keys: 'ArrowUp', area: 'rewrite', label: 'shortcuts.previousVersion' },

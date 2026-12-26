@@ -294,5 +294,14 @@
   "shortcuts.saveForLater": "Save for later",
   "shortcuts.addItemNote": "Add a note to the item",
   "shortcuts.openNote": "Open the note",
-  "shortcuts.deleteNote": "Delete the note"
+  "shortcuts.deleteNote": "Delete the note",
+  "shortcuts.area.set-aside": "Set aside",
+  "setAside.actions": "Actions for set-aside text",
+  "setAside.putBack": "Put back",
+  "setAside.putBackCursor": "Put back at cursor",
+  "setAside.delete": "Delete",
+  "setAside.delete.title": "Delete this set-aside text?",
+  "setAside.delete.message": "“{text}”",
+  "empty.setAside.title": "Nothing set aside",
+  "empty.setAside.reason": "Text you save for later shows here. You can put it back."
 }

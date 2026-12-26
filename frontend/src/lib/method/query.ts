@@ -1,5 +1,6 @@
 // The read-only queries of the method tools (contracts/method-api.md). 006 reads them too.
 import type { Node as ProseNode } from '@tiptap/pm/model';
+import type { JSONContent } from '@tiptap/core';
 import type { EditorState } from '@tiptap/pm/state';
 import { essayLangKey } from '../editor/essayLang';
 import type { EssayLang } from '../text/bidi';
@@ -274,3 +275,14 @@ export function setAsideEntries(doc: ProseNode): SetAsideEntry[] {
   // The list is in the order of the saves. Two saves can have the same time.
   return [...list].reverse().sort((a, b) => b.savedAt - a.savedAt);
 }
+
+const INLINE = ['text', 'hardBreak', 'footnote'];
+
+const jsonText = (nodes: JSONContent[]): string =>
+  nodes
+    .map((node) => (node.type === 'hardBreak' ? ' ' : (node.text ?? jsonText(node.content ?? []))))
+    .join(nodes.some((node) => INLINE.includes(node.type!)) ? '' : ' ');
+
+/** The text of an entry on one line, for a list row. A footnote gives no text. */
+export const setAsideText = (entry: SetAsideEntry): string =>
+  jsonText(entry.slice.content).replace(/\s+/g, ' ').trim();

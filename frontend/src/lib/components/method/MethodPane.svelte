@@ -9,6 +9,7 @@
   import PaneHeader from '../PaneHeader.svelte';
   import NotesTab from './NotesTab.svelte';
   import OutlineTab from './OutlineTab.svelte';
+  import SetAsideTab from './SetAsideTab.svelte';
   import TabList, { type Tab } from './TabList.svelte';
 
   let { editor, topic, lang }: { editor: Editor; topic: string; lang: EssayLang } = $props();
@@ -61,6 +62,8 @@
         <OutlineTab {editor} {topic} {lang} />
       {:else if tab.id === 'notes' && $methodPane.tab === 'notes'}
         <NotesTab {editor} {lang} />
+      {:else if tab.id === 'setAside' && $methodPane.tab === 'setAside'}
+        <SetAsideTab {editor} {lang} />
       {/if}
     </div>
   {/each}

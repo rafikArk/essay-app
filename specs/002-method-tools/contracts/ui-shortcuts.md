@@ -9,7 +9,7 @@ The user decided these keys on 2026-12-26 (plan, decision D6).
 
 ## Registry areas
 
-002 adds the areas `method-pane`, `rewrite`, and `reorder` to the 005 areas. The shortcut list shows them after "Editor blocks".
+002 adds the areas `method-pane`, `set-aside`, `rewrite`, and `reorder` to the 005 areas. The shortcut list shows them after "Editor blocks".
 
 ## App and editor
 

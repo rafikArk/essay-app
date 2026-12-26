@@ -294,5 +294,14 @@
   "shortcuts.saveForLater": "حفظ لوقت لاحق",
   "shortcuts.addItemNote": "إضافة ملاحظة للبند",
   "shortcuts.openNote": "فتح الملاحظة",
-  "shortcuts.deleteNote": "حذف الملاحظة"
+  "shortcuts.deleteNote": "حذف الملاحظة",
+  "shortcuts.area.set-aside": "النص المُنحّى",
+  "setAside.actions": "إجراءات النص المُنحّى",
+  "setAside.putBack": "إعادة إلى موضعه",
+  "setAside.putBackCursor": "إعادة عند المؤشر",
+  "setAside.delete": "حذف",
+  "setAside.delete.title": "حذف هذا النص المُنحّى؟",
+  "setAside.delete.message": "«{text}»",
+  "empty.setAside.title": "لا يوجد نص مُنحّى",
+  "empty.setAside.reason": "يظهر هنا النص الذي تحفظه لوقت لاحق. يمكنك إعادته."
 }
