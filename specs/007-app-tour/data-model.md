@@ -97,7 +97,7 @@ Text keys in `en.json` and `ar.json`:
 |---|---|---|---|
 | idle | start(stepId) | starting | Flush the saver. Wait until no `dialog[open]` exists. Take the snapshot. Turn the hold on. |
 | starting | ready | showing | Run `prepare` of the step. Open the tour dialog. Write `tour.position`. |
-| showing | next, back, skipSection, jump | showing | Run `prepare` of the new step. Write `tour.position`. |
+| showing | next, back, skipSection | showing | Run `prepare` of the new step. Write `tour.position`. |
 | showing | language | showing | Write `ui.language`. Run `prepare` of the same step again (FR-016). |
 | showing | exit (`Escape`, Exit) | exiting | Keep `tour.position`. |
 | showing | finish | exiting | Write `tour.position` with `finished: true`. |

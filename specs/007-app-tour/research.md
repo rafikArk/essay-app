@@ -48,7 +48,7 @@ Each entry gives the decision, the reason, and the rejected options with the rea
 
 ## R6 Place the step card
 
-- **Decision**: a new pure function `placeCard()` in `lib/tour/placeCard.ts`. It tries below, above, inline-end, then inline-start of the target. If no side fits, the card goes to the middle of the window (spec edge case). default (D113)
+- **Decision**: a new pure function `placeCard()` in `lib/tour/placeCard.ts`. It tries below, above, inline-end, then inline-start of the target. If no side fits, the card goes inside the target, at its block-end and inline-end corner. At least half of the target stays visible (FR-012). With no target, the card goes to the middle of the window. default (D113)
 - **Reason**: FR-012 forbids a card over its target. The 005 `place()` allows overlap after a clamp and has two sides only.
 - **Rejected**:
   - A change to the 005 `place()`: it changes every menu and popover.
@@ -106,7 +106,7 @@ Each entry gives the decision, the reason, and the rejected options with the rea
 - **Decision**: `make demo` runs the app with `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, and `XDG_CACHE_HOME` set to folders in `build/demo/`. default (D113)
 - **Reason**: the library, the settings, the personal dictionary (`spell.go` reads `XDG_CONFIG_HOME`), and the WebKit cache all move. The shipped app gets no new flag.
 - **Fault found**: `main.go` sets `SingleInstanceLock.UniqueId` to `essayapp`. If the own app is open, a second start only shows the first window. The demo then does not open (FR-018).
-- **Fix**: the id stays `essayapp` for the default data folder. For any other data folder, it is `essayapp-` plus the first 8 hex digits of the SHA-256 of the folder path. The rule works on Linux (D-Bus name) and Windows (mutex name). default (D113)
+- **Fix**: the id stays `essayapp` for the default data folder. The default folder is `app.DataDir` with `XDG_DATA_HOME` blank. For any other data folder, it is `essayapp-` plus the first 8 hex digits of the SHA-256 of the folder path. The rule works on Linux (D-Bus name) and Windows (mutex name). default (D113)
 - **Rejected**:
   - A `--data-dir` flag on the app: a new surface in the shipped binary, and a second path rule on Windows.
   - A temporary folder: the import step cannot name a stable folder, and the user cannot open the demo again.

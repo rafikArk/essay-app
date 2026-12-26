@@ -4,7 +4,9 @@
 
 - Spec: done (fdbf76c).
 - Plan: done. Files: plan.md, research.md, data-model.md, quickstart.md, contracts/ (tour-steps, tour-ui, demo, go-bindings).
-- Next: /speckit-tasks. Then wait for the start condition.
+- Tasks: done. tasks.md has 58 tasks (T001-T058) in Phases 0 to 8.
+- Analyze: done. Fixes are plan.md defaults 23-28 and the artifacts that they name.
+- Next: wait for the start condition. Then Phase 0.
 
 ## Start condition
 
@@ -14,6 +16,17 @@
 2. `main` passes `make check`.
 
 Then Phase 0 rebases `007-app-tour` on `main` and runs the target audit (plan "Start condition and rebase gate").
+
+## Notes for the first implementer
+
+- Start with T001. If a feature is not merged, stop. Do not copy code from a feature branch.
+- Run Phase 0 alone. T004 and T005 decide the names that later tasks use.
+- Seen on the feature branches at task time. Check each again after the merge:
+  - 004 `export.Render(model.Document, format)` and `model.Build` need no save dialog. Use them for the samples. The MD and TXT writers were not there yet.
+  - 004 `importer.ImportPaths` and `md.Read` take the title from the first `#` heading.
+  - 003 `history.Save` accepts the origins `writer` and `before_replace_all` only.
+  - 002 keeps the method pane and editor mode in `stores/ui.ts`, not in settings.
+  - `i18n.test.ts` needs the same keys in `en.json` and `ar.json`.
 
 ## Notes for the tasker
 
@@ -27,6 +40,8 @@ Then Phase 0 rebases `007-app-tour` on `main` and runs the target audit (plan "S
 - Give each implementer agent one phase or less. Tell it to grep before it reads.
 
 ## User review list (collect for the user)
+
+- FR-012 change (default 24): a card can cover at most half of a very large target.
 
 - Arabic step text and Arabic demo text (risk K5).
 - The `tour` icon shape.

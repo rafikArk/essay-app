@@ -49,7 +49,7 @@ Use the demo library in English (`make demo DEMO_LANG=en`).
 
 ## Edge cases
 
-1. Make the window 800 by 600. Collapse the library pane. Take the tour. Result: the tour opens the pane, and no card covers its target (SC-003).
+1. Make the window 800 by 600. Collapse the library pane. Take the tour. Result: the tour opens the pane, and each card obeys the cover rule of FR-012 (SC-003).
 2. Change the window size during a step. Result: the ring and the card follow the target.
 3. Type in an essay, then select the tour button within 2 seconds. Result: the change is saved first (spec edge case).
 4. Close the app at step 9. Start it again. Result: the tour button offers Resume.
@@ -57,4 +57,4 @@ Use the demo library in English (`make demo DEMO_LANG=en`).
 
 ## Window checks
 
-Run `tools/audit/capture.py OUT --library demo --only tour-01,...,tour-22` for each language, theme, and size (SC-003). The script fails if a card overlaps its target.
+Run `tools/audit/capture.py OUT --library demo --only tour-01,...,tour-22` for each language, theme, and size (SC-003). The script fails if a card breaks the cover rule of FR-012.

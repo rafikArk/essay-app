@@ -119,16 +119,20 @@ README.md                              # + "Try the demo" section
 
 Each phase has at most 8 tasks. Each phase ends with `make check`. Tests come before code in each task that has logic.
 
+Phases 3, 6, and 8 have window checks. [tasks.md](tasks.md) splits them into runs, one agent for each run.
+
+Each phase adds a new message key to `en.json` and `ar.json` together (default 26).
+
 | Phase | Goal | Tasks | Story |
 |---|---|---|---|
 | 0. Start gate | Start condition true. Rebase on `main`. Baseline `make check`. Target audit: find each `data-tour` place and each "Phase 0" key id in merged code, and update `contracts/tour-steps.md`. Locate the 006 originality list. Check if opening an essay of each kind (001, 002, 003, 006) makes a save (risk K3). Commit the updated contracts. | 6 | all |
 | 1. Go foundation | Tests, then code: settings keys and checks, `SetDemo`, `InstanceID` (Linux and Windows tests), `main.go`. Regenerate bindings with `make build`. | 5 | US1, US2 |
 | 2. Tour logic | Tests, then code: step type and list skeleton, `placeCard()`, state machine (start, next, back, skip section, exit, finish, resume), hold in the settings store and the saver, snapshot and restore, key slots. | 7 | US1 |
 | 3. Tour screens | Top-layer spike in WebKitGTK (research R3). `TourLayer`, ring, `TourCard`, keys and live region, `TourButton` with the resume popover, offer banner, `tour` icon and tokens, gallery states. | 8 | US1 |
-| 4. Steps (English) | `data-tour` attributes. `prepare` and fallback of steps 1 to 10, 11 to 15, 16 to 22. English text. Tests: each target id renders, each text has at most 3 sentences, a full tour makes no write call (SC-004 spy test). | 7 | US1 |
+| 4. Steps (English) | `data-tour` attributes. `prepare` and fallback of steps 1 to 10, 11 to 15, 16 to 22. English text and a plain Arabic value. Tests: each target id renders, each text has at most 3 sentences, a full tour makes no write call (SC-004 spy test). | 7 | US1 |
 | 5. Demo seeder | Tests, then code: manifest parser and checks, groups and essays through the 004 importer, method data, versions, guide state, samples, `tour.demo`. | 7 | US2 |
 | 6. Demo content and command | English essays and manifest. Arabic essays and manifest. Content checklist test and originality test. `run.sh`, `make demo`, `.gitignore`. A run of `make demo` in both languages. | 6 | US2 |
-| 7. Arabic tour | Arabic text of all steps. Language toggle on the card (FR-016) with a test that the step stays. Mirror checks of `placeCard()`. Arabic sentence count. | 5 | US3 |
+| 7. Arabic tour | Final Arabic text of all steps. Language toggle on the card (FR-016) with a test that the step stays. Mirror checks of `placeCard()`. Arabic sentence count. | 5 | US3 |
 | 8. Window checks and polish | `capture.py --library demo` and `tour-NN` states with the overlap check. 176 captures (SC-003). Quickstart walk: own library, edge cases, SQLite diff (SC-004). Shortcut list area "tour". README section. `make windows`. | 7 | all |
 
 Phase 7 can run in parallel with phases 5 and 6. Phase 8 needs all others.
@@ -161,6 +165,12 @@ Each item is "default (D113)". The research entry gives the reason and the rejec
 | 20 | Steps that can write | Rewrite only on an existing ref. No 006 intro. No preview. Export dialog inert. No native import dialog. | R22 |
 | 21 | Demo language | System locale, with a `DEMO_LANG` override | R24 |
 | 22 | Demo on Windows | Linux only | R25 |
+| 23 | Default data folder for the instance id | `app.DataDir` with `XDG_DATA_HOME` blank. The real environment of the demo already holds the demo folder. | R12 |
+| 24 | No side of a large target has room | Card inside the target. At least half stays visible (FR-012 changed). | R6 |
+| 25 | Offer banner in the demo | Never shows | R11 |
+| 26 | Arabic strings before Phase 7 | Each key goes in both files at once. The parity test and the `MessageKey` type need it. Phase 7 makes the Arabic final. | none |
+| 27 | Cover check in the window captures | A probe text in a `VITE_TOUR_PROBE=1` build. AT-SPI cannot see under a modal dialog. | R2 |
+| 28 | `make demo` with a demo window open | Stops with a message. Else the old window gets the focus and shows removed data. | R12 |
 
 ## Risks
 

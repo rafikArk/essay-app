@@ -82,7 +82,7 @@ An Arabic user takes the same tour in the Arabic interface. The layout is mirror
 ### Edge Cases
 
 - The library is empty or has no essay with the content of a step. The step still shows and points at the control that creates the content.
-- The window is small (800 by 600) or a pane is collapsed. The tour opens the pane, and the step does not cover its target.
+- The window is small (800 by 600) or a pane is collapsed. The tour opens the pane, and the step obeys the cover rule of FR-012.
 - The user changes the window size during a step. The step follows its target.
 - A target cannot show. The step shows in the middle of the window, and the tour goes on.
 - The user closes the app during the tour. At the next start, "Resume" is available.
@@ -129,13 +129,13 @@ Each step points at one target and names its shortcut, if it has one.
 - **FR-003**: The tour MUST open the screen, pane, or view of each step. The user MUST NOT have to do an action in the app to go on.
 - **FR-004**: While the tour shows, the app behind it MUST NOT take input.
 - **FR-005**: The tour MUST NOT create, change, or delete essays or other stored writer data, and MUST NOT change last edit dates.
-- **FR-006**: Each step MUST offer Next, Back, "Skip section", and Exit. Step 1 has no Back. The last step has Finish in place of Next.
+- **FR-006**: Each step MUST offer Next, Back, "Skip section", and Exit. Step 1 has no Back. The last step has Finish in place of Next. A step in the last section has no "Skip section".
 - **FR-007**: Exit, Finish, and `Escape` MUST close the tour. The app MUST then restore the open essay, the panes, and the view from before the tour.
 - **FR-008**: The user MUST be able to start the tour at any time from one visible control. It MUST be with the app settings. No editor menu entry exists (D112).
 - **FR-009**: The app MUST remember the last step, also after a restart. If that step is not step 1 and the tour is not finished, the control MUST offer "Resume" and "Start again".
 - **FR-010**: At the first start of a normal library, the app MUST offer the tour one time. The user MUST be able to decline. The app MUST NOT offer it again.
 - **FR-011**: The tour MUST work with the keyboard alone. Each step MUST take the focus, and assistive tools MUST read its text and position.
-- **FR-012**: The tour MUST follow the design reference of feature 005, in both themes and with reduced motion. A step MUST NOT cover its target.
+- **FR-012**: The tour MUST follow the design reference of feature 005, in both themes and with reduced motion. A step MUST NOT cover its target. If the target is too large for that, the step MUST leave at least half of the target visible.
 - **FR-013**: If the content of a step is missing, the step MUST point at the control that creates it. The tour MUST NOT stop.
 - **FR-014**: A step MUST NOT name a function that the running build does not have.
 

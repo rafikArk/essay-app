@@ -5,6 +5,7 @@ The 22 steps of the spec "Tour Steps", in order. `lib/tour/steps.ts` holds this 
 ## Rules for every step
 
 - `prepare` opens the screen and never writes (research R7, R22). The hold is on.
+- Each `prepare` sets the full view. It closes each app dialog, mode, find bar, and search that its step does not use. Thus Back shows the same screen as Next.
 - "Demo" means that `tour.demo` exists. `prepare` then opens the essay of `DemoSet` for the interface language (US3 scenario 3).
 - "Own" means a normal library. `prepare` uses the open essay, else the first essay of the sheet list (research R21).
 - If the window is narrow and a step targets the sheet list, `prepare` closes the 002 method pane cover first (002 narrow-window rule).
