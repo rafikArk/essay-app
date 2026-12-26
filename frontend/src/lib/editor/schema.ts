@@ -22,7 +22,7 @@ const EssayDocument = Node.create({
 });
 
 // data-model.md: an ordered list has `start`, and no `type`.
-const EssayOrderedList = OrderedList.extend({
+export const EssayOrderedList = OrderedList.extend({
   addAttributes() {
     const { start } = this.parent!() as Attributes;
     return { start };

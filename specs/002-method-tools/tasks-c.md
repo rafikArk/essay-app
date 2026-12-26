@@ -64,7 +64,7 @@
 
 **Runs**: run 1 is TC008 to TC014. Run 2 is TC015.
 
-- [ ] TC008 [P] [US5] Create the note editor schema in `frontend/src/lib/editor/noteSchema.ts` with tests in `noteSchema.test.ts`. It uses the essay direction, quotes, spell check, and bidi decorations (FR-032).
+- [x] TC008 [P] [US5] Create the note editor schema in `frontend/src/lib/editor/noteSchema.ts` with tests in `noteSchema.test.ts`. It uses the essay direction, quotes, spell check, and bidi decorations (FR-032).
 - [ ] TC009 [US5] Write failing tests, then implement `frontend/src/lib/stores/notes.ts`. Cover load after the essay saver flushes, effective target of a missing target, and one saver for each changed note (400 ms idle, 1,200 ms maximum). Cover flush on essay switch and app close, and view-only.
 - [ ] TC010 [P] [US5] Write failing tests, then implement the marker decoration in `frontend/src/lib/editor/extensions/note-marker.ts`. It shows at the end of the sentence, has the name "Has notes", and a click opens the notes. It covers aliases.
 - [ ] TC011 [US5] Build `NotesTab.svelte` and `NoteEditor.svelte` in `frontend/src/lib/components/method/`. Include the groups of contracts/screens.md, the note row, the empty state `empty.notes`, `Enter`, `Delete`, and the confirmation dialog for a note with text.
