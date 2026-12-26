@@ -61,7 +61,12 @@
     scrolled = false;
   });
 
-  const create = () => void newSheet(get(language));
+  // A new essay starts at its title, so the keyboard goes on from there (FR-029).
+  async function create(): Promise<void> {
+    await newSheet(get(language));
+    await tick();
+    document.querySelector<HTMLElement>('textarea.title')?.focus();
+  }
   // The message of the editor pane with no essay (005 P09, P10).
   const empty = $derived($libraryEmpty ? 'library' : 'noEssay');
 
@@ -97,7 +102,7 @@
     if (answer || dialogOpen()) return;
     if (isModKey(event, 'n')) {
       event.preventDefault();
-      if (!event.repeat) create();
+      if (!event.repeat) void create();
     } else if (isModCode(event, 'Comma', ',')) {
       event.preventDefault();
       settingsOpen = true;

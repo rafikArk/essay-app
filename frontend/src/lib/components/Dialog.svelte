@@ -18,7 +18,8 @@
   let dialog: HTMLDialogElement;
 
   function keepInside(event: KeyboardEvent): void {
-    if (event.key !== 'Tab') return;
+    // With Shift, WebKitGTK can give another `key` for the Tab key.
+    if (event.key !== 'Tab' && event.code !== 'Tab') return;
     const parts = [
       ...dialog.querySelectorAll<HTMLElement>(
         'button, input, select, textarea, [href], [tabindex="0"]',

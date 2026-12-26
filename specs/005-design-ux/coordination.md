@@ -104,3 +104,9 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 9a: an empty library has no essay outside the trash (`libraryEmpty` in `stores/library.ts`). Each list view then shows only "No essays", also the trash view.
 - 9a: `list.empty`, `list.first`, and `list.noMatch` are removed. The `empty.*` keys replace them. The user review (10c) must check the new Arabic strings.
 - 9a: `EmptyState.svelte` takes `icon`, `title`, `reason`, and an optional `action`. No window check of its gallery section ran.
+- 9b checkpoint (context ceiling): T084 to T087 are done. The keyboard walk (T088) is partly done. Open: T088, T089, `make check`, the phase log row.
+- 9b: fixed from the walk: focus after `Mod-N` (title), after group create or cancel, after a confirmed delete; `Shift+Tab` in a dialog. A new token `--size-dialog-list` limits the shortcut list.
+- 9b, walk passed in `en` (light, 1280x800) and `ar` (dark, 800x600): Tab order with a visible ring, `F6`, dialog `Escape`, focus return and Tab loop, `Mod-Z` and `F6` to the toast, `Mod-A` on a row, menus, group popover, filter.
+- 9b, open defects: "Restore" in the view-only notice loses the focus (plan: `await restore`, `tick`, `restoreFocus('editor')`; extend its type). The same for the banner close buttons. No keyboard path opens a link (plan: "Open link" button in `LinkDialog.svelte`; `open()` is in `linkPolicy.ts`).
+- 9b, not checked: keyboard toggle of a checklist box, keyboard open of an old footnote (`Enter` on the marker), spelling menu by the Menu key or `Shift+F10`.
+- 9b: walk scripts are in the session scratchpad `9b/` (`lib.py`, `run.py`, `s1.py` to `s4.py`). T089 capture: `29,10,22` passed 24 of 24 before the later focus fixes.

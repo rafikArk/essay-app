@@ -59,6 +59,8 @@ it('creates an essay, shows a save failure, and runs the close flow', async () =
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ى', code: 'KeyN', ctrlKey: true }));
   await settle();
   expect(state.calls).toEqual(['Create ar']);
+  // A new essay starts at its title, so the keyboard goes on from there (FR-029).
+  expect(document.activeElement).toBe(target.querySelector('textarea.title'));
   expect(target.querySelector('.ProseMirror')?.getAttribute('dir')).toBe('rtl');
   expect(target.querySelector('[role="toolbar"]')).not.toBeNull();
 

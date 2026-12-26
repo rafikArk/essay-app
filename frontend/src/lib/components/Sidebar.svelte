@@ -101,12 +101,26 @@
   async function create(name: string): Promise<void> {
     const parent = newParent;
     newParent = undefined;
-    if (parent === undefined || !name.trim()) return;
-    reveal(parent);
-    await change(async () => {
-      const group = await createGroup(parent, name);
-      await setScope({ kind: 'group', groupId: group.id });
-    });
+    if (parent === undefined) return;
+    if (name.trim()) {
+      reveal(parent);
+      await change(async () => {
+        const group = await createGroup(parent, name);
+        await setScope({ kind: 'group', groupId: group.id });
+      });
+    }
+    await refocus();
+  }
+
+  // The name field goes away, so the focus goes to the selected row.
+  async function refocus(): Promise<void> {
+    await tick();
+    restoreFocus('library');
+  }
+
+  function cancelNew(): void {
+    newParent = undefined;
+    void refocus();
   }
 
   function toggle(id: number, opener: HTMLElement): void {
@@ -200,7 +214,7 @@
           aria-label={$t('group.name')}
           placeholder={$t('group.name')}
           {@attach focus}
-          onkeydown={(event) => event.key === 'Escape' && (newParent = undefined)}
+          onkeydown={(event) => event.key === 'Escape' && cancelNew()}
         />
       </form>
     {/if}

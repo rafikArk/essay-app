@@ -87,6 +87,15 @@ describe('ConfirmDialog', () => {
     unmount(dialog);
   });
 
+  it('keeps the focus inside for a Shift-Tab that WebKitGTK does not name', () => {
+    const { dialog } = confirm();
+    const [cancel, danger] = buttons();
+    const init = { key: 'Unidentified', code: 'Tab', shiftKey: true, bubbles: true };
+    cancel.dispatchEvent(new KeyboardEvent('keydown', init));
+    expect(document.activeElement).toBe(danger);
+    unmount(dialog);
+  });
+
   it('keeps the focus when the language or the theme changes', () => {
     const { dialog } = confirm();
     const focused = document.activeElement;
