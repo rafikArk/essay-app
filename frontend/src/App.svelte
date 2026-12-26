@@ -23,6 +23,7 @@
   import Editor from './lib/editor/Editor.svelte';
   import { essayLangKey } from './lib/editor/essayLang';
   import FindBar from './lib/find/FindBar.svelte';
+  import SaveVersionPopover from './lib/history/SaveVersionPopover.svelte';
   import { findShortcut } from './lib/find/keys';
   import { guardDrops } from './lib/dropGuard';
   import { formatNumber, language, t, type MessageKey } from './lib/i18n';
@@ -60,6 +61,7 @@
     narrow,
     noteFocus,
     openFind,
+    closeMethodPane,
     openMethodPane,
     openOutline,
     paneKey,
@@ -82,6 +84,10 @@
   let settingsOpen = $state(false);
   let shortcutsOpen = $state(false);
   let targetOpen = $state(false);
+  // The save version popover. `from` had the focus before it opened.
+  let saving = $state.raw<{ from: HTMLElement | null } | null>(null);
+  // The popover opens next to this box, under the top bar.
+  let saveAnchor = $state.raw<HTMLElement>();
   // The block whose item menu is open.
   let linking = $state.raw<{ editor: TipTap; blockId: string } | null>(null);
   // The method pane needs the editor of the open essay.
@@ -95,6 +101,7 @@
     void $current?.id;
     scrolled = false;
     targetOpen = false;
+    saving = null;
   });
 
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
@@ -144,6 +151,26 @@
     await remove([id]);
     await tick();
     restoreFocus('sheetList');
+  }
+
+  /** Asks for the name of a new version (FR-012). */
+  function openSaveVersion(): void {
+    if (saving || !$current || $current.trashed) return;
+    const active = document.activeElement;
+    // A popover that is open keeps the keys.
+    if (active?.closest('.popover-panel')) return;
+    saving = { from: active instanceof HTMLElement ? active : null };
+  }
+
+  function closeSaveVersion(): void {
+    saving?.from?.focus();
+    saving = null;
+  }
+
+  /** `Mod-5` (FR-016). */
+  function toggleHistory(): void {
+    if ($methodPane.open && $methodPane.tab === 'history') closeMethodPane();
+    else openMethodPane('history');
   }
 
   const cursorBlock = (at: TipTap) => at.state.doc.maybeChild(at.state.selection.$from.index(0));
@@ -214,6 +241,12 @@
     } else if (isModCode(event, 'Digit3', '3')) {
       event.preventDefault();
       if ($current) toggleMethodPane();
+    } else if (isModCode(event, 'Digit5', '5')) {
+      event.preventDefault();
+      if ($current) toggleHistory();
+    } else if (isModKey(event, 's')) {
+      event.preventDefault();
+      if (!event.repeat) openSaveVersion();
     } else if (isModCode(event, 'Enter', 'Enter')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
@@ -329,6 +362,10 @@
           onsettings={() => (settingsOpen = true)}
           onshortcuts={() => (shortcutsOpen = true)}
         />
+        {#if saving && $current && !$current.trashed && saveAnchor}
+          <SaveVersionPopover opener={saveAnchor} onclose={closeSaveVersion} />
+        {/if}
+        <div bind:this={saveAnchor}></div>
         {@render messages()}
         {#if $current}
           {#if $current.trashed}

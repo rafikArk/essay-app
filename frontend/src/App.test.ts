@@ -6,7 +6,7 @@ import App from './App.svelte';
 import ar from './lib/i18n/ar.json';
 import { sentenceAt } from './lib/method/query';
 import { failure } from './lib/stores/library';
-import { editorMode } from './lib/stores/ui';
+import { editorMode, methodPane } from './lib/stores/ui';
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
@@ -160,6 +160,50 @@ it('opens the method pane with its keys, and F6 goes to it', async () => {
   expect(pane()!.contains(document.activeElement)).toBe(false);
   await press({ key: 'F6' });
   expect(pane()!.contains(document.activeElement)).toBe(true);
+  unmount(app);
+});
+
+it('saves a version with Ctrl+S, and shows the History tab with Mod-5 (FR-012, FR-016)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  const press = async (keys: KeyboardEventInit, from: EventTarget = window) => {
+    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys });
+    from.dispatchEvent(event);
+    await settle();
+    return event.defaultPrevented;
+  };
+  const popover = () => target.querySelector(`[role="dialog"][aria-label="${ar['history.save']}"]`);
+  const ctrlS = { key: 's', code: 'KeyS', ctrlKey: true };
+  const mod5 = { key: '5', code: 'Digit5', ctrlKey: true };
+  const tab = () =>
+    target.querySelector('[data-pane="method"] [role="tab"][aria-selected="true"]')?.id;
+
+  // An earlier test leaves the pane open.
+  methodPane.set({ open: false, tab: 'outline' });
+  await press({ code: 'KeyN', ctrlKey: true });
+  const title = target.querySelector<HTMLTextAreaElement>('textarea.title')!;
+  expect(await press(ctrlS, title)).toBe(true);
+  expect(popover()).not.toBeNull();
+  expect(document.activeElement?.tagName).toBe('INPUT');
+  // A second Ctrl+S keeps the one popover.
+  await press(ctrlS, document.activeElement!);
+  expect(target.querySelectorAll('.popover-panel')).toHaveLength(1);
+  // Escape closes it, and the focus goes back.
+  await press({ key: 'Escape' }, document.activeElement!);
+  expect(popover()).toBeNull();
+  expect(document.activeElement).toBe(title);
+
+  await press(mod5);
+  expect(tab()).toMatch(/-tab-history$/);
+  await press(mod5);
+  expect(tab()).toBeUndefined();
+  methodPane.set({ open: true, tab: 'notes' });
+  await settle();
+  await press(mod5);
+  expect(tab()).toMatch(/-tab-history$/);
+  methodPane.set({ open: false, tab: 'outline' });
   unmount(app);
 });
 
