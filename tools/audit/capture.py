@@ -188,7 +188,10 @@ class Case:
 
     def button(self, key=None, name=None):
         name = name or self.text(key)
-        return self.find(lambda n: 'button' in n.get_role_name() and n.get_name() == name, name)
+        # WebKit gives a button with `aria-haspopup` the role "combo box".
+        roles = ('button', 'combo box')
+        return self.find(
+            lambda n: any(r in n.get_role_name() for r in roles) and n.get_name() == name, name)
 
     def box(self, node):
         from gi.repository import Atspi
