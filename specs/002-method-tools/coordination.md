@@ -444,3 +444,30 @@ TC024 to TC028 are done. TC029 is open: the fixes are in, but the common gate di
 - Last `make check`: svelte-check found 2 type errors in `viewOnly.test.ts`. They are fixed, but not run again.
 - Next: run `make check` and the common gate (`wails build -tags webkit2_41`), then tick TC029.
 - Note: `npx prettier` needs `--single-quote --print-width 100`, because the repository has no config.
+
+## TC030 results (2026-12-26)
+
+`make sample-library` now gives the long essay 1,000 versioned sentences, 30 outline items, and 100 notes.
+
+default (D113): each of the 1,000 sentences has 2 versions (the chosen one and one more).
+
+Method: release build in `Xephyr :99` (software rendering), scratch `XDG_DATA_HOME`, Arabic essay, cursor in the middle. XTest sent 160 keys per run. A script timed each screen change. Each time includes about 7 ms for the screen grab. Load average was about 2.
+
+| Right pane | Method data | Key median / p95 / max (ms) | Keys over 100 ms | Counts max (ms) |
+|---|---|---|---|---|
+| closed | no | 48 / 67 / 95 | 0 | 66 |
+| closed | yes (run 1) | 51 / 73 / 110 | not counted | 99 |
+| closed | yes (run 2) | 53 / 71 / 88 | 0 | 114 |
+| empty outline | no | 55 / 81 / 104 | 2 | 98 |
+| outline (2 runs) | yes | 60-61 / 85-87 / 129 | 5-6 | 126 |
+| set aside (empty) | yes | 63 / 91 / 113 | 3 | 106 |
+| notes, 100 rows (2 runs) | yes | 67-76 / 103-105 / 136 | 11-13 | 144 |
+
+- Counts update within 1 s in each run. Pass.
+- Typing with the pane closed: pass.
+- Typing with the pane open: some keys take 100 to 136 ms. Not a clean pass.
+- The cause is not the 002 script work. On this document, `idsInDocument`, `noteRefs`, `sentencePlaces`, the counts, and `writtenItems` each take under 1 ms (Vitest timing).
+- A test change that delayed the Notes tab update did not help. It was removed.
+- The likely cause is WebKit layout and paint with software rendering (not proved).
+
+default (D113): no code change for the pane result. For the user: type in the long essay on the real desktop with the pane open (`make sample-library` with a scratch `XDG_DATA_HOME`).

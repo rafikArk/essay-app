@@ -1,5 +1,6 @@
 // Command samplelib writes the sample library for the performance checks (SC-005, SC-006).
 // It writes 1,000 essays and one 20,000-word essay under XDG_DATA_HOME.
+// The long essay has sentence versions, an outline, and notes (002 SC-005).
 package main
 
 import (
@@ -21,6 +22,7 @@ const (
 	longWords     = 20000
 	wordsPerPara  = 80
 	parasPerTitle = 8
+	wordsPerSent  = 16
 )
 
 var words = map[string][]string{
@@ -37,11 +39,12 @@ type node struct {
 	Type    string         `json:"type"`
 	Attrs   map[string]any `json:"attrs,omitempty"`
 	Content []node         `json:"content,omitempty"`
+	Marks   []node         `json:"marks,omitempty"`
 	Text    string         `json:"text,omitempty"`
 }
 
 // document gives a document of n words, with headings, and its character count.
-func document(lang string, n int) (string, int, error) {
+func document(lang string, n int) (node, int) {
 	root := node{Type: "doc"}
 	chars := 0
 	block := func(kind string, attrs map[string]any, text string) {
@@ -65,29 +68,46 @@ func document(lang string, n int) (string, int, error) {
 		if size > 10 {
 			line[10] = foreign[lang]
 		}
-		block("paragraph", nil, strings.Join(line, " ")+".")
+		var text strings.Builder
+		for i, word := range line {
+			text.WriteString(word)
+			switch {
+			case i == size-1:
+				text.WriteString(".")
+			case (i+1)%wordsPerSent == 0:
+				text.WriteString(". ")
+			default:
+				text.WriteString(" ")
+			}
+		}
+		block("paragraph", nil, text.String())
 		done += size
 	}
-	data, err := json.Marshal(root)
-	return string(data), chars, err
+	return root, chars
 }
 
-func add(s *library.Sheets, lang, title string, size int) error {
+// add writes one essay. A nil change keeps the plain document.
+func add(s *library.Sheets, lang, title string, size int, change func(*node)) (int64, error) {
 	sheet, err := s.Create(nil, lang)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	if _, err := s.UpdateMeta(sheet.ID, library.MetaPatch{Title: &title}); err != nil {
-		return err
+		return 0, err
 	}
-	doc, chars, err := document(lang, size)
+	root, chars := document(lang, size)
+	if change != nil {
+		change(&root)
+	}
+	data, err := json.Marshal(root)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	_, err = s.SaveContent(library.SaveRequest{
-		ID: sheet.ID, BaseRevision: sheet.Revision, DocJSON: doc, WordCount: size, CharCount: chars,
+		ID: sheet.ID, BaseRevision: sheet.Revision, DocJSON: string(data),
+		WordCount: size, CharCount: chars,
 	})
-	return err
+	return sheet.ID, err
 }
 
 // target gives the data folder. It refuses the real library of the user.
@@ -136,12 +156,16 @@ func run(longLang string) error {
 		if i%2 == 0 {
 			lang, title = "ar", fmt.Sprintf("مقال %04d", i)
 		}
-		if err := add(s, lang, title, 200); err != nil {
+		if _, err := add(s, lang, title, 200, nil); err != nil {
 			return err
 		}
 	}
 	// The long essay is the last one, so it is at the top of the list.
-	if err := add(s, longLang, "Long essay", longWords); err != nil {
+	id, err := add(s, longLang, "Long essay", longWords, func(root *node) { withMethod(root, longLang) })
+	if err != nil {
+		return err
+	}
+	if err := writeNotes(lib.Store, id, longLang); err != nil {
 		return err
 	}
 	fmt.Printf("wrote %d essays and one %d-word essay in %s\n", essays, longWords, dir)
