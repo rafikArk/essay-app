@@ -68,5 +68,7 @@ Status: design reference for 005, and for 002 to 004 (FR-035, FR-040). Decision:
 | `target` | Word target (concentric circles) | no | Status bar, popover |
 | `grip` | Drag grip (two columns of dots) | no | Reorder rows |
 | `method-pane` | Show or hide the method pane | yes | Editor top bar, at the end before `keyboard` |
+| `guide` | Guide (signpost) | yes | Method pane tab, status bar step button |
+| `skip` | Skipped step (arrow over a line) | yes | Step row mark |
 
 A feature that adds an icon adds a row here with its mirror value.

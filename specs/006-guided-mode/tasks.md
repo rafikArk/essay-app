@@ -61,7 +61,7 @@
 
 **Independent test**: go through all nine steps with "Mark done" and "Skip", go back, turn the guide off, reopen, and turn it on. All essay editing works in each step (FR-003).
 
-- [ ] T017 [P] [US1] Add the `guide` and `skip` icons to `frontend/src/lib/components/icons/UiIcon.svelte` (both mirror), with `icons.test.ts` and rows in `specs/005-design-ux/contracts/icons.md`.
+- [x] T017 [P] [US1] Add the `guide` and `skip` icons to `frontend/src/lib/components/icons/UiIcon.svelte` (both mirror), with `icons.test.ts` and rows in `specs/005-design-ux/contracts/icons.md`.
 - [ ] T018 [P] [US1] Add the shell strings to `en.json` and `ar.json`: `guide.title`, `guide.step.<id>.name`, `guide.state.*`, `guide.action.*`, `empty.guide.*` ([contracts/guide-content.md](contracts/guide-content.md)).
 - [ ] T019 [US1] Create `frontend/src/lib/components/guide/StepRow.svelte` and `StepList.svelte` with tests: state marks with text names, current row, `ArrowUp`, `ArrowDown`, `Enter` (FR-012, FR-037).
 - [ ] T020 [US1] Create `guide/StepView.svelte` and `guide/GuideTab.svelte` with tests: header, `more` menu (Turn off guide, Hide guide), step list, step frame, "Mark done", "Skip", "Back", "Mark as not done", guide-off empty state, and disabled actions in the trash.
