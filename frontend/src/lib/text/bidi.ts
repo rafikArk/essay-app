@@ -33,11 +33,6 @@ export function langOfName(name: string): EssayLang {
   return 'en';
 }
 
-/** True when a name has letters of both directions. */
-export function isMixedName(name: string): boolean {
-  return RTL_LETTER.test(name) && LTR_LETTER.test(name);
-}
-
 export function findBidiSpans(text: string, essayLang: EssayLang): BidiSpan[] {
   return [...findQuotes(text, essayLang), ...findRuns(text, essayLang)].sort(
     // A quote comes before a run that covers the same content.

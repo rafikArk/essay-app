@@ -32,9 +32,7 @@ export function tooltip(node: HTMLElement, text: TooltipText) {
   function show(): void {
     hide();
     const name = text.onlyIfCut ? node.querySelector('.cut-name') : null;
-    // A mixed name is clamped to one line, so its cut shows in the height.
-    const fits = (n: Element) => n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight;
-    if (name && fits(name)) return;
+    if (name && name.scrollWidth <= name.clientWidth) return;
     tip = document.createElement('div');
     tip.className = 'tooltip';
     // The name is already on the control.
