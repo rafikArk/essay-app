@@ -1,0 +1,16 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: essayApp
+
+Files: *
+Copyright: the essayApp project owner
+License: see-project-owner
+ License: see the project owner.
+
+Files: frontend/src/assets/fonts/*
+Copyright: 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+ 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+License: OFL-1.1
+ The Noto fonts are inside the program file /usr/bin/essayapp.
+ .
+ This Font Software is licensed under the SIL Open Font License, Version 1.1.
+ The full text is in /usr/share/doc/essayapp/OFL.txt.

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=essayApp
+Name[ar]=essayApp
+GenericName=Essay Writer
+GenericName[ar]=محرر المقالات
+Comment=Plan, write, and rewrite essays in English and Arabic
+Comment[ar]=خطط لمقالك واكتبه وأعد صياغته بالعربية والإنجليزية
+Exec=essayapp
+Icon=essayapp
+Terminal=false
+Categories=Office;WordProcessor;
+StartupWMClass=essayapp
