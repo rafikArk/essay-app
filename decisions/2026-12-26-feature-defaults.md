@@ -448,3 +448,10 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - Effect: T100 targets the `primary` and `danger` variants of `Button.svelte` (005). Not the block type menu.
 - Second answer (user, verbatim): "It was in the gallery screen". The gray shows on hover in the component gallery (`frontend/src/gallery/Gallery.svelte`, variants list lines 33-39).
 - Leads [read from code, not run]: `Button.svelte:44-47` and `:75-78` change only the background on hover. No global hover rule changes the text color [measured: grep of `lib/styles`]. `Button.svelte` has no `appearance: none`, so the WebKitGTK native button theme can repaint the hover state [estimated]. In dark, the hover backgrounds are lighter than the base (`#95cfc9`, `#f4a196`), so a button can look washed out [measured: themes.css:64-79].
+
+### D89, D91 applied in 005 — 2026-12-26
+- Implementer commits on `005-design-ux`: `6ee4ce3`, `af2a26f`, `9bc02b6`. T100-T102 done. `make check` passed [reported].
+- Cause [reported, reproduced in the WebKitGTK gallery]: `.primary:hover` and `.danger:hover` beat the disabled rule. A hovered DISABLED button got the hover fill with muted text (1.09 to 1.30 contrast). Fix: the disabled selectors in `Button.svelte` also cover `:hover` and `:active`. Enabled hover is unchanged (8.23 to 9.57).
+- D91: the `Toolbar.svelte` button style no longer reaches the block type menu items.
+- Images for the user (20): `specs/005-design-ux/audit/after/` sets `30-block-type-menu`, `31-primary-hover`, `32-danger-hover`, `gallery-hover-primary-disabled`, `gallery-hover-danger-disabled`.
+- Next: the user looks at the 20 images. Then T098, merge 005 into main, rebase 002, start 002 Phase A1.
