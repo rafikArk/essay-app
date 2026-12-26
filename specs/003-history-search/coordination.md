@@ -344,3 +344,31 @@ Defaults:
 - default (D113): If a save fails before a query, the query runs on the saved text.
 - default (D113): A failed query removes the old results and shows the error.
 - default (D113): The idle delay starts again at each save of the same sheet.
+
+### Checkpoint phase 8, part 1 (2026-12-26)
+
+T058 to T061 are done. `make check` passes, with 1591 frontend tests. Next: T062. No window check ran yet (T064).
+
+Notes for T062 to T064:
+
+- `openResult(result, place)` in `stores/search.ts` opens the essay. Add the other place kinds after the title and topic case.
+- `openResult` closes the preview and sets the editor mode to `write` before it opens the essay.
+- `openedPlace` marks the opened row with `aria-current`. The search state stays in `stores/search.ts`.
+- `search/snippet.ts` makes the line of a place row. `BidiText` has a `mark` prop for the match fill.
+- T064 must check the snippet line, the match fill, and the ellipsis in the 800x600 window, in `en` and `ar`.
+
+Defaults:
+
+- default (D113): A place row shows at most 20 characters before the match, after "…". A longer start can hide the match.
+- default (D113): A topic result has the label "Topic". The new key is `search.place.topic`.
+- default (D113): An essay at the top level shows "Top level" as its group.
+- default (D113): The close button keeps the search text. The next open runs the same query again.
+- default (D113): `ArrowUp` on the first row and `Escape` in the list go to the search field.
+- default (D113): After the search closes, the focus goes to the search button.
+- default (D113): `Ctrl+F` in the sheet list goes to the search field while the search shows.
+- default (D113): "Preparing search…" shows only if the first answer takes more than 200 ms.
+
+User review list:
+
+- Read the Arabic word "السؤال" of `search.place.topic`.
+- Read the cut start of a snippet ("…") in the place rows.

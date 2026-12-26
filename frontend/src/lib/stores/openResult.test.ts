@@ -1,0 +1,91 @@
+// A title or topic result opens the essay with the match selected (FR-030).
+import { flushSync, mount, unmount } from 'svelte';
+import { get } from 'svelte/store';
+import { afterEach, expect, it, vi } from 'vitest';
+import type { Place, SearchResult } from '../api/search';
+import EssayHeader from '../components/EssayHeader.svelte';
+import { openResult } from './search';
+import { editorMode } from './ui';
+
+const fake = vi.hoisted(() => ({
+  opened: [] as number[],
+  /** Shows the essay of a new id, as the window does. */
+  show: async (_id: number) => {},
+  /** True while an essay must not open. */
+  fails: false,
+}));
+
+vi.mock('../../../wailsjs/runtime/runtime', () => ({ EventsOn: () => {} }));
+vi.mock('../../../wailsjs/go/app/App', () => ({ SetWindowTitle: async () => {} }));
+vi.mock('./sheet', async (original) => {
+  const sheet = await original<typeof import('./sheet')>();
+  return {
+    ...sheet,
+    openSheet: async (id: number) => {
+      fake.opened.push(id);
+      if (!fake.fails) await fake.show(id);
+    },
+  };
+});
+
+const title = 'The old river and the new river';
+const topic = 'أين يذهب النَّهر؟';
+let view: ReturnType<typeof mount> | undefined;
+
+const pane = document.body.appendChild(document.createElement('div'));
+pane.dataset.pane = 'editor';
+
+fake.show = async (id) => {
+  const { current } = await import('./sheet');
+  view = mount(EssayHeader, {
+    target: pane,
+    props: { title, topic, lang: 'en', onchange: () => {} },
+  });
+  current.set({ id } as never);
+  flushSync();
+};
+
+afterEach(async () => {
+  if (view) unmount(view);
+  view = undefined;
+  fake.fails = false;
+  fake.opened = [];
+  (await import('./sheet')).current.set(null);
+});
+
+const result = { sheet: { id: 3 } } as SearchResult;
+const place = (kind: Place['kind'], before: string, match: string): Place => ({
+  kind,
+  ref: null,
+  term: match,
+  before,
+  match,
+  after: '',
+});
+
+const selected = () => {
+  const field = document.activeElement as HTMLTextAreaElement;
+  return [field.className.split(' ')[0], field.selectionStart, field.selectionEnd];
+};
+
+it('selects the match in the title, at the place of the snippet', async () => {
+  editorMode.set('reorder');
+  await openResult(result, place('title', 'and the new ', 'river'));
+  expect(fake.opened).toEqual([3]);
+  expect(get(editorMode)).toBe('write');
+  const from = title.lastIndexOf('river');
+  expect(selected()).toEqual(['title', from, from + 5]);
+});
+
+it('selects the match in the topic', async () => {
+  await openResult(result, place('topic', 'أين يذهب ', 'النَّهر'));
+  const from = topic.indexOf('النَّهر');
+  expect(selected()).toEqual(['topic', from, from + 'النَّهر'.length]);
+});
+
+it('moves no focus when the essay does not open', async () => {
+  fake.fails = true;
+  (document.activeElement as HTMLElement | null)?.blur();
+  await openResult(result, place('title', '', 'river'));
+  expect(document.activeElement).toBe(document.body);
+});

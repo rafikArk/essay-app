@@ -1,9 +1,13 @@
 // The library search. Its state stays while the writer opens the results (FR-030).
+import { tick } from "svelte";
 import { get, writable } from "svelte/store";
 import * as api from "../api/search";
 import type { Place, SearchResponse, SearchResult } from "../api/search";
+import { closePreview } from "./history";
 import { report } from "./library";
 import { flushAll } from "./saver";
+import { current, openSheet } from "./sheet";
+import { editorMode } from "./ui";
 
 export type { Place, SearchResponse, SearchResult };
 
@@ -65,5 +69,35 @@ export async function searchLibrary(text: string): Promise<void> {
     }
   } finally {
     if (mine === turn) searching.set(false);
+  }
+}
+
+/** Selects the match in the title or the topic of the open essay. */
+function selectInHeader(field: "title" | "topic", { before, match }: Place): void {
+  const input = document.querySelector<HTMLTextAreaElement>(
+    `[data-pane="editor"] textarea.${field}`,
+  );
+  if (!input) return;
+  input.focus();
+  // The text before the match tells which of equal words matched.
+  const at = input.value.indexOf(before + match);
+  const from = at < 0 ? input.value.indexOf(match) : at + before.length;
+  if (from >= 0) input.setSelectionRange(from, from + match.length);
+}
+
+/** Opens the essay of a result at the place. The search stays (FR-030). */
+export async function openResult(
+  { sheet }: SearchResult,
+  place: Place,
+): Promise<void> {
+  // A preview or a method view hides the essay column.
+  closePreview();
+  editorMode.set("write");
+  await openSheet(sheet.id);
+  await tick();
+  // The open can fail, or the writer can open another essay during it.
+  if (get(current)?.id !== sheet.id) return;
+  if (place.kind === "title" || place.kind === "topic") {
+    selectInHeader(place.kind, place);
   }
 }

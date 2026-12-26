@@ -5,7 +5,7 @@
   import { t } from '../i18n';
   import { dialogOpen, isModKey } from '../shortcuts';
   import LibrarySearch from '../search/LibrarySearch.svelte';
-  import { closeSearch, openSearch, searchOpen } from '../stores/search';
+  import { closeSearch, openResult, openSearch, searchOpen } from '../stores/search';
   import { isolate } from '../text/isolate';
   import {
     filter,
@@ -188,7 +188,7 @@
   onkeydown={listKey}
 >
   {#if $searchOpen}
-    <LibrarySearch onopen={() => {}} onclose={leaveSearch} />
+    <LibrarySearch onopen={openResult} onclose={leaveSearch} />
   {:else}
     <PaneHeader {title}>
       <IconButton
