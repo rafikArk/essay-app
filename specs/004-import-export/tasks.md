@@ -92,11 +92,11 @@
 
 - [x] T013 [US1] Write `internal/export/service.go` with `service_test.go`: `Request`, `Result`, `ProposeName`, `Export` (contracts/go-bindings.md), `Render`, `runtime.SaveFileDialog` behind an interface for tests, last folder in memory, atomic write. Test `not_found`, `invalid_input`, a read-only folder, and that revision and last edit date do not change (FR-004, FR-005).
 - [x] T014 [US1] Bind `export.Service` in `main.go`. Add the wrapper `frontend/src/lib/api/export.ts`.
-- [ ] T015 [P] [US1] Add `frontend/src/lib/components/Checkbox.svelte` (contracts/ui.md "Checkbox (form)"), a gallery section in `frontend/src/gallery/Gallery.svelte`, and the entry in `specs/005-design-ux/contracts/components.md`.
+- [x] T015 [P] [US1] Add `frontend/src/lib/components/Checkbox.svelte` (contracts/ui.md "Checkbox (form)"), a gallery section in `frontend/src/gallery/Gallery.svelte`, and the entry in `specs/005-design-ux/contracts/components.md`.
 - [x] T016 [P] [US1] Add the `export.*` keys of contracts/ui.md to `frontend/src/lib/i18n/en.json` and `ar.json`.
-- [ ] T017 [US1] Add `frontend/src/lib/components/ExportDialog.svelte` with `ExportDialog.test.ts`: contracts/ui.md "Export dialog" with format DOCX, both include checkboxes, last format of the session, saver flush before `Export`, busy state, cancel, and the error dialog. Follow the 005 Dialog and Select contracts. Show only the formats that exist.
-- [ ] T087 [US1] Add `pdfAvailable` to `Defaults()` in `internal/export/service.go` (contracts/go-bindings.md). In `ExportDialog.svelte`, hide PDF and the paper size when it is false (FR-050). Test both values.
-- [ ] T018 [US1] Add `app.export` (`Control+Shift+E`) to `frontend/src/lib/shortcuts.ts`, "Export…" to the row `more` menu in `SheetList.svelte`, the dialog state in `frontend/src/lib/stores/ui.ts`, and the 8-second status text in `StatusBar.svelte`. Test that the key does nothing with no open essay.
+- [x] T017 [US1] Add `frontend/src/lib/components/ExportDialog.svelte` with `ExportDialog.test.ts`: contracts/ui.md "Export dialog" with format DOCX, both include checkboxes, last format of the session, saver flush before `Export`, busy state, cancel, and the error dialog. Follow the 005 Dialog and Select contracts. Show only the formats that exist.
+- [x] T087 [US1] Add `pdfAvailable` to `Defaults()` in `internal/export/service.go` (contracts/go-bindings.md). In `ExportDialog.svelte`, hide PDF and the paper size when it is false (FR-050). Test both values.
+- [x] T018 [US1] Add `app.export` (`Control+Shift+E`) to `frontend/src/lib/shortcuts.ts`, "Export…" to the row `more` menu in `SheetList.svelte`, the dialog state in `frontend/src/lib/stores/ui.ts`, and the 8-second status text in `StatusBar.svelte`. Test that the key does nothing with no open essay.
 - [ ] T019 [US1] Run the gate. Export `ref-en` and `ref-ar` through `Export` (service test or app) and run quickstart "US1: DOCX" steps 1 to 6. Record the second viewer or the gap (SC-005).
 
 ---

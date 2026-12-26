@@ -7,6 +7,7 @@ import ar from './lib/i18n/ar.json';
 import { sentenceAt } from './lib/method/query';
 import { failure } from './lib/stores/library';
 import { editorMode } from './lib/stores/ui';
+import { current } from './lib/stores/sheet';
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
@@ -26,6 +27,10 @@ vi.mock('../wailsjs/go/settings/Service', () => ({
     sort: { field: 'updated', order: 'desc' },
   }),
   Update: async () => ({ resolvedLanguage: 'ar' }),
+}));
+vi.mock('../wailsjs/go/exporter/Service', () => ({
+  Defaults: async () => ({ paper: 'a4', pdfAvailable: false }),
+  Export: async () => ({ path: '', canceled: true }),
 }));
 vi.mock('../wailsjs/go/app/App', () => ({
   SetWindowTitle: async () => {},
@@ -362,5 +367,31 @@ it('moves the sentence at the cursor out with Mod-Alt-S (FR-035, D13)', async ()
   await settle();
   expect(field.editor.state.doc.textContent).toBe('Two.');
   expect(field.editor.state.doc.attrs.setAside).toHaveLength(1);
+  unmount(app);
+});
+
+it('opens the export dialog with Mod-Shift-E only for an open essay', async () => {
+  state.fail = false;
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  // The stores keep the essay of the test before this one.
+  current.set(null);
+  flushSync();
+  const press = async () => {
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyE', key: 'E', ctrlKey: true, shiftKey: true }),
+    );
+    await settle();
+  };
+
+  await press();
+  expect(target.querySelector('dialog')).toBeNull();
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+  await press();
+  expect(target.querySelector('dialog select[name="format"]')).not.toBeNull();
   unmount(app);
 });

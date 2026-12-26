@@ -6,6 +6,7 @@ import { current, undoNotice } from './sheet';
 import {
   closeMethodPane,
   editorMode,
+  exportNotice,
   focusPane,
   methodPane,
   openMethodPane,
@@ -14,6 +15,7 @@ import {
   resolveTheme,
   restoreFocus,
   togglePane,
+  showExported,
   watchUi,
 } from './ui';
 
@@ -268,4 +270,14 @@ describe('the editor mode', () => {
     current.set(null);
     expect(get(editorMode)).toBe('write');
   });
+});
+
+it('shows the export notice for 8 seconds', () => {
+  vi.useFakeTimers();
+  showExported('a.docx');
+  vi.advanceTimersByTime(7999);
+  expect(get(exportNotice)).toBe('a.docx');
+  vi.advanceTimersByTime(1);
+  expect(get(exportNotice)).toBeNull();
+  vi.useRealTimers();
 });

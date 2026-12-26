@@ -6,6 +6,8 @@
   import { keysOf } from '../shortcuts';
   import type { SaveState } from '../stores/saver';
   import { stats, watchStats } from '../stores/stats';
+  import { exportNotice } from '../stores/ui';
+  import { isolate } from '../text/isolate';
   import { saveLabel } from '../ui/saveLabel';
   import UiIcon from './icons/UiIcon.svelte';
   import TargetPopover from './method/TargetPopover.svelte';
@@ -39,6 +41,12 @@
       <UiIcon name={label.icon} />
     {/if}
     {$t(label.key)}
+  </span>
+  <!-- The region stays, so that a screen reader hears a new text. -->
+  <span role="status">
+    {#if $exportNotice}
+      {$t('export.done', { file: isolate($exportNotice) })}
+    {/if}
   </span>
   <!-- The target stays at the inline-end when the counts wrap. -->
   <div class="end">

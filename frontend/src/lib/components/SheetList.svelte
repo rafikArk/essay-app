@@ -16,6 +16,7 @@
     sort,
   } from '../stores/library';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
+  import { exportTarget } from '../stores/ui';
   import EmptyState from './EmptyState.svelte';
   import './field.css';
   import IconButton from './IconButton.svelte';
@@ -114,6 +115,10 @@
     }
     return [
       { label: $t('list.duplicate'), onselect: () => copyTitle(sheet) },
+      {
+        label: $t('export.command'),
+        onselect: () => exportTarget.set({ id: sheet.id, title: sheet.title }),
+      },
       ...places.map(
         (place): MenuItem => ({
           id: `move-${place.id}`,

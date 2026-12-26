@@ -11,6 +11,19 @@ import { current, undoNotice, undoTrash } from './sheet';
 
 type Scheme = 'light' | 'dark';
 
+/** The essay of the open export dialog. */
+export const exportTarget = writable<{ id: number; title: string } | null>(null);
+
+/** The file name of the last export. The status bar shows it for 8 seconds. */
+export const exportNotice = writable<string | null>(null);
+let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function showExported(fileName: string): void {
+  clearTimeout(noticeTimer);
+  exportNotice.set(fileName);
+  noticeTimer = setTimeout(() => exportNotice.set(null), 8000);
+}
+
 export function resolveTheme(
   setting: Settings['theme'],
   system: Settings['systemScheme'],

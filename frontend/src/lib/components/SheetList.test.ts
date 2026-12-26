@@ -59,7 +59,7 @@ it('keeps each row action in the menu of the row', async () => {
     [...target.querySelectorAll('[role^="menuitem"]')].map((item) => item.textContent!.trim());
 
   open(1);
-  expect(items()).toEqual(['Duplicate', 'Top level', 'Move to trash']);
+  expect(items()).toEqual(['Duplicate', 'Export…', 'Top level', 'Move to trash']);
   expect(target.querySelector('[role="group"]')!.getAttribute('aria-label')).toBe('Move to');
   expect(target.querySelector('[role="menuitemradio"]')!.getAttribute('aria-checked')).toBe('true');
   open(1);
