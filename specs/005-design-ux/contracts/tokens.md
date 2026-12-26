@@ -21,6 +21,7 @@ Status: design reference for 005, and for 002 to 004 (FR-037). Decisions: [resea
 | `--color-fill-pressed` | Pressed fill, pressed toolbar button base | `rgb(36 34 30 / 10%)` | `rgb(231 227 218 / 12%)` |
 | `--color-text` | Body text, titles, labels | `#24221e` | `#e7e3da` |
 | `--color-text-muted` | Previews, dates, hints, placeholders, status | `#625d54` | `#b4aea2` |
+| `--color-icon-disabled` | Icon of a disabled icon button. Exempt from 3:1 (FR-016, D81) | `#b5b0a6` | `#5a5751` |
 | `--color-accent` | Primary buttons, links, active toggles | `#2a6a65` | `#7cc0b9` |
 | `--color-accent-hover` | Primary button hover | `#225752` | `#95cfc9` |
 | `--color-accent-subtle` | Pressed toggle fill in the toolbar | `#e1efec` | `#1f3836` |
@@ -71,6 +72,8 @@ The Phase 2 test `contrast.test.ts` reads `themes.css` and checks each pair in b
 | `selected-bar` | `selected`, `surface-pane`, `surface-sidebar` | 3 |
 | `selected-bar-inactive` | `selected-inactive`, `surface-pane`, `surface-sidebar` | 3 |
 | each `group-*` | `surface-sidebar`, `selected`, `selected-inactive` | 3 |
+
+`icon-disabled` is exempt from the minimum (FR-016, D04, D81). It targets about 2:1. Values on `surface-page`, `surface-pane`, `surface-sidebar`, and `surface-raised`: 2.14, 2.00, 1.85, 2.16 (light) and 2.39, 2.26, 2.12, 1.88 (dark). An enabled icon is 5.59 to 7.8.
 
 Alpha fills (`fill-hover`, `fill-pressed`) are checked after blending on `surface-page`, `surface-pane`, and `surface-sidebar`. `text` and `text-muted` on them must pass 4.5. The lowest value on 2026-12-26 was 4.64 (light muted on pressed sidebar).
 

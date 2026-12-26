@@ -3,6 +3,7 @@
 
 Usage: tools/audit/contrast.py
 Each pair has a minimum: 4.5 for text, 3 for boundaries, icons, and focus indicators.
+A disabled icon is exempt (FR-016). Its value shows with no minimum.
 """
 import os
 import re
@@ -19,6 +20,7 @@ PAIRS = (
     + [(f'group-{c}', bg, 3) for c in 'red orange yellow green teal blue purple gray'.split()
        for bg in ('surface-sidebar', 'selected')]
 )
+EXEMPT = [('icon-disabled', bg) for bg in SURFACES]
 
 
 def luminance(color):
@@ -38,3 +40,5 @@ for theme, block in zip(('light', 'dark'), blocks):
     for fg, bg, minimum in PAIRS:
         value = ratio(tokens[fg], tokens[bg])
         print(f'{theme:5} {fg:22} on {bg:17} {value:5.2f} min {minimum} {"ok" if value >= minimum else "FAIL"}')
+    for fg, bg in EXEMPT:
+        print(f'{theme:5} {fg:22} on {bg:17} {ratio(tokens[fg], tokens[bg]):5.2f} exempt')

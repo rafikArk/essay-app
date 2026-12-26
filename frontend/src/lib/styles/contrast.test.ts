@@ -89,6 +89,14 @@ describe.each(['light', 'dark'])('the %s theme', (theme) => {
     expect(ratio(color(fg), color(bg))).toBeGreaterThanOrEqual(minimum);
   });
 
+  // Exempt from the 3:1 minimum (FR-016). The range keeps it visible, and clearly lighter than
+  // an enabled icon.
+  it.each(surfaces)('icon-disabled on %s is about 2:1', (bg) => {
+    const value = ratio(color('icon-disabled'), color(bg));
+    expect(value).toBeGreaterThanOrEqual(1.8);
+    expect(value).toBeLessThanOrEqual(2.5);
+  });
+
   it.each(
     ['fill-hover', 'fill-pressed'].flatMap((fill) =>
       ['surface-page', 'surface-pane', 'surface-sidebar'].map((base) => [fill, base] as const),

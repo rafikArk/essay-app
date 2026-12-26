@@ -64,9 +64,9 @@
     color: var(--color-accent);
   }
 
-  /* A lighter color than at rest, with 3:1 to the surface. */
+  /* Clearly lighter than at rest, about 2:1. FR-016 exempts disabled controls. */
   .icon-button:is(:disabled, [aria-disabled='true']) {
     background: none;
-    color: var(--color-border-control);
+    color: var(--color-icon-disabled);
   }
 </style>

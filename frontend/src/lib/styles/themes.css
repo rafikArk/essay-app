@@ -14,6 +14,7 @@
   --color-fill-pressed: rgb(36 34 30 / 10%);
   --color-text: #24221e;
   --color-text-muted: #625d54;
+  --color-icon-disabled: #b5b0a6;
   --color-accent: #2a6a65;
   --color-accent-hover: #225752;
   --color-accent-subtle: #e1efec;
@@ -59,6 +60,7 @@
   --color-fill-pressed: rgb(231 227 218 / 12%);
   --color-text: #e7e3da;
   --color-text-muted: #b4aea2;
+  --color-icon-disabled: #5a5751;
   --color-accent: #7cc0b9;
   --color-accent-hover: #95cfc9;
   --color-accent-subtle: #1f3836;
