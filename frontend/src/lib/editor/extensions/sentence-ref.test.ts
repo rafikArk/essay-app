@@ -66,6 +66,24 @@ function drop(init: MouseEventInit = {}): void {
   view.dom.dispatchEvent(event);
 }
 
+describe('typed text (D108)', () => {
+  const type = (pos: number, value: string) =>
+    editor.view.dispatch(editor.state.tr.insertText(value, pos));
+
+  it('keeps the mark inside the sentence', () => {
+    open(two());
+    type(4, 'x');
+    expect(refs()).toEqual(['x:Firxst.']);
+  });
+
+  it('does not take the mark at the end of the sentence', () => {
+    open(two());
+    type(7, ' More.');
+    expect(editor.state.doc.firstChild!.textContent).toBe('First. More. Other.');
+    expect(refs()).toEqual(['x:First.']);
+  });
+});
+
 describe('the paste rule', () => {
   it('drops the mark of a copy', () => {
     open(two());

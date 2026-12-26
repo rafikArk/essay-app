@@ -48,8 +48,8 @@ export function cleanVersions(tr: Transaction): Transaction {
 
 export const SentenceRef = Mark.create({
   name: 'sentenceRef',
-  // Text that the writer types inside the sentence keeps the mark.
-  inclusive: true,
+  // Text that the writer types inside the sentence keeps the mark. Text at its end does not (D108).
+  inclusive: false,
 
   addAttributes() {
     return {

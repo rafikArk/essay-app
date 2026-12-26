@@ -12,6 +12,7 @@ import { stripBidiControls } from '../text/sanitize';
 import { sentencesOfBlock, type Sentence } from '../text/sentences';
 import {
   linkedBlocks,
+  markedRange,
   outlineItems,
   ownerOf,
   sentenceIds,
@@ -272,27 +273,12 @@ export function addVersion(
   );
 }
 
-/** The range of the text with the mark `id` in the block, as offsets. */
-function markedRange(block: ProseNode, id: string): Sentence | null {
-  let from = -1;
-  let to = -1;
-  block.forEach((node, offset) => {
-    if (!node.marks.some((m) => m.type.name === 'sentenceRef' && m.attrs.id === id)) return;
-    if (from < 0) from = offset;
-    to = offset + node.nodeSize;
-  });
-  return from < 0 ? null : { from, to };
-}
-
-/**
- * The chosen version in the body: its document range and its nodes. With `marked`, it is the
- * text with the mark. An earlier edit of the same field wrote exactly that text.
- */
-function chosenText(state: EditorState, id: string, marked = false) {
+/** The chosen version in the body: all text with the mark (D108). Its range and its nodes. */
+function chosenText(state: EditorState, id: string) {
   const owner = ownerOf(state.doc, id, essayLangKey.getState(state)!);
   if (!owner) return null;
   const block = state.doc.nodeAt(owner.blockPos)!;
-  const range = (marked && markedRange(block, id)) || owner.range;
+  const range = markedRange(block, [id])!;
   const nodes: ProseNode[] = [];
   block.slice(range.from, range.to).content.forEach((node) => nodes.push(node));
   const start = owner.blockPos + 1;
@@ -319,9 +305,8 @@ function replaceChosen(
   state: EditorState,
   id: string,
   content: JSONContent[],
-  marked: boolean,
 ): Transaction | null {
-  const chosen = chosenText(state, id, marked);
+  const chosen = chosenText(state, id);
   if (!chosen) return null;
   const footnotes = new Map(
     chosen.nodes
@@ -372,7 +357,7 @@ export function editVersion(
   if (!entry || entry.list[slot] === undefined) return null;
   let tr: Transaction | null;
   if (entry.list[slot] === null) {
-    tr = replaceChosen(state, id, content, !!join);
+    tr = replaceChosen(state, id, content);
   } else {
     const list = [...entry.list];
     list[slot] = cleanContent(content);
@@ -404,7 +389,7 @@ export function chooseVersion(
   const entry = entryOf(state, id);
   const content = entry?.list[slot];
   const chosen = content && chosenText(state, id);
-  const tr = chosen && replaceChosen(state, id, content!, false);
+  const tr = chosen && replaceChosen(state, id, content!);
   if (!tr) return null;
 
   const earlier = cleanContent(chosen!.nodes.map((node) => node.toJSON() as JSONContent));
@@ -435,6 +420,11 @@ export function mergeSentenceIds(state: EditorState, ids: string[]): Transaction
   const aliases = new Set(merged.aliases);
   const tr = state.tr;
   const type = state.schema.marks.sentenceRef;
+  // A version with two sentences has marked text after the owner sentence (D108).
+  const block = state.doc.nodeAt(owner.blockPos)!;
+  const marked = markedRange(block, [first, ...others])!;
+  const from = Math.min(owner.range.from, marked.from);
+  const to = Math.max(owner.range.to, marked.to);
   for (const id of others) {
     // The chosen text of this id is now a part of the joined sentence.
     list.push(...(versions[id]?.list.filter((slot) => slot !== null) ?? []));
@@ -444,6 +434,6 @@ export function mergeSentenceIds(state: EditorState, ids: string[]): Transaction
   }
   versions[first] = { list, aliases: [...aliases] };
   const start = owner.blockPos + 1;
-  tr.addMark(start + owner.range.from, start + owner.range.to, type.create({ id: first }));
+  tr.addMark(start + from, start + to, type.create({ id: first }));
   return closeHistory(tr.setDocAttribute('versions', versions));
 }

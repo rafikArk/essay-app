@@ -66,6 +66,24 @@ export function refsIn(block: ProseNode, { from, to }: Sentence): string[] {
   return ids;
 }
 
+/**
+ * The range of all text with a mark of `ids` in the block, as offsets, with no space at its
+ * ends. It is the text of the chosen version, and it can hold two sentences (D108).
+ */
+export function markedRange(block: ProseNode, ids: string[]): Sentence | null {
+  let from = -1;
+  let to = -1;
+  block.forEach((node, offset) => {
+    const has = node.marks.some((m) => m.type.name === 'sentenceRef' && ids.includes(m.attrs.id));
+    if (!has) return;
+    if (from < 0) from = offset;
+    to = offset + node.nodeSize;
+  });
+  if (from < 0) return null;
+  const text = block.textBetween(from, to, '', '\ufffc');
+  return { from: from + text.length - text.trimStart().length, to: from + text.trimEnd().length };
+}
+
 /** The first sentence of the document with the id. It owns the id (research R4). */
 export function ownerOf(doc: ProseNode, id: string, lang: EssayLang) {
   let owner: { blockPos: number; index: number; range: Sentence } | undefined;
@@ -149,12 +167,16 @@ export function sentenceVersionStats(
     if (!node.isTextblock) return true;
     for (const range of sentencesOfBlock(node, lang)) {
       const entries: VersionEntry[] = [];
+      const ids: string[] = [];
       for (const id of refsIn(node, range)) {
         if (owned.has(id)) continue;
         owned.add(id);
-        if (versions[id]) entries.push(versions[id]);
+        if (!versions[id]) continue;
+        ids.push(id);
+        entries.push(versions[id]);
       }
-      const text = node.textBetween(range.from, range.to, '', (leaf) =>
+      const live = markedRange(node, ids) ?? range;
+      const text = node.textBetween(live.from, live.to, '', (leaf) =>
         leaf.type.name === 'hardBreak' ? ' ' : '',
       );
       sentences++;

@@ -178,6 +178,34 @@ describe('an edit of one field', () => {
   });
 });
 
+describe.each(['en', 'ar'] as const)('a version with two sentences (D108, %s)', (lang) => {
+  const [first, second, other] = SAMPLES[lang];
+  const two = first + second;
+  const start = () =>
+    open(
+      [para('1', text(first.trim(), ref(X)), text(` ${second}`))],
+      { [X]: { list: [null, [text(two)], [text(other)]], aliases: [] } },
+      lang,
+    );
+
+  it('replaces all marked text at the next choice', () => {
+    start();
+    run(editor, chooseVersion(editor.state, X, 1)!.tr);
+    expect(marked(X)).toBe(two);
+    run(editor, chooseVersion(editor.state, X, 2)!.tr);
+    expect(body()).toBe(`${other} ${second}`);
+    expect(marked(X)).toBe(other);
+    expect(slots(X)).toEqual([first.trim(), two, null]);
+  });
+
+  it('replaces all marked text at an edit of the chosen slot', () => {
+    start();
+    run(editor, chooseVersion(editor.state, X, 1)!.tr);
+    run(editor, editVersion(editor.state, X, 1, [text(other)]));
+    expect(body()).toBe(`${other} ${second}`);
+  });
+});
+
 describe('commands that do not apply', () => {
   it('gives null for a missing entry, a bad slot, and the chosen slot', () => {
     open([para('1', text('One.', ref(X)))], { [X]: entry(null, '') });
@@ -318,6 +346,18 @@ describe('join, split, and move', () => {
     // The space between the two parts keeps the old mark.
     expect(marked(X).trim()).toBe('The cat sat.');
     expect(at(from + 4).id).toBe(tr.getMeta('sentenceId'));
+    // The space is not a part of the version.
+    run(editor, chooseVersion(editor.state, X, 1)!.tr);
+    expect(body()).toBe('A. It slept.');
+  });
+
+  it('keeps all marked text of a joined version with two sentences (D108)', () => {
+    open([para('1', text('One,', ref(X)), text(' and '), text('two. Three.', ref(Y)))], {
+      [X]: entry(null),
+      [Y]: entry(null, 'B.'),
+    });
+    run(editor, mergeSentenceIds(editor.state, [X, Y]));
+    expect(marked(X)).toBe('One, and two. Three.');
   });
 
   it('keeps the versions through a block move', () => {

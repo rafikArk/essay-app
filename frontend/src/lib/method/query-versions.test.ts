@@ -68,6 +68,12 @@ describe('sentenceVersionStats', () => {
     expect(sentenceVersionStats(state, 'en', 1)).toEqual({ sentences: 3, atLeast: 3 });
   });
 
+  it('reads all marked text of the chosen version (D108)', () => {
+    // The stored slot is equal to the first sentence only, so the sentence has two versions.
+    const state = doc([para(text('One. Two.', X), text(' Three.'))], { [X]: entry(null, 'One.') });
+    expect(sentenceVersionStats(state, 'en', 2)).toEqual({ sentences: 3, atLeast: 1 });
+  });
+
   it('gives a split id to the first sentence only', () => {
     const state = doc([para(text('One. Two.', X))], { [X]: entry(null, 'C.', 'D.') });
     expect(sentenceVersionStats(state, 'en', 3)).toEqual({ sentences: 2, atLeast: 1 });

@@ -116,5 +116,5 @@
 - B2 (TB010): pass `join` to `editVersion` for each later send of one field edit. Without it, a chosen text with no end mark can take the next sentence.
 - B2 (TB010): the chosen card can send the footnote nodes of the body. Disable Choose on an empty version, because the command returns `null`.
 - B2: `ensureSentenceId` is one undo step with no visible change. Call it at the first add or edit, not when Rewrite opens.
-- Open question (user): a chosen version with two sentences. The sentence that owns the id is the first one only (research R4). So the next choice replaces the first sentence, and the second stays in the text. One undo reverses it. Decide before B2 builds the cards.
+- Decided by D108 (user, 2026-12-26): a chosen version can hold two sentences. The next choice replaces all marked text. The mark does not extend to text typed at its end.
 

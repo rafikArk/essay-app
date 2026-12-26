@@ -67,7 +67,8 @@ An item delete does not touch the text. Its blocks show as unlinked. One undo br
 
 **Decision**: a sentence gets an identity only when it needs one, at its first Rewrite or its first note. The app then puts the mark `sentenceRef {id}` on the whole text of the sentence and adds an entry `versions[id]`. The id is a 12-character base-36 string, as for blocks.
 
-- The mark is `inclusive: true`, so typed text inside the sentence keeps it.
+- The mark is `inclusive: false` (D108). Typed text inside the sentence keeps it. Text typed at its end does not take it.
+- The chosen version is all text with the mark in the block of the owner sentence (D108). It can hold two sentences. The next choice replaces all of it. Spaces at its ends are not a part of it.
 - A sentence owns the id of the first `sentenceRef` mark in its range. When one id is in two sentences after a split, the first sentence owns it (edge case "split"). The second sentence has no versions.
 - When a sentence holds two ids after a join, it owns both. Rewrite merges them into the first id in one step and keeps all versions (edge case "join"). The merged entry keeps the other id in `aliases`, so notes of that id stay attached.
 - Paste rule (`transformPasted`): a pasted `sentenceRef` stays only if its id is a key of `versions` and the id is not in the body or in `setAside` at that moment. Otherwise the paste drops the mark. A block drag with `view.dragging.move` keeps the mark. The result: a copy has no versions or notes, and a cut and paste inside one essay keeps them (edge case "copy").
