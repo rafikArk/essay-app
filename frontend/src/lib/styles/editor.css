@@ -365,3 +365,21 @@
 .rewrite-paragraph .sentence-marked {
   background: var(--color-text-selection);
 }
+
+/* The note marker of a sentence. It is a decoration, not a part of the text. */
+.essay-editor .note-marker {
+  display: inline-flex;
+  vertical-align: text-top;
+  margin-inline-start: var(--space-1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.essay-editor .note-marker:hover {
+  background: var(--color-fill-hover);
+  color: var(--color-text);
+}

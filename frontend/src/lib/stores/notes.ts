@@ -1,5 +1,4 @@
 // The notes of the open essay, and one saver for each changed note (research R9).
-import type { Node as ProseNode } from '@tiptap/pm/model';
 import { derived, get, writable } from 'svelte/store';
 import {
   createNote as createCall,
@@ -9,11 +8,11 @@ import {
   saveNote,
 } from '../api';
 import type { Note, NoteTarget } from '../api';
-import { idsInDocument } from '../editor/extensions/sentence-ref';
-import { outlineItems, versionsOf } from '../method/query';
 import { report } from './library';
 import { createSaver, type Saver, type SaverApi } from './saver';
 import { addFlusher, current, flush, locked } from './sheet';
+
+export { effectiveTarget, noteRefs, type NoteRefs } from '../method/noteRefs';
 
 /** The notes of the open essay, oldest first. Null during the load and with no essay. */
 export const notes = writable<Note[] | null>(null);
@@ -141,34 +140,4 @@ export async function deleteNote(id: number): Promise<void> {
   } catch (error) {
     report(error);
   }
-}
-
-/** The targets that a document holds. */
-export interface NoteRefs {
-  items: Set<string>;
-  /** From a sentence id or an alias to the id that the document holds. */
-  sentences: Map<string, string>;
-}
-
-/** The same targets as `doc.Refs` in Go, for the live document (research R9). */
-export function noteRefs(doc: ProseNode): NoteRefs {
-  const marked = idsInDocument(doc);
-  const sentences = new Map<string, string>();
-  for (const [id, { aliases }] of Object.entries(versionsOf(doc))) {
-    if (!marked.has(id)) continue;
-    for (const alias of aliases ?? []) sentences.set(alias, id);
-  }
-  for (const id of marked) sentences.set(id, id);
-  return { items: new Set(outlineItems(doc).map((item) => item.id)), sentences };
-}
-
-/**
- * The target where a note shows in this session. A missing target gives the essay. The stored
- * target stays, so an undo attaches the note again.
- */
-export function effectiveTarget(target: NoteTarget, refs: NoteRefs): NoteTarget {
-  const ref = target.ref ?? '';
-  if (target.kind === 'item' && refs.items.has(ref)) return target;
-  const live = target.kind === 'sentence' ? refs.sentences.get(ref) : undefined;
-  return live ? { kind: 'sentence', ref: live } : { kind: 'essay', ref: null };
 }

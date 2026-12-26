@@ -8,6 +8,7 @@ import { fixBlockIds } from './extensions/block-ids';
 import { BlockMove } from './extensions/block-move';
 import { BlockDragHandle } from './extensions/drag-handle';
 import { LogicalArrows } from './extensions/logical-arrows';
+import { NoteMarker } from './extensions/note-marker';
 import { OutlineLink } from './extensions/outline-link';
 import { cleanVersions } from './extensions/sentence-ref';
 import { SmartTypography } from './extensions/smart-typography';
@@ -110,6 +111,7 @@ export function createEditor(options: EditorOptions): Editor {
       LogicalArrows,
       BlockMove,
       BlockDragHandle,
+      NoteMarker,
       EssayShortcuts,
     ],
     content: options.content,
