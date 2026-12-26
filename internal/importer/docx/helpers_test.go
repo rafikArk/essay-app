@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"fmt"
 	"io"
-	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -34,7 +33,12 @@ func zipParts(t *testing.T, parts map[string]string) []byte {
 	t.Helper()
 	var out bytes.Buffer
 	zw := zip.NewWriter(&out)
-	for _, name := range slices.Sorted(maps.Keys(parts)) {
+	var names []string
+	for name := range parts {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	for _, name := range names {
 		f, err := zw.Create(name)
 		if err == nil {
 			_, err = io.WriteString(f, parts[name])

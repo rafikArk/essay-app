@@ -174,9 +174,9 @@
 ### Phase 6a: DOCX reader (Go)
 
 - [X] T048 [P] [US3] Make the DOCX files and expected JSON in `testdata/import/`: `en-letter.docx` (LibreOffice), `essayapp-ar.docx`, `tables-images-comments.docx`, `tracked.docx`, `protected.docx`, `png-renamed.docx`. Build the zip-limit cases in the test code.
-- [ ] T049 [US3] Write `internal/importer/docx/docx.go` with tests: `PK` and OLE checks, zip limits, `damaged`, styles with `w:basedOn`, title rule, headings, quotes, paragraphs (research R8).
-- [ ] T050 [US3] Add `internal/importer/docx/inline.go` and `lists.go` with tests: lists and nesting, checklists, run formats, links, footnotes and endnotes (cut to 2,000), `foreignTerm` from the run `w:lang` (FR-031).
-- [ ] T051 [US3] Add `internal/importer/docx/dropped.go` with tests: tracked changes, fields, tables, images, comments, text boxes, charts, equations, remote relationships ignored (FR-029, FR-034).
+- [X] T049 [US3] Write `internal/importer/docx/docx.go` with tests: `PK` and OLE checks, zip limits, `damaged`, styles with `w:basedOn`, title rule, headings, quotes, paragraphs (research R8).
+- [X] T050 [US3] Add `internal/importer/docx/inline.go` and `lists.go` with tests: lists and nesting, checklists, run formats, links, footnotes and endnotes (cut to 2,000), `foreignTerm` from the run `w:lang` (FR-031).
+- [X] T051 [US3] Add `internal/importer/docx/dropped.go` with tests: tracked changes, fields, tables, images, comments, text boxes, charts, equations, remote relationships ignored (FR-029, FR-034).
 - [ ] T052 [US3] Wire DOCX into `internal/importer/service.go`. Add the DOCX round-trip test for `ref-en` and `ref-ar`, from essayApp output and from a LibreOffice re-save.
 - [ ] T053 [US3] Run the gate. Export `ref-en` and `ref-ar` to DOCX, import both, and compare the output files. Check `tables-images-comments.docx` and `tracked.docx` against their expected JSON.
 

@@ -27,6 +27,9 @@ const (
 	TooLarge            Code = "too_large"
 	UnsupportedType     Code = "unsupported_type"
 	UnsupportedEncoding Code = "unsupported_encoding"
+	NotDOCX             Code = "not_docx"
+	ProtectedOrOld      Code = "protected_or_old"
+	Damaged             Code = "damaged"
 )
 
 // Error is an application error.
