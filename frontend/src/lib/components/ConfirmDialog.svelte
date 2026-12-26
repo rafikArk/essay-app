@@ -1,4 +1,4 @@
-<!-- A modal question before a destructive action. Escape and the first focus keep the state. -->
+<!-- A modal question before an action that changes or removes data. Escape and the first focus keep the state. -->
 <script lang="ts">
   import Button from './Button.svelte';
   import Dialog from './Dialog.svelte';
@@ -8,6 +8,7 @@
     message,
     confirmLabel,
     cancelLabel,
+    confirmVariant = 'danger',
     onconfirm,
     oncancel,
   }: {
@@ -15,6 +16,8 @@
     message: string;
     confirmLabel: string;
     cancelLabel: string;
+    /** "primary" for an action that the writer can reverse. */
+    confirmVariant?: 'danger' | 'primary';
     onconfirm: () => void;
     oncancel: () => void;
   } = $props();
@@ -33,7 +36,7 @@
   <p id="{id}-message">{message}</p>
   <div class="actions">
     <Button data-autofocus onclick={oncancel}>{cancelLabel}</Button>
-    <Button variant="danger" onclick={onconfirm}>{confirmLabel}</Button>
+    <Button variant={confirmVariant} onclick={onconfirm}>{confirmLabel}</Button>
   </div>
 </Dialog>
 

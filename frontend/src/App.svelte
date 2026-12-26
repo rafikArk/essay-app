@@ -27,10 +27,17 @@
   import SaveVersionPopover from './lib/history/SaveVersionPopover.svelte';
   import { findShortcut } from './lib/find/keys';
   import { guardDrops } from './lib/dropGuard';
-  import { formatNumber, language, t, type MessageKey } from './lib/i18n';
+  import { formatDate, formatNumber, language, t, type MessageKey } from './lib/i18n';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
-  import { closePreview, historyNotice, preview } from './lib/stores/history';
+  import {
+    closePreview,
+    historyNotice,
+    preview,
+    restoredNotice,
+    restoreVersion,
+    type EssayVersion,
+  } from './lib/stores/history';
   import { createCloseFlow } from './lib/stores/saver';
   import {
     current,
@@ -41,6 +48,7 @@
     newSheet,
     openSheet,
     remove,
+    reopens,
     restore,
     saveState,
     spellNotice,
@@ -95,6 +103,18 @@
   // stays, so its undo history stays.
   const shown = $derived($preview && $preview.sheetId === $current?.id ? $preview : null);
   let previewEditor = $state.raw<TipTap>();
+  // The version that waits for the restore confirmation.
+  let restoring = $state.raw<EssayVersion | null>(null);
+  const restoreMessage = $derived.by(() => {
+    if (!restoring) return '';
+    // formatDate reads the interface language, so a change of it must make the date again.
+    void $language;
+    const { name, createdAt } = restoring;
+    const date = isolate(formatDate(createdAt, { dateStyle: 'medium', timeStyle: 'short' }));
+    return name
+      ? $t('history.restore.message', { name: isolate(name), date })
+      : $t('history.restore.messageUnnamed', { date });
+  });
   /** The editor that the writer sees. */
   const active = $derived(shown ? previewEditor : editor);
   // The method pane needs that editor.
@@ -109,6 +129,7 @@
     scrolled = false;
     targetOpen = false;
     saving = null;
+    restoring = null;
   });
 
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
@@ -188,6 +209,14 @@
     const row = document.querySelector<HTMLElement>(`[data-version="${id}"] .row-main`);
     if (row) row.focus();
     else restoreFocus('editor');
+  }
+
+  async function confirmRestore(): Promise<void> {
+    const { id } = restoring!;
+    restoring = null;
+    if (!(await restoreVersion(id))) return;
+    await tick();
+    restoreFocus('editor');
   }
 
   /** True when `Escape` must close the preview. A popover, a menu, and a dialog come first. */
@@ -425,10 +454,15 @@
               {/snippet}
             </Banner>
           {/if}
-          {#key $current.id}
+          <!-- A restore gives a new editor, so its undo history is empty. -->
+          {#key `${$current.id} ${$reopens}`}
             {#if shown}
               {#key shown.id}
-                <PreviewBanner version={shown} onclose={leavePreview} />
+                <PreviewBanner
+                  version={shown}
+                  onrestore={$current.trashed ? undefined : () => (restoring = shown)}
+                  onclose={leavePreview}
+                />
                 {@render findBar(previewEditor, shown.lang, true)}
                 <div
                   class="scroll"
@@ -548,6 +582,8 @@
 
   <Toast store={historyNotice} message="history.saved" onundo={null} />
 
+  <Toast store={restoredNotice} message="history.restored" onundo={null} />
+
   <Toast
     store={replaceNotice}
     message={`find.replaced.count.${plural.select(replaced)}` as MessageKey}
@@ -571,6 +607,18 @@
       cancelLabel={$t('dialog.cancel')}
       onconfirm={confirmDelete}
       oncancel={() => (doomed = null)}
+    />
+  {/if}
+
+  {#if restoring}
+    <ConfirmDialog
+      title={$t('history.restore.title')}
+      message={restoreMessage}
+      confirmLabel={$t('history.restore.confirm')}
+      cancelLabel={$t('dialog.cancel')}
+      confirmVariant="primary"
+      onconfirm={confirmRestore}
+      oncancel={() => (restoring = null)}
     />
   {/if}
 

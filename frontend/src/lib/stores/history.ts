@@ -1,15 +1,19 @@
 // The saved versions of the open essay.
-import { get, writable } from 'svelte/store';
-import { getSheet } from '../api';
-import { parseError } from '../api/errors';
-import * as api from '../api/history';
-import type { EssayVersion, SaveVersionRequest, VersionSummary } from '../api/history';
-import { showNotice, type UndoNotice } from '../ui/undoNotice';
-import { report } from './library';
-import { preview } from './preview';
-import { flushAll } from './saver';
-import { current, openRevision } from './sheet';
-import { choiceNotice, editorMode, replaceNotice } from './ui';
+import { get, writable } from "svelte/store";
+import { getSheet } from "../api";
+import { parseError } from "../api/errors";
+import * as api from "../api/history";
+import type {
+  EssayVersion,
+  SaveVersionRequest,
+  VersionSummary,
+} from "../api/history";
+import { showNotice, type UndoNotice } from "../ui/undoNotice";
+import { report } from "./library";
+import { preview } from "./preview";
+import { flushAll } from "./saver";
+import { current, locked, openRevision, reopen } from "./sheet";
+import { choiceNotice, editorMode, openMethodPane, replaceNotice } from "./ui";
 
 export { preview };
 export type { EssayVersion, VersionSummary };
@@ -17,7 +21,7 @@ export type { EssayVersion, VersionSummary };
 /** The versions of the open essay, newest first. Null during the load and with no essay. */
 export const versions = writable<VersionSummary[] | null>(null);
 
-/** True during a version save. */
+/** True during a version save or a restore. */
 export const historyBusy = writable(false);
 
 /** True after a failed version save, until a save passes or the essay changes. */
@@ -25,6 +29,9 @@ export const saveFailed = writable(false);
 
 /** The toast "Version saved.", or null. It has no Undo. */
 export const historyNotice = writable<UndoNotice | null>(null);
+
+/** The toast after a restore, or null. It has no Undo. */
+export const restoredNotice = writable<UndoNotice | null>(null);
 
 let sheetId: number | null = null;
 // Only the newest load shows its list.
@@ -63,7 +70,7 @@ export async function openPreview(id: number): Promise<void> {
     if (mine !== previewTurn || version.sheetId !== sheetId) return;
     // Rewrite and Reorder replace the essay column (research R9). An undo button of a toast
     // would change the essay that does not show.
-    editorMode.set('write');
+    editorMode.set("write");
     choiceNotice.set(null);
     replaceNotice.set(null);
     preview.set(version);
@@ -75,7 +82,7 @@ export async function openPreview(id: number): Promise<void> {
 export function closePreview(): void {
   previewTurn++;
   if (!get(preview)) return;
-  editorMode.set('write');
+  editorMode.set("write");
   preview.set(null);
 }
 
@@ -83,15 +90,21 @@ export function closePreview(): void {
 const revisionOf = async (id: number) =>
   get(current)?.id === id ? openRevision() : (await getSheet(id)).revision;
 
-async function send(request: Omit<SaveVersionRequest, 'baseRevision'>): Promise<VersionSummary> {
-  const id = request.sheetId;
+/**
+ * Saves all text, then makes a call with the revision of the essay. After a conflict, it saves
+ * and calls one more time.
+ */
+async function atRevision<T>(
+  id: number,
+  call: (baseRevision: number) => Promise<T>,
+): Promise<T> {
   await flushAll();
   try {
-    return await api.saveVersion({ ...request, baseRevision: await revisionOf(id) });
+    return await call(await revisionOf(id));
   } catch (error) {
-    if (parseError(error).code !== 'conflict') throw error;
+    if (parseError(error).code !== "conflict") throw error;
     await flushAll();
-    return api.saveVersion({ ...request, baseRevision: (await getSheet(id)).revision });
+    return call((await getSheet(id)).revision);
   }
 }
 
@@ -101,16 +114,18 @@ async function send(request: Omit<SaveVersionRequest, 'baseRevision'>): Promise<
  */
 export async function saveVersion(
   name: string,
-  origin: SaveVersionRequest['origin'] = 'writer',
+  origin: SaveVersionRequest["origin"] = "writer",
 ): Promise<VersionSummary | null> {
   const sheet = get(current);
   if (!sheet || sheet.trashed || get(historyBusy)) return null;
   historyBusy.set(true);
   try {
-    const saved = await send({ sheetId: sheet.id, name, origin });
+    const saved = await atRevision(sheet.id, (baseRevision) =>
+      api.saveVersion({ sheetId: sheet.id, name, origin, baseRevision }),
+    );
     saveFailed.set(false);
     // "Replace all" shows its own toast.
-    if (origin === 'writer') historyNotice.set(showNotice(sheet.id, ''));
+    if (origin === "writer") historyNotice.set(showNotice(sheet.id, ""));
     await reloadVersions();
     return saved;
   } catch {
@@ -121,11 +136,49 @@ export async function saveVersion(
   }
 }
 
+/**
+ * Restores a version of the open essay, then opens the essay again. Go keeps the current state
+ * as a version first. The result is false when the essay did not change. Ask the writer first.
+ */
+export async function restoreVersion(versionId: number): Promise<boolean> {
+  const sheet = get(current);
+  if (!sheet || sheet.trashed || get(historyBusy)) return false;
+  historyBusy.set(true);
+  // The restore replaces the essay, so text typed now would be lost.
+  locked.set(true);
+  // Rewrite and Reorder close first.
+  editorMode.set("write");
+  try {
+    const result = await atRevision(sheet.id, (baseRevision) =>
+      api.restoreVersion({ versionId, baseRevision }),
+    );
+    saveFailed.set(false);
+    reopen(result.sheet);
+    restoredNotice.set(showNotice(sheet.id, ""));
+    return true;
+  } catch (error) {
+    const { code } = parseError(error);
+    if (code === "conflict" || code === "storage_full") {
+      // The History tab shows this failure, so it must be open.
+      saveFailed.set(true);
+      openMethodPane("history");
+    } else {
+      report(error);
+    }
+    return false;
+  } finally {
+    locked.set(false);
+    historyBusy.set(false);
+  }
+}
+
 /** Gives a version a new name. "" removes the name. */
 export async function renameVersion(id: number, name: string): Promise<void> {
   try {
     const renamed = await api.renameVersion(id, name);
-    versions.update((list) => list && list.map((v) => (v.id === id ? renamed : v)));
+    versions.update(
+      (list) => list && list.map((v) => (v.id === id ? renamed : v)),
+    );
   } catch (error) {
     report(error);
   }
