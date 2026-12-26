@@ -318,3 +318,43 @@ Limits of the run:
 
 - A word next to a footnote number can get a spell line, for example `الكاتب` in an `ar` essay.
 
+
+## Phase 25: second walk (2026-12-26, after T144 and T145)
+
+**Result: pass. One small failure was found and fixed.**
+
+### Method
+
+- The method is the Phase 22 method. The scripts are in the scratchpad folder `walk142`: `/tmp/claude-1000/s/018472476128/scratchpad/walk142`.
+- `src.py` is a GTK drag source outside the app window. It offers a file, a file with text targets, and a link. `drag.py` drags with XTest.
+- A fake `xdg-open` was first in `PATH`. No browser started.
+
+### Failure: a file drop on the editor inserted the file address (small, fixed)
+
+- WebKitGTK 2.52 gives a file no `Files` type. It gives `text/uri-list` and `text/html`.
+- So the guard saw a link, and the editor took the drop. The essay got the text `file:///...`. The app page stayed.
+- A link has the `text/plain` type, and a file does not. `dropGuard.ts` now refuses a `text/uri-list` drag that has no `text/plain`.
+- Test first in `dropGuard.test.ts`.
+
+### Checks
+
+| Check | Result |
+|------|--------|
+| Word order, `ar` essay: bold and a link in an English phrase | Pass |
+| Word order, `ar` essay: footnote, bold, and a link in an English quote | Pass |
+| Word order, `en` essay: footnote, bold, and a link in an Arabic quote | Pass |
+| Place of the footnote number in mixed text, `en` and `ar` essay | Pass. The number follows its word in the direction of that word. |
+| Caret keys, `ar` essay, `Home` then `Left` through the phrase and the quote | Pass. No stop and no hang. |
+| Caret keys, `en` essay, `Home` then `Right` through the Arabic quote | Pass. The caret passes the footnote. |
+| Spell check, `ar` essay: `خطئءء` in an English quote | Pass. It has a line. `wrrd` has no line. |
+| Spell check, `en` essay: `wrrd` in an Arabic quote | Pass. It has a line. |
+| Drop of a file on the panes, the header, the title, and the editor | Pass after the fix |
+| Drop of a link on the panes, the header, and the title | Pass. The drag has no target. |
+| Drop of a link on the editor | Pass. The editor inserts the link. The page stays. |
+| Block drag, `en` and `ar` essay | Pass |
+| `Ctrl+click` on `https://[2001:db8::1]/page?q=a#frag` | Pass. `xdg-open` got this address with its brackets. |
+
+### Notes
+
+- After a change of marks, WebKit can remove a spell line until the next edit of that line.
+- The open item about a spell line next to a footnote number did not occur in this walk.
