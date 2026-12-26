@@ -52,6 +52,34 @@ it('puts a bar in the margin for each linked block, with the item text and color
   expect(host.querySelector('.link-bar')).toBeNull();
 });
 
+it('marks the bar of the block under the pointer and of the block with the cursor (D107)', () => {
+  const editor = open([para('p', 'a'), para('q', 'b'), para('r')], 'a1 b2');
+  const host = editor.view.dom.parentElement!;
+  const block = (n: number) => editor.view.dom.children[n];
+  const shown = (name: string) =>
+    [...host.querySelectorAll('.link-bar')].map((bar) => bar.classList.contains(name));
+  const over = (element: Element) =>
+    element.dispatchEvent(new Event('pointerover', { bubbles: true }));
+
+  editor.commands.focus('start');
+  expect(shown('has-cursor')).toEqual([true, false]);
+  expect(shown('has-hover')).toEqual([false, false]);
+  editor.commands.focus('end');
+  expect(shown('has-cursor')).toEqual([false, false]);
+
+  over(block(1));
+  expect(shown('has-hover')).toEqual([false, true]);
+  // An edit does not lose the hover.
+  run(editor, setSectionColor(editor.state, id('a'), 'blue'));
+  expect(shown('has-hover')).toEqual([false, true]);
+  over(block(2));
+  expect(shown('has-hover')).toEqual([false, false]);
+  over(block(0));
+  editor.view.dom.dispatchEvent(new Event('pointerleave'));
+  expect(shown('has-hover')).toEqual([false, false]);
+  editor.destroy();
+});
+
 it('highlights the item while the pointer or the focus is on its bar (D105)', () => {
   const editor = open([para('p', 'a')], 'a1');
   document.body.append(editor.view.dom.parentElement!);

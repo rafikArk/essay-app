@@ -46,7 +46,10 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 
 - A linked block shows nothing at rest. On hover or focus of the block, and when the cursor is in it, a small label with the item text shows in the inline-start margin of the column. The label uses `--text-caption` and `--color-text-muted`. It starts one line below the top of the block, so it does not cover the drag handle. It has at most 3 lines, and its width is `--link-label-width`.
 - The label fits when the margin (`--link-label-width`) is 5rem or more. That is an editor box of 47rem or more.
-- If the label does not fit, each linked block has a thin bar in the margin instead (D105). The bar is always visible.
+- If the label does not fit, each linked block has a thin bar in the margin instead (D105).
+  - The bar follows the rule of the label (D107). A linked block shows nothing at rest.
+  - The bar shows on hover or focus of the bar, on hover of the block, and when the cursor is in the block.
+  - A hidden bar stays in the tab order, so the keyboard focus shows it.
   - The bar has the section color. A section with no color uses `--color-text-muted`.
   - It starts below the line of the drag handle. It is not taller than 3 body lines or the block, and not shorter than `--size-target-min`.
   - It takes the keyboard focus, and its accessible name is the item text.

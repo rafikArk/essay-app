@@ -307,6 +307,18 @@
   );
 }
 
+/* A linked block shows nothing at rest (D107). A hidden bar still takes the focus and the hover. */
+.link-bar {
+  opacity: 0;
+}
+
+.link-bar:hover,
+.link-bar:focus,
+.link-bar.has-hover,
+.essay-editor > .ProseMirror-focused ~ .link-bars > .link-bar.has-cursor {
+  opacity: 1;
+}
+
 .link-bar::before {
   content: '';
   position: absolute;
