@@ -28,6 +28,7 @@
   import { formatNumber, language, t, type MessageKey } from './lib/i18n';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
+  import { historyNotice } from './lib/stores/history';
   import { createCloseFlow } from './lib/stores/saver';
   import {
     current,
@@ -436,6 +437,8 @@
     notes={$choiceNotice?.notes.map((note) => `rewrite.${note}` as const)}
     onundo={() => editor && undo(editor.state, editor.view.dispatch)}
   />
+
+  <Toast store={historyNotice} message="history.saved" onundo={null} />
 
   <Toast
     store={replaceNotice}

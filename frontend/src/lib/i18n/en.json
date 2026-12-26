@@ -331,6 +331,7 @@
   "history.saved": "Version saved.",
   "history.saveFailed": "The app did not save the version. Free some disk space, then try again.",
   "history.preview": "Preview",
+  "history.more": "Version actions",
   "history.rename": "Rename",
   "history.delete": "Delete",
   "history.previewBanner": "Preview of “{name}”, {date}. View only.",

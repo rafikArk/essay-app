@@ -331,6 +331,7 @@
   "history.saved": "حُفظت النسخة.",
   "history.saveFailed": "لم يحفظ التطبيق النسخة. أخلِ بعض المساحة على القرص، ثم حاول مرة أخرى.",
   "history.preview": "معاينة",
+  "history.more": "إجراءات النسخة",
   "history.rename": "إعادة تسمية",
   "history.delete": "حذف",
   "history.previewBanner": "معاينة «{name}»، {date}. للعرض فقط.",

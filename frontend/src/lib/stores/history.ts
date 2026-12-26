@@ -4,6 +4,7 @@ import { getSheet } from '../api';
 import { parseError } from '../api/errors';
 import * as api from '../api/history';
 import type { SaveVersionRequest, VersionSummary } from '../api/history';
+import { showNotice, type UndoNotice } from '../ui/undoNotice';
 import { report } from './library';
 import { flushAll } from './saver';
 import { current, openRevision } from './sheet';
@@ -18,6 +19,9 @@ export const historyBusy = writable(false);
 
 /** True after a failed version save, until a save passes or the essay changes. */
 export const saveFailed = writable(false);
+
+/** The toast "Version saved.", or null. It has no Undo. */
+export const historyNotice = writable<UndoNotice | null>(null);
 
 let sheetId: number | null = null;
 // Only the newest load shows its list.
@@ -75,6 +79,8 @@ export async function saveVersion(
   try {
     const saved = await send({ sheetId: sheet.id, name, origin });
     saveFailed.set(false);
+    // "Replace all" shows its own toast.
+    if (origin === 'writer') historyNotice.set(showNotice(sheet.id, ''));
     await reloadVersions();
     return saved;
   } catch {
