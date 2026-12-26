@@ -15,7 +15,7 @@
 | B1 | Done | e6d0f98 | TB001 to TB008. `make check` passes: 1118 frontend tests, all Go packages. |
 | D106-D108 | Done | 688eba4, b12076b | `make check` passes: 1127 frontend tests, all Go packages. Window check of the link bar: rest, hover, cursor, en and ar, light and dark. |
 | D109-D111 | Done | 8a8851e, e678abc, 9d07ecf | `make check` passes: 1165 frontend tests, all Go packages. `svelte-check`: 0 errors. No window check, because no screen changes. |
-| B2 | Not started | | |
+| B2 | Done | 89f87e9, 3a90498, and the TB016 commit | TB009 to TB016. `make check` passes: 1180 frontend tests, all Go packages, 0 `svelte-check` errors. Window check and quickstart US3 steps 1 to 7 pass. Step 8 is for the user. |
 | B3 | Not started | | |
 | B4 | Not started | | |
 | C1 | Not started | | |
@@ -183,3 +183,13 @@ No test can check these, because jsdom has no layout:
 Done: states 40 to 42 and `--essay same,other` in `capture.py`. 56 images checked. Fixed: toolbar buttons overlapped at 800x600, and the toast could cover Add version. Probe (en interface): US3 steps 1 to 5, toast Undo, and arrow keys pass.
 Next: re-capture `01-main`, `07-link-cursor`, and `42` (the `«»` paste is not captured yet). Check US3 step 7 (probe result not clear) and the ar interface. Check Escape, Ctrl+Shift+Backspace, toast scroll, and the shortcut list from the probe log and images. Run `make check`. Tick TB016, set the B2 row, add "Notes from B2".
 Probe script (scratch): `/tmp/claude-1000/s/352405712530/scratchpad/probe.py`. Its two arrow checks expect the wrong first card. Images: `/tmp/claude-1000/s/352405712530/scratchpad/b2full`.
+
+## Notes from B2
+
+- US3 steps 1 to 7 pass. Step 8 (under 1 minute without help, SC-003) is for the user.
+- B3, B4: capture with `PYTHONDONTWRITEBYTECODE=1`. `montage` is not installed. Make the sheets with PIL.
+- B3, B4: the scratchpad is shared between sessions. Put probe scripts in a folder of your own.
+- B3, B4: `End` goes to the end of a line. Use `Ctrl+End` in a probe to reach the end of the essay.
+- Cut and paste edge case, default (D113): the paste rule of research.md R4 stays. If a cut leaves the trailing footnote of a sentence, the footnote keeps the id. The pasted text then has no versions.
+- State 42 has an Arabic word before the quoted term. Without it, the bidi rules join the two English phrases.
+

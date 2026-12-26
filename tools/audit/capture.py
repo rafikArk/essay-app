@@ -661,7 +661,8 @@ def act_rewrite_foreign_term(c):
     open_rewrite(c)
     add_version(c, 2, ' ')
     # A quoted English term. The keyboard of the test display has no quote marks of this kind.
-    paste(c, '«urban heat island».')
+    # The Arabic word keeps the two English phrases in separate left-to-right runs.
+    paste(c, 'أي «urban heat island».')
     versions_text(c, 2)
 
 
