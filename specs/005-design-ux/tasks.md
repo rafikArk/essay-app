@@ -222,8 +222,8 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 10b: Arabic review and audit (plan Phase 10)
 
-- [ ] T093 [US3] Open the `ar` images of `audit/after/` in the same way. Check mirroring, icon direction, label fit, and type size (SC-003). Fix each defect and capture it again.
-- [ ] T094 Fill the "After" column of `specs/005-design-ux/audit/audit.md` for P01 to P27 and later problems, with the measured value (FR-039). Check that each inventory screen has both images (SC-002).
+- [X] T093 [US3] Open the `ar` images of `audit/after/` in the same way. Check mirroring, icon direction, label fit, and type size (SC-003). Fix each defect and capture it again.
+- [X] T094 Fill the "After" column of `specs/005-design-ux/audit/audit.md` for P01 to P27 and later problems, with the measured value (FR-039). Check that each inventory screen has both images (SC-002).
 
 **Gate**: no "After" cell is empty. Commit.
 
