@@ -138,3 +138,19 @@ State:
 - Plan: after 005 Phase 1a ends, an amender adds a task to 005 Phase 10c, after the user accepts the "after" set (SC-010).
 - The task: capture two 1280x800 images with `tools/audit/capture.py` and the audit fixture. Image 1: an `en` essay with Arabic phrases, light theme. Image 2: an `ar` essay, dark theme.
 - Save them in `docs/assets/screenshots/`. Link them near the top of `README.md`, under the icon.
+
+## Coordinator handoff (2026-12-26, autonomous run, coordinator at 122K)
+
+The user is away for 8+ hours (from about the time of this note). Orders: continue the 005 plan and implementation until the 5-hour quota ends. Do as much in parallel as is safe. Do not wait for answers. Take plan defaults and record each decision in `specs/005-design-ux/coordination.md`. Stop before 005 Phase 10c (user review, SC-010). Notify the user only at the end, when the work needs review.
+
+005 (worktree `.claude/worktrees/agent-a1b77ea1938ae69b6`, branch `005-design-ux`):
+- Done: spec answers (6be5e25), rebase on 001, "before" capture (23f760e), audit.md P01-P27 (dc73d50), plan (9e2a802), tasks 20 phases T001-T097 (a95b112), amend H1-H3 and Q1 = accept 40 characters at 800x600 (66eb671).
+- Running: implementer for Phase 1a (T001-T006, capture gaps). It writes `tasks.md` and `coordination.md` in that worktree.
+- Next, when 1a reports: run in parallel (a) Phase 1b (T007-T010, docs only) in a NEW worktree from branch `005-design-ux`, which also adds the README screenshot task to Phase 10c (see "Pending request" above), then merge it back; (b) Phase 2a in the 005 worktree. Then 2b, 3a, 3b, 4a ... 10b in order, one implementer each. Phases share `App.svelte`, `tokens.css`, and display `:99`, so code phases do not run in parallel.
+
+006 (worktree `.claude/worktrees/006-guided-mode`, branch `006-guided-mode`, from main):
+- Done: guide summary `docs/research/essay-guide-steps.md` (77ef248), spec with 4 stories and 37 FRs (e9b600b).
+- Open questions for the user, with defaults: guide off by default for new essays (offer it); same numbers for Arabic; the original sentence counts as one of the 3 versions; plain-line reading list with no citation fields; no forced wait before the rebuild (suggest 2 days).
+- Next: 006 depends on 002. Specify 002 first, with the points under "Dependencies" in the 006 spec. Plan 006 after 002. This is not part of the autonomous run unless 005 work is blocked.
+
+Standard implementer prompt: feature dir, worktree path, phase and task IDs, env rules (Go 1.22.2 `GOTOOLCHAIN=local`, Wails at `~/.local/bin/wails`, `-tags webkit2_41`, nvm 22, XTest in `Xephyr :99`, scratch `XDG_DATA_HOME`, fake `xdg-open`, no `until ... sleep`), tick tasks, phase log row, commit, report in 8 lines, lean prompt block.
