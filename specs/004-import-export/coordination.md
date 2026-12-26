@@ -39,7 +39,7 @@
 | D10 | DOCX language marks on import | Only from the run's own `w:lang` of `en` or `ar` that differs from the essay language. |
 | D11 | Menu entry texts | `Name=essayApp`; Arabic generic name and comment as in contracts/package.md. |
 | D12 | Export result messages | Status bar text on success, error dialog on failure. |
-| D13 | Heading levels on import | The lowest level becomes level 1. Levels after 3 become 3. See H2 below. |
+| D13 | Heading levels on import | With a title, `##` or `Heading 1` is level 1. If not, the lowest level becomes level 1. Levels after 3 become 3. **User to check.** See H2 below. |
 | D14 | Package version | `app.Version` (`0.1.0`). **User must set before a public release.** |
 | D15 | Package maintainer and app license | `essayApp <essayapp@localhost>`; "License: see the project owner". No `LICENSE` file. **User must set before a public release.** |
 | D16 | DOCX footnote with several paragraphs on import | The paragraphs join with a space. |
@@ -48,8 +48,8 @@
 
 No CRITICAL finding. All 43 FRs have tasks.
 
-- **H1**: contracts/formats.md "Round trip" asks for equal marks. MD does not record `foreignTerm` (research R9, spec Assumptions). T047 ignores `foreignTerm` in the MD round trip. Correct the contract line in Phase 5.
-- **H2**: D13 breaks SC-003 for an essay with only level 2 or 3 headings. Export writes level 1 as `##`, and import moves the lowest level to 1. Proposed rule for T041: if the file has a title (`#` or style `Title`), `##` or `Heading 1` is level 1. If not, use D13. Decide before Phase 5. T001 uses level 1, so the reference round trip does not show this.
+- **H1**: fixed. The "Round trip" line in contracts/formats.md excludes `foreignTerm` for MD, as T047 does.
+- **H2**: adopted as the default. **User to check.** D13 now says: If the file has a title (`#` or style `Title`), `##` or `Heading 1` is level 1. If not, the lowest level becomes level 1. Levels after 3 become 3. An extra `#` heading after the title also becomes level 1. An essay with an empty title and no level 1 heading can still shift levels.
 - **M1**: MD round trip can lose empty paragraphs and can join two adjacent lists. SC-003 does not name these cases.
 - **M2**: SC-006 and the Arabic menu entry need a person (T064).
 - **M3**: Microsoft Word is not verified for the DOCX isolates (risk K1).

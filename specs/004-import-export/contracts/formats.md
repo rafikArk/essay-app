@@ -103,7 +103,7 @@ See research R7 for the part list and the element for each content kind.
 
 | Source | Essay content |
 |---|---|
-| MD heading | Heading. The first `#` heading is the title (FR-026). Other levels: lowest becomes 1, levels after 3 become 3. |
+| MD heading | Heading. The first `#` heading is the title (FR-026). If the file has a title (`#` or style `Title`), `##` or `Heading 1` is level 1. If not, the lowest level becomes level 1. Levels after 3 become 3. |
 | MD list, task list, quote, emphasis, strong, `~~`, `==`, link, footnote | The 001 node or mark |
 | MD hard break; soft break | `hardBreak`; a space |
 | MD image | Alt text. Dropped code `images`. |
@@ -117,7 +117,7 @@ All importers remove U+061C, U+200E, U+200F, U+202A to U+202E, and U+2066 to U+2
 
 ## Round trip (SC-003)
 
-`export → import` for MD and DOCX must give the same title, the same body tree (node types, attributes other than `id`, text, marks, and footnote text), and the same essay language. A Go test runs it on each reference essay.
+`export → import` for MD and DOCX must give the same title, the same body tree (node types, attributes other than `id`, text, marks, and footnote text), and the same essay language. For MD, the comparison ignores `foreignTerm`, because MD does not record it. A Go test runs it on each reference essay.
 
 ## Golden files
 

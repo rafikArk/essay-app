@@ -128,7 +128,7 @@ The user is away. Each decision below uses the default. The user can change any 
 | D10 | DOCX language marks on import | A run gets `foreignTerm` only with its own `w:lang` of `en` or `ar` that differs from the essay language (R8). | A wider rule marks most runs of a Word file. |
 | D11 | Menu entry texts | `Name=essayApp` in both languages. Arabic generic name "محرر المقالات" and comment as in [contracts/package.md](contracts/package.md). | Text change only. |
 | D12 | Export result messages | Status bar text on success. An error dialog on failure (R16). | A toast breaks the 005 rule that a toast offers Undo. |
-| D13 | Heading levels on import | The lowest level in the text becomes level 1. Levels after 3 become 3. | Fixed mapping (`##` to level 1) breaks files that use `#` for sections. |
+| D13 | Heading levels on import | If the file has a title (`#` or style `Title`), `##` or `Heading 1` is level 1. If not, the lowest level becomes level 1. Levels after 3 become 3. | Fixed mapping (`##` to level 1) breaks files that use `#` for sections. |
 | D14 | Package version | `app.Version` (now `0.1.0`) is the one source. The user sets the release number. | |
 | D15 | Package maintainer and app license | `build/linux/maintainer` holds `essayApp <essayapp@localhost>`. `copyright` lists the OFL for the fonts and "License: see the project owner" for the app. The repository has no `LICENSE` file. | The user sets both before a public release. |
 | D16 | DOCX footnote with several paragraphs on import | The paragraphs join with a space. | Line breaks need a change of the 001 footnote text rule. |

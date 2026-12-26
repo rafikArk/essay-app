@@ -105,7 +105,7 @@
 **Independent test**: quickstart "US3" steps 1, 4, 6, 7, and 8 through `ImportPaths`, in both languages.
 
 - [ ] T040 [P] [US3] Write `internal/importer/decode.go` and `lang.go` with tests (research R10, R11): UTF-8, UTF-8 BOM, UTF-16 LE and BE, `unsupported_encoding`, `empty`, `too_large` (20 MB), type by extension, removal of U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069.
-- [ ] T041 [P] [US3] Write `internal/importer/build.go` with a test: helper that builds ProseMirror JSON nodes and marks, and the heading level rule (lowest becomes 1, levels after 3 become 3).
+- [ ] T041 [P] [US3] Write `internal/importer/build.go` with a test: helper that builds ProseMirror JSON nodes and marks, and the heading level rule of plan D13: with a title (`#` or style `Title`), `##` or `Heading 1` is level 1; without one, the lowest level becomes 1; levels after 3 become 3. Test an essay with only level 2 or 3 headings.
 - [ ] T042 [P] [US3] Write `internal/library/import.go` (`CreateImported`, research R14) with a test: sanitize, new block ids, `plain_text`, `excerpt`, `name_fold`, title cut to 500, and word and character counts that match `frontend/src/lib/text/counts.ts` on `testdata/text/wordcount.json`.
 - [ ] T043 [P] [US3] Make the MD and TXT source files and expected JSON of quickstart "US3" in `testdata/import/` in both languages (`ar-article.md`, `good.md`, `empty.txt`, `cp1256.txt`, `digits-only.txt`, `bidi-controls.md`, UTF-16 files).
 - [ ] T044 [US3] Write `internal/importer/txt/txt.go` with a test: paragraphs, `hardBreak`, no symbol becomes a format, title from the file name (FR-028).

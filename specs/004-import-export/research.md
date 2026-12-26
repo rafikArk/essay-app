@@ -198,7 +198,7 @@ The writer gives the same bytes for the same input: fixed zip times, fixed part 
 | Zip limits | At most 2,000 entries. Each XML part at most 64 MB after decompression. Total at most 256 MB. Else `too_large`. |
 | Paragraph style | Resolved through `styles.xml` `w:basedOn` to its built-in `w:name`. `Title` gives the title. `heading N` or `w:outlineLvl` gives a heading. `Quote`, `Intense Quote`, and `Block Text` give a quote. |
 | Title | The first `Title` paragraph. Else the first top-level heading. Else `dc:title` of `core.xml`. Else the file name. The paragraph that gives the title leaves the text. |
-| Heading levels | The lowest level in the text becomes level 1. Levels after 3 become 3. MD uses the same rule (R9). |
+| Heading levels | If the file has a title (`#` or style `Title`), `##` or `Heading 1` is level 1. If not, the lowest level becomes level 1. Levels after 3 become 3. MD uses the same rule (R9). |
 | Lists | `w:numPr` with `numbering.xml`: `bullet` gives a bullet list, other formats give a numbered list with its start. `w:ilvl` gives nesting. A `w14:checkbox` control or a ☐ ☑ ☒ character at the paragraph start gives a checklist. |
 | Run formats | `w:b` or `w:bCs` gives bold. `w:i` or `w:iCs` gives italic. `w:strike` or `w:dstrike` gives strike. `w:highlight` gives highlight. Other formats (underline, color, size, font) drop with no report. |
 | Links | `w:hyperlink r:id` to an external target. `doc.Sanitize` drops other schemes. |
