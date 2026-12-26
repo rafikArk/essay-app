@@ -144,7 +144,7 @@ it("cuts a long start of a snippet, so the match shows", async () => {
   await searchLibrary("river");
   await settle();
   const text = places()[2].querySelector(".snippet")!.textContent!.trim();
-  expect(text).toBe("…sentence before the river of it");
+  expect(text).toBe("…before the river of it");
 });
 
 it("moves through the places with the arrows, and opens one", async () => {

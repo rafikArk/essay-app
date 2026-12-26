@@ -893,6 +893,43 @@ def act_replace_not_saved(c):
            text, wait=20)
 
 
+def open_search(c, query):
+    """Opens the library search with Ctrl+Shift+F and types a query."""
+    c.screen.key('Ctrl+Shift+f')
+    name = c.text('search.title')
+    c.find(lambda n: n.get_name() == name and c.state(n, 'FOCUSED'), 'focus in the search field')
+    if query:
+        paste(c, query)
+
+
+def act_search_start(c):
+    open_search(c, '')
+
+
+def act_search_results(c):
+    # Each essay quotes a line of the other language. So the query finds both long essays.
+    open_search(c, essay_word(c, 'shade', 'الظل'))
+    label = c.text('search.place.text')
+    c.find(lambda n: 'button' in n.get_role_name() and (n.get_name() or '').startswith(label), label)
+
+
+def act_search_empty(c):
+    open_search(c, essay_word(c, 'volcano', 'بركان'))
+    text = c.text('empty.searchNone.title')
+    c.find(lambda n: n.get_name() == text or 'Text' in n.get_interfaces() and text in own_text(n), text)
+
+
+def search_open(kind, en, ar):
+    """An action that opens the first result of one kind of place."""
+    def act(c):
+        open_search(c, essay_word(c, en, ar))
+        label = c.text(f'search.place.{kind}')
+        row = c.find(lambda n: 'button' in n.get_role_name() and (n.get_name() or '').startswith(label), label)
+        c.activate(row)
+        time.sleep(1)
+    return act
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -997,6 +1034,19 @@ STATES = [
     ('76-history-preview', {'history': 'true', 'open': 'other'}, act_history_preview),
     ('77-history-restore-dialog', {'history': 'true'}, act_history_restore),
     ('78-replace-not-saved', {}, act_replace_not_saved),
+    ('79-search-start', {}, act_search_start),
+    ('80-search-results', {'notes': 'true'}, act_search_results),
+    ('81-search-empty', {}, act_search_empty),
+    ('82-search-open-title', {'notes': 'true', 'open': 'none'}, search_open('title', 'cool', 'برودتها')),
+    ('83-search-open-text', {'notes': 'true', 'open': 'none'},
+     search_open('text', 'sun reaches the stone', 'تصل إلى الحجر')),
+    ('84-search-open-footnote', {'notes': 'true', 'open': 'none'},
+     search_open('footnote', 'peak', 'تبلغان')),
+    ('85-search-open-outline', {'notes': 'true', 'open': 'none'}, search_open('outline', 'roots', 'الجذور')),
+    ('86-search-open-note', {'notes': 'true', 'open': 'none'},
+     search_open('note', 'panel', 'طلبت')),
+    ('87-search-open-set-aside', {'notes': 'true', 'open': 'none'},
+     search_open('setAside', 'catchers', 'ملاقف')),
 ]
 
 

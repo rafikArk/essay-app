@@ -78,9 +78,10 @@
     font-weight: 700;
   }
 
-  /* A long group name shrinks first, so the essay name stays. */
+  /* A long essay name must not hide the group name. */
   .head > .group {
-    flex-shrink: 4;
+    flex: none;
+    max-inline-size: calc(var(--space-16) + var(--space-4));
   }
 
   .group,

@@ -3,7 +3,7 @@ import type { Place } from "../api/search";
 import { langOfName } from "../text/bidi";
 
 // The row is narrow. With a longer start, the ellipsis can hide the match.
-const START = 20;
+const START = 12;
 
 export function snippetOf({ before, match, after }: Place) {
   const chars = Array.from(before);
