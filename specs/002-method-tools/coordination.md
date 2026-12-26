@@ -420,3 +420,16 @@ TC020 to TC022 are done. `make check` passes: 1304 frontend tests, all Go packag
 ### default (D113)
 
 - The Arabic set-aside strings stay as TC019 wrote them. A native reader did not check them.
+
+## Checkpoint TC023 (2026-12-26)
+
+TC023 is done. Phase C3 (US5) is complete. `make check` passes: 1304 frontend tests, all Go packages.
+
+- States 50 and 51 are in `capture.py`. The `-notes` seed has four set-aside entries. They pass in both interface languages, both essay languages, both themes, and both sizes.
+- A probe checked the empty tab, the open `more` menu, and a trashed essay (no `more` button).
+- US5 steps 2, 3, and 5 pass (DB checked). After put back, the content matches the start, apart from new block ids and joined text nodes.
+- Fix: the delete dialog now isolates the direction of the material, with a test.
+
+default (D113): a clamped excerpt can hide the first letters of an English word in Arabic text (`wind` shows as `ind`). This is how WebKit cuts a line of mixed direction. No change.
+
+For the user: check the Arabic set-aside strings, and the cut excerpt in Arabic rows.

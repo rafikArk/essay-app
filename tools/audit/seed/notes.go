@@ -20,6 +20,8 @@ const (
 type noteText struct {
 	item                                   string // a longer text for item 4, which is also written
 	aside                                  string
+	asideLong, asideOrigin                 string // more set-aside material
+	asideList                              []string
 	bullets, tasks                         []string
 	intro, long, onItem, onWritten         string
 	onLead, onTerm, onShade, onAside, last string
@@ -27,32 +29,38 @@ type noteText struct {
 
 var noteTexts = map[string]noteText{
 	"en": {
-		item:      "Water cools the edge of a street, but the effect stops before the next corner",
-		aside:     "A fountain in a closed yard cools nothing outside it.",
-		intro:     "Before the second draft:",
-		bullets:   []string{"Find the noon readings", "Ask about {{ملقف}} drawings"},
-		tasks:     []string{"Records collected", "Map of shaded walks"},
-		long:      "The panel asked for one number that a district office can act on, so keep the cost of each degree in view in every section",
-		onItem:    "Open with the plane tree.",
-		onWritten: "Add the canal example here.",
-		onLead:    "Cite the station records.",
-		onTerm:    "Is the Arabic term in the first use enough?",
-		onShade:   "Too short. Join it with the next sentence.",
-		onAside:   "Use this if the panel asks about fountains.",
+		item:        "Water cools the edge of a street, but the effect stops before the next corner",
+		aside:       "A fountain in a closed yard cools nothing outside it.",
+		asideLong:   "The old wind catchers, which builders call {{ملقف}} in Arabic, moved air through a house long before any machine did, and a street can learn the same lesson from them.",
+		asideOrigin: "Shade first, then water.",
+		asideList:   []string{"Pale paving near the schools", "Roof gardens on the depot"},
+		intro:       "Before the second draft:",
+		bullets:     []string{"Find the noon readings", "Ask about {{ملقف}} drawings"},
+		tasks:       []string{"Records collected", "Map of shaded walks"},
+		long:        "The panel asked for one number that a district office can act on, so keep the cost of each degree in view in every section",
+		onItem:      "Open with the plane tree.",
+		onWritten:   "Add the canal example here.",
+		onLead:      "Cite the station records.",
+		onTerm:      "Is the Arabic term in the first use enough?",
+		onShade:     "Too short. Join it with the next sentence.",
+		onAside:     "Use this if the panel asks about fountains.",
 	},
 	"ar": {
-		item:      "الماء يبرد حواف الشارع، لكن أثره يتوقف قبل أن يصل إلى الناصية التالية",
-		aside:     "النافورة في فناء مغلق لا تبرد شيئا خارجه.",
-		intro:     "قبل المسودة الثانية:",
-		bullets:   []string{"البحث عن قراءات الظهيرة", "السؤال عن رسوم {{wind catcher}}"},
-		tasks:     []string{"جمع السجلات", "خريطة الممرات المظللة"},
-		long:      "طلبت اللجنة رقما واحدا يستطيع مكتب الحي العمل به، فلتبق كلفة كل درجة حاضرة أمام القارئ في كل قسم من المقال",
-		onItem:    "ابدأ بشجرة الدلب.",
-		onWritten: "أضف مثال القناة هنا.",
-		onLead:    "أشر إلى سجلات محطات الرصد.",
-		onTerm:    "هل يكفي المصطلح العربي عند أول استعمال؟",
-		onShade:   "جملة قصيرة. صلها بالجملة التالية.",
-		onAside:   "استعمل هذا إن سألت اللجنة عن النوافير.",
+		item:        "الماء يبرد حواف الشارع، لكن أثره يتوقف قبل أن يصل إلى الناصية التالية",
+		aside:       "النافورة في فناء مغلق لا تبرد شيئا خارجه.",
+		asideLong:   "كانت ملاقف الهواء القديمة، ويسميها المهندسون {{wind catcher}} بالإنجليزية، تحرك الهواء في البيت قبل أي آلة بزمن طويل، ويستطيع الشارع أن يتعلم منها الدرس نفسه.",
+		asideOrigin: "الظل أولا ثم الماء.",
+		asideList:   []string{"رصف فاتح قرب المدارس", "حدائق على سطح المستودع"},
+		intro:       "قبل المسودة الثانية:",
+		bullets:     []string{"البحث عن قراءات الظهيرة", "السؤال عن رسوم {{wind catcher}}"},
+		tasks:       []string{"جمع السجلات", "خريطة الممرات المظللة"},
+		long:        "طلبت اللجنة رقما واحدا يستطيع مكتب الحي العمل به، فلتبق كلفة كل درجة حاضرة أمام القارئ في كل قسم من المقال",
+		onItem:      "ابدأ بشجرة الدلب.",
+		onWritten:   "أضف مثال القناة هنا.",
+		onLead:      "أشر إلى سجلات محطات الرصد.",
+		onTerm:      "هل يكفي المصطلح العربي عند أول استعمال؟",
+		onShade:     "جملة قصيرة. صلها بالجملة التالية.",
+		onAside:     "استعمل هذا إن سألت اللجنة عن النوافير.",
 	},
 }
 
@@ -111,11 +119,20 @@ func withNotes(lang string, doc node) node {
 	doc.Attrs["versions"] = versions
 	aside := para(lang, t.aside)
 	markSentence(&aside, 0, sentAside)
-	doc.Attrs["setAside"] = []any{map[string]any{
-		"id": "auditaside01", "savedAt": 1767225600000,
-		"slice":  map[string]any{"content": []node{aside}, "openStart": 1, "openEnd": 1},
-		"origin": map[string]any{"blockId": nil, "offset": nil, "prevBlockId": nil, "nextBlockId": nil, "outlineItem": nil},
-	}}
+	// Stored oldest first. The tab shows the newest first. An origin is an outline item or nothing.
+	entry := func(id string, savedAt int64, item any, open int, blocks ...node) any {
+		return map[string]any{
+			"id": id, "savedAt": savedAt,
+			"slice":  map[string]any{"content": blocks, "openStart": open, "openEnd": open},
+			"origin": map[string]any{"blockId": nil, "offset": nil, "prevBlockId": nil, "nextBlockId": nil, "outlineItem": item},
+		}
+	}
+	doc.Attrs["setAside"] = []any{
+		entry("auditaside01", 1767225600000, nil, 1, aside),
+		entry("auditaside02", 1767312000000, itemID(4), 0, listOf(lang, "bulletList", t.asideList)),
+		entry("auditaside03", 1767398400000, itemID(0), 1, para(lang, t.asideOrigin)),
+		entry("auditaside04", 1767484800000, itemID(4), 1, para(lang, t.asideLong)),
+	}
 	return doc
 }
 

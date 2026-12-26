@@ -96,7 +96,7 @@
 - [x] TC020 [US5] Add the group "In set-aside material" and its test to `frontend/src/lib/components/method/NotesTab.svelte`. A deleted entry moves its notes under "Essay".
 - [x] TC021 [P] [US5] Add the set-aside strings to `frontend/src/lib/i18n/en.json` and `ar.json`. Add the set-aside row, all states, to `frontend/src/gallery/`.
 - [x] TC022 [US5] Add a test in `frontend/src/lib/method/setAside.test.ts`: cut and paste of a sentence whose id is in `setAside` drops the mark. Run the common gate.
-- [ ] TC023 [US5] Add states `50-set-aside-list` and `51-set-aside-delete-dialog` to `tools/audit/capture.py`, with seed data. Run the window check in both essay languages and both themes. Fix each defect.
+- [x] TC023 [US5] Add states `50-set-aside-list` and `51-set-aside-delete-dialog` to `tools/audit/capture.py`, with seed data. Run the window check in both essay languages and both themes. Fix each defect.
 
 **Checkpoint**: US5 is complete.
 

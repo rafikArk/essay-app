@@ -115,7 +115,8 @@ describe('SetAsideTab', () => {
   it('asks before it deletes, and undoes the delete with Mod-Z', async () => {
     await show();
     await press(rows()[0], 'Delete');
-    expect(dialog()!.textContent).toContain('Text q.');
+    // The material keeps its own direction in the message.
+    expect(dialog()!.textContent).toContain('“\u2068Text q.\u2069”');
     named('Cancel', dialog()!).click();
     await settle();
     expect(excerpts()).toEqual(['Text q.', 'Text p.']);

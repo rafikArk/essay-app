@@ -775,6 +775,25 @@ def act_sentence_note_marker(c):
     c.find(lambda n: n.get_name() == name and c.box(n).height > 0, name)
 
 
+def open_set_aside(c):
+    """Opens the Set aside tab. Proof: the oldest row of the seed shows."""
+    open_notes(c)
+    c.screen.key('Ctrl+PageDown')
+    name = c.text('method.tab.setAside')
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and c.state(n, 'SELECTED'), 'the Set aside tab')
+    note_row(c, 'A fountain in a closed yard', 'النافورة في فناء مغلق')
+
+
+def act_set_aside_delete(c):
+    open_set_aside(c)
+    # The newest row has the longest material, so the dialog cuts it.
+    note_row(c, 'The old wind catchers', 'كانت ملاقف الهواء').get_component_iface().grab_focus()
+    time.sleep(0.3)
+    c.screen.key('Delete')
+    c.modal('set-aside delete dialog')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -867,6 +886,8 @@ STATES = [
     ('47-notes-list', {'notes': 'true'}, open_notes),
     ('48-note-editor', {'notes': 'true'}, act_note_editor),
     ('49-sentence-note-marker', {'notes': 'true'}, act_sentence_note_marker),
+    ('50-set-aside-list', {'notes': 'true'}, open_set_aside),
+    ('51-set-aside-delete-dialog', {'notes': 'true'}, act_set_aside_delete),
 ]
 
 

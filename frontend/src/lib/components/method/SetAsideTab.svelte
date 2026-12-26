@@ -9,6 +9,7 @@
   import { t } from '../../i18n';
   import { deleteSetAside, putBack } from '../../method/commands';
   import { outlineItems, setAsideEntries, setAsideText } from '../../method/query';
+  import { isolate } from '../../text/isolate';
   import type { EssayLang } from '../../text/bidi';
   import { rowDate } from '../../ui/rowDate';
   import ConfirmDialog from '../ConfirmDialog.svelte';
@@ -116,7 +117,7 @@
 {#if doomed !== null}
   <ConfirmDialog
     title={$t('setAside.delete.title')}
-    message={$t('setAside.delete.message', { text: named(doomed) })}
+    message={$t('setAside.delete.message', { text: isolate(named(doomed)) })}
     confirmLabel={$t('setAside.delete')}
     cancelLabel={$t('dialog.cancel')}
     oncancel={() => (doomed = null)}
