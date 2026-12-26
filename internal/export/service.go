@@ -13,9 +13,12 @@ import (
 	"essayapp/internal/apperr"
 	"essayapp/internal/export/docx"
 	"essayapp/internal/export/html"
+	"essayapp/internal/export/md"
 	"essayapp/internal/export/model"
 	"essayapp/internal/export/pdf"
+	"essayapp/internal/export/txt"
 	"essayapp/internal/library"
+	"essayapp/internal/notes"
 	printer "essayapp/internal/platform/pdf"
 )
 
@@ -24,6 +27,8 @@ import (
 var writers = map[string]func(io.Writer, model.Document) error{
 	"docx": docx.Write,
 	"html": html.Write,
+	"md":   md.Write,
+	"txt":  txt.Write,
 }
 
 // Request is one export (data-model.md "Export request").
@@ -65,9 +70,13 @@ type SheetReader interface {
 	Get(id int64) (library.Sheet, error)
 }
 
+// NoteReader reads the notes of a sheet with no write. notes.Read is one.
+type NoteReader func(sheetID int64) ([]notes.Note, error)
+
 // Service is the bound export service.
 type Service struct {
 	sheets SheetReader
+	notes  NoteReader
 	dialog SaveDialog
 	ready  chan struct{}
 	pdf    bool
@@ -80,8 +89,8 @@ type Service struct {
 }
 
 // NewService makes a service with no dialog. Export waits for Attach.
-func NewService(sheets SheetReader) *Service {
-	return &Service{sheets: sheets, ready: make(chan struct{}),
+func NewService(sheets SheetReader, readNotes NoteReader) *Service {
+	return &Service{sheets: sheets, notes: readNotes, ready: make(chan struct{}),
 		pdf: printer.Available, print: printer.Print, paper: printer.DefaultPaper}
 }
 
@@ -140,7 +149,13 @@ func (s *Service) Export(r Request) (Result, error) {
 		return Result{Canceled: true}, nil
 	}
 
-	document, err := model.Build(sheet, nil, model.Options{Outline: r.IncludeOutline, Notes: r.IncludeNotes})
+	var list []notes.Note
+	if r.IncludeNotes {
+		if list, err = s.notes(r.SheetID); err != nil {
+			return Result{}, err
+		}
+	}
+	document, err := model.Build(sheet, list, model.Options{Outline: r.IncludeOutline, Notes: r.IncludeNotes})
 	if err != nil {
 		return Result{}, apperr.New(apperr.InvalidInput, err.Error())
 	}

@@ -312,7 +312,6 @@
   "export.format.docx": "مستند Word (.docx)",
   "export.format.html": "صفحة ويب (.html)",
   "export.format.pdf": "ملف PDF (.pdf)",
-  "export.format.html": "صفحة ويب (.html)",
   "export.format.md": "ملف Markdown (.md)",
   "export.format.txt": "نص عادي (.txt)",
   "export.includeOutline": "تضمين الموضوع والمخطط",

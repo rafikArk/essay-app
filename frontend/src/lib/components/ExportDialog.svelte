@@ -40,8 +40,12 @@
   let busy = $state(false);
   let failed = $state<string | null>(null);
 
-  // A later phase adds its format here, with its writer.
-  const formats = $derived<ExportFormat[]>(defaults?.pdfAvailable ? ['docx', 'html', 'pdf'] : ['docx', 'html']);
+  // The order of the contract. PDF is there only when the app can make one (FR-050).
+  const formats = $derived(
+    (['docx', 'pdf', 'html', 'md', 'txt'] satisfies ExportFormat[]).filter(
+      (value) => value !== 'pdf' || defaults?.pdfAvailable,
+    ),
+  );
 
   onMount(() => {
     exportDefaults().then(

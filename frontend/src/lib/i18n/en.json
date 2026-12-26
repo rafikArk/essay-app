@@ -312,7 +312,6 @@
   "export.format.docx": "Word document (.docx)",
   "export.format.html": "Web page (.html)",
   "export.format.pdf": "PDF (.pdf)",
-  "export.format.html": "Web page (.html)",
   "export.format.md": "Markdown (.md)",
   "export.format.txt": "Plain text (.txt)",
   "export.includeOutline": "Include topic and outline",

@@ -55,6 +55,49 @@ func TestHTML(t *testing.T) {
 	}
 }
 
+func TestSections(t *testing.T) {
+	for _, format := range []string{"md", "txt"} {
+		out := filepath.Join(t.TempDir(), "out."+format)
+		args := []string{"-in", "../../testdata/export/input/notes-outline-en.json", "-format", format,
+			"-outline", "-notes", "-out", out}
+		if err := run(args, os.Getenv); err != nil {
+			t.Fatal(err)
+		}
+		got, err := os.ReadFile(out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(got), "Topic and outline") || !strings.Contains(string(got), "Say what focus means") {
+			t.Errorf("%s: %s", format, got)
+		}
+	}
+}
+
+// -load also stores the notes.
+func TestLoadNotes(t *testing.T) {
+	dir := t.TempDir()
+	in := "../../testdata/export/input/notes-outline-en.json"
+	if err := run([]string{"-in", in, "-load"}, func(string) string { return dir }); err != nil {
+		t.Fatal(err)
+	}
+	lib, err := app.OpenLibrary(filepath.Join(dir, "essayapp"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lib.Close()
+	want, err := model.ReadNotes(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got int
+	if err := lib.Store.DB.QueryRow(`SELECT count(*) FROM notes`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	if got != len(want) || got == 0 {
+		t.Errorf("%d notes, want %d", got, len(want))
+	}
+}
+
 // With no WebKit, the tool gives an error. A build with WebKit needs a display, and the
 // pdfit test of internal/export/pdf covers its output.
 func TestPDF(t *testing.T) {

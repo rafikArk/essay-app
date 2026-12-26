@@ -13,6 +13,7 @@ import (
 	exporter "essayapp/internal/export"
 	"essayapp/internal/export/model"
 	"essayapp/internal/library"
+	"essayapp/internal/notes"
 )
 
 // dialog is the save dialog of a test. An empty name in folder means a cancel.
@@ -41,7 +42,8 @@ func setup(t *testing.T, input string) (*exporter.Service, *library.Sheets, libr
 	sheets := library.NewSheets()
 	library.AttachSheets(sheets, lib.Store)
 
-	in, err := model.ReadSheet("../../testdata/export/input/" + input + ".json")
+	path := "../../testdata/export/input/" + input + ".json"
+	in, err := model.ReadSheet(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +51,7 @@ func setup(t *testing.T, input string) (*exporter.Service, *library.Sheets, libr
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := sheets.UpdateMeta(sheet.ID, library.MetaPatch{Title: &in.Title}); err != nil {
+	if _, err := sheets.UpdateMeta(sheet.ID, library.MetaPatch{Title: &in.Title, Topic: &in.Topic}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := sheets.SaveContent(library.SaveRequest{
@@ -61,7 +63,22 @@ func setup(t *testing.T, input string) (*exporter.Service, *library.Sheets, libr
 		t.Fatal(err)
 	}
 	d := &dialog{folder: t.TempDir()}
-	s := exporter.NewService(sheets)
+	notebook := notes.New()
+	notes.Attach(notebook, lib.Store)
+	list, err := model.ReadNotes(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range list {
+		note, err := notebook.Create(sheet.ID, n.Target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := notebook.Save(notes.NoteSave{ID: note.ID, BaseRevision: note.Revision, DocJSON: n.DocJSON}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := exporter.NewService(sheets, func(id int64) ([]notes.Note, error) { return notes.Read(notebook, id) })
 	exporter.Attach(s, d.save)
 	return s, sheets, sheet, d
 }
@@ -191,5 +208,66 @@ func TestReadOnlyFolder(t *testing.T) {
 	}
 	if names := files(t, d.folder); names != nil {
 		t.Errorf("files = %v", names)
+	}
+}
+
+// export gives the text of the file that the service writes.
+func export(t *testing.T, s *exporter.Service, r exporter.Request) string {
+	t.Helper()
+	got, err := s.Export(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(got.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestSections(t *testing.T) {
+	for _, format := range []string{"md", "txt", "html"} {
+		s, _, sheet, _ := setup(t, "notes-outline-en")
+		r := request(sheet.ID)
+		r.Format = format
+		r.IncludeOutline, r.IncludeNotes = true, true
+		got := export(t, s, r)
+		for _, want := range []string{"Topic and outline", "How a writer keeps attention", "Notes", "Say what focus means"} {
+			if !strings.Contains(got, want) {
+				t.Errorf("%s: no %q", format, want)
+			}
+		}
+	}
+}
+
+// FR-019 and FR-022: with the default options, a sheet with all the method data gives
+// only the title and the text.
+func TestDefaultOptions(t *testing.T) {
+	s, _, sheet, _ := setup(t, "notes-outline-en")
+	r := request(sheet.ID)
+	r.Format = "txt"
+	want := "Attention and Practice\n\nPractice builds focus. The word “\u2067قلم\u2069” means pen.\n\n" +
+		"Short sessions work better than long ones.\n"
+	if got := export(t, s, r); got != want {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestTrashedSheet(t *testing.T) {
+	s, sheets, sheet, _ := setup(t, "notes-outline-en")
+	if _, err := sheets.Trash(sheet.ID); err != nil {
+		t.Fatal(err)
+	}
+	r := request(sheet.ID)
+	r.Format, r.IncludeNotes = "md", true
+	if got := export(t, s, r); !strings.Contains(got, "Say what focus means") {
+		t.Errorf("got %q", got)
+	}
+	after, err := sheets.Get(sheet.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !after.Trashed || after.Revision != sheet.Revision {
+		t.Errorf("the essay changed: %+v", after.SheetSummary)
 	}
 }

@@ -303,3 +303,19 @@ Done: rebase on `main` (75f6506), T032, T033. `make check` passed after the reba
 - default (D113): the direction mark has the essay direction, as in the example of contracts/formats.md.
 - default (D113): a numbered list indents by the width of its marker. The title has no isolates.
 - default (D113): after the rebase, `App.test.ts` mocks `SaveContent`, and `doc/sanitize.go` calls `NewID`.
+
+## Checkpoint Phase 4 part 2 (2026-12-26)
+
+Done: T034 to T038. `make check` passed (1,336 frontend tests, all Go packages). `GOOS=windows go vet ./...` passed. Next: T039 (gate and window run), then T047.
+
+- T039: `go run ./tools/exportref -format md|txt|html|docx|pdf -outline -notes` makes each file. `-load` also stores the notes.
+- T039: check the sections in the real app window and in the five formats. No window run or PDF run with sections exists yet.
+- T047: MD export and import of `ref-en` and `ref-ar` is not tested yet.
+- Writers use `model.Document.Body()`, which is the essay blocks and then the sections. `model.ReadReference` reads a reference file with its notes.
+- default (D113): the label table is in `internal/export/model/labels.go`, not in `internal/export/`, because `internal/export` imports `model`.
+- default (D113): a section heading has body level 1. A note label is a bold paragraph, not a heading.
+- default (D113): TXT writes a link address one time when the link text is the address.
+- default (D113): TXT indents the other lines of a list item by 4 spaces.
+- default (D113): `notes.Read` is a new read with no write. Export does not use `Notes.List`, which moves notes with a missing target (FR-005).
+- default (D113): the export dialog lists the formats in the order of contracts/ui.md, with PDF second.
+- default (D113): removed a second `export.format.html` key from `en.json` and `ar.json`.

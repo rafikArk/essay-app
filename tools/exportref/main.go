@@ -6,6 +6,7 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"flag"
 	"fmt"
@@ -13,6 +14,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"essayapp/internal/app"
@@ -20,8 +22,11 @@ import (
 	exporter "essayapp/internal/export"
 	"essayapp/internal/export/docx"
 	"essayapp/internal/export/html"
+	"essayapp/internal/export/md"
 	"essayapp/internal/export/model"
+	"essayapp/internal/export/txt"
 	"essayapp/internal/library"
+	"essayapp/internal/notes"
 	printer "essayapp/internal/platform/pdf"
 )
 
@@ -35,11 +40,13 @@ func run(args []string, getenv func(string) string) error {
 	flags := flag.NewFlagSet("exportref", flag.ContinueOnError)
 	in := flags.String("in", "", "the reference sheet (JSON)")
 	// The writers of the later phases add their formats here.
-	format := flags.String("format", "dump", "the output format: dump, docx, html, or pdf (Linux only)")
+	format := flags.String("format", "dump", "the output format: dump, docx, html, md, txt, or pdf (Linux only)")
 	out := flags.String("out", "", "the output file; standard output when empty")
 	paper := flags.String("paper", "", "PDF: a4 or letter; the paper of the locale when empty")
 	fonts := flags.String("fonts", "frontend/src/assets/fonts", "PDF: the folder of the app fonts")
-	load := flags.Bool("load", false, "store the sheet in the library of XDG_DATA_HOME")
+	outline := flags.Bool("outline", false, "add the topic and the outline")
+	withNotes := flags.Bool("notes", false, "add the notes")
+	load := flags.Bool("load", false, "store the sheet and its notes in the library of XDG_DATA_HOME")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -50,14 +57,18 @@ func run(args []string, getenv func(string) string) error {
 	if err != nil {
 		return err
 	}
+	list, err := model.ReadNotes(*in)
+	if err != nil {
+		return err
+	}
 	if *load {
-		return store(sheet, getenv)
+		return store(sheet, list, getenv)
 	}
 	write, ok := writers[*format]
 	if !ok && *format != "pdf" {
 		return fmt.Errorf("unknown format %q", *format)
 	}
-	d, err := model.Build(sheet, nil, model.Options{})
+	d, err := model.Build(sheet, list, model.Options{Outline: *outline, Notes: *withNotes})
 	if err != nil {
 		return err
 	}
@@ -99,14 +110,16 @@ func writePDF(d model.Document, paper, fonts, out string) error {
 var writers = map[string]func(io.Writer, model.Document) error{
 	"docx": docx.Write,
 	"html": html.Write,
+	"md":   md.Write,
+	"txt":  txt.Write,
 	"dump": func(w io.Writer, d model.Document) error {
 		_, err := io.WriteString(w, model.Dump(d))
 		return err
 	},
 }
 
-// store adds the sheet to the library through the methods that the app uses.
-func store(sheet library.Sheet, getenv func(string) string) error {
+// store adds the sheet and its notes to the library through the methods that the app uses.
+func store(sheet library.Sheet, list []notes.Note, getenv func(string) string) error {
 	// Not app.DataDir: with no XDG_DATA_HOME, and on Windows, it gives the real library.
 	base := getenv("XDG_DATA_HOME")
 	if !filepath.IsAbs(base) {
@@ -141,5 +154,22 @@ func store(sheet library.Sheet, getenv func(string) string) error {
 		ID: created.ID, BaseRevision: created.Revision, DocJSON: sheet.DocJSON,
 		WordCount: len(strings.Fields(plain)), CharCount: len([]rune(plain)),
 	})
-	return err
+	if err != nil {
+		return err
+	}
+	notebook := notes.New()
+	notes.Attach(notebook, lib.Store)
+	// The database gives the times, so the notes go in from the oldest one.
+	slices.SortStableFunc(list, func(a, b notes.Note) int { return cmp.Compare(a.CreatedAt, b.CreatedAt) })
+	for _, n := range list {
+		note, err := notebook.Create(created.ID, n.Target)
+		if err != nil {
+			return err
+		}
+		save := notes.NoteSave{ID: note.ID, BaseRevision: note.Revision, DocJSON: n.DocJSON}
+		if _, err := notebook.Save(save); err != nil {
+			return err
+		}
+	}
+	return nil
 }

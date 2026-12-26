@@ -53,7 +53,9 @@ func main() {
 	speller := spell.NewService(os.Getenv)
 	notebook := notes.New()
 	library.OnDuplicate(sheets, notes.CopyNotes)
-	exportService := exporter.NewService(sheets)
+	exportService := exporter.NewService(sheets, func(id int64) ([]notes.Note, error) {
+		return notes.Read(notebook, id)
+	})
 	importService := importer.NewService()
 	faces, err := fs.Sub(fonts, "frontend/src/assets/fonts")
 	if err != nil {

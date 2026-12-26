@@ -75,7 +75,7 @@ afterEach(close);
 it('starts with DOCX and both include options off', async () => {
   await open();
   expect(find('h2').textContent).toContain('My essay');
-  expect(formats()).toEqual(['docx', 'html']);
+  expect(formats()).toEqual(['docx', 'html', 'md', 'txt']);
   expect(find<HTMLSelectElement>('select[name="format"]').value).toBe('docx');
   const boxes = [...target.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
   expect(boxes.map((box) => box.checked)).toEqual([false, false]);
@@ -144,7 +144,7 @@ it('hides PDF and the paper size when the app cannot make a PDF (FR-050)', async
 it('shows the paper size for PDF, and keeps the last format of the session', async () => {
   go.pdf = true;
   await open();
-  expect(formats()).toEqual(['docx', 'html', 'pdf']);
+  expect(formats()).toEqual(['docx', 'pdf', 'html', 'md', 'txt']);
   expect(target.querySelector('select[name="paper"]')).toBeNull();
   await choose('pdf');
   expect(find<HTMLSelectElement>('select[name="paper"]').value).toBe('letter');
