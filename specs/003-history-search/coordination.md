@@ -13,7 +13,7 @@
 | 1 | T001-T006 | Setup | done | 5e43972 | `make check` passes, 1358 frontend tests |
 | 2 | T007-T012 | Foundation | done | 904076e | `make check` passes, 1441 frontend tests |
 | 3 | T013-T019 | US1a find logic | not started | | |
-| 4 | T020-T027 | US1b find screen | not started | | |
+| 4 | T020-T027 | US1b find screen | done | 6c7c706 and later | 1508 frontend tests, `make check` passes |
 | 5 | T028-T034 | US2a history service | not started | | |
 | 6a | T035-T042 | US2b History tab | not started | | |
 | 6b | T043-T049 | US2b preview and restore | not started | | |
@@ -150,3 +150,25 @@ Notes for T026 and T027:
 
 - T026: call `openFind(false)` from `lib/stores/ui.ts`. No menu entry (D112).
 - T027: check that the find bar and the footnote popover do not cover the current match, at 800x600 with the replace row. jsdom has no layout.
+
+### Checkpoint phase 4, part 2 (2026-12-26)
+
+Result: T026 and T027 are done. Phase 4 is complete. `make check` passes: 1508 frontend tests, all Go packages, `wails build`. Next: phase 5 (T028).
+
+Capture states used: `70-find-open`, `71-find-replace`, `72-find-footnote`. The next free number is 73.
+
+Window check (Xephyr :99, en and ar, light and dark at 800x600, light at 1280x800): the find bar and the footnote popover do not cover the current match.
+
+Defects fixed:
+
+- The view did not scroll to the current match in WebKit. ProseMirror puts the old scroll place back after the plugin views run. The scroll now runs in a microtask.
+- The find button pushed the toolbar "More" button under it at 800x600. The block type button now gets short there.
+
+Defaults:
+
+- default (D113): The find button is first in the end group of the top bar. It shows with each open essay, also in Rewrite, Reorder, and the trash.
+
+User review:
+
+- At 800x600 with all panes, the block type button shows "Para…".
+- The check did not cover a long footnote. Its popover can lie over the find bar, or can hide a match inside the popover.
