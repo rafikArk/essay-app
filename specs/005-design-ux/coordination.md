@@ -30,7 +30,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 ## Notes for later phases
 
 - The "before" images must show the app of `23f760e`. Do not change the app before Phase 1a ends.
-- A release build must not contain the gallery. The capture build sets `VITE_ESSAY_GALLERY=1` (tasks T025, T026). Research R19 names `import.meta.env.DEV` only.
+- A release build must not contain the gallery. The capture build sets `VITE_ESSAY_GALLERY=1` (tasks T025, T026). Research R19 and quickstart.md state the same rule.
 - `frontend/src/lib/editor/contextMenu.ts` selects `input.title` and `input.topic`. Phase 6a changes these fields to `textarea` (T046).
-- Open question Q1 (about 40 characters at 800x600 with three panes) has no answer. The plan default applies. Only T048 holds it.
+- Q1, user decision (2026-12-26): accept about 40 characters per line at 800x600 with all three panes open. Do not close the library pane on its own. FR-003 states this exception, and T048 builds it.
 - The capture uses display `:99`. Run only one capture at a time.

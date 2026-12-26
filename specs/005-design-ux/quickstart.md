@@ -41,6 +41,8 @@ Each `--lang`, `--theme`, and `--size` option takes a comma list. The default is
 
 Phase 3 adds the `gallery` state, Phase 8 adds `28-undo-toast`, and Phase 9 adds `29-shortcut-list` to `STATES` in `capture.py`. These states have no "before" image (SC-002 counts only screens that existed).
 
+For `--only gallery`, `capture.py` builds with `VITE_ESSAY_GALLERY=1`. That build is not a release build. A normal release build (`make build`, without the variable) must not contain the gallery.
+
 ## Phase 1: capture gaps
 
 1. Check that the app code equals the "before" commit:

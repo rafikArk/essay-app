@@ -169,11 +169,11 @@ A restyle phase (2 to 9) also ends with a window check: `tools/audit/capture.py 
 9. **Empty states and keyboard**. `EmptyState` and the six empty states with their strings (P08 to P10). Shortcut list dialog (P17, FR-031). `Mod-A` rule (R17). `F6` reaches the toast. Gate: the keyboard-only walk of quickstart.md (SC-004); a new writer creates an essay from an empty library (SC-006).
 10. **"After" audit and review**. Capture the full set into `audit/after/` with the same fixture and sizes (FR-038). Run `contrast.py`. Fill the "After" column of `audit.md` for each problem (FR-039). Check SC-001 to SC-009. Move the contracts to `docs/design/` (R20). Ask the user to review each screen (SC-010). The feature is done only after the user accepts.
 
-## Open questions for the user
+## Questions for the user
 
-| ID | Question | Default in this plan |
+| ID | Question | Answer |
 |---|---|---|
-| Q1 | At 800x600 with all three panes, the text column holds about 40 Latin characters, not 60 (FR-003). Accept this? The other choice closes the library pane on its own below about 1000 px, which breaks US1 scenario 4. | Accept about 40 characters at 800x600 with three panes. FR-003 holds at 1100 px and wider, and at 800x600 with one pane closed. |
+| Q1 | At 800x600 with all three panes, the text column holds about 40 Latin characters, not 60 (FR-003). Accept this? The other choice closes the library pane on its own below about 1000 px, which breaks US1 scenario 4. | **Answered (user, 2026-12-26)**: accept about 40 characters at 800x600 with three panes. Do not close the library pane on its own. FR-003 states this exception. It holds 60 to 80 characters at 1100 px and wider, and at 800x600 with one pane closed. |
 
 ## Risks
 

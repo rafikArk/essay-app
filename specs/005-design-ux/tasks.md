@@ -132,7 +132,7 @@ description: "Task list for feature 005: essayApp Design and UX"
 - [ ] T045 [US1] In `EssayHeader.svelte`, use growing `textarea` elements with the styles of components.md "Essay title and topic". Add the `language` icon. Keep the smart quotes (P04, P05, P26).
 - [ ] T046 [US1] In `frontend/src/lib/editor/contextMenu.ts`, update `TEXT_FIELDS` and `selectWord` for the `textarea` fields, so the spelling menu stays. Update `contextMenu.test.ts`.
 - [ ] T047 [US1] In `frontend/src/App.svelte`, move the header into the scroll area, inside the text column (P03).
-- [ ] T048 [US1] Set pane widths, `--editor-measure`, and `--column-padding` as in research R8, in `App.svelte` and `tokens.css`. Update `frontend/src/lib/styles/column.test.ts`. This task holds all of open question Q1; an amender changes only this task (P06).
+- [ ] T048 [US1] Set pane widths, `--editor-measure`, and `--column-padding` as in research R8, in `App.svelte` and `tokens.css`. Update `frontend/src/lib/styles/column.test.ts`. At 800x600 with three panes, the text column holds about 40 characters (FR-003 exception; user answer to Q1, 2026-12-26). At 1100 px and wider, it holds 60 to 80. Do not close the library pane on its own (P06).
 - [ ] T049 [US1] In `frontend/src/lib/styles/editor.css`, apply the type scale and tokens to headings, lists, checklist box, quote, link, highlight, foreign term, text selection, and the drag handle (24 by 24 target).
 - [ ] T050 [US3] Window check: `01-main,02-essay-other-language,03-blocks-lists,04-blocks-quote,16-view-only`. Check the height budget and line lengths of [contracts/patterns.md](contracts/patterns.md), and the Arabic type sizes by eye. Record size changes in `contracts/tokens.md`.
 
@@ -229,7 +229,7 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 10c: Final checks, design reference, user review (plan Phase 10)
 
-- [ ] T095 Do the manual checks of quickstart.md: states, reduced motion (as in T018), display scale 200% (`GDK_SCALE=2`), typing latency, and offline (SC-004, SC-005, SC-009, FR-041). Record each result of SC-001 to SC-009 in `audit/audit.md`.
+- [ ] T095 Do the manual checks of quickstart.md: states, reduced motion (as in T018), display scale 200% (`GDK_SCALE=2`), typing latency, and offline (SC-004, SC-005, SC-009, FR-041). Record each result of SC-001 to SC-009 in `audit/audit.md`. Check that the raw-value baseline in `frontend/src/lib/styles/tokens.test.ts` (from T012) is empty (FR-007).
 - [ ] T096 [P] Move `specs/005-design-ux/contracts/` to `docs/design/` with the values as built. Leave a pointer file in `contracts/`. Add one line to `docs/essayapp-brief.md` (FR-037, research R20). Update each link to the contracts.
 - [ ] T097 Stop for the user's review (SC-010). Give the user the before and after pairs of each screen, in both languages and themes, and ask for a rating of each. Ask the SC-006 first-essay test too. The feature is done only when the user accepts each screen and rates none "bland".
 

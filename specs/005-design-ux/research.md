@@ -93,7 +93,7 @@ Each bar passes 3:1 on its fill and on the pane. Text on each fill passes 4.5:1.
 - Pane widths use `clamp()`: library `clamp(176px, 18vw, 240px)`, sheet list `clamp(216px, 24vw, 320px)`.
 - The text column keeps `--editor-measure` (40rem, about 72 Latin characters at 18 px) as its maximum. Below that width, the column fills the editor pane, and `--column-padding` drops from 24 px to 16 px.
 - At 1100x720 and 1280x800 with three panes, the column is 60 to 80 characters (FR-003).
-- At 800x600 with three panes, the editor pane is about 408 px, so the column holds about 40 Latin characters (P06). This is the open question Q1 in [plan.md](plan.md).
+- At 800x600 with three panes, the editor pane is about 408 px, so the column holds about 40 Latin characters (P06). FR-003 states this exception (user answer to Q1 in [plan.md](plan.md), 2026-12-26).
 
 **Why**: US1 scenario 4 asks for all three panes at the smallest window. 60 characters at 18 px need about 590 px for the editor pane. With two panes at their smallest useful widths (176 + 216), the window must be 980 px or more.
 
@@ -195,7 +195,7 @@ Each bar passes 3:1 on its fill and on the pane. Text on each fill passes 4.5:1.
 
 ## R19. A dev-only component gallery
 
-**Decision**: a page at `frontend/src/gallery/` shows each component in each static state: rest, selected, pressed, disabled, and error. It loads only when `import.meta.env.DEV` is true, so the release build does not contain it. `capture.py` can capture it with `--only gallery`. Hover, press, and focus need a person or the keyboard walk.
+**Decision**: a page at `frontend/src/gallery/` shows each component in each static state: rest, selected, pressed, disabled, and error. It loads in DEV with `?gallery`, or in a build with `VITE_ESSAY_GALLERY=1`. A normal release build does not set the variable, so it must not contain the gallery. `capture.py` can capture it with `--only gallery`, and it builds with `VITE_ESSAY_GALLERY=1` for that run. Hover, press, and focus need a person or the keyboard walk.
 
 **Why**: SC-005 asks for all states of each component type. Features 002 to 004 add their components to the same page.
 

@@ -138,7 +138,7 @@ A writer does each task without a pointer. The writer finds the shortcuts inside
 
 - **FR-001**: All screens MUST use one visual hierarchy: essay text first, essay header second, navigation third, controls and status last.
 - **FR-002**: The library, sheet list, and editor MUST be easy to tell apart by surface and spacing, not by heavy lines.
-- **FR-003**: The essay text MUST sit in a centered column of 60 to 80 characters per line at the default text size.
+- **FR-003**: The essay text MUST sit in a centered column of 60 to 80 characters per line at the default text size, when the window gives the text column enough room. Exception: at the smallest window (800 by 600) with all three panes open, the column MUST hold about 40 characters. The app MUST NOT close the library pane on its own to widen the column.
 - **FR-004**: The sheet list MUST show each essay with a clear title, a short preview, and its date, with three different levels of emphasis.
 - **FR-005**: The toolbar and status bar MUST stay visually quiet until the writer uses them. While the writer types, the panes, toolbar, and status bar MUST stay visible and quiet. They MUST NOT hide.
 - **FR-006**: The layout MUST use one density for all screens. The density MUST be airy (more space, larger rows).
