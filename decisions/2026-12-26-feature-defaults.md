@@ -442,3 +442,8 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - Undo: easy (spec text only, no DOCX code yet).
 - Conflicts: none (D98 already allows a syntax exception for MD). Cascade: 004 `contracts/formats.md`, research, plan D9, and T010/T011 drop `hindiNumbers`. Not applied yet: see "Next session" item 1.
 - Applied: commit `53edef3` on `004-import-export`. `hindiNumbers` stays only as a rejected option (formats.md:26, plan.md:197, research.md:115) [measured: grep].
+
+### D89 follow-up: which control is gray — answered 2026-12-26
+- Answer (user, verbatim): "The Primiary and dangerous buttons on hover"
+- Effect: T100 targets the `primary` and `danger` variants of `Button.svelte` (005). Not the block type menu.
+- Leads [read from code, not run]: `Button.svelte:44-47` and `:75-78` change only the background on hover. No global hover rule changes the text color [measured: grep of `lib/styles`]. `Button.svelte` has no `appearance: none`, so the WebKitGTK native button theme can repaint the hover state [estimated]. In dark, the hover backgrounds are lighter than the base (`#95cfc9`, `#f4a196`), so a button can look washed out [measured: themes.css:64-79].
