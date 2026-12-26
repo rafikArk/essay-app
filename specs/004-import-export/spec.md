@@ -199,7 +199,7 @@ A writer on Windows gets one program file, starts it, and writes in English and 
 
 - **FR-044**: A Windows release MUST supply one unsigned file, `essayapp.exe`, for Windows 10 and 11 on x64. It MUST NOT need an installer.
 - **FR-045**: If WebView2 is missing, the app MUST open the WebView2 download page in the browser. The app MUST NOT download the runtime.
-- **FR-046**: The Windows build MUST give all functions of feature 001. The default interface language MUST follow the Windows display language.
+- **FR-046**: The Windows build MUST give all functions of feature 001. The default interface language MUST follow the Windows display language. One exception: the spelling menu can lack "Ignore" or "Add to dictionary" (001 FR-042, risk K10). A person must check these items on Windows ([walk-log.md](walk-log.md), "Risk K10").
 - **FR-047**: The Windows library MUST be in `%LOCALAPPDATA%\essayapp`. A second process MUST NOT open it.
 - **FR-048**: The Windows build MUST check spelling with the WebView2 spell checker. It MUST NOT show the missing-dictionary message of feature 001.
 - **FR-049**: The Windows build MUST have the light and dark themes. The default MUST follow the Windows theme, also while the app runs.
@@ -270,6 +270,7 @@ The PDF column applies to Linux only.
 
 - A supported system is Ubuntu 24.04 or later, or Windows 10 or 11 on x64, as the constitution says.
 - Windows 11 and current Windows 10 systems have WebView2.
+- The WebView2 spell checker can lack "Ignore" or "Add to dictionary" (FR-046). A person check is open in [walk-log.md](walk-log.md), "Risk K10".
 - The WebView2 runtime is a Windows part. FR-043 covers the network calls of the app, not of the runtime.
 - The user creates the GitHub repository and pushes. Public or private, the license, and the version number stay open (D78, D79).
 - The package manager can download dependencies during installation. The app itself never uses the network.

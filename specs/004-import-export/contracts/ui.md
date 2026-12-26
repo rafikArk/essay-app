@@ -30,6 +30,7 @@ A 005 Dialog. Title: "Export “<essay name>”". Focus starts on the format sel
 | Paper size | Select (native), PDF only | A4, Letter | `export.Defaults().paper` |
 | Buttons | Button | Cancel (secondary), Export… (primary) | |
 
+- If `export.Defaults().pdfAvailable` is false, the dialog hides PDF and the paper size (FR-050). If the last format is PDF, the default is DOCX.
 - Without 002 (no outline and no notes in the essay), the two checkboxes stay and give no extra section.
 - "Export…" flushes the saver, calls `export.Export`, and shows a busy state on the button until the call returns.
 - Result `canceled`: the dialog stays open. Result ok: the dialog closes, and the status bar shows "Exported to <file name>" for 8 seconds. Error: an error Dialog with the message of the code and one "OK" button. Focus returns to the export dialog.

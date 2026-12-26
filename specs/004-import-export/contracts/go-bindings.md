@@ -7,7 +7,7 @@ Errors use the 001 `apperr` codes. New codes `export_write` and `export_pdf` go 
 
 | Method | Returns | Behavior |
 |---|---|---|
-| `Defaults()` | `{paper: "a4" \| "letter"}` | Paper size from `gtk_paper_size_get_default()` (research R4). |
+| `Defaults()` | `{paper: "a4" \| "letter", pdfAvailable: bool}` | Paper size from `gtk_paper_size_get_default()` (research R4). `pdfAvailable` is true in the Linux `webkit2_41` build. It is false on Windows (FR-050). |
 | `ProposeName(sheetId int64, format string, fallbackName string)` | `string` | File name with extension (research R12). |
 | `Export(r Request)` | `Result` | 1. Reads the sheet. 2. Opens `runtime.SaveFileDialog` with the proposed name, the folder of the last export, and one filter for the format. 3. Builds the model and the bytes. For PDF, WebKit prints to a temporary file in the target folder, and Go adds the page numbers. 4. Writes the file atomically (research R12). Returns `canceled: true` when the writer closes the dialog. |
 

@@ -53,7 +53,7 @@ These items are out of scope: accounts, sync, sharing, comments, feedback, the c
 | Window (D09) | The native title bar (GTK on Linux). The window content has a macOS style: sidebar, sheet list, light and dark themes, original icons. Do not copy Ulysses assets or trade dress. |
 | Fonts (D10) | Bundled Noto fonts (OFL): Noto Sans, Noto Serif, Noto Naskh Arabic, and Noto Kufi Arabic. |
 | Formats (D11) | Export: MD, TXT, HTML, DOCX, and PDF. Import: MD, TXT, and DOCX. PDF comes from the WebKit print engine and is Linux only. DOCX comes from a pure-Go writer with `w:bidi` and `w:rtl`. Do not use pandoc. |
-| Spell check (D13) | The WebKitGTK spell checker with the system Hunspell dictionaries (`hunspell-en-us`, `hunspell-ar`). The app sets the language for each article. Windows uses the WebView2 spell checker. |
+| Spell check (D13) | The WebKitGTK spell checker with the system Hunspell dictionaries (`hunspell-en-us`, `hunspell-ar`). On Linux, the app sets the language for each article. Windows uses the WebView2 spell checker. |
 | Packaging (D14) | A single binary, a `.deb` that declares `libwebkit2gtk-4.1-0` and the dictionaries as dependencies, and a `.desktop` file. Windows: one unsigned `essayapp.exe`, no installer. |
 | Tests (D15) | Go unit tests for storage, versions, and export. Vitest for the editor logic: Arabic sentence splitting, bidi isolation, and smart quotes. Golden files for MD, HTML, and DOCX in both languages. |
 

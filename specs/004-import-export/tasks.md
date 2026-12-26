@@ -89,6 +89,7 @@
 - [ ] T015 [P] [US1] Add `frontend/src/lib/components/Checkbox.svelte` (contracts/ui.md "Checkbox (form)"), a gallery section in `frontend/src/gallery/Gallery.svelte`, and the entry in `specs/005-design-ux/contracts/components.md`.
 - [ ] T016 [P] [US1] Add the `export.*` keys of contracts/ui.md to `frontend/src/lib/i18n/en.json` and `ar.json`.
 - [ ] T017 [US1] Add `frontend/src/lib/components/ExportDialog.svelte` with `ExportDialog.test.ts`: contracts/ui.md "Export dialog" with format DOCX, both include checkboxes, last format of the session, saver flush before `Export`, busy state, cancel, and the error dialog. Follow the 005 Dialog and Select contracts. Show only the formats that exist.
+- [ ] T087 [US1] Add `pdfAvailable` to `Defaults()` in `internal/export/service.go` (contracts/go-bindings.md). In `ExportDialog.svelte`, hide PDF and the paper size when it is false (FR-050). Test both values.
 - [ ] T018 [US1] Add `app.export` (`Control+Shift+E`) to `frontend/src/lib/shortcuts.ts`, "Export…" to the row `more` menu in `SheetList.svelte`, the dialog state in `frontend/src/lib/stores/ui.ts`, and the 8-second status text in `StatusBar.svelte`. Test that the key does nothing with no open essay.
 - [ ] T019 [US1] Run the gate. Export `ref-en` and `ref-ar` through `Export` (service test or app) and run quickstart "US1: DOCX" steps 1 to 6. Record the second viewer or the gap (SC-005).
 
@@ -220,7 +221,7 @@
 ## Dependencies
 
 - Phase 0a → 0b → merge into `main`. Phase 0 runs before all other phases and before 005 merges.
-- T017 and T028: the export dialog offers PDF on Linux only.
+- T087 and T028: the export dialog offers PDF on Linux only.
 - Phase 1 → 2a → 2b → 3a → 3b. All need 005 on `main`.
 - Phase 4 needs Phase 3 and **002 on `main`**.
 - Phase 5 needs Phase 1. It does not need 002, but its MD round trip needs the MD writer of Phase 4. If 002 is late, do Phase 5 without T047 round trip, and run T047 after Phase 4.
