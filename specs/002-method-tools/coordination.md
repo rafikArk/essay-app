@@ -64,7 +64,7 @@
 
 - The contract `sentence-rules.md` changed. In an `en` essay, `He said “no.” She left.` has two sentences. The old span rule gave one, against the example table.
 - Rule 5 now reads the next letter or digit, so a sentence that starts with a year splits. A `'` can close its own span. An apostrophe closes no span.
-- D101 (user, 2026-12-26): an opening quote mark with no closing mark is plain text, so splits continue after it. An unclosed bracket still holds its span to the end of the block.
+- D101 (user, 2026-12-26): an opening quote mark with no closing mark is plain text, so splits continue after it. D103 gives an unclosed bracket the same rule.
 - `sentencesOfBlock` gives sentences for `paragraph` nodes only.
 - `sentenceAt` gives `range` as offsets inside the block at `blockPos`, not as document positions.
 - A4: `query.ts` imports `countDoc` from `stores/stats.ts`. If `stats.ts` calls `methodCounts`, the two files import each other. Move `countDoc` to `lib/text/counts.ts` then.
@@ -82,7 +82,7 @@
 
 ## Notes from A5
 
-- D102 open case (waits for the user): the first joined paragraph has no link and a later one has a link. `outline-undo.test.ts` has a `test.todo`. The code now takes the link of the first paragraph only, so the new block has no link. No test fixes this result.
+- D104 (user, 2026-12-26), commit 13312fc: a joined list or quote takes the first link among its paragraphs, also when the first paragraph has none.
 - `toIndex` of `moveItem` and `moveSection` is the new index among the items with the same parent. Up is index minus 1. A move does not change the parent.
 - `addItem` with `afterId` null adds at the end. After an item, it skips the deeper items. The meta `itemId` of the transaction has the new id.
 - `sectionOf` gives indexes of `outlineItems` (`end` not included), for the level-1 section that holds the item.
@@ -97,14 +97,14 @@
 - Contract change: `editItem` has an optional 4th argument `join`. See `contracts/method-api.md`. The outline field sends text each 500 ms (FR-039), and one field edit stays one undo step.
 - Contract change: the `title` of `PaneHeader` is optional. The method pane puts its tabs in that place.
 - Contract change: `Toast` has a `message` property. See `docs/design/components.md`.
-- WAITING FOR USER: the link label in a narrow margin. When the editor pane is near 40rem or less, the margin is only 24px and the label is not readable. No rule is added yet. Options: show the label above the block, show it in a floating box, or keep it cut.
+- D105 (user, 2026-12-26), commit 3167d24: under a margin of 5rem, a focusable bar in the section color replaces the link label. See `contracts/screens.md`.
 - The Vitest, `svelte-check`, and npm commands need Node 22 from nvm. The default `node` of the shell is too old.
 
 ## Checkpoint A6 (2026-12-26, second agent)
 
-- Done: TA037 to TA042, and TA040. Vitest and `svelte-check` pass. The window check of states 33 to 36 passed (32 cases), and the gallery capture ran (images in no commit). Next for TA043: look at the gallery pages, run quickstart.md US1 items 4 to 10, run `make check`, tick TA043, update the A6 row. In the 24px margin, the label of state 36 breaks into parts of words (waits for the user).
+- Done: TA037 to TA042, and TA040. Vitest and `svelte-check` pass. The window check of states 33 to 36 passed (32 cases), and the gallery capture ran (images in no commit). Next for TA043: look at the gallery pages, run quickstart.md US1 items 4 to 10, run `make check`, tick TA043, update the A6 row. D105 fixes the label in the 24px margin.
 
 ## TA043 result (2026-12-26)
 
 - Fixed: a cut of all the text of a linked paragraph, then a paste into an empty paragraph, lost the link (quickstart US1 item 10).
-- Still waiting for user: the narrow link label (24px margin), the D102 `test.todo`, and the unclosed `(` or `[` rule.
+- D103 (user, 2026-12-26), commit 859e429: an opening `(` or `[` with no closing mark is plain text.
