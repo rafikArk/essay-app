@@ -8,6 +8,7 @@ import { fixBlockIds } from './extensions/block-ids';
 import { BlockMove } from './extensions/block-move';
 import { BlockDragHandle } from './extensions/drag-handle';
 import { LogicalArrows } from './extensions/logical-arrows';
+import { OutlineLink } from './extensions/outline-link';
 import { SmartTypography } from './extensions/smart-typography';
 import { essayExtensions } from './schema';
 
@@ -16,6 +17,8 @@ export interface EditorOptions {
   element?: HTMLElement;
   content?: Content;
   lang: EssayLang;
+  /** The paste rule keeps the block ids of each essay through the app session. */
+  essayId?: number;
   readOnly?: boolean;
   /** Called after each change of the document. */
   onUpdate?: (editor: Editor) => void;
@@ -89,7 +92,9 @@ export function createEditor(options: EditorOptions): Editor {
   const editor = new Editor({
     element: options.element ?? document.createElement('div'),
     extensions: [
-      ...essayExtensions,
+      ...essayExtensions.map((extension) =>
+        extension === OutlineLink ? OutlineLink.configure({ essayId: options.essayId }) : extension,
+      ),
       essayLanguage(options.lang),
       SmartTypography,
       BidiIsolation.configure({ lang: options.lang }),

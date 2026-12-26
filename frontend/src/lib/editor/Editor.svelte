@@ -8,12 +8,14 @@
   // To show another essay, create a new component. Then the undo history starts empty.
   let {
     content,
+    essayId,
     lang,
     readOnly = false,
     onupdate,
     oneditor,
   }: {
     content?: JSONContent;
+    essayId?: number;
     lang: EssayLang;
     readOnly?: boolean;
     onupdate?: (editor: Editor) => void;
@@ -27,6 +29,7 @@
     const created = createEditor({
       element,
       content,
+      essayId,
       lang,
       readOnly,
       onUpdate: (changed) => onupdate?.(changed),

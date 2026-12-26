@@ -224,6 +224,7 @@
               />
               <Editor
                 content={JSON.parse($current.docJson) as JSONContent}
+                essayId={$current.id}
                 lang={$current.lang}
                 readOnly={$current.trashed || $locked}
                 oneditor={(created) => (editor = created)}

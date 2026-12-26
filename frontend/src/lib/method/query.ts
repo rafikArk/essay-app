@@ -39,7 +39,7 @@ export function paragraphs(
   doc: ProseNode,
   lang: EssayLang,
 ): Array<{ blockId: string; itemId: string | null; sentences: number; words: number }> {
-  const items = new Set((doc.attrs.outline as OutlineItem[] | null)?.map((item) => item.id));
+  const items = new Set(outlineItems(doc).map((item) => item.id));
   const found: ReturnType<typeof paragraphs> = [];
   doc.forEach((node) => {
     const sentences = sentencesOfBlock(node, lang).length;
@@ -101,4 +101,68 @@ export function sentenceAt(
     return owner.blockPos === blockPos && owner.index === index;
   });
   return { blockPos, index, range, id: id ?? null };
+}
+
+export function outlineItems(doc: ProseNode): OutlineItem[] {
+  return (doc.attrs.outline as OutlineItem[] | null) ?? [];
+}
+
+export function outlineStats(doc: ProseNode): { topLevel: number; total: number } {
+  const items = outlineItems(doc);
+  return { topLevel: items.filter((item) => item.level === 1).length, total: items.length };
+}
+
+/** The index after the item at `index` and its sub-items. */
+export function subtreeEnd(items: OutlineItem[], index: number): number {
+  let end = index + 1;
+  while (end < items.length && items[end].level > items[index].level) end++;
+  return end;
+}
+
+/** The section that holds the item, as indexes of `outlineItems`. `end` is not included. */
+export function sectionOf(doc: ProseNode, itemId: string): { start: number; end: number } | null {
+  const items = outlineItems(doc);
+  let start = items.findIndex((item) => item.id === itemId);
+  if (start < 0) return null;
+  while (items[start].level > 1) start--;
+  return { start, end: subtreeEnd(items, start) };
+}
+
+/** The top-level blocks that link to the item, in text order. */
+export function linkedBlocks(doc: ProseNode, itemId: string, withSubItems: boolean): string[] {
+  const items = outlineItems(doc);
+  const index = items.findIndex((item) => item.id === itemId);
+  if (index < 0) return [];
+  const end = withSubItems ? subtreeEnd(items, index) : index + 1;
+  const ids = new Set(items.slice(index, end).map((item) => item.id));
+  const found: string[] = [];
+  doc.forEach((node) => {
+    if (ids.has(node.attrs.outlineItem)) found.push(node.attrs.id);
+  });
+  return found;
+}
+
+/** The item of a top-level block. Null for no link and for a dangling link. */
+export function itemOfBlock(doc: ProseNode, blockId: string): OutlineItem | null {
+  let link: string | null = null;
+  doc.forEach((node) => {
+    if (node.attrs.id === blockId) link = node.attrs.outlineItem;
+  });
+  return outlineItems(doc).find((item) => item.id === link) ?? null;
+}
+
+/** The items with text, and their parent items (FR-011). */
+export function writtenItems(doc: ProseNode): Set<string> {
+  const linked = new Set<string>();
+  doc.forEach((node) => {
+    if (/[\p{L}\p{N}]/u.test(node.textContent)) linked.add(node.attrs.outlineItem);
+  });
+  const written = new Set<string>();
+  const path: string[] = [];
+  for (const { id, level } of outlineItems(doc)) {
+    path.length = level - 1;
+    path.push(id);
+    if (linked.has(id)) for (const own of [...path].reverse()) written.add(own);
+  }
+  return written;
 }

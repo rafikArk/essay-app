@@ -1,11 +1,131 @@
 // The link of a block to an outline item (FR-008 to FR-010). Only a top-level block has one.
 import { Extension } from '@tiptap/core';
-import { Plugin } from '@tiptap/pm/state';
+import { isHistoryTransaction } from '@tiptap/pm/history';
+import { Fragment, Slice, type Node as ProseNode } from '@tiptap/pm/model';
+import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state';
+import { Mapping } from '@tiptap/pm/transform';
+import type { SetAsideEntry } from '../../method/types';
 
 const LINKED_TYPES = ['paragraph', 'bulletList', 'orderedList', 'taskList', 'blockquote'];
 
-export const OutlineLink = Extension.create({
+export const isLinkedType = (name: string): boolean => LINKED_TYPES.includes(name);
+
+/**
+ * When a block changes between a paragraph, a list, and a quote, its link goes to the new
+ * block (D100). A joined block takes the link of its first paragraph (D102).
+ */
+function carryLinks(
+  transactions: readonly Transaction[],
+  oldState: EditorState,
+  tr: Transaction,
+): void {
+  const mapping = new Mapping();
+  for (const t of transactions) mapping.appendMapping(t.mapping);
+  // The old top-level block of each old textblock. A new textblock is the same one by its
+  // position, its id, or its node. A list type change keeps only the last two.
+  const origins = new Map<number | string | ProseNode, ProseNode>();
+  const keep = (key: number | string | ProseNode, top: ProseNode) => {
+    if (!origins.has(key)) origins.set(key, top);
+  };
+  oldState.doc.forEach((top, offset) => {
+    const visit = (node: ProseNode, pos: number) => {
+      if (!node.isTextblock) return true;
+      keep(node, top);
+      if (node.attrs.id) keep(node.attrs.id, top);
+      const start = mapping.mapResult(pos + 1, 1);
+      if (start.deleted && mapping.mapResult(pos + node.nodeSize - 1, -1).deleted) return false;
+      const $pos = tr.doc.resolve(start.pos);
+      if ($pos.parent.isTextblock) keep($pos.before(), top);
+      return false;
+    };
+    if (visit(top, offset)) top.descendants((node, pos) => visit(node, offset + 1 + pos));
+  });
+
+  tr.doc.forEach((top, offset) => {
+    if (!isLinkedType(top.type.name) || top.attrs.outlineItem) return;
+    let block = top.isTextblock ? top : undefined;
+    let at = offset;
+    top.descendants((node, pos) => {
+      if (!block && node.isTextblock) [block, at] = [node, offset + 1 + pos];
+      return !block;
+    });
+    if (!block) return;
+    const origin = origins.get(at) ?? origins.get(block.attrs.id) ?? origins.get(block);
+    // The same type is the same kind of block, so an unlink stays.
+    if (origin?.attrs.outlineItem && origin.type !== top.type) {
+      tr.setNodeAttribute(offset, 'outlineItem', origin.attrs.outlineItem);
+    }
+  });
+}
+
+/** True when the body or the set-aside material has a block with this id. */
+function inDocument(doc: ProseNode): Set<string> {
+  const ids = new Set<string>();
+  doc.descendants((node) => {
+    if (node.attrs.id) ids.add(node.attrs.id);
+    return !node.isTextblock;
+  });
+  const visit = (node: { attrs?: Record<string, unknown>; content?: unknown[] }) => {
+    if (typeof node.attrs?.id === 'string') ids.add(node.attrs.id);
+    (node.content as (typeof node)[] | undefined)?.forEach(visit);
+  };
+  for (const entry of (doc.attrs.setAside as SetAsideEntry[] | null) ?? []) {
+    entry.slice.content.forEach(visit);
+  }
+  return ids;
+}
+
+/** A pasted block keeps its link only when it was cut from this essay (research R4). */
+function unlinkCopies(fragment: Fragment, keeps: (id: string) => boolean): Fragment {
+  const nodes: ProseNode[] = [];
+  fragment.forEach((node) => {
+    if (node.isText) return void nodes.push(node);
+    const drop = node.attrs.outlineItem && !keeps(node.attrs.id);
+    const attrs = drop ? { ...node.attrs, outlineItem: null } : node.attrs;
+    nodes.push(node.type.create(attrs, unlinkCopies(node.content, keeps), node.marks));
+  });
+  return Fragment.from(nodes);
+}
+
+const records = new Map<number, Set<string>>();
+
+/** The block ids that the essay has held in this app session. */
+function recordOf(essayId: number | undefined): Set<string> {
+  if (essayId === undefined) return new Set();
+  let record = records.get(essayId);
+  if (!record) records.set(essayId, (record = new Set()));
+  return record;
+}
+
+function pasteRule(essayId: number | undefined): Plugin {
+  const record = recordOf(essayId);
+  const add = (doc: ProseNode) =>
+    doc.descendants((node) => {
+      if (node.attrs.id) record.add(node.attrs.id);
+      return !node.isTextblock;
+    });
+  return new Plugin({
+    key: new PluginKey('outlinePaste'),
+    state: {
+      init: (_, state) => void add(state.doc),
+      apply: (tr) => void (tr.docChanged && add(tr.doc)),
+    },
+    props: {
+      transformPasted(slice, view) {
+        // A drag move takes the block away after the drop.
+        if (view.dragging?.move) return slice;
+        const present = inDocument(view.state.doc);
+        const content = unlinkCopies(slice.content, (id) => record.has(id) && !present.has(id));
+        return new Slice(content, slice.openStart, slice.openEnd);
+      },
+    },
+  });
+}
+
+export const OutlineLink = Extension.create<{ essayId?: number }>({
   name: 'outlineLink',
+
+  addOptions: () => ({ essayId: undefined }),
 
   addGlobalAttributes() {
     return [
@@ -27,10 +147,14 @@ export const OutlineLink = Extension.create({
   addProseMirrorPlugins() {
     return [
       new Plugin({
-        // A block that moves into a list or a quote loses its link.
-        appendTransaction(transactions, _oldState, newState) {
+        appendTransaction(transactions, oldState, newState) {
           if (!transactions.some((t) => t.docChanged)) return null;
           const tr = newState.tr;
+          // Undo and redo give back the links that were there. A paste has its own rule.
+          const restores = transactions.some(
+            (t) => isHistoryTransaction(t) || ['paste', 'drop'].includes(t.getMeta('uiEvent')),
+          );
+          if (!restores) carryLinks(transactions, oldState, tr);
           newState.doc.descendants((node, pos, parent) => {
             if (parent !== newState.doc && node.attrs.outlineItem) {
               tr.setNodeAttribute(pos, 'outlineItem', null);
@@ -39,6 +163,7 @@ export const OutlineLink = Extension.create({
           return tr.docChanged ? tr : null;
         },
       }),
+      pasteRule(this.options.essayId),
     ];
   },
 });

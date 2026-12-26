@@ -6,7 +6,18 @@ import cases from '../../../../testdata/text/sentences.json';
 import { createEditor } from '../editor/createEditor';
 import { countDoc } from '../text/counts';
 import type { EssayLang } from '../text/bidi';
-import { methodCounts, paragraphs, sentenceAt } from './query';
+import {
+  itemOfBlock,
+  linkedBlocks,
+  methodCounts,
+  outlineItems,
+  outlineStats,
+  paragraphs,
+  sectionOf,
+  sentenceAt,
+  writtenItems,
+} from './query';
+import { items } from './test-helpers';
 import type { OutlineItem } from './types';
 
 let editor: Editor | undefined;
@@ -216,5 +227,44 @@ describe('a 20,000-word essay', () => {
     expect(methodCounts(next, lang).sentences).toBe(2201);
     // The text of no other block is read again.
     expect(new Set(read.mock.contexts)).toEqual(new Set([next.firstChild]));
+  });
+});
+
+describe('outline queries', () => {
+  const list = items('a1 b2 c3 d2 e1');
+  const essay = () =>
+    open('en', [paragraph('One.', { outlineItem: list[2].id }), paragraph('Two.')], {
+      outline: list,
+    }).state.doc;
+
+  it('give an empty result for a 001 document', () => {
+    const { doc } = open('en', [paragraph('One.')]).state;
+    expect(outlineItems(doc)).toEqual([]);
+    expect(outlineStats(doc)).toEqual({ topLevel: 0, total: 0 });
+    expect(sectionOf(doc, list[0].id)).toBeNull();
+    expect(writtenItems(doc).size).toBe(0);
+  });
+
+  it('count the level-1 items and all items', () => {
+    expect(outlineStats(essay())).toEqual({ topLevel: 2, total: 5 });
+  });
+
+  it('give the section that holds an item, as outline indexes', () => {
+    const doc = essay();
+    for (const item of list.slice(0, 4)) {
+      expect(sectionOf(doc, item.id)).toEqual({ start: 0, end: 4 });
+    }
+    expect(sectionOf(doc, list[4].id)).toEqual({ start: 4, end: 5 });
+  });
+
+  it('give the blocks of an item, with and without the sub-items', () => {
+    const doc = essay();
+    const first = doc.child(0).attrs.id;
+    expect(linkedBlocks(doc, list[0].id, false)).toEqual([]);
+    expect(linkedBlocks(doc, list[0].id, true)).toEqual([first]);
+    expect(linkedBlocks(doc, list[2].id, false)).toEqual([first]);
+    expect(itemOfBlock(doc, first)).toEqual(list[2]);
+    expect(itemOfBlock(doc, doc.child(1).attrs.id)).toBeNull();
+    expect([...writtenItems(doc)]).toEqual([list[2].id, list[1].id, list[0].id]);
   });
 });
