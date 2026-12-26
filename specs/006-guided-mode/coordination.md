@@ -256,3 +256,26 @@ Notes for the next tasks:
 - T047: the step 8 button goes in the `default` case of `tools` in `GuideTab.svelte`.
 - T039: the gallery needs `ReadingListField`.
 - Node: run `npm` with Node 22 (`make` does this).
+
+## Checkpoint T032 (2026-12-26)
+
+T032 is done, and Phase 4 is complete. The next task is T034 (Phase 5).
+
+Results:
+
+- States `52` to `59`: 64 images, 0 failed. All AT-SPI proofs passed.
+- All 800x600 images and a sample of the 1280x800 images are checked.
+- The US1 steps of quickstart.md passed in an English and an Arabic essay at 800x600.
+- `make check` passes: 1465 frontend tests and all Go packages.
+
+Fixes (CSS only, so no unit test. The window check is the test):
+
+- A long tool button label was cut at the pane edge (steps 2, 5, and 6). The label now takes two lines.
+- In the Arabic step list, a one-word name touched the "Met" note. The note now takes two lines.
+- The seeder now stores `guideIntroSeen`. The flag `-intro` shows the note for state `55`.
+
+User to check:
+
+- At 800x600, some tool buttons take two lines. default (D113)
+- At 800x600, the Arabic note "الشرط متحقق" can take two lines. default (D113)
+- The guide tab scrolls at 800x600. The tool button and the actions are below the first view. default (D113)

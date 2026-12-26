@@ -825,6 +825,26 @@ def act_guide_off(c):
     c.button('empty.guide.action')
 
 
+def act_guide_offer(c):
+    lead(c)
+    c.screen.key('Ctrl+n')
+    c.button('guide.action.turnOn')
+
+
+def act_guide_intro(c):
+    open_guide(c)
+    c.modal('guide intro note')
+    c.button('guide.intro.close')
+
+
+def act_guide_restart(c):
+    open_guide(c)
+    c.activate(c.button('guide.menu'))
+    name = c.text('guide.action.restart')
+    c.activate(c.find(lambda n: n.get_role_name() == 'menu item' and n.get_name() == name, name))
+    c.modal('guide restart dialog')
+
+
 def act_guide_step1(c):
     open_guide(c)
     guide_heading(c, 1, 'topic')
@@ -954,10 +974,13 @@ STATES = [
     ('50-set-aside-list', {'notes': 'true'}, open_set_aside),
     ('51-set-aside-delete-dialog', {'notes': 'true'}, act_set_aside_delete),
     # The 006 states. The numbers come from the 006 tasks.
+    ('52-guide-offer', {}, act_guide_offer),
     ('53-guide-off', {}, act_guide_off),
     ('54-guide-step1', {'guide': 'on'}, act_guide_step1),
+    ('55-guide-intro', {'guide': 'on', 'intro': 'true'}, act_guide_intro),
     ('56-guide-step-list-states', {'guide': 'steps'}, act_guide_step_states),
     ('57-status-step-button', {'guide': 'steps'}, act_status_step_button),
+    ('58-guide-restart-dialog', {'guide': 'steps'}, act_guide_restart),
     ('59-guide-narrow', {'guide': 'on'}, act_guide_narrow),
 ]
 

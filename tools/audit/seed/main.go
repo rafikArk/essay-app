@@ -283,7 +283,7 @@ func target() (string, error) {
 type options struct {
 	ui, theme, variant, open, scope, panes string
 	guide                                  string
-	notes                                  bool
+	notes, intro                           bool
 }
 
 func run(o options) error {
@@ -329,6 +329,9 @@ func run(o options) error {
 	} else {
 		patch.ClearLastSheet = true
 	}
+	// The "Before you start" note of the guide shows only in the state that asks for it.
+	seen := !o.intro
+	patch.GuideIntroSeen = &seen
 	prefs := settings.NewService(os.Getenv)
 	settings.Attach(prefs, lib.Store)
 	_, err = prefs.Update(patch)
@@ -345,6 +348,7 @@ func main() {
 	flag.StringVar(&o.panes, "panes", "both", "both or none")
 	flag.BoolVar(&o.notes, "notes", false, "give the long essays sentence ids, set-aside material, and notes")
 	flag.StringVar(&o.guide, "guide", "", "guide of the long essays: empty (off), on, or steps")
+	flag.BoolVar(&o.intro, "intro", false, "show the note that comes before the first guide step")
 	flag.Parse()
 	if err := run(o); err != nil {
 		log.Fatal(err)

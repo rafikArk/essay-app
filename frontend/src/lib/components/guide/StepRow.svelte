@@ -84,9 +84,9 @@
     color: var(--color-text-muted);
   }
 
+  /* No minimum of 0: a word of the name must not go under the note. */
   .name {
     flex: 1;
-    min-inline-size: 0;
   }
 
   .note {
