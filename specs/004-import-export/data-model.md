@@ -45,8 +45,8 @@ One tree for all writers (research R5).
 
 | Type | Fields | Notes |
 |---|---|---|
-| `Document` | `Lang`, `Dir`, `Title`, `Blocks []Block`, `Footnotes []string`, `Outline *Outline`, `Notes []Note` | `Footnotes` in document order. Number = index + 1. |
-| `Block` | `Kind` (`paragraph`, `heading`, `bullet`, `ordered`, `task`, `quote`), `Level`, `Start`, `Checked`, `Inlines []Inline`, `Children []Block`, `LeadDir` | `LeadDir` is the direction of the first strong letter. MD and TXT use it for the RLM or LRM mark (research R6). |
+| `Document` | `Lang`, `Dir`, `Title`, `Blocks []Block`, `Footnotes []Block`, `Outline *Outline`, `Notes []Note` | `Footnotes` are paragraph blocks in document order, so that each has its isolates (001 FR-031). Number = index + 1. |
+| `Block` | `Kind` (`paragraph`, `heading`, `bullet`, `ordered`, `task`, `item`, `quote`), `Level`, `Start`, `Checked`, `Inlines []Inline`, `Children []Block`, `LeadDir` | A list block (`bullet`, `ordered`, `task`) holds `item` blocks. `Checked` is on the item. `LeadDir` is on paragraphs and headings. It is the direction of the first strong letter. MD and TXT use it for the RLM or LRM mark (research R6). |
 | `Inline` | `Kind` (`text`, `break`, `footnoteRef`, `isolate`), `Text`, `Marks`, `Href`, `FootnoteNo`, `Dir`, `Lang`, `Children []Inline` | An `isolate` holds other inlines. Marks and links never cross an isolate edge. |
 | `Marks` | bit set: `Bold`, `Italic`, `Strike`, `Highlight` | `Link` is the `Href` field. |
 | `Outline` | `Topic`, `Items []OutlineItem` | Item: `Text`, `Level` (1 to 3). |

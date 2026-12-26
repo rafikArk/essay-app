@@ -1,0 +1,121 @@
+lang=ar dir=rtl
+title "العمل العميق والكتب"
+
+heading 1 lead=rtl
+  text "العمل العميق"
+paragraph lead=rtl
+  text "كتب المؤلف «"
+  isolate ltr
+    text "deep work"
+  text "» في كتابه. كلمة "
+  isolate ltr lang=en
+    text "focus"
+  text " تعني التركيز."
+paragraph lead=ltr
+  isolate ltr
+    text "iPhone 15"
+  text " هاتف جديد، وسعره 3 آلاف."
+paragraph lead=rtl
+  text "نص "
+  text "غليظ" [bold]
+  text "، و"
+  text "مائل" [italic]
+  text "، و"
+  text "مشطوب" [strike]
+  text "، و"
+  text "مظلل" [highlight]
+  text "، و"
+  isolate ltr
+    text "bold italic" [bold] [italic]
+  text "."
+paragraph lead=rtl
+  text "اقرأ "
+  text "الدليل" <https://example.org/guide>
+  text " عن "
+  isolate ltr
+    text "Linux"
+  footnoteRef 1 ١
+  text "، ثم "
+  isolate ltr
+    text "GitHub" <https://example.org/a(b)>
+  footnoteRef 2 ٢
+  text "."
+paragraph lead=rtl
+  text "قالت: «"
+  isolate rtl
+    text "قرأت كتاب “"
+    isolate ltr
+      text "The Art of Focus"
+    text "” أمس"
+  text "» ثم خرجت."
+heading 2 lead=rtl
+  text "رموز خاصة"
+paragraph lead=rtl
+  text "2 * 3 # وسم < أكثر _تحت_ [قوس]"
+  break
+  text "# ليس عنوانا، مُحَرِّرُ "
+  isolate ltr
+    text "Vim"
+  text " سَرِيعٌ."
+heading 3 lead=rtl
+  text "القوائم"
+bullet
+  item
+    paragraph lead=rtl
+      text "العنصر الأول مع "
+      isolate ltr
+        text "Git"
+  item
+    paragraph lead=rtl
+      text "العنصر الثاني"
+    ordered start=1
+      item
+        paragraph lead=rtl
+          text "فرعي أول"
+      item
+        paragraph lead=rtl
+          text "فرعي ثان"
+ordered start=3
+  item
+    paragraph lead=rtl
+      text "الخطوة الثالثة"
+  item
+    paragraph lead=rtl
+      text "الخطوة الرابعة"
+task
+  item checked
+    paragraph lead=rtl
+      text "مهمة منجزة"
+  item
+    paragraph lead=rtl
+      text "مهمة مفتوحة: "
+      isolate ltr
+        text "read"
+quote
+  paragraph lead=rtl
+    text "فقرة مقتبسة فيها «"
+    isolate ltr
+      text "open source"
+    text "»."
+  quote
+    paragraph lead=rtl
+      text "اقتباس داخلي."
+paragraph
+paragraph lead=ltr
+  isolate ltr
+    text "Zürich"
+  text " مدينة جميلة."
+
+footnote ١
+  paragraph lead=rtl
+    text "كلمة "
+    isolate ltr
+      text "Linux"
+    text " اسم نظام."
+
+footnote ٢
+  paragraph lead=rtl
+    text "انظر «"
+    isolate ltr
+      text "deep work"
+    text "» في صفحة 12."
