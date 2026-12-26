@@ -167,3 +167,4 @@ Standard implementer prompt: feature dir, worktree path, phase and task IDs, env
 - Coordinator context passed 160K. It keeps turns short. If this session ends, a new coordinator resumes from this section and from `specs/005-design-ux/coordination.md`.
 - 005 Phase 2b done (174d975, 2efc232). Phase 3a done (aa6bb37, 5026752). Phase 3b running. Implementer rules file: /tmp/claude-1000/s/018472476128/scratchpad/impl-rules-005.md (if it is gone, use the "Standard implementer prompt" above).
 - 006 plan done (4cf922a): 10 phases, about 70 tasks. D1-D16 defaults. User to check: D6 (006 adds `sentenceById` and a fourth tab to 002), D7 (a duplicated essay drops an open paragraph trial), D9/D10 (no arrange command, no delete of earlier drafts in v1). Tasker running.
+- 005 Phase 3b done (5b62c2c, b211eb3). USER: hover, press, and focus states in the gallery need a person (R19). Phase 4a running.
