@@ -41,7 +41,7 @@
 
 **Purpose**: Fold rule, migration, and settings. All stories need them.
 
-- [ ] T007 Write `testdata/text/fold-search.json`: at least 30 vectors for `en` and 30 for `ar`, with diacritics, tatweel, the 8 composition pairs, both digit sets, and mixed scripts.
+- [x] T007 Write `testdata/text/fold-search.json`: at least 30 vectors for `en` and 30 for `ar`, with diacritics, tatweel, the 8 composition pairs, both digit sets, and mixed scripts.
 - [ ] T008 [P] (changes 001) Write `internal/textfold/search_test.go`, then add `FoldSearch` and `FoldMap` in the new file `internal/textfold/search.go`. `FoldMap` must give the start and the end of each source cluster, so trailing diacritics stay inside a match. The 001 `Fold` in `fold.go` stays unchanged.
 - [ ] T009 [P] (changes 001) Write `frontend/src/lib/text/fold.test.ts` with the same vectors, then add `foldSearch` and `foldMap` to `frontend/src/lib/text/fold.ts` (`contracts/find-api.md`). The 001 `fold` stays unchanged.
 - [ ] T010 (changes 001) Write the migration test in `internal/store/store_test.go`: upgrade from the last version, and `DeleteForever` removes versions, search rows, and FTS rows through the cascade. It must fail.
