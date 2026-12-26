@@ -17,7 +17,7 @@ import (
 
 	"essayapp/internal/app"
 	"essayapp/internal/doc"
-	"essayapp/internal/export"
+	exporter "essayapp/internal/export"
 	"essayapp/internal/export/docx"
 	"essayapp/internal/export/model"
 	"essayapp/internal/library"
@@ -60,7 +60,7 @@ func run(args []string, getenv func(string) string) error {
 	if *out == "" {
 		return write(os.Stdout, d)
 	}
-	return export.WriteFile(*out, func(w io.Writer) error { return write(w, d) })
+	return exporter.WriteFile(*out, func(w io.Writer) error { return write(w, d) })
 }
 
 var writers = map[string]func(io.Writer, model.Document) error{

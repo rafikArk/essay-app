@@ -1,5 +1,7 @@
-// Package export writes a sheet to a file in one of the export formats.
-package export
+// Package exporter writes a sheet to a file in one of the export formats.
+// The folder is internal/export. The package name is not "export", because Wails uses the
+// name in the TypeScript bindings, and "export" is a reserved word there.
+package exporter
 
 import (
 	"strings"

@@ -17,6 +17,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"essayapp/internal/app"
+	exporter "essayapp/internal/export"
 	"essayapp/internal/library"
 	"essayapp/internal/notes"
 	"essayapp/internal/platform/locale"
@@ -50,6 +51,7 @@ func main() {
 	speller := spell.NewService(os.Getenv)
 	notebook := notes.New()
 	library.OnDuplicate(sheets, notes.CopyNotes)
+	exportService := exporter.NewService(sheets)
 	var opened atomic.Pointer[app.Library]
 
 	err = wails.Run(&options.App{
@@ -91,6 +93,7 @@ func main() {
 			library.AttachSheets(sheets, lib.Store)
 			library.AttachGroups(groups, lib.Store)
 			notes.Attach(notebook, lib.Store)
+			exporter.Attach(exportService, saveDialog(ctx))
 		},
 		// The frontend saves before the window closes.
 		OnBeforeClose: func(context.Context) bool {
@@ -106,10 +109,21 @@ func main() {
 		Linux: &linux.Options{Icon: icon},
 		// With no path, WebView2 makes a profile folder in %APPDATA%.
 		Windows: &windows.Options{WebviewUserDataPath: filepath.Join(dataDir, "webview2")},
-		Bind:    []interface{}{application, prefs, sheets, groups, speller, notebook},
+		Bind:    []interface{}{application, prefs, sheets, groups, speller, notebook, exportService},
 	})
 	if err != nil {
 		log.Fatal(err)
+	}
+}
+
+// saveDialog asks for an export file with the GTK or Windows dialog.
+func saveDialog(ctx context.Context) exporter.SaveDialog {
+	return func(o exporter.SaveOptions) (string, error) {
+		return runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
+			DefaultDirectory: o.Folder,
+			DefaultFilename:  o.Name,
+			Filters:          []runtime.FileFilter{{DisplayName: "*." + o.Format, Pattern: "*." + o.Format}},
+		})
 	}
 }
 

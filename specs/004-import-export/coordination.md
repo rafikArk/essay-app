@@ -15,8 +15,8 @@
 | US5 review fixes | review findings 1-6 | Second start, IPv6 links, COM, WebView2 folder, exe info, Go version | done | faebaa0 | No Windows test ran yet. |
 | 1a | T001-T003, T088 | Bidi port, reference inputs, editor digits | done | 90b9e0d | Gate passed with 1b. No window check of the list markers ran. |
 | 1b | T004-T008 | Export model and file writes | done | this commit | `make check` passed (815 frontend tests). `GOOS=windows go vet ./...` passed. |
-| 2a | T009-T012 | DOCX writer | not started | | |
-| 2b | T013-T019 | Export service and dialog | not started | | |
+| 2a | T009-T012 | DOCX writer | done | 252f417 | `make check` passed (815 frontend tests). |
+| 2b | T013-T019 | Export service and dialog | in progress | this commit | T013, T014, T016 done. See the checkpoint. |
 | 3a | T020-T023 | HTML writer | not started | | |
 | 3b | T024-T031 | PDF | not started | | |
 | 4 | T032-T039 | MD, TXT, method material (needs 002) | not started | | |
@@ -103,3 +103,25 @@ No CRITICAL finding. All 43 FRs of that date have tasks. FR-044 to FR-052 (US5) 
 - Read the reference inputs with `model.ReadSheet`. `model.Dump` shows a model as text. `go test ./internal/export/model -update` rewrites the dumps.
 - The fonts are in the `fonts` variable of `main.go`. No code reads it yet.
 - `errorText` fills `{reason}` with the error detail.
+
+## Checkpoint Phase 2 (2026-12-26)
+
+Done: T009-T014 and T016. Next: T015, T017 (make `ExportDialog.test.ts` pass, it fails now), T087 (UI part), T018, T019, then `make check` and the Phase 3 notes.
+
+### Facts for the next agent
+
+- The Go package in `internal/export` is `exporter`. Wails writes `export namespace export`, which is not valid TypeScript.
+- `ExportDialog.svelte` props in the test: `sheet: {id, title}`, `onclose`, `ondone(fileName)`. Error dialog: `role="alertdialog"` with one `dialog.ok` button.
+- `exporter.Defaults().PDFAvailable` is false. Phase 3b sets the constant `pdfAvailable` by build tag, adds `DefaultPaper()`, and adds the writer.
+- `Render(doc, format)` has no options argument yet.
+
+### Defaults taken, "default (D113)"
+
+- Package name `exporter` (contracts say `export.Service`).
+- `pdfAvailable` stays false until the PDF writer exists.
+- A space, not a tab, follows the DOCX check box. Phase 6 import must remove it.
+- Two new keys that contracts/ui.md does not list: `export.failed` and `dialog.ok`.
+
+### Question for the user
+
+- LibreOffice 24.2.7 draws two quote marks on top of letters in one `ref-ar` paragraph. `U+2067` causes it. The text order is correct. The writer keeps the character (plan D5). See walk-log.md.

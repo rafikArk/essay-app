@@ -157,7 +157,7 @@ export interface NoteSave {
   docJson: string;
 }
 
-async function call<T>(bound: () => Promise<unknown>): Promise<T> {
+export async function call<T>(bound: () => Promise<unknown>): Promise<T> {
   registerEvents();
   try {
     return (await bound()) as T;
