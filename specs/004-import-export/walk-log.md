@@ -123,3 +123,26 @@ Coordinator answer: keep `U+2067`. This is a default (D113), user to look at lat
 - [ ] Person: open `ref-ar.pdf` in the document viewer. Search for one Arabic word with "لا" and one English word.
 - [ ] Person: export over a file, then into a read-only folder. Check the replace question and the error dialog.
 - [ ] Person: export with the Arabic interface. The dialog must mirror.
+
+## Phase 7: Package (US4)
+
+### Checks that ran
+
+- `dpkg-deb --info` and `--contents`: the fields and files match contracts/package.md. No maintainer scripts.
+- `desktop-file-validate build/linux/essayapp.desktop`: no output.
+- `tools/package/docker-test.sh` in `ubuntu:24.04`: install, update, remove, and purge. The test library keeps its sum (FR-040, FR-041).
+- `xprop WM_CLASS` on Xephyr `:98`, program name `essayapp`: `"essayapp", "Essayapp"`. The desktop file has `StartupWMClass=Essayapp`.
+- PDF export of `ref-en` and `ref-ar` from the program file in Docker with `--network none`. `tools/package/pdf-check.sh` passes: only embedded Noto fonts (FR-039).
+
+### Gaps
+
+- No desktop check of the menu entry, the icon, or the Arabic locale ran.
+- The PDF export ran with the English interface only.
+- If a user renames the program file, its WM class is the new file name. The dock then does not match it to the menu entry.
+
+- [ ] Person: run `sudo apt install ./build/release/essayapp_0.1.0_amd64.deb`. essayApp must show in the application menu with its icon, and it must start.
+- [ ] Person: time step 1 from the download to the first window. It must be under 3 minutes (SC-006).
+- [ ] Person: start essayApp and check that the dock shows one essayApp icon for the window.
+- [ ] Person: log in with `LANG=ar_EG.UTF-8`. The menu entry must show the Arabic generic name and comment.
+- [ ] Person: run `build/release/essayapp-0.1.0-linux-amd64`. It must start with the same library.
+- [ ] Person: set the package maintainer (`build/linux/maintainer`), the app license, and the version before a public release (D14, D15).

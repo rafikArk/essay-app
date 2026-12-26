@@ -200,8 +200,8 @@
 - [X] T061 [US4] Write `tools/package/build-deb.sh`: the file table, modes, `root:root`, `DEBIAN/control`, no maintainer scripts, the single program file, and `SHA256SUMS` in `build/release/`.
 - [X] T062 [US4] Add the `package` target (builds first) and the `pdf-check` target (quickstart PDF checks) to `Makefile`. Run `make package`. Check `dpkg-deb --info` and `--contents`.
 - [ ] T063 [US4] In Docker `ubuntu:24.04`, in the background with a log: install, check the four packages, install a higher version, remove, purge. A test library keeps its `sha256sum` after each step (FR-040, FR-041).
-- [ ] T064 [US4] Start the program file on `DISPLAY=:1`, read `xprop WM_CLASS`, and set `StartupWMClass`. Rebuild. List the quickstart "US4" steps 4 and 5 (menu, Arabic locale, `sudo apt install`) for the user in `walk-log.md`.
-- [ ] T065 [US4] Run the gate. With the program file and a scratch library, export `ref-en` and `ref-ar` to PDF. `pdffonts` shows only embedded Noto fonts (FR-039). Run it with the network off.
+- [X] T064 [US4] Start the program file on `DISPLAY=:1`, read `xprop WM_CLASS`, and set `StartupWMClass`. Rebuild. List the quickstart "US4" steps 4 and 5 (menu, Arabic locale, `sudo apt install`) for the user in `walk-log.md`.
+- [X] T065 [US4] Run the gate. With the program file and a scratch library, export `ref-en` and `ref-ar` to PDF. `pdffonts` shows only embedded Noto fonts (FR-039). Run it with the network off.
 
 ---
 

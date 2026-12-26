@@ -10,4 +10,4 @@ Exec=essayapp
 Icon=essayapp
 Terminal=false
 Categories=Office;WordProcessor;
-StartupWMClass=essayapp
+StartupWMClass=Essayapp
