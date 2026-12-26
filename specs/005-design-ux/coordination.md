@@ -110,3 +110,5 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 9b, decision: the link dialog has an "Open link" button (`link.open`) for a link that exists. It opens the saved address, not the typed one. The user review (10c) must check the Arabic string.
 - 9b, walk passed by keyboard: checklist box (`Tab`, then `Space`), footnote reopen (`Enter` on the selected marker), spelling menu (`Shift+F10` and the Menu key), link in a view-only essay (`Tab`, then `Enter`). The checklist, footnote, and spelling checks ran in `en` only.
 - 9b: in a list item, `Tab` indents. So a checklist box is reachable by `Tab` from text outside a list.
+- 10a: `capture.py` now scrolls the gallery to the top before page 1. A sample had scrolled it, so page 1 missed the buttons.
+- 10a: at 800x600 the group name "مسودات Drafts 2026" shows as "مسودات …26". The ellipsis cuts the start of the Latin run. The tooltip gives the full name. 10b and the user review (10c) must check it.

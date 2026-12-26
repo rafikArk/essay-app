@@ -214,9 +214,9 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 10a: "After" capture and English review (plan Phase 10)
 
-- [ ] T090 Run `tools/audit/capture.py specs/005-design-ux/audit/after` in the background with a log. It takes about 20 minutes. Poll the log with waits under 270 seconds. Expected: 216 images with the names of `before/`, plus `28` and `29`.
-- [ ] T091 Run `tools/audit/contrast.py` and `npx vitest run src/lib/styles/contrast.test.ts` in `frontend/` (SC-001, FR-015, FR-016). Record the values.
-- [ ] T092 Open the `en` images of `audit/after/`. To save context, make scaled contact sheets in the scratch folder. Check each for clipped or overlapping parts (SC-003), targets of 24 units (FR-017), and the component states (SC-005). Fix each defect and capture it again.
+- [X] T090 Run `tools/audit/capture.py specs/005-design-ux/audit/after` in the background with a log. It takes about 20 minutes. Poll the log with waits under 270 seconds. Expected: 216 images with the names of `before/`, plus `28` and `29`.
+- [X] T091 Run `tools/audit/contrast.py` and `npx vitest run src/lib/styles/contrast.test.ts` in `frontend/` (SC-001, FR-015, FR-016). Record the values.
+- [X] T092 Open the `en` images of `audit/after/`. To save context, make scaled contact sheets in the scratch folder. Check each for clipped or overlapping parts (SC-003), targets of 24 units (FR-017), and the component states (SC-005). Fix each defect and capture it again.
 
 **Gate**: `make check` passes. Commit.
 

@@ -53,6 +53,25 @@ The "after" run uses the same actions. So it must capture these cases for the "a
 
 A pixel comparison of the first and the new images found no difference outside these gaps. Each difference comes from the state that the fixed action now shows: the popover, the dialog and its dim layer, the scroll to the link, the focus ring, or the filter result.
 
+## "After" capture (Phase 10a)
+
+The "after" set is in `after/`, dated 2026-12-26. It holds 240 images. These are the 216 names of `before/`, plus `28-sort-menu`, `28-undo-toast`, and `29-shortcut-list`. All cases passed.
+
+Contrast (SC-001, FR-015, FR-016): `tools/audit/contrast.py` reports no failure. `contrast.test.ts` passes 168 tests. These are the lowest values:
+
+| Theme | Text, minimum 4.5 | Non-text, minimum 3 |
+|---|---|---|
+| Light | 4.63 (`accent` on `text-selection`) | 3.17 (`border-control` on `surface-sidebar`) |
+| Dark | 4.84 (`text-muted` on `highlight`) | 3.31 (`border-control` on `surface-raised`) |
+
+English review (SC-003, FR-017, SC-005): no clipped or overlapping part. The reviewer viewed these `en` images as contact sheets:
+
+- Light: all states at both sizes.
+- Dark, 1280x800: states `01` to `08` and `17` to `24`.
+- Dark, 800x600: states `09` to `16`.
+
+The reviewer also viewed the `en` gallery (light: top, middle, and bottom; dark: middle) for the component states.
+
 ## Problems
 
 A file name in the table is in `before/`. The "After" column stays empty until the "after" audit.

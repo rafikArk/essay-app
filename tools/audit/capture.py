@@ -466,6 +466,11 @@ def gallery_ready(c):
 def grab_pages(screen, case, path):
     """Saves one PNG for each page of the gallery. The wheel gives the next page."""
     from PIL import ImageChops, ImageGrab
+    screen.move(case.width // 2, case.height // 2)
+    for _ in range(80):  # A sample can scroll the page. Page 1 must be the top.
+        screen.click(case.width // 2, case.height // 2, button=4)
+    screen.move(SCREEN[0] - 1, SCREEN[1] - 1)
+    time.sleep(0.8)
     last = ImageGrab.grab(bbox=(0, 0, case.width, case.height), xdisplay=DISPLAY)
     last.save(f'{path}.png', optimize=True)
     for page in range(2, 20):
