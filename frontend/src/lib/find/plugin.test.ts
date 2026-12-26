@@ -5,7 +5,6 @@ import { createEditor } from "../editor/createEditor";
 import { replaceAll, replaceOne } from "./commands";
 import {
   findKey,
-  findPlugin,
   nextMatch,
   setFind,
   type FindState,
@@ -33,7 +32,6 @@ function start(...content: object[]): void {
     lang: "en",
     content: { type: "doc", content },
   });
-  editor.registerPlugin(findPlugin());
 }
 
 const state = (): FindState => findKey.getState(editor.state)!;

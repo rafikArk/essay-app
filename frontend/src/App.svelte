@@ -22,8 +22,9 @@
   import { blockNativeMenu } from './lib/editor/contextMenu';
   import Editor from './lib/editor/Editor.svelte';
   import { essayLangKey } from './lib/editor/essayLang';
+  import FindBar from './lib/find/FindBar.svelte';
   import { guardDrops } from './lib/dropGuard';
-  import { language, t } from './lib/i18n';
+  import { formatNumber, language, t, type MessageKey } from './lib/i18n';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
@@ -60,6 +61,7 @@
     openOutline,
     paneKey,
     panes,
+    replaceNotice,
     restoreFocus,
     toggleMethodPane,
     watchUi,
@@ -104,6 +106,7 @@
   function changed(changedEditor: TipTap): void {
     // Undo in the toast must reverse the choice, not a later change.
     choiceNotice.set(null);
+    replaceNotice.set(null);
     editContent(() => {
       const { doc } = changedEditor.state;
       const counts = countDoc(doc, essayLangKey.getState(changedEditor.state)!);
@@ -116,6 +119,9 @@
       };
     });
   }
+
+  const plural = $derived(new Intl.PluralRules($language));
+  const replaced = $derived($replaceNotice?.count ?? 0);
 
   function reply(quit: boolean): void {
     answer?.(quit);
@@ -335,6 +341,15 @@
             </Banner>
           {/if}
           {#key $current.id}
+            {#if editor && !editor.isDestroyed && $editorMode === 'write'}
+              <div class="find-anchor">
+                <div class="find-place">
+                  {#key editor}
+                    <FindBar {editor} lang={$current.lang} viewOnly={$current.trashed || $locked} />
+                  {/key}
+                </div>
+              </div>
+            {/if}
             <!-- In Write, the scrollbar is at the end side of the essay. There it does not cover
                  the handle and the link bars. Rewrite and Reorder keep the interface direction. -->
             <div
@@ -415,6 +430,13 @@
     store={choiceNotice}
     message="rewrite.chosen"
     notes={$choiceNotice?.notes.map((note) => `rewrite.${note}` as const)}
+    onundo={() => editor && undo(editor.state, editor.view.dispatch)}
+  />
+
+  <Toast
+    store={replaceNotice}
+    message={`find.replaced.count.${plural.select(replaced)}` as MessageKey}
+    values={{ count: formatNumber(replaced) }}
     onundo={() => editor && undo(editor.state, editor.view.dispatch)}
   />
 
@@ -508,6 +530,26 @@
     inline-size: var(--pane-sheet-list-width);
     border-inline: 0 solid var(--color-separator);
     border-inline-end-width: 1px;
+  }
+
+  /* The find bar lies over the essay text. At the top of the essay, the text starts below it. */
+  .find-anchor {
+    position: relative;
+    z-index: var(--layer-bar);
+  }
+
+  .find-place {
+    position: absolute;
+    inset-inline: var(--space-4);
+    inset-block-start: 0;
+  }
+
+  .find-anchor:has(:global(.find-bar)) + .scroll {
+    padding-block-start: var(--size-bar);
+  }
+
+  .find-anchor:has(:global(.row + .row)) + .scroll {
+    padding-block-start: calc(var(--size-bar) * 2);
   }
 
   /* `position` keeps the block drag handle inside this area, so it scrolls with its block. */

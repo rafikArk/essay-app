@@ -12,5 +12,5 @@
 
 /* A scroll to the current match keeps a space to the bars. */
 .ProseMirror .find-match-current {
-  scroll-margin-block: var(--space-8);
+  scroll-margin-block: calc(var(--size-bar) * 2 + var(--space-8)) var(--space-8);
 }

@@ -4,18 +4,31 @@ import { flushSync, mount, unmount } from 'svelte';
 import { get } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEditor } from '../editor/createEditor';
+import { loadSettings } from '../stores/settings';
 import { replaceNotice } from '../stores/ui';
 import FindBar from './FindBar.svelte';
-import { findKey, findPlugin, setFind, type FindState } from './plugin';
+import { findKey, setFind, type FindState } from './plugin';
+
+const saved = vi.hoisted(() => ({ settings: {} as Record<string, unknown> }));
 
 vi.mock('../../../wailsjs/runtime/runtime', () => ({ EventsOn: () => () => {} }));
+vi.mock('../../../wailsjs/go/settings/Service', () => ({
+  Get: async () => saved.settings,
+  Update: async (patch: object) => (saved.settings = { ...saved.settings, ...patch }),
+}));
 
 let editor: Editor;
 let element: HTMLElement;
 let target: HTMLElement;
 let bar: ReturnType<typeof mount>;
 
-beforeEach(() => replaceNotice.set(null));
+const DEFAULTS = { matchCase: false, ignoreDiacritics: true };
+
+beforeEach(async () => {
+  replaceNotice.set(null);
+  saved.settings = { resolvedLanguage: 'en', find: DEFAULTS };
+  await loadSettings();
+});
 afterEach(() => {
   unmount(bar);
   editor.destroy();
@@ -27,7 +40,6 @@ function start(content: string, patch: Partial<FindState> = {}, viewOnly = false
   element = document.body.appendChild(document.createElement('div'));
   target = document.body.appendChild(document.createElement('div'));
   editor = createEditor({ element, lang: 'en', content, readOnly: viewOnly });
-  editor.registerPlugin(findPlugin());
   bar = mount(FindBar, { target, props: { editor, lang: 'en', viewOnly } });
   set({ open: true, ...patch });
 }
@@ -122,6 +134,18 @@ describe('find row', () => {
     set({ open: true });
     button('Close find').click();
     expect(state().open).toBe(false);
+  });
+});
+
+describe('options', () => {
+  it('come from the settings, and a change saves them', async () => {
+    const find = { matchCase: true, ignoreDiacritics: false };
+    saved.settings = { resolvedLanguage: 'en', find };
+    await loadSettings();
+    start('<p>a</p>');
+    expect(state().options).toEqual(find);
+    button('Match case').click();
+    await vi.waitFor(() => expect(saved.settings.find).toEqual({ ...find, matchCase: false }));
   });
 });
 

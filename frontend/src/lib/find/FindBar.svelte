@@ -1,10 +1,13 @@
 <!-- The find bar of the open essay (contracts/screens.md "Find bar"). The plugin holds its state. -->
 <script lang="ts">
   import type { Editor } from '@tiptap/core';
+  import { untrack } from 'svelte';
   import Button from '../components/Button.svelte';
   import IconButton from '../components/IconButton.svelte';
   import '../components/field.css';
   import { formatNumber, t } from '../i18n';
+  import { report } from '../stores/library';
+  import { settings, updateSettings } from '../stores/settings';
   import { replaceNotice } from '../stores/ui';
   import type { EssayLang } from '../text/bidi';
   import { showNotice } from '../ui/undoNotice';
@@ -34,6 +37,15 @@
     return () => current.off('transaction', update);
   });
 
+  // The options are the same in all essays (FR-007).
+  $effect(() => {
+    const options = $settings?.find;
+    const current = editor;
+    untrack(() => {
+      if (options && !current.isDestroyed) set({ options });
+    });
+  });
+
   const dir = $derived(lang === 'ar' ? 'rtl' : 'ltr');
   const total = $derived(find?.matches.length ?? 0);
   const replacing = $derived(!!find?.replace && !viewOnly);
@@ -58,7 +70,9 @@
 
   function toggleOption(name: keyof FindState['options']): void {
     const { options } = now();
-    set({ options: { ...options, [name]: !options[name] } });
+    const next = { ...options, [name]: !options[name] };
+    set({ options: next });
+    updateSettings({ find: next }).catch(report);
   }
 
   function close(): void {

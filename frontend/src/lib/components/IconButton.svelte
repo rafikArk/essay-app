@@ -28,7 +28,7 @@
   {...rest}
   class={['icon-button', extra]}
   aria-label={label}
-  aria-description={tip}
+  {...tip ? { 'aria-description': tip } : {}}
   aria-pressed={pressed}
   aria-keyshortcuts={keys}
   onclick={off ? undefined : onclick}
