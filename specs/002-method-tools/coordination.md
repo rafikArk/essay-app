@@ -655,3 +655,17 @@ Notes for the open tasks:
 - TC035: states 33 to 51 take less than 260 s for one language, theme, and size. Run the full matrix in the background. Also check the horizontal bar from "Checkpoint C5 part 1".
 - TC036: `Mod-Alt-J` has no menu item. Save for Later and the sentence note have keys only (D112). The essay text box has no accessible name (from 001). Check these against FR-042.
 - TC031, TC036, TC037: see "TC030 results" for the slow keys with the pane open.
+
+## TC031 results (2026-12-26)
+
+Result: pass. 94 runs, 0 failed.
+
+Method: release build in `Xephyr :99`. Light theme, 1280x800. English and Arabic interface, each with both essay languages.
+
+Runs: states 33 to 51, and 5 extra actions (write paragraph, add item, set target, move row, save for later and put back). The other story commands (indent, delete, choose a version) have unit tests, not a run here.
+
+- default (D113): the computer does not permit a network namespace (`kernel.apparmor_restrict_unprivileged_userns = 1`).
+- A seccomp filter on the app process and its children refused each IPv4 and IPv6 socket. The network of the computer did not change.
+- `strace -f -e trace=socket,connect,sendto` shows no IPv4 or IPv6 attempt.
+- CSP: a probe build logged each `securitypolicyviolation` event. Each run shows one violation only, from the test request of the probe to `probe.invalid`. So the log works, and the app has no blocked request.
+- The probe listener was in `main.ts` during the build only. No file of the app changed.
