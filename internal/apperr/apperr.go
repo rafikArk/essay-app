@@ -18,6 +18,8 @@ const (
 	Conflict     Code = "conflict"
 	StorageFull  Code = "storage_full"
 	Storage      Code = "storage"
+	ExportWrite  Code = "export_write"
+	ExportPDF    Code = "export_pdf"
 )
 
 // Error is an application error.

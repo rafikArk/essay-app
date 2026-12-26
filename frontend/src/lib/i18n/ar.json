@@ -6,6 +6,8 @@
   "error.conflict": "تغيّر المقال بعد أن فتحته.",
   "error.storage_full": "القرص ممتلئ. أفرغ بعض المساحة ثم حاول مرة أخرى.",
   "error.storage": "يتعذّر على التطبيق قراءة ملف المكتبة أو الكتابة فيه.",
+  "error.export_write": "لم يُحفَظ الملف: {reason}. اختر مجلدًا آخر أو اسمًا آخر.",
+  "error.export_pdf": "لم يُنشأ ملف PDF: {reason}. حاول مرة أخرى أو صدِّر إلى تنسيق آخر.",
   "error.unknown": "حدث خطأ: {detail}",
   "toolbar.label": "تنسيق النص",
   "toolbar.foreignTerm": "مصطلح أجنبي",

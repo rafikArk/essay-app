@@ -33,6 +33,11 @@ var assets embed.FS
 //go:embed build/appicon.png
 var icon []byte
 
+// fonts are the faces of the PDF export (004 research R3). Phase 3 reads them.
+//
+//go:embed frontend/src/assets/fonts/*.ttf frontend/src/assets/fonts/OFL.txt
+var fonts embed.FS
+
 func main() {
 	dataDir, err := app.DataDir(os.Getenv)
 	if err != nil {

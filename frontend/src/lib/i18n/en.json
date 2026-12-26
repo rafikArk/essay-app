@@ -6,6 +6,8 @@
   "error.conflict": "The essay changed after you opened it.",
   "error.storage_full": "The disk is full. Free some space, then try again.",
   "error.storage": "The app cannot read or write the library file.",
+  "error.export_write": "The file was not saved: {reason}. Choose another folder or name.",
+  "error.export_pdf": "The PDF was not made: {reason}. Try again, or export to another format.",
   "error.unknown": "An error occurred: {detail}",
   "toolbar.label": "Text formatting",
   "toolbar.foreignTerm": "Foreign term",
