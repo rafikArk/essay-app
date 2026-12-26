@@ -99,7 +99,7 @@ Three triggers on `search_rows` (`AFTER INSERT`, `AFTER DELETE`, `AFTER UPDATE`)
 | Column | Type | Rules |
 |---|---|---|
 | `sheet_id` | INTEGER PK | FK `sheets(id)` ON DELETE CASCADE. |
-| `indexed_at` | INTEGER NOT NULL | `sheets.updated_at` at the time of the last index. |
+| `indexed_at` | INTEGER NOT NULL | The later of `sheets.updated_at` and the newest note `updated_at` at the time of the last index. A note save does not change the sheet. |
 | `note_count` | INTEGER NOT NULL | Number of notes at the time of the last index. |
 | `rule` | INTEGER NOT NULL | Index rule number. 003 writes `1`. A change of `FoldSearch` or of the row kinds raises it, and each sheet becomes stale. |
 
