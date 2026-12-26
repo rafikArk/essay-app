@@ -1,0 +1,106 @@
+// The saved versions of the open essay.
+import { get, writable } from 'svelte/store';
+import { getSheet } from '../api';
+import { parseError } from '../api/errors';
+import * as api from '../api/history';
+import type { SaveVersionRequest, VersionSummary } from '../api/history';
+import { report } from './library';
+import { flushAll } from './saver';
+import { current, openRevision } from './sheet';
+
+export type { VersionSummary };
+
+/** The versions of the open essay, newest first. Null during the load and with no essay. */
+export const versions = writable<VersionSummary[] | null>(null);
+
+/** True during a version save. */
+export const historyBusy = writable(false);
+
+/** True after a failed version save, until a save passes or the essay changes. */
+export const saveFailed = writable(false);
+
+let sheetId: number | null = null;
+// Only the newest load shows its list.
+let turn = 0;
+
+/** Reads the list of the open essay again. */
+export async function reloadVersions(): Promise<void> {
+  const id = sheetId;
+  const mine = ++turn;
+  if (id === null) return;
+  try {
+    const list = await api.listVersions(id);
+    if (mine === turn) versions.set(list);
+  } catch (error) {
+    if (mine === turn) report(error);
+  }
+}
+
+current.subscribe((sheet) => {
+  const next = sheet?.id ?? null;
+  if (next === sheetId) return;
+  sheetId = next;
+  versions.set(null);
+  saveFailed.set(false);
+  void reloadVersions();
+});
+
+// The revision of the open essay comes from its saver. Another essay is read from the library.
+const revisionOf = async (id: number) =>
+  get(current)?.id === id ? openRevision() : (await getSheet(id)).revision;
+
+async function send(request: Omit<SaveVersionRequest, 'baseRevision'>): Promise<VersionSummary> {
+  const id = request.sheetId;
+  await flushAll();
+  try {
+    return await api.saveVersion({ ...request, baseRevision: await revisionOf(id) });
+  } catch (error) {
+    if (parseError(error).code !== 'conflict') throw error;
+    await flushAll();
+    return api.saveVersion({ ...request, baseRevision: (await getSheet(id)).revision });
+  }
+}
+
+/**
+ * Saves the text, then a version of the open essay. The result is null when no version is
+ * saved: no essay, a trashed essay, a running save, or a failure.
+ */
+export async function saveVersion(
+  name: string,
+  origin: SaveVersionRequest['origin'] = 'writer',
+): Promise<VersionSummary | null> {
+  const sheet = get(current);
+  if (!sheet || sheet.trashed || get(historyBusy)) return null;
+  historyBusy.set(true);
+  try {
+    const saved = await send({ sheetId: sheet.id, name, origin });
+    saveFailed.set(false);
+    await reloadVersions();
+    return saved;
+  } catch {
+    saveFailed.set(true);
+    return null;
+  } finally {
+    historyBusy.set(false);
+  }
+}
+
+/** Gives a version a new name. "" removes the name. */
+export async function renameVersion(id: number, name: string): Promise<void> {
+  try {
+    const renamed = await api.renameVersion(id, name);
+    versions.update((list) => list && list.map((v) => (v.id === id ? renamed : v)));
+  } catch (error) {
+    report(error);
+  }
+}
+
+/** Deletes a version. Ask the writer first. */
+export async function deleteVersion(id: number): Promise<void> {
+  try {
+    await api.deleteVersion(id);
+    versions.update((list) => list && list.filter((v) => v.id !== id));
+  } catch (error) {
+    report(error);
+  }
+}

@@ -113,7 +113,7 @@
 
 **Independent test**: Quickstart US2, steps 1, 2, and 7.
 
-- [ ] T035 [US2] Test first, then write `frontend/src/lib/api/history.ts` and `frontend/src/lib/stores/history.ts`: list, save, rename, delete, reload, `conflict` flush and one retry.
+- [x] T035 [US2] Test first, then write `frontend/src/lib/api/history.ts` and `frontend/src/lib/stores/history.ts`: list, save, rename, delete, reload, `conflict` flush and one retry.
 - [x] T036 [US2] (changes 001) Add `flushAll()` to `frontend/src/lib/stores/saver.ts`: the sheet saver and each 002 note saver. Test first in `saver.test.ts`. The history store calls it before save.
 - [ ] T037 [P] [US2] Build `frontend/src/lib/history/HistoryTab.svelte` and `VersionRow.svelte`: list, date and time by `Intl.DateTimeFormat`, origin labels, `empty.history`, busy state, save-failed banner, trash rules, `more` menu, arrows, `Enter`, `F2`, `Delete`, rename and delete dialogs. Version names and dates are in `BidiText` isolates (FR-033).
 - [ ] T038 [P] [US2] Build `frontend/src/lib/history/SaveVersionPopover.svelte`: optional name, `Enter`, `Escape`, toast "Version saved."

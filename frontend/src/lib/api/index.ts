@@ -160,7 +160,8 @@ export interface NoteSave {
   docJson: string;
 }
 
-async function call<T>(bound: () => Promise<unknown>): Promise<T> {
+/** Runs a bound call. The other modules of `api/` use it also. */
+export async function call<T>(bound: () => Promise<unknown>): Promise<T> {
   registerEvents();
   try {
     return (await bound()) as T;

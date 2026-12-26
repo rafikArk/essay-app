@@ -80,6 +80,11 @@ export async function flush(): Promise<void> {
   await Promise.all([saver?.flush(), ...flushers.map((extra) => extra())]);
 }
 
+/** The revision that the library holds for the open essay, after a flush. */
+export function openRevision(): number {
+  return saver?.revision() ?? get(current)?.revision ?? 0;
+}
+
 export function editContent(read: () => ContentSnapshot): void {
   saver?.changeContent(read);
 }
