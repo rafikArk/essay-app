@@ -6,7 +6,7 @@ import { current, undoNotice } from './sheet';
 import {
   closeMethodPane,
   editorMode,
-  exportNotice,
+  fileNotice,
   focusPane,
   methodPane,
   openMethodPane,
@@ -16,6 +16,7 @@ import {
   restoreFocus,
   togglePane,
   showExported,
+  showImported,
   watchUi,
 } from './ui';
 
@@ -272,12 +273,14 @@ describe('the editor mode', () => {
   });
 });
 
-it('shows the export notice for 8 seconds', () => {
+it('shows the notice of an export or an import for 8 seconds', () => {
   vi.useFakeTimers();
   showExported('a.docx');
+  vi.advanceTimersByTime(7000);
+  showImported('b.md');
   vi.advanceTimersByTime(7999);
-  expect(get(exportNotice)).toBe('a.docx');
+  expect(get(fileNotice)).toEqual({ key: 'import.done', file: 'b.md' });
   vi.advanceTimersByTime(1);
-  expect(get(exportNotice)).toBeNull();
+  expect(get(fileNotice)).toBeNull();
   vi.useRealTimers();
 });

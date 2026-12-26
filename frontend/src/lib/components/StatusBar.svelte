@@ -6,7 +6,7 @@
   import { keysOf } from '../shortcuts';
   import type { SaveState } from '../stores/saver';
   import { stats, watchStats } from '../stores/stats';
-  import { exportNotice } from '../stores/ui';
+  import { fileNotice } from '../stores/ui';
   import { isolate } from '../text/isolate';
   import { saveLabel } from '../ui/saveLabel';
   import UiIcon from './icons/UiIcon.svelte';
@@ -44,8 +44,8 @@
   </span>
   <!-- The region stays, so that a screen reader hears a new text. -->
   <span role="status">
-    {#if $exportNotice}
-      {$t('export.done', { file: isolate($exportNotice) })}
+    {#if $fileNotice}
+      {$t($fileNotice.key, { file: isolate($fileNotice.file) })}
     {/if}
   </span>
   <!-- The target stays at the inline-end when the counts wrap. -->

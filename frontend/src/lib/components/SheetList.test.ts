@@ -2,9 +2,15 @@ import { flushSync, mount, unmount } from 'svelte';
 import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import type { SheetSummary } from '../api';
+import { importing } from '../stores/import';
 import { filter, libraryEmpty, scope, setFilter, sort } from '../stores/library';
 import SheetList from './SheetList.svelte';
 
+let starts = 0;
+vi.mock('../stores/import', async (original) => ({
+  ...(await original<typeof import('../stores/import')>()),
+  startImport: async () => void starts++,
+}));
 vi.mock('../../../wailsjs/go/settings/Service', () => ({
   Update: async () => ({ resolvedLanguage: 'en' }),
 }));
@@ -177,6 +183,31 @@ it('shows the reason and the next action of an empty list', () => {
   expect(target.querySelector('.none')!.textContent).toBe('No essays');
   libraryEmpty.set(false);
   scope.set({ kind: 'all', groupId: null });
+  unmount(view);
+  target.remove();
+});
+
+it('has the import button in its header, busy while an import runs', () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const none = () => {};
+  const view = mount(SheetList, {
+    target,
+    props: { sheets: [], onopen: none, onnew: none, ondeleteforever: none },
+  });
+  flushSync();
+  const button = () => target.querySelector<HTMLElement>('header [aria-label="Import…"]')!;
+  expect(button().getAttribute('aria-keyshortcuts')).toBe('Control+O');
+  expect(button().getAttribute('aria-busy')).toBe('false');
+  button().click();
+  flushSync();
+  expect(starts).toBe(1);
+  importing.set(true);
+  flushSync();
+  expect(button().getAttribute('aria-busy')).toBe('true');
+  expect(button().getAttribute('aria-disabled')).toBe('true');
+  button().click();
+  expect(starts).toBe(1);
+  importing.set(false);
   unmount(view);
   target.remove();
 });

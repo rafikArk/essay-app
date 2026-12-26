@@ -15,6 +15,7 @@
     setSort,
     sort,
   } from '../stores/library';
+  import { importing, startImport } from '../stores/import';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
   import { exportTarget } from '../stores/ui';
   import EmptyState from './EmptyState.svelte';
@@ -178,6 +179,14 @@
 <nav class="sheet-list list-pane" aria-label={$t('list.label')} onkeydown={listKey}>
   <PaneHeader {title}>
     <Menu icon="sort" label={$t('list.sort')} items={sortItems} />
+    <IconButton
+      icon="import"
+      label={$t('import.command')}
+      shortcut="app.import"
+      aria-busy={$importing}
+      aria-disabled={$importing}
+      onclick={startImport}
+    />
     <IconButton icon="new-essay" label={$t('list.new')} shortcut="app.newEssay" onclick={onnew} />
   </PaneHeader>
   <div class="search">

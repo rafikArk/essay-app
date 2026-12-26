@@ -6,7 +6,7 @@ import App from './App.svelte';
 import ar from './lib/i18n/ar.json';
 import { sentenceAt } from './lib/method/query';
 import { failure } from './lib/stores/library';
-import { editorMode } from './lib/stores/ui';
+import { editorMode, exportTarget } from './lib/stores/ui';
 import { current } from './lib/stores/sheet';
 
 const state = vi.hoisted(() => ({
@@ -31,6 +31,17 @@ vi.mock('../wailsjs/go/settings/Service', () => ({
 vi.mock('../wailsjs/go/exporter/Service', () => ({
   Defaults: async () => ({ paper: 'a4', pdfAvailable: false }),
   Export: async () => ({ path: '', canceled: true }),
+}));
+vi.mock('../wailsjs/go/importer/Service', () => ({
+  Import: async (groupId: number | null, lang: string) => {
+    state.calls.push(`Import ${groupId} ${lang}`);
+    return {
+      files: [
+        { path: '/a.doc', name: 'a.doc', ok: false, dropped: [], error: 'protected_or_old' },
+      ],
+      createdIds: [],
+    };
+  },
 }));
 vi.mock('../wailsjs/go/app/App', () => ({
   SetWindowTitle: async () => {},
@@ -395,4 +406,31 @@ it('opens the export dialog with Mod-Shift-E only for an open essay', async () =
   await press();
   expect(target.querySelector('dialog select[name="format"]')).not.toBeNull();
   unmount(app);
+});
+
+it('imports with Mod-O, and shows the report', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  // The export dialog of an earlier test takes the keys.
+  exportTarget.set(null);
+  await settle();
+  state.calls.length = 0;
+  const press = () =>
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyO', ctrlKey: true }));
+  press();
+  await settle();
+  expect(state.calls).toEqual(['Import null ar']);
+  const title = () => target.querySelector('dialog h2')?.textContent;
+  expect(title()).toBe(ar['import.report.title']);
+  // The open dialog takes the keys.
+  press();
+  await settle();
+  expect(state.calls).toHaveLength(1);
+  target.querySelector<HTMLButtonElement>('dialog button')!.click();
+  await settle();
+  expect(title()).toBeUndefined();
+  unmount(app);
+  target.remove();
 });

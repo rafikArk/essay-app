@@ -52,7 +52,7 @@
 <style>
   ul {
     overflow-y: auto;
-    max-block-size: 50vh;
+    max-block-size: var(--size-dialog-list);
     margin: 0;
     padding: 0;
     list-style: none;
