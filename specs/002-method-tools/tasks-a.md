@@ -45,7 +45,7 @@
 - [x] TA011 [P] Add the 8 icons of contracts/screens.md to `frontend/src/lib/components/icons/UiIcon.svelte`, tests first in `icons/icons.test.ts`. Draw original icons on the 005 rules. Add `--pane-method-width` to `frontend/src/lib/styles/tokens.css`. If an icon or token test reads a 005 contract, add the row in `docs/design/` here.
 - [x] TA012 [P] Create `frontend/src/lib/components/method/TabList.svelte` (`role="tablist"`, arrow keys that mirror in Arabic). It takes the tabs as a list of any length, each with a name and an icon, so 003 and 006 can add tabs (contracts/screens.md). Add it with a test and a gallery section for rest, hover, selected, focus-visible, and disabled.
 - [x] TA013 [P] Add the registry areas `method-pane`, `rewrite`, and `reorder` after "Editor blocks" in `frontend/src/lib/shortcuts.ts`, tests first in `shortcuts.test.ts`. Add their names and the empty key groups for the method tools to `en.json` and `ar.json`, as far as `i18n.test.ts` permits.
-- [ ] TA014 Window check: `gallery`. Then the gate.
+- [x] TA014 Window check: `gallery`. Then the gate.
 
 ---
 

@@ -7,7 +7,7 @@
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
 | A1 | Done | 8318c93 | `make check` passes: 808 frontend tests and all Go tests. |
-| A2 | Not started | | |
+| A2 | Done | a9d58f1 | `make check` passes. Gallery window check passes. TA008 to TA014. |
 | A3 | Not started | | |
 | A4 | Not started | | |
 | A5 | Not started | | |
@@ -47,3 +47,13 @@
 - `doc.ReassignIDs` gives a body block and a slice block with the same old id the same new id.
 - The generated `wailsjs` types have the new fields. The types in `frontend/src/lib/api/index.ts` do not have them yet. TA023 adds `wordTarget`. It must also add `clearWordTarget` to `MetaPatch`.
 
+
+## Notes from A2
+
+- `setDocAttribute` works. The plan fallback is not necessary. The document node is our own `doc` node in `editor/schema.ts`.
+- `editor.getJSON()` always has the doc `attrs` and `outlineItem`, with `null` when empty. Go removes the empty doc attributes.
+- `setContent` does not replace the document attributes. To load a document, pass it to `createEditor`.
+- `outline-link.ts` clears `outlineItem` on a nested block. So a linked paragraph loses its link when it goes into a list or a quote. A5 must decide if the new list or quote gets the link.
+- The shortcut list hides an area with no key.
+- `TabList` shows icons only when the names do not fit and each tab has an icon. With `prefix`, it sets `id` and `aria-controls`.
+- Vitest refuses a `?raw` import of a file over about 4 KB outside `frontend/`. `icons.test.ts` now uses `readFileSync`.
