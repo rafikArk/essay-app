@@ -4,10 +4,12 @@
 -->
 <script lang="ts">
   import type { Editor } from '@tiptap/core';
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { endRebuildOutline } from '../../guide/transitions';
   import { t } from '../../i18n';
-  import { changeGuide } from '../../stores/guide';
+  import { outlineItems } from '../../method/query';
+  import type { OutlineItem } from '../../method/types';
+  import { changeGuide, clearOutline, newestCopyOutline } from '../../stores/guide';
   import { restoreFocus } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import Button from '../Button.svelte';
@@ -23,6 +25,21 @@
 
   let asking = $state(false);
 
+  // A crash between the copy and the clear leaves the old outline in the essay. The view shows
+  // no outline until it knows the outline of the newest copy (FR-029).
+  let kept = $state.raw<OutlineItem[]>();
+  let live = $state.raw<OutlineItem[]>([]);
+  onMount(() => {
+    const read = () => (live = outlineItems(editor.state.doc));
+    read();
+    editor.on('transaction', read);
+    void newestCopyOutline().then((outline) => (kept = outline));
+    return () => editor.off('transaction', read);
+  });
+  const shape = (list: OutlineItem[]) =>
+    JSON.stringify(list.map(({ id, level, text }) => [id, level, text]));
+  const stale = $derived(Boolean(kept?.length) && shape(live) === shape(kept!));
+
   // The view goes away with its buttons, so the focus goes to the essay.
   async function done(): Promise<void> {
     await changeGuide(endRebuildOutline);
@@ -32,11 +49,26 @@
 </script>
 
 <div class="rebuild-view">
-  <OutlineTab {editor} {topic} {lang} place="essay" />
+  {#if stale}
+    <div class="actions">
+      <p>{$t('guide.rebuild.clear.title')}</p>
+      <Button
+        variant="primary"
+        aria-disabled={readOnly}
+        onclick={() => !readOnly && clearOutline(editor)}
+      >
+        {$t('guide.rebuild.clear.action')}
+      </Button>
+    </div>
+  {:else if kept}
+    <OutlineTab {editor} {topic} {lang} place="essay" />
+  {/if}
   <div class="actions">
-    <Button variant="primary" aria-disabled={readOnly} onclick={() => !readOnly && void done()}>
-      {$t('guide.rebuild.outlineDone')}
-    </Button>
+    {#if kept && !stale}
+      <Button variant="primary" aria-disabled={readOnly} onclick={() => !readOnly && void done()}>
+        {$t('guide.rebuild.outlineDone')}
+      </Button>
+    {/if}
     <Button aria-disabled={readOnly} onclick={() => (asking = !readOnly)}>
       {$t('guide.rebuild.showEssay.title')}
     </Button>
@@ -65,6 +97,11 @@
     overflow-y: auto;
     min-block-size: 0;
     padding-block: var(--space-2);
+  }
+
+  p {
+    flex-basis: 100%;
+    margin: 0;
   }
 
   .actions {

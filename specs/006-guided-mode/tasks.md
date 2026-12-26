@@ -133,7 +133,7 @@
 - [x] T050 [US4] (changes 002) Disable the other method pane tabs, Rewrite, and Reorder in phase `outline`, in `frontend/src/lib/components/method/MethodPane.svelte`, `frontend/src/lib/shortcuts.ts`, and `stores/ui.ts`. Test each entry point.
 - [x] T051 [US4] Add the step 8 placement list to `guide/StepView.svelte` in phase `place`: "Go to", "Link to item" with the 002 item menu, "Set aside" with `setAsideBlock`. Test that no text is lost (FR-031).
 - [x] T052 [US4] Create `guide/EarlierDraftView.svelte` (read-only copy with its outline and view-only notice), the draft list with date and words, `empty.rebuilds`, and the days since step 7 line. Test them (FR-028, FR-030).
-- [ ] T053 [US4] If the phase is `outline` and the live outline still equals the outline of the newest copy, show "Clear the old outline?" with one button, in `guide/RebuildOutlineView.svelte`. Test it.
+- [x] T053 [US4] If the phase is `outline` and the live outline still equals the outline of the newest copy, show "Clear the old outline?" with one button, in `guide/RebuildOutlineView.svelte`. Test it.
 - [ ] T054 [US4] Add the states `66-rebuild-dialog` to `90-rebuild-earlier-draft` to `tools/audit/capture.py`, with seed data. Window check them in both essay languages and both themes. Then run the gate.
 
 ---
