@@ -68,6 +68,36 @@ describe('TabList', () => {
     expect((document.activeElement as HTMLElement).dataset.tab).toBe(id);
   });
 
+  // jsdom has no layout, so the test gives the widths.
+  it.each([
+    ['fit', 300, false],
+    ['do not fit', 500, true],
+  ])('shows icons only when the names %s (003 plan D3)', (_, needed, compact) => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(needed);
+    const client = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    open();
+    const list = document.querySelector('[role="tablist"]')!;
+    expect(list.classList.contains('compact')).toBe(compact);
+    // The name stays in the control, and each tab has an icon.
+    expect(buttons().map((b) => b.getAttribute('aria-label'))).toEqual(tabs.map((t) => t.name));
+    expect(buttons().every((b) => b.querySelector('svg'))).toBe(true);
+    scroll.mockRestore();
+    client.mockRestore();
+  });
+
+  it('shows the tooltip of a tab with icon only', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(500);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    open();
+    buttons()[1].dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    buttons()[1].dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(document.querySelector('.tooltip')?.textContent).toBe('Notes');
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
   it('keeps other keys', () => {
     open();
     press(0, 'ArrowDown');
