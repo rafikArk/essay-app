@@ -122,3 +122,12 @@ State when the coordinator stopped at 120K:
 - `README.md` shows the icon.
 - `main.go` embeds `build/appicon.png` as the Linux window icon (user approved). Not checked in a running window yet. Packaging in 004 uses the derived sizes.
 - The original Gemini download was the same file as the source. The user approved its deletion, and it is deleted.
+
+## Coordinator handoff (2026-12-26, after Phase 25)
+
+State:
+- Feature 001 is done. Phase 25 passes (caf39ae, b2c45d1). All tasks are ticked. `make check` passes (512 Vitest tests, Go tests). svelte-check gives 2 warnings that nobody has read.
+- `001-writing-core` is not merged into `main`. No remote is set. The user decides the merge.
+- 005: the amender wrote the FR-005, FR-006, and FR-011 answers (6be5e25). The 005 branch is rebased onto `001-writing-core` (now b0bb564), in worktree `.claude/worktrees/agent-a1b77ea1938ae69b6`.
+- 005 next: an implementer captures the "before" audit (FR-038, FR-039) into `specs/005-design-ux/audit/`, with a fixture script in `tools/audit/`. Then planner, tasker, and implement phases with window checks.
+- Open: run `speckit-lean:usage` for 001.
