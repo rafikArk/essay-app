@@ -154,7 +154,7 @@
 - [x] T051 [US3] Write `internal/search/index_test.go`, then `Reindex` and the five stale rules in `internal/search/index.go`. Include edits by `SaveContent`, `UpdateMeta`, restore, duplicate, and note add, edit, and delete.
 - [x] T052 [P] [US3] Write `internal/search/query_test.go` cases for `ParseQuery` and `Snippet`, then `internal/search/parse.go` and `snippet.go`: quotes, empty terms, original diacritics in the match, about 40 characters, cut at a space.
 - [x] T053 [US3] Write `Query` tests in `query_test.go`, then `internal/search/service.go`: `MATCH` and the short-term `instr` path, all terms, no trash, title matches first, 3 places, `morePlaces`, 200 limit, `total`, safe quoting of FTS characters.
-- [ ] T054 [US3] Write `Attach` in `internal/search/service.go`: start-up job, `OnSave` reindex after 1 s with no save, and `Query` waits for the job. Test first, with `go test -race`.
+- [x] T054 [US3] Write `Attach` in `internal/search/service.go`: start-up job, `OnSave` reindex after 1 s with no save, and `Query` waits for the job. Test first, with `go test -race`.
 - [ ] T055 [P] [US3] Write the speed test in `internal/search/bench_test.go`: 1,000 essays, under 1 s, with one query of short terms only (SC-006). If it fails, record the plan fallback in `coordination.md`.
 - [ ] T056 [US3] (changes 001) Bind `search.Service` in `main.go` and call `search.Attach` before the app starts. Build the Wails bindings.
 

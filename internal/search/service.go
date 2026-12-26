@@ -3,10 +3,14 @@ package search
 import (
 	"context"
 	"database/sql"
+	"log"
 	"strings"
+	"sync"
+	"time"
 	"unicode/utf8"
 
 	"essayapp/internal/apperr"
+	"essayapp/internal/library"
 	"essayapp/internal/store"
 )
 
@@ -17,16 +21,57 @@ const (
 	maxPlaces = 3
 	// trigram is the length of the shortest term that MATCH can find.
 	trigram = 3
+	// idleDelay is the time with no save before a saved sheet is indexed (research R18).
+	idleDelay = time.Second
 )
 
 // Service is the bound search API.
 type Service struct {
 	ready chan struct{}
 	store *store.Store
+	delay time.Duration
+
+	mu     sync.Mutex
+	timers map[int64]*time.Timer // one idle timer for each saved sheet
 }
 
-// New makes a service with no store. Its methods wait for the store.
-func New() *Service { return &Service{ready: make(chan struct{})} }
+// New makes a service with no store. Its methods wait for Attach.
+func New() *Service {
+	return &Service{ready: make(chan struct{}), delay: idleDelay, timers: map[int64]*time.Timer{}}
+}
+
+// Attach gives the open store to the service, and starts the job that indexes all stale sheets.
+// It also indexes each saved sheet after a time with no save. Call it one time, before the
+// app starts. It is not a method, because Wails binds each exported method.
+func Attach(s *Service, st *store.Store, sheets *library.Sheets) {
+	s.store = st
+	library.OnSave(sheets, s.saved)
+	go func() {
+		defer close(s.ready)
+		// Query does the same check again and returns its error to the writer.
+		if err := reindexStale(st); err != nil {
+			log.Printf("search: start-up index: %v", err)
+		}
+	}()
+}
+
+// saved starts the idle delay of a sheet again. It does not wait for the database.
+func (s *Service) saved(sheetID int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	// Reset also starts a timer again after it ran.
+	if timer := s.timers[sheetID]; timer != nil {
+		timer.Reset(s.delay)
+		return
+	}
+	s.timers[sheetID] = time.AfterFunc(s.delay, func() {
+		err := s.store.Tx(context.Background(), func(tx *sql.Tx) error { return Reindex(tx, sheetID) })
+		// The sheet stays stale, so the next query indexes it.
+		if err != nil {
+			log.Printf("search: index of sheet %d: %v", sheetID, err)
+		}
+	})
+}
 
 // Query finds the essays that hold each term of the text. It first indexes the stale sheets,
 // so the results show all saved edits (FR-031). Title matches come first.
