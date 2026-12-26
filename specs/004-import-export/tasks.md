@@ -113,7 +113,7 @@
 - [x] T020 [US2] Write `internal/export/html/html_test.go`: golden files `testdata/export/golden/<input>.html` for `ref-en`, `ref-ar`, `empty`; CSP present; no `<script>`; no `src=` or `url(` to the network.
 - [x] T021 [US2] Write `internal/export/html/html.go` and `css.go` (contracts/formats.md "HTML"): `bdi` isolates, block `dir`, checklist inputs, footnote list with back links, escapes, font stacks of research R3, and the digits of contracts/formats.md "Number digits".
 - [x] T022 [US1] Add `internal/export/pdf/printhtml.go` with a test: `@font-face` data URLs of only the needed faces from the font `embed.FS`, `@page` with A4 or Letter and `margin: 20mm`, black on white.
-- [ ] T023 [US2] Add `html` to `export.Render`, `tools/exportref`, and the dialog. Run the gate. Write `ref-en.html` and `ref-ar.html`, open each with the network off, and check direction, term order, and that the file makes no request.
+- [x] T023 [US2] Add `html` to `export.Render`, `tools/exportref`, and the dialog. Run the gate. Write `ref-en.html` and `ref-ar.html`, open each with the network off, and check direction, term order, and that the file makes no request.
 
 ### Phase 3b: PDF (starts with the bridge in the real app, risk K2)
 

@@ -9,6 +9,7 @@ import (
 
 	"essayapp/internal/apperr"
 	"essayapp/internal/export/docx"
+	"essayapp/internal/export/html"
 	"essayapp/internal/export/model"
 	"essayapp/internal/library"
 )
@@ -19,6 +20,7 @@ const pdfAvailable = false
 // writers holds one writer for each export format.
 var writers = map[string]func(io.Writer, model.Document) error{
 	"docx": docx.Write,
+	"html": html.Write,
 }
 
 // Request is one export (data-model.md "Export request").

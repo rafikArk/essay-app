@@ -41,7 +41,7 @@
   let failed = $state<string | null>(null);
 
   // A later phase adds its format here, with its writer.
-  const formats = $derived<ExportFormat[]>(defaults?.pdfAvailable ? ['docx', 'pdf'] : ['docx']);
+  const formats = $derived<ExportFormat[]>(defaults?.pdfAvailable ? ['docx', 'html', 'pdf'] : ['docx', 'html']);
 
   onMount(() => {
     exportDefaults().then(

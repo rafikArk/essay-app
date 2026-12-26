@@ -19,6 +19,7 @@ import (
 	"essayapp/internal/doc"
 	exporter "essayapp/internal/export"
 	"essayapp/internal/export/docx"
+	"essayapp/internal/export/html"
 	"essayapp/internal/export/model"
 	"essayapp/internal/library"
 )
@@ -33,7 +34,7 @@ func run(args []string, getenv func(string) string) error {
 	flags := flag.NewFlagSet("exportref", flag.ContinueOnError)
 	in := flags.String("in", "", "the reference sheet (JSON)")
 	// The writers of the later phases add their formats here.
-	format := flags.String("format", "dump", "the output format: dump or docx")
+	format := flags.String("format", "dump", "the output format: dump, docx, or html")
 	out := flags.String("out", "", "the output file; standard output when empty")
 	load := flags.Bool("load", false, "store the sheet in the library of XDG_DATA_HOME")
 	if err := flags.Parse(args); err != nil {
@@ -65,6 +66,7 @@ func run(args []string, getenv func(string) string) error {
 
 var writers = map[string]func(io.Writer, model.Document) error{
 	"docx": docx.Write,
+	"html": html.Write,
 	"dump": func(w io.Writer, d model.Document) error {
 		_, err := io.WriteString(w, model.Dump(d))
 		return err

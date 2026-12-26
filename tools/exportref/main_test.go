@@ -40,6 +40,20 @@ func TestDocx(t *testing.T) {
 	}
 }
 
+func TestHTML(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "ref-en.html")
+	if err := run([]string{"-in", input, "-format", "html", "-out", out}, os.Getenv); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(got), "<!DOCTYPE html>") {
+		t.Errorf("no HTML file: %.20q", got)
+	}
+}
+
 func TestLoad(t *testing.T) {
 	dir := t.TempDir()
 	getenv := func(string) string { return dir }
