@@ -24,7 +24,6 @@ const PAIRS: Record<string, string> = {
   "'": "'",
 };
 const OPENERS = new Set(['“', '‘', '«', '‹', '(', '[']);
-const QUOTE_OPENERS = new Set(['“', '‘', '«', '‹', '"', "'"]);
 /** A straight quote opens only after white space, the block start, or an opening mark. */
 const BEFORE_STRAIGHT_OPEN = /[\s“‘«‹([]/;
 const LEADING = /^[“‘«‹(["'\ufffc]+/;
@@ -75,8 +74,8 @@ const opens = (text: string, at: number) =>
   ((text[at] === '"' || text[at] === "'") &&
     (at === 0 || BEFORE_STRAIGHT_OPEN.test(text[at - 1])));
 
-/** The opening quote marks with no closing mark in the block. They are plain text (D101). */
-function unclosedQuotes(text: string): Set<number> {
+/** The opening quote marks and brackets with no closing mark. They are plain text (D101, D103). */
+function unclosedOpeners(text: string): Set<number> {
   const open: { open: string; at: number }[] = [];
   for (let at = 0; at < text.length; at++) {
     const char = text[at];
@@ -84,12 +83,12 @@ function unclosedQuotes(text: string): Set<number> {
     if (PAIRS[char] && close(open, char)) continue;
     if (opens(text, at)) open.push({ open: char, at });
   }
-  return new Set(open.filter((span) => QUOTE_OPENERS.has(span.open)).map((span) => span.at));
+  return new Set(open.map((span) => span.at));
 }
 
 export function splitSentences(text: string, lang: EssayLang): Sentence[] {
   const sentences: Sentence[] = [];
-  const plain = unclosedQuotes(text);
+  const plain = unclosedOpeners(text);
   let spans: Span[] = [];
   let start = 0;
   let hasText = false;

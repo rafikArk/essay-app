@@ -51,7 +51,7 @@ A web address or an e-mail address has no white space after its inner dots, so r
 - In both languages, an end mark inside a span that opened **at** the start of the sentence can end it, when the span closes right after the end marks (`«هل نكتب؟» سأل الكاتب.` gives two sentences in `ar`).
 - A quoted term in the other language (`foreignTerm`) follows the same rule. Its own end mark does not split the outer sentence.
 - If an opening quote mark (`“` `‘` `«` `‹` `"` `'`) has no closing mark before the end of the block, it is plain text. Splits continue after it (D101). So `In the ‘90s it grew. Then it fell.` gives 2 sentences.
-- If an opening bracket (`(` `[`) has no closing mark, its span ends at the end of the block.
+- If an opening bracket (`(` `[`) has no closing mark before the end of the block, it is plain text. Splits continue after it (D103). So `See (fig. It grew.` gives 2 sentences.
 - A `’` or `'` between two letters is an apostrophe. It does not close a span.
 
 ## Abbreviations
@@ -85,6 +85,8 @@ The check is on the word before the `.`, case-sensitive, after removing an openi
 | en | `First line.\nSecond line.` (`hardBreak`) | 2 |
 | en | `In the ‘90s it grew. Then it fell.` (D101) | 2 |
 | ar | `قال «هذا أول. ثم ذهب.` (D101) | 2 |
+| en | `An open (bracket. Then more.` (D103) | 2 |
+| ar | `هذا قوس (مفتوح. وهذه تكملة.` (D103) | 2 |
 | both | A block with no end mark | 1 |
 
 ## Counts (FR-017, FR-018)
