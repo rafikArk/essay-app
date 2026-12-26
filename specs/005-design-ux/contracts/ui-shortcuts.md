@@ -1,0 +1,27 @@
+# Contract: shortcuts added or changed by 005
+
+The 001 list stays in force: [001 ui-shortcuts.md](../../001-writing-core/contracts/ui-shortcuts.md). No 001 key changes (FR-032). `Ctrl+Enter` stays reserved for 002.
+
+| Shortcut | Command | Scope | Requirement |
+|---|---|---|---|
+| `Mod-/` | Open the shortcut list | App | FR-031 |
+| `Mod-Z` (focus in the library or the sheet list) | Undo the last move to the trash while its toast shows | Library, sheet list | FR-025 |
+| `Escape` (in the filter field) | Clear the filter | Sheet list | FR-020 |
+| `Escape` (tooltip, menu, popover, dialog) | Close it; focus returns to the opener | App | FR-030 |
+| `Mod-A` (focus outside a field and the editor) | Does nothing; the page text is not selected | App | FR-033 |
+| `F6`, `Shift+F6` | Also reach the toast while it shows | App | FR-025, FR-029 |
+
+## Registry
+
+All shortcuts of 001 and 005 move into one typed list in `frontend/src/lib/shortcuts.ts`.
+
+| Field | Type | Example |
+|---|---|---|
+| `id` | string | `editor.bold` |
+| `keys` | string, `aria-keyshortcuts` syntax | `Control+B` |
+| `area` | `app`, `library`, `editor-text`, `editor-blocks` | `editor-text` |
+| `label` | message key | `toolbar.bold` |
+
+- The tooltip action, `aria-keyshortcuts`, and the shortcut list dialog read this list (research R16).
+- A Vitest test checks that each `aria-keyshortcuts` value in the components is in the list, and that each `label` exists in `en.json` and `ar.json`.
+- The display form replaces `Control` with `Ctrl`. It is the same in both interface languages.
