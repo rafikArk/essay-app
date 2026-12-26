@@ -199,6 +199,7 @@
   "outline.countOne": "عدد البنود: 1 (يُنصح بين 10 و15)",
   "outline.count": "عدد البنود: {count} (يُنصح بين 10 و15)",
   "outline.deleted": "حُذف البند «{title}»",
+  "outline.noItem": "بلا بند",
   "outline.noText": "(بلا نص)",
   "empty.outline.title": "لا يوجد مخطط بعد",
   "empty.outline.reason": "اكتب جملة محورية لكل جزء من إجابتك.",

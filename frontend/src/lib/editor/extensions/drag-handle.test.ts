@@ -1,7 +1,7 @@
 import type { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createEditor, setEssayLang } from '../createEditor';
-import { blockStart, blockStartX, DRAG_TYPE } from './drag-handle';
+import { BLOCK_MENU, BlockDragHandle, blockStart, blockStartX, DRAG_TYPE } from './drag-handle';
 
 let editor: Editor | undefined;
 afterEach(() => editor?.destroy());
@@ -44,6 +44,18 @@ describe('drag handle (FR-026)', () => {
     handle.className = 'drag-handle';
     handle.dispatchEvent(event);
     expect([...data.keys()]).toEqual([DRAG_TYPE]);
+    element.remove();
+  });
+
+  it('asks for the item menu of its block on a click (002 FR-009)', () => {
+    const element = document.body.appendChild(document.createElement('div'));
+    editor = createEditor({ element, lang: 'en', content: '<p data-block-id="blockhovered">a</p>' });
+    const asked: unknown[] = [];
+    element.addEventListener(BLOCK_MENU, (event) => asked.push((event as CustomEvent).detail));
+    const handle = element.querySelector<HTMLElement>('.drag-handle')!;
+    BlockDragHandle.options.onNodeChange!({ editor, node: editor.state.doc.child(0) });
+    handle.click();
+    expect(asked).toEqual([editor.state.doc.child(0).attrs.id]);
     element.remove();
   });
 });

@@ -138,3 +138,53 @@ it('opens the method pane with its keys, and F6 goes to it', async () => {
   expect(pane()!.contains(document.activeElement)).toBe(true);
   unmount(app);
 });
+
+it('opens the item menu with Mod-Alt-K and from the drag handle', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  const press = async (code: string) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code, ctrlKey: true, altKey: true }));
+    await settle();
+  };
+  const menu = () => target.querySelector('.item-menu [role="menu"]');
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+  await press('KeyK');
+  expect(menu()!.textContent).toContain('بلا بند');
+  menu()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  expect(menu()).toBeNull();
+  // The block has no item, so Mod-Alt-J does not move the focus.
+  const focused = document.activeElement;
+  await press('KeyJ');
+  expect(document.activeElement).toBe(focused);
+
+  const essay = target.querySelector<HTMLElement>('.essay-editor > .ProseMirror')!;
+  const id = essay.querySelector('p')!.getAttribute('data-block-id');
+  essay.dispatchEvent(new CustomEvent('essay:block-menu', { bubbles: true, detail: id }));
+  await settle();
+  expect(menu()).not.toBeNull();
+  menu()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+
+  // With a linked block, Mod-Alt-J opens its item (FR-012).
+  window.dispatchEvent(
+    new KeyboardEvent('keydown', { code: 'KeyO', ctrlKey: true, shiftKey: true }),
+  );
+  await settle();
+  document.activeElement!.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }),
+  );
+  await settle();
+  const field = document.activeElement;
+  expect(field?.tagName).toBe('TEXTAREA');
+  await press('KeyK');
+  menu()!.querySelector<HTMLElement>('[role="menuitemradio"]')!.click();
+  await settle();
+  essay.focus();
+  await press('KeyJ');
+  expect(document.activeElement).toBe(field);
+  unmount(app);
+});

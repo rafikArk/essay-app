@@ -1,5 +1,6 @@
 // The drag handle of a block (FR-026). It is at the inline start of the block.
 // The keyboard commands are in block-move.ts, so the handle is for the mouse only.
+// A click on the handle asks for the item menu of the block (002 FR-009).
 import { DragHandle } from '@tiptap/extension-drag-handle';
 import { Plugin } from '@tiptap/pm/state';
 import type { Dir } from '../../text/bidi';
@@ -27,6 +28,12 @@ export const blockStart = {
   },
 };
 
+/** The event of a click on the handle. Its detail is the block id. */
+export const BLOCK_MENU = 'essay:block-menu';
+
+/** The block at the handle of each editor element. */
+const hovered = new WeakMap<Element, string>();
+
 /** A type of our own, so that a drop on a text field inserts nothing. */
 export const DRAG_TYPE = 'application/x-essayapp-block';
 
@@ -38,8 +45,22 @@ const dragData = new Plugin({
       const target = event.target as HTMLElement;
       if (target.classList?.contains('drag-handle')) event.dataTransfer?.setData(DRAG_TYPE, '1');
     };
+    const click = (event: Event) => {
+      const target = event.target as HTMLElement;
+      const id = hovered.get(dom);
+      // The handle is in a wrapper next to the editor element.
+      if (!id || !target.classList?.contains('drag-handle') || !dom.parentElement?.contains(target))
+        return;
+      dom.dispatchEvent(new CustomEvent(BLOCK_MENU, { bubbles: true, detail: id }));
+    };
     dom.ownerDocument.addEventListener('dragstart', set);
-    return { destroy: () => dom.ownerDocument.removeEventListener('dragstart', set) };
+    dom.ownerDocument.addEventListener('click', click);
+    return {
+      destroy() {
+        dom.ownerDocument.removeEventListener('dragstart', set);
+        dom.ownerDocument.removeEventListener('click', click);
+      },
+    };
   },
 });
 
@@ -58,4 +79,7 @@ export const BlockDragHandle = DragHandle.extend({
     return handle;
   },
   computePositionConfig: { middleware: [blockStart] },
+  onNodeChange({ editor, node }) {
+    if (node?.attrs.id) hovered.set(editor.view.dom, node.attrs.id);
+  },
 });

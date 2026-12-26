@@ -3,6 +3,7 @@
   import { onMount, tick } from 'svelte';
   import { get } from 'svelte/store';
   import { cancelClose, closeNow, onEvent } from './lib/api';
+  import ItemMenu from './lib/components/method/ItemMenu.svelte';
   import MethodPane from './lib/components/method/MethodPane.svelte';
   import Banner from './lib/components/Banner.svelte';
   import Button from './lib/components/Button.svelte';
@@ -39,6 +40,9 @@
     spellNotice,
     start,
   } from './lib/stores/sheet';
+  import { BLOCK_MENU } from './lib/editor/extensions/drag-handle';
+  import { isLinkedType } from './lib/editor/extensions/outline-link';
+  import { itemOfBlock } from './lib/method/query';
   import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
   import {
@@ -64,6 +68,8 @@
   let settingsOpen = $state(false);
   let shortcutsOpen = $state(false);
   let targetOpen = $state(false);
+  // The block whose item menu is open.
+  let linking = $state.raw<{ editor: TipTap; blockId: string } | null>(null);
   // The method pane needs the editor of the open essay.
   const method = $derived($methodPane.open && !!$current && !!editor && !editor.isDestroyed);
   // In a narrow window, it takes the place of the sheet list (plan D5).
@@ -120,6 +126,26 @@
     restoreFocus('sheetList');
   }
 
+  const cursorBlock = (at: TipTap) => at.state.doc.maybeChild(at.state.selection.$from.index(0));
+
+  /** Opens the item menu of a block that can have a link. */
+  function openItemMenu(blockId?: string): void {
+    if (!editor || editor.isDestroyed || !editor.isEditable) return;
+    let block = blockId ? undefined : cursorBlock(editor);
+    editor.state.doc.forEach((node) => {
+      if (node.attrs.id === blockId) block = node;
+    });
+    if (block && isLinkedType(block.type.name)) linking = { editor, blockId: block.attrs.id };
+  }
+
+  /** Opens the outline at the item of the block at the cursor (FR-012). */
+  function goToItem(): void {
+    if (!editor || editor.isDestroyed) return;
+    const block = cursorBlock(editor);
+    const item = block && itemOfBlock(editor.state.doc, block.attrs.id);
+    if (item) openOutline(item.id);
+  }
+
   function keydown(event: KeyboardEvent): void {
     if (stopsSelectAll(event)) event.preventDefault();
     if (answer || dialogOpen()) return;
@@ -138,6 +164,12 @@
     } else if (isModCode(event, 'Digit3', '3')) {
       event.preventDefault();
       if ($current) toggleMethodPane();
+    } else if (isModAltKey(event, 'k')) {
+      event.preventDefault();
+      if ($current) openItemMenu();
+    } else if (isModAltKey(event, 'j')) {
+      event.preventDefault();
+      if ($current) goToItem();
     } else if (isModKey(event, 'o', true)) {
       event.preventDefault();
       if ($current) openOutline();
@@ -161,8 +193,11 @@
     const offUi = watchUi();
     const offMenu = blockNativeMenu(window);
     const offDrop = guardDrops(window);
+    const blockMenu = (event: Event) => openItemMenu((event as CustomEvent<string>).detail);
+    window.addEventListener(BLOCK_MENU, blockMenu);
     void start();
     return () => {
+      window.removeEventListener(BLOCK_MENU, blockMenu);
       offMenu();
       offUi();
       offLibrary();
@@ -274,6 +309,16 @@
           />
         {/if}
       </section>
+
+      {#if linking && linking.editor === editor && !linking.editor.isDestroyed}
+        {#key linking}
+          <ItemMenu
+            editor={linking.editor}
+            blockId={linking.blockId}
+            onclose={() => (linking = null)}
+          />
+        {/key}
+      {/if}
 
       {#if method && editor && $current}
         <div class={['pane', 'method', { covering: covered }]} data-pane="method">

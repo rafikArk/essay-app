@@ -199,6 +199,7 @@
   "outline.countOne": "1 item (10 to 15 advised)",
   "outline.count": "{count} items (10 to 15 advised)",
   "outline.deleted": "Deleted the item “{title}”",
+  "outline.noItem": "No item",
   "outline.noText": "(no text)",
   "empty.outline.title": "No outline yet",
   "empty.outline.reason": "Write one topic sentence for each part of your answer.",

@@ -16,6 +16,7 @@
   import type { SheetSummary } from '../lib/api';
   import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
   import '../lib/components/listRow.css';
+  import ItemMenu from '../lib/components/method/ItemMenu.svelte';
   import OutlineRow from '../lib/components/method/OutlineRow.svelte';
   import OutlineTab from '../lib/components/method/OutlineTab.svelte';
   import TabList, { type Tab } from '../lib/components/method/TabList.svelte';
@@ -397,6 +398,11 @@
       <h2 dir="ltr">OutlineTab: empty, view-only</h2>
       <OutlineTab editor={emptyOutline} topic="" lang="en" />
       <OutlineTab editor={readOnlyOutline} topic="Why do old streets stay cool?" lang="en" />
+    </section>
+
+    <section>
+      <h2 dir="ltr">ItemMenu</h2>
+      <ItemMenu editor={readOnlyOutline} blockId="galleryblock1" onclose={none} inline />
     </section>
   </div>
 </main>
