@@ -24,6 +24,7 @@ const PAIRS: Record<string, string> = {
   "'": "'",
 };
 const OPENERS = new Set(['“', '‘', '«', '‹', '(', '[']);
+const QUOTE_OPENERS = new Set(['“', '‘', '«', '‹', '"', "'"]);
 /** A straight quote opens only after white space, the block start, or an opening mark. */
 const BEFORE_STRAIGHT_OPEN = /[\s“‘«‹([]/;
 const LEADING = /^[“‘«‹(["'\ufffc]+/;
@@ -63,13 +64,32 @@ interface Span {
 }
 
 /** Closes the nearest open span of the pair. Returns it, or nothing. */
-function close(spans: Span[], mark: string): Span | undefined {
+function close<S extends { open: string }>(spans: S[], mark: string): S | undefined {
   const at = spans.map((span) => span.open).lastIndexOf(PAIRS[mark]);
   return at < 0 ? undefined : spans.splice(at, 1)[0];
 }
 
+/** True when the mark at `at` opens a span, if it does not close one. */
+const opens = (text: string, at: number) =>
+  OPENERS.has(text[at]) ||
+  ((text[at] === '"' || text[at] === "'") &&
+    (at === 0 || BEFORE_STRAIGHT_OPEN.test(text[at - 1])));
+
+/** The opening quote marks with no closing mark in the block. They are plain text (D101). */
+function unclosedQuotes(text: string): Set<number> {
+  const open: { open: string; at: number }[] = [];
+  for (let at = 0; at < text.length; at++) {
+    const char = text[at];
+    if (isApostrophe(text, at)) continue;
+    if (PAIRS[char] && close(open, char)) continue;
+    if (opens(text, at)) open.push({ open: char, at });
+  }
+  return new Set(open.filter((span) => QUOTE_OPENERS.has(span.open)).map((span) => span.at));
+}
+
 export function splitSentences(text: string, lang: EssayLang): Sentence[] {
   const sentences: Sentence[] = [];
+  const plain = unclosedQuotes(text);
   let spans: Span[] = [];
   let start = 0;
   let hasText = false;
@@ -90,15 +110,11 @@ export function splitSentences(text: string, lang: EssayLang): Sentence[] {
   while (at < text.length) {
     const char = text[at];
     if (!END_MARKS.has(char)) {
-      if ((char === '"' || char === "'" || char === '’') && isApostrophe(text, at)) {
+      if (isApostrophe(text, at)) {
         // It is part of a word.
       } else if (PAIRS[char] && close(spans, char)) {
         // It closed a span.
-      } else if (
-        OPENERS.has(char) ||
-        ((char === '"' || char === "'") &&
-          (at === 0 || BEFORE_STRAIGHT_OPEN.test(text[at - 1])))
-      ) {
+      } else if (opens(text, at) && !plain.has(at)) {
         spans.push({ open: char, atStart: !hasText });
       } else if (LETTER_OR_DIGIT.test(char)) {
         hasText = true;
