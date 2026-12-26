@@ -514,7 +514,7 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 
 ## Next session (saved 2026-12-26, coordinator context at 122K)
 
-1. Phase B1 of 002 was running at the save. Read the B1 row and any checkpoint in `specs/002-method-tools/coordination.md` (worktree `002-method-tools`). If B1 is not Done, start a fresh implementer from its checkpoint.
+1. Phase B1 of 002 is Done (e6d0f98, b221c4d): 1118 frontend tests pass. Open before B2 (D108): a chosen version with two sentences. A keep research R4 (the next choice replaces only the first sentence). B replace all marked text, and the mark does not extend to text typed at its end (changes data-model.md). The B1 agent and Claude lean B. Ask the user if no answer is in the chat.
 2. After B1: one implementer applies D107 (and records D106) in the 002 worktree. Tests first. Window check of state 36 at 800x600, en and ar, light and dark.
 3. Then B2, B3, B4, then C1 to C5 (C2 after B4). One implementer per phase.
 4. Done in this session: rebase of 002 onto main; A1 to A6; D100 to D105 applied (last commit c859c23).
