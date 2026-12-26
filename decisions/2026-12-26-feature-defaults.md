@@ -117,6 +117,9 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D105 | 002 | TA040 open question | Link label in a narrow margin | "in a 24px margin (800x600, three panes) the link label breaks into parts of words" | 002 contracts/screens.md:47, state 36 | decision | T2 | 002 Part A close | decided |
 | D106 | 002 | D105 follow-up | Margin width that fits the label | "I set \"fits\" as a margin of 5rem or more." | 002 commit 3167d24, link-bars.ts | decision | T2 | 002 B1 close | decided |
 | D107 | 002 | D105 follow-up | When the link bar shows | "the bar is always visible, not only on hover or cursor" | 002 commit 3167d24, contracts/screens.md:47 | decision | T2 | 002 B1 close | decided (changed) |
+| D109 | 002 | D108 follow-up Q1 | Rewrite on the second sentence of a version | "A Rewrite on it takes its text out of the first version." | 002 coordination.md, D106-D108 notes | decision | T2 | 002 B2 start | decided (changed) |
+| D110 | 002 | D108 follow-up Q2 | Enter inside a chosen version | "The next choice changes the first paragraph only" | 002 coordination.md, D106-D108 notes | decision | T2 | 002 B2 start | decided |
+| D111 | 002 | D108 follow-up Q3 | Retyped end mark of a version | "The new \"!\" has no mark, so it stays after the next choice." | 002 coordination.md, D106-D108 notes | decision | T2 | 002 B2 start | decided (changed) |
 
 Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
 
@@ -510,18 +513,26 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 ### D106, D107 — decided 2026-12-26
 - Answer (user, verbatim): "A A". Both match Claude's lean.
 - D106: keep 5rem as the margin that fits the label. Below 5rem, the bar shows. Rejected: B lower limit plus a cut label. No code change.
-- D107: the bar shows only on hover, on focus, or when the cursor is in the block, the same as the label ("a linked block shows nothing at rest"). Rejected: B always visible (busy page). Cascade: `editor/extensions/link-bars.ts`, `stores/linkHover.ts`, their tests, `contracts/screens.md:47`, state 36. Not applied yet.
+- D107: the bar shows only on hover, on focus, or when the cursor is in the block, the same as the label ("a linked block shows nothing at rest"). Rejected: B always visible (busy page). Cascade: `editor/extensions/link-bars.ts`, `stores/linkHover.ts`, their tests, `contracts/screens.md:47`, state 36. Applied in 002 commit b12076b.
 
 ### D108 Chosen version with two sentences — decided 2026-12-26
 - Answer (user, verbatim): "B". Matches Claude's lean and the B1 agent's.
 - Effect: the next choice replaces all marked text of the version. The mark does not extend to text typed at its end.
 - Rejected: A keep research R4 (the second sentence stays).
-- Cascade: 002 data-model.md, research R4, version code and tests from e6d0f98. Not applied yet.
+- Cascade: 002 data-model.md, research R4, version code and tests from e6d0f98. Applied in 002 commit 688eba4.
+
+### D109, D110, D111 — decided 2026-12-26
+- Source: three open questions from the agent that applied D108 (002 coordination.md, notes from D106-D108).
+- Answer (user, verbatim): "B A B". All three match Claude's lean.
+- D109 (Rewrite on the second sentence of a chosen version): Rewrite opens the versions of all the marked text. The second sentence stays part of the version. Rejected: A the second sentence gets its own id and leaves the version.
+- D110 (Enter inside a chosen version): the first paragraph keeps the mark. The second paragraph is plain text. The next choice changes the first paragraph only. Rejected: B the choice replaces both parts and joins them.
+- D111 (retyped end mark): the mark also covers end marks (`. ! ? ؟ …` and closing quotes) typed directly at its end. It does not cover letters or spaces. Rejected: A literal D108 (the next choice leaves an extra end mark).
+- Cascade: 002 data-model.md, research R4, `sentenceRef` mark rules, `sentenceAt` and `markedRange` in `query.ts`, B1 tests. Not applied yet: apply before B2.
 
 ## Next session (saved 2026-12-26, coordinator context at 122K)
 
-1. Phase B1 of 002 is Done (e6d0f98, b221c4d): 1118 frontend tests pass. Open before B2 (D108): a chosen version with two sentences. A keep research R4 (the next choice replaces only the first sentence). B replace all marked text, and the mark does not extend to text typed at its end (changes data-model.md). Answer (user, verbatim): "B". Not applied yet: apply with D107 before B2 (data-model.md, research R4, version code and tests).
-2. Next: one implementer applies D107 and D108 (and records D106) in the 002 worktree. Tests first. Window check of state 36 at 800x600, en and ar, light and dark.
+1. DONE 2026-12-26: D106-D108 applied in 002 (688eba4, b12076b, f532b83), 1127 frontend tests pass. D109-D111 decided. Was: Phase B1 of 002 is Done (e6d0f98, b221c4d): 1118 frontend tests pass. Open before B2 (D108): a chosen version with two sentences. A keep research R4 (the next choice replaces only the first sentence). B replace all marked text, and the mark does not extend to text typed at its end (changes data-model.md). Answer (user, verbatim): "B". Not applied yet: apply with D107 before B2 (data-model.md, research R4, version code and tests).
+2. Next: one implementer applies D109-D111 in the 002 worktree, tests first. Was: one implementer applies D107 and D108 (and records D106) in the 002 worktree. Tests first. Window check of state 36 at 800x600, en and ar, light and dark.
 3. Then B2, B3, B4, then C1 to C5 (C2 after B4). One implementer per phase.
 4. Done in this session: rebase of 002 onto main; A1 to A6; D100 to D105 applied (last commit c859c23).
 5. For the final review: the Arabic texts that A4 added to `ar.json`; 4 of the 8 gallery sets that nobody looked at after A6.
