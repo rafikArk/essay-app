@@ -1,10 +1,10 @@
 // The guide of the open essay and the saver of its reading list (006 contracts/guide-api.md).
-import { derived, get, writable } from 'svelte/store';
-import { getGuide, saveGuide, saveReadingList } from '../api';
-import type { GuideState, StatePatch } from '../api';
-import { report } from './library';
-import { createSaver, type Saver, type SaverApi } from './saver';
-import { addFlusher, current, flush, locked } from './sheet';
+import { derived, get, writable } from "svelte/store";
+import { getGuide, saveGuide, saveReadingList } from "../api";
+import type { GuideState, StatePatch } from "../api";
+import { report } from "./library";
+import { createSaver, type Saver, type SaverApi } from "./saver";
+import { addFlusher, current, flush, locked } from "./sheet";
 
 /** The guide of the open essay. Null during the load and with no essay. */
 export const guide = writable<GuideState | null>(null);
@@ -15,6 +15,33 @@ export const guideReadOnly = derived(
   ([$current, $locked]) => !$current || $current.trashed || $locked,
 );
 
+// The new essay with an offer of the guide. The app does not store it (research R15).
+const offerId = writable<number | null>(null);
+
+/** True while the app offers the guide for the open essay (FR-002). */
+export const guideOffered = derived(
+  [offerId, guide, guideReadOnly],
+  ([$offerId, $guide, $readOnly]) =>
+    $guide !== null &&
+    $guide.sheetId === $offerId &&
+    !$guide.enabled &&
+    !$readOnly,
+);
+
+export function offerGuide(id: number): void {
+  offerId.set(id);
+}
+
+/** Removes the offer: the writer closed it, or acted on it. */
+export function dismissOffer(): void {
+  offerId.set(null);
+}
+
+// A guide that is on needs no offer, also after the writer turns it off again.
+guide.subscribe((state) => {
+  if (state?.enabled) dismissOffer();
+});
+
 let sheetId: number | null = null;
 // Only the newest load shows its guide.
 let turn = 0;
@@ -23,9 +50,12 @@ let patches: Promise<void> = Promise.resolve();
 let saver: Saver | null = null;
 
 /** Saves one change of the guide. `make` gets the state at the time of the save. */
-export function changeGuide(make: (state: GuideState) => StatePatch): Promise<void> {
+export function changeGuide(
+  make: (state: GuideState) => StatePatch,
+): Promise<void> {
   const id = sheetId;
-  if (id === null || get(guideReadOnly) || !get(guide)) return Promise.resolve();
+  if (id === null || get(guideReadOnly) || !get(guide))
+    return Promise.resolve();
   patches = patches
     .then(async () => {
       const state = get(guide);
@@ -48,14 +78,14 @@ function createListSaver(id: number): Saver {
       updatedAt: await saveReadingList(id, docJson),
     }),
     // The save has no revision, so no conflict reads again.
-    getSheet: () => Promise.reject(new Error('a reading list has no revision')),
-    updateMeta: () => Promise.reject(new Error('a reading list has no meta')),
+    getSheet: () => Promise.reject(new Error("a reading list has no revision")),
+    updateMeta: () => Promise.reject(new Error("a reading list has no meta")),
   };
   const made = createSaver({ id, revision: 0, api });
   let failing = false;
   made.state.subscribe(({ status, error }) => {
-    if (status === 'error' && !failing) report(error);
-    if (status !== 'saving') failing = status === 'error';
+    if (status === "error" && !failing) report(error);
+    if (status !== "saving") failing = status === "error";
   });
   return made;
 }
@@ -66,7 +96,12 @@ export function editReadingList(text: string): void {
   if (id === null || get(guideReadOnly) || !get(guide)) return;
   saver ??= createListSaver(id);
   guide.update((state) => state && { ...state, readingList: text });
-  saver.changeContent(() => ({ docJson: text, wordCount: 0, charCount: 0, excerpt: '' }));
+  saver.changeContent(() => ({
+    docJson: text,
+    wordCount: 0,
+    charCount: 0,
+    excerpt: "",
+  }));
 }
 
 async function load(id: number): Promise<void> {
@@ -87,6 +122,8 @@ addFlusher(async () => {
 current.subscribe((sheet) => {
   const next = sheet?.id ?? null;
   if (next === sheetId) return;
+  // The offer goes away when the writer opens another essay.
+  if (sheetId !== null && sheetId === get(offerId)) dismissOffer();
   sheetId = next;
   turn++;
   // Each switch flushes first, so the saver has no changes here.

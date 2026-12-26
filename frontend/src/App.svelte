@@ -25,7 +25,8 @@
   import { guardDrops } from './lib/dropGuard';
   import { language, t } from './lib/i18n';
   import { turnOff, turnOn } from './lib/guide/transitions';
-  import { changeGuide } from './lib/stores/guide';
+  import { changeGuide, dismissOffer, guideOffered, offerGuide } from './lib/stores/guide';
+  import OfferBanner from './lib/components/guide/OfferBanner.svelte';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
@@ -97,7 +98,11 @@
 
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
   async function create(): Promise<void> {
+    const before = get(current)?.id;
     await newSheet(get(language));
+    // A failed create keeps the old essay, with no offer.
+    const made = get(current)?.id;
+    if (made !== undefined && made !== before) offerGuide(made);
     await tick();
     document.querySelector<HTMLElement>('textarea.title')?.focus();
   }
@@ -118,6 +123,11 @@
         excerpt: Array.from(plain).slice(0, 120).join(''),
       };
     });
+  }
+
+  async function acceptOffer(): Promise<void> {
+    await changeGuide(turnOn);
+    openMethodPane('guide');
   }
 
   function reply(quit: boolean): void {
@@ -328,6 +338,12 @@
           onshortcuts={() => (shortcutsOpen = true)}
         />
         {@render messages()}
+        {#if $guideOffered}
+          <OfferBanner
+            onturnon={() => thenEditor(acceptOffer)}
+            onclose={() => thenEditor(dismissOffer)}
+          />
+        {/if}
         {#if $current}
           {#if $current.trashed}
             <Banner kind="info">
