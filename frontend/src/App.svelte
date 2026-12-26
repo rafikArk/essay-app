@@ -58,6 +58,7 @@
     methodPane,
     narrow,
     noteFocus,
+    openFind,
     openMethodPane,
     openOutline,
     paneKey,
@@ -321,6 +322,7 @@
           editor={$current && !$current.trashed && $editorMode === 'write' ? editor : undefined}
           {scrolled}
           method={!!$current}
+          onfind={$current ? () => openFind(false) : undefined}
           onrewrite={$current && $editorMode === 'write' ? openRewrite : undefined}
           onreorder={$current && $editorMode === 'write' ? openReorder : undefined}
           onsettings={() => (settingsOpen = true)}

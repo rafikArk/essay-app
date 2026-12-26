@@ -403,7 +403,7 @@
     <h2 dir="ltr">TopBar</h2>
     <TopBar {editor} scrolled onsettings={none} />
     <div class="small">
-      <TopBar {editor} onrewrite={none} onreorder={none} onsettings={none} onshortcuts={none} />
+      <TopBar {editor} onfind={none} onrewrite={none} onreorder={none} onsettings={none} onshortcuts={none} />
     </div>
   </section>
 

@@ -127,6 +127,7 @@ Row padding: `--space-3` block, `--space-4` inline. Gap between rows: `--space-1
 
 - Height `--size-bar`, `--color-surface-page`, a `--color-separator` line at the block-end only when the text scrolls under it.
 - Order in the inline direction: `library-pane`, `sheet-list-pane`, separator, format toolbar, then at the end `keyboard` and `settings` (FR-022).
+- With an open essay, the `search` button ("Find in the essay") is first in the end group (003 FR-001, D112).
 - The format toolbar groups, by priority (1 stays longest):
   1. Block type menu, `bold`, `italic`, `link`
   2. `bullet-list`, `numbered-list`, `checklist`, `quote`

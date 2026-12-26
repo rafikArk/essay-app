@@ -243,6 +243,26 @@ it('opens Reorder with Mod-Alt-R and from the top bar button (FR-029, D112)', as
   unmount(app);
 });
 
+it('opens find from the top bar button, from Reorder too (FR-001, D112)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const button = () =>
+    target.querySelector<HTMLButtonElement>('.top-bar .icon-button[aria-keyshortcuts="Control+F"]');
+  editorMode.set('reorder');
+  flushSync();
+  button()!.click();
+  await settle();
+  expect(get(editorMode)).toBe('write');
+  expect(target.querySelector('.find-bar')).not.toBeNull();
+  expect(document.activeElement?.closest('.find-bar')).not.toBeNull();
+  unmount(app);
+});
+
 it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async () => {
   const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
