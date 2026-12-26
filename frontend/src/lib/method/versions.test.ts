@@ -198,6 +198,22 @@ describe.each(['en', 'ar'] as const)('a version with two sentences (D108, %s)', 
     expect(slots(X)).toEqual([first.trim(), two, null]);
   });
 
+  it('gives the id and all the marked text at the second sentence (D109)', () => {
+    start();
+    run(editor, chooseVersion(editor.state, X, 1)!.tr);
+    const whole = { from: 0, to: two.length };
+    const inFirst = at(2);
+    const inSecond = at(1 + first.length + 1);
+    expect(inFirst).toMatchObject({ id: X, index: 0, range: whole });
+    expect(inSecond).toMatchObject({ id: X, index: 1, range: whole });
+    expect(sentenceIds(editor.state.doc, 0, sentence(1, lang), lang)).toEqual([X]);
+    expect(ensureSentenceId(editor.state, 0, sentence(1, lang))).toBeNull();
+    // The sentence after the version has no id.
+    const after = at(1 + two.length + 2);
+    expect(after.id).toBeNull();
+    expect(after.range).toEqual(sentence(2, lang));
+  });
+
   it('replaces all marked text at an edit of the chosen slot', () => {
     start();
     run(editor, chooseVersion(editor.state, X, 1)!.tr);
@@ -334,21 +350,15 @@ describe('join, split, and move', () => {
     expect(Object.keys(versions())).toEqual([X, Y]);
   });
 
-  it('keeps the versions with the first part of a split', () => {
+  it('keeps both parts of a split sentence in the version (D109)', () => {
     open([para('1', text('The cat sat and it slept.', ref(X)))], { [X]: entry(null, 'A.') });
     const from = blockStart(editor, 0) + 'The cat sat'.length;
     editor.view.dispatch(editor.state.tr.insertText('. It', from, from + ' and it'.length));
     expect(at(2).id).toBe(X);
-    expect(at(from + 4).id).toBeNull();
-    // A new id for the second part does not take the first one.
-    const tr = ensureSentenceId(editor.state, 0, sentence(1))!;
-    run(editor, tr);
-    // The space between the two parts keeps the old mark.
-    expect(marked(X).trim()).toBe('The cat sat.');
-    expect(at(from + 4).id).toBe(tr.getMeta('sentenceId'));
-    // The space is not a part of the version.
+    expect(at(from + 4).id).toBe(X);
+    expect(ensureSentenceId(editor.state, 0, sentence(1))).toBeNull();
     run(editor, chooseVersion(editor.state, X, 1)!.tr);
-    expect(body()).toBe('A. It slept.');
+    expect(body()).toBe('A.');
   });
 
   it('keeps all marked text of a joined version with two sentences (D108)', () => {

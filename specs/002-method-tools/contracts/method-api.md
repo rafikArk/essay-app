@@ -22,7 +22,7 @@ Each command returns one `Transaction` or `null` when it does not apply. One com
 
 **Version commands**
 
-- `sentence` of `ensureSentenceId` is the `range` of `sentenceAt`. The command returns `null` when the sentence owns an id already. The meta `sentenceId` of the transaction has the new id.
+- `sentence` of `ensureSentenceId` is the `range` of `sentenceAt`. That range covers all the marked text of the chosen version (D109). The command returns `null` when the sentence owns an id already. The meta `sentenceId` of the transaction has the new id.
 - `addVersion` with `afterSlot` -1 adds the version first. The meta `slot` of the transaction has its index.
 - `editVersion` takes an optional 5th argument `join`, as `editItem` does. Send it for each later change of the same field edit, also for the chosen slot.
 - For the chosen slot, `content` can hold the footnotes of the body sentence. They only give the place. All other body footnotes go before the end mark.

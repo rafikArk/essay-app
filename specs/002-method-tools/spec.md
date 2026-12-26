@@ -135,7 +135,7 @@ A writer attaches notes to the essay, an outline item, or a sentence. The writer
 - A sentence ends with a mark inside quotes or brackets, for example `؟»`. The closing quote or bracket stays with the sentence.
 - A quoted term in the other language holds its own end mark. It does not split the outer sentence.
 - A paragraph has no end mark. The whole paragraph is one sentence.
-- The writer splits a sentence that has versions. The versions and notes stay with the first part.
+- The writer splits a sentence that has versions. In one paragraph, both parts stay in the version (D109). At a paragraph split, the versions and notes stay with the first part (D110).
 - The writer joins two sentences that have versions. The joined sentence keeps all versions and notes of both.
 - The writer copies and pastes a sentence. The copy has no versions or notes. Cut and paste inside one essay keeps them.
 - A chosen version does not have a footnote marker or link of the current sentence. The app keeps the footnote at the end of the sentence and tells the writer. It keeps the link in the earlier version.

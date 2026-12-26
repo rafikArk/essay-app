@@ -97,22 +97,29 @@ export function ownerOf(doc: ProseNode, id: string, lang: EssayLang) {
   return owner;
 }
 
-/** The ids that one sentence owns, in text order. A join gives more than one. */
+/**
+ * The ids that one sentence owns, in text order. A join gives more than one. Each sentence in
+ * the marked text of a chosen version owns its id (D109).
+ */
 export function sentenceIds(
   doc: ProseNode,
   blockPos: number,
   range: Sentence,
   lang: EssayLang,
 ): string[] {
-  return [...new Set(refsIn(doc.nodeAt(blockPos)!, range))].filter((id) => {
-    const owner = ownerOf(doc, id, lang)!;
-    return owner.blockPos === blockPos && owner.range.from === range.from;
+  const block = doc.nodeAt(blockPos)!;
+  const all = new Set(refsIn(block, { from: 0, to: block.content.size }));
+  return [...all].filter((id) => {
+    const marked = markedRange(block, [id])!;
+    if (marked.from >= range.to || marked.to <= range.from) return false;
+    return ownerOf(doc, id, lang)!.blockPos === blockPos;
   });
 }
 
 /**
  * The sentence at the cursor, or null. Between two sentences it is the first one. `range` has
- * offsets inside the block at `blockPos`.
+ * offsets inside the block at `blockPos`. It covers the sentence and all the marked text of its
+ * ids (D109). `index` is the index of the sentence at the cursor.
  */
 export function sentenceAt(
   state: EditorState,
@@ -125,10 +132,15 @@ export function sentenceAt(
   // The sentences are in text order.
   const started = sentences.filter((s) => s.from <= $from.parentOffset).length;
   const index = Math.max(started - 1, 0);
-  const range = sentences[index];
+  const sentence = sentences[index];
   const blockPos = $from.before();
-  const id = sentenceIds(state.doc, blockPos, range, lang)[0];
-  return { blockPos, index, range, id: id ?? null };
+  const ids = sentenceIds(state.doc, blockPos, sentence, lang);
+  const marked = markedRange(block, ids) ?? sentence;
+  const range = {
+    from: Math.min(sentence.from, marked.from),
+    to: Math.max(sentence.to, marked.to),
+  };
+  return { blockPos, index, range, id: ids[0] ?? null };
 }
 
 export const versionsOf = (doc: ProseNode): Versions =>

@@ -188,19 +188,19 @@ describe('sentenceAt', () => {
     expect(at(content, 2)?.id).toBe(A);
   });
 
-  it('gives one id to the first of two sentences only', () => {
-    // A split of one sentence, then a second paragraph with the same mark.
+  it('gives one id to both marked sentences of one block only (D109)', () => {
+    // A version with two sentences, then a second paragraph with the same mark.
     const content = [inline(text('One. Two.', A)), inline(text('Three.', A))];
     expect(at(content, 2)?.id).toBe(A);
     editor!.destroy();
-    expect(at(content, 7)?.id).toBeNull();
+    expect(at(content, 7)?.id).toBe(A);
     editor!.destroy();
     expect(at(content, 13)?.id).toBeNull();
   });
 
-  it('gives the second sentence its own later id', () => {
+  it('gives the first id to a sentence with the end of a version and a second id', () => {
     const content = [inline(text('One. Two ', A), text('joined.', B))];
-    expect(at(content, 7)?.id).toBe(B);
+    expect(at(content, 7)).toMatchObject({ id: A, range: { from: 0, to: 16 } });
   });
 });
 
