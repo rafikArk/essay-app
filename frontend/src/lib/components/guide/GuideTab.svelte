@@ -5,6 +5,7 @@
   import {
     focusTopic,
     goToBlock,
+    keepTrial,
     linkToItem,
     reorderSentences,
     rewriteSentence,
@@ -25,12 +26,14 @@
   } from '../../guide/transitions';
   import type { StepState } from '../../guide/types';
   import {
+    answerTrial,
     changeGuide,
     guide,
     guideReadOnly,
     openDraft,
     rebuilds,
     startRebuild,
+    trialBetter,
     tryParagraph,
     trySentence,
   } from '../../stores/guide';
@@ -38,7 +41,13 @@
   import { guideProgress } from '../../stores/guideProgress';
   import { settings, updateSettings } from '../../stores/settings';
   import { current } from '../../stores/sheet';
-  import { closeMethodPane, essayHidden, openOutline, targetPopover } from '../../stores/ui';
+  import {
+    closeMethodPane,
+    editorMode,
+    essayHidden,
+    openOutline,
+    targetPopover,
+  } from '../../stores/ui';
   import Button from '../Button.svelte';
   import ConfirmDialog from '../ConfirmDialog.svelte';
   import Dialog from '../Dialog.svelte';
@@ -50,6 +59,7 @@
   import RebuildPart from './RebuildPart.svelte';
   import StepList from './StepList.svelte';
   import StepView from './StepView.svelte';
+  import TrialCompare from './TrialCompare.svelte';
 
   let { editor }: { editor?: Editor } = $props();
 
@@ -162,6 +172,43 @@
     step ? [...step.advice, ...($guideProgress?.[step.id].advice ?? [])] : [],
   );
 
+  // The two texts of a paragraph trial follow the changes of the essay.
+  let revision = $state(0);
+  $effect(() => {
+    const view = editor;
+    if (!view) return;
+    const changed = () => revision++;
+    view.on('update', changed);
+    return () => view.off('update', changed);
+  });
+
+  const trial = $derived(step?.id === 'finished' && !$essayHidden ? $guide!.trial : null);
+  /** The texts of a paragraph trial. Null when one of its blocks is gone. */
+  const compared = $derived.by(() => {
+    if (trial?.kind !== 'paragraph' || !editor || revision < 0) return null;
+    const texts = new Map<string, string>();
+    editor.state.doc.forEach((node) => {
+      texts.set(node.attrs.id, node.textBetween(0, node.content.size, '', ' '));
+    });
+    const original = texts.get(trial.originalBlockId!);
+    const copy = texts.get(trial.trialBlockId!);
+    return original === undefined || copy === undefined ? null : { original, trial: copy };
+  });
+  // The writer answers after the comparison: out of Rewrite, or with one paragraph kept.
+  const finish = $derived(
+    step?.id !== 'finished'
+      ? undefined
+      : {
+          question: Boolean(
+            trial && (trial.kind === 'sentence' ? $editorMode !== 'rewrite' : editor && !compared),
+          ),
+          better: $trialBetter && !trial,
+          disabled: $guideReadOnly,
+          onanswer: (better: boolean) => void answerTrial(better),
+          onstep: (n: 6 | 7) => void changeGuide((state) => open(state, n)),
+        },
+  );
+
   // `Alt+PageUp` and `Alt+PageDown` open the step before and after, with no state change.
   function keydown(event: KeyboardEvent): void {
     if (!event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
@@ -186,6 +233,21 @@
     value={$guide!.readingList}
     lang={$current!.lang}
     readOnly={$guideReadOnly}
+  />
+{/snippet}
+
+{#snippet trialPart()}
+  <TrialCompare
+    original={compared!.original}
+    trial={compared!.trial}
+    lang={$current!.lang}
+    readOnly={$guideReadOnly || !editor}
+    onkeep={(which) =>
+      keepTrial(
+        editor!,
+        { originalBlockId: trial!.originalBlockId!, trialBlockId: trial!.trialBlockId! },
+        which,
+      )}
   />
 {/snippet}
 
@@ -235,7 +297,12 @@
         {tools}
         {advice}
         {rebuild}
-        children={step.id === 'rebuild' && !$essayHidden ? rebuildPart : undefined}
+        {finish}
+        children={step.id === 'rebuild' && !$essayHidden
+          ? rebuildPart
+          : compared
+            ? trialPart
+            : undefined}
         field={step.id === 'reading' ? readingField : undefined}
       />
     </div>

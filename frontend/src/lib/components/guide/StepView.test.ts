@@ -162,3 +162,40 @@ describe('step view, rebuild (step 8)', () => {
     expect(dialog()).toBeNull();
   });
 });
+
+describe('finished test on step 9', () => {
+  const finish = (changes: object = {}) => ({
+    question: false,
+    better: false,
+    disabled: false,
+    onanswer: vi.fn(),
+    onstep: vi.fn(),
+    ...changes,
+  });
+
+  it('asks the question with two answers', () => {
+    const part = finish({ question: true });
+    show({ n: 9, id: 'finished', finish: part });
+    expect(document.body.textContent).toContain('Is the new version clearly better?');
+    press('Clearly better');
+    press('Not clearly better');
+    expect(part.onanswer.mock.calls).toEqual([[true], [false]]);
+    expect(document.querySelectorAll('button.primary')).toHaveLength(1);
+  });
+
+  it('offers step 6 and step 7 after a better version', () => {
+    const part = finish({ better: true });
+    show({ n: 9, id: 'finished', finish: part });
+    press('Step 6: Edit');
+    press('Step 7: Rewrite and reorder');
+    expect(part.onstep.mock.calls).toEqual([[6], [7]]);
+    expect(names()).not.toContain('Clearly better');
+  });
+
+  it('gives no answer on a view-only essay', () => {
+    const part = finish({ question: true, disabled: true });
+    show({ n: 9, id: 'finished', finish: part });
+    press('Clearly better');
+    expect(part.onanswer).not.toHaveBeenCalled();
+  });
+});

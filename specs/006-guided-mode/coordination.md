@@ -456,3 +456,27 @@ Defaults:
 User to check:
 
 - The new Arabic strings of checkpoint T053, and the look of the draft view and the placement rows.
+
+## Checkpoint T058 (2026-12-27)
+
+T055 to T058 are done. The next task is T059. `make check` passes: 1594 frontend tests and all Go packages.
+
+What the next tasks need:
+
+- `stores/guide.ts` has `trySentence`, `tryParagraph`, `resumeTrial`, `answerTrial`, and `trialBetter`.
+- The trial label is in `editor/extensions/trial-label.ts`. `Editor.svelte` sets it.
+- `guide/TrialCompare.svelte` has the props `original`, `trial`, `lang`, `readOnly`, and `onkeep`. It has no "kept" state for the gallery (T061): after "Keep", the question shows in its place.
+- The question shows when the writer leaves Rewrite, or when one block of a paragraph trial is gone. With no block left, nothing shows. T060 clears that trial.
+- No window check ran. T062 must check the "Trial" label and the compare view in WebKit.
+
+Defaults:
+
+- With the cursor in no paragraph with text, "Try a paragraph" takes the first one. "Try a sentence" does the same for a sentence. default (D113)
+- The two "Try" buttons are off while a trial has no answer. default (D113)
+- After a restart, the trial view returns only if the guide is on and step 9 is current. The method pane then opens on the Guide tab. default (D113)
+- The "Trial" label shows only while the guide is on and both blocks are there. default (D113)
+- The buttons after "Clearly better" have the text of the step headings. They stay until the essay closes or a new trial starts. default (D113)
+
+User to check:
+
+- The new Arabic strings `guide.step.finished.toolParagraph` and `guide.trial.*`.

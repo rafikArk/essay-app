@@ -34,6 +34,14 @@
     children?: Snippet;
     /** The start of a rebuild on step 8. A dialog asks first. */
     rebuild?: { again: boolean; disabled: boolean; onstart: () => void };
+    /** The question after a trial on step 9, and the two steps after "Clearly better". */
+    finish?: {
+      question: boolean;
+      better: boolean;
+      disabled: boolean;
+      onanswer: (clearlyBetter: boolean) => void;
+      onstep: (n: 6 | 7) => void;
+    };
   }
 
   let {
@@ -53,6 +61,7 @@
     field,
     children,
     rebuild,
+    finish,
   }: Props = $props();
 
   const heading = $props.id();
@@ -110,6 +119,32 @@
       <Button aria-disabled={rebuild.disabled} onclick={() => (asking = !rebuild.disabled)}>
         {$t(rebuild.again ? 'guide.rebuild.again' : 'guide.step.rebuild.tool')}
       </Button>
+    </div>
+  {/if}
+  {#if finish?.question}
+    <div>
+      <p>{$t('guide.trial.question')}</p>
+      <div class="actions answers">
+        {#each [true, false] as better (better)}
+          <Button
+            aria-disabled={finish.disabled}
+            onclick={() => !finish.disabled && finish.onanswer(better)}
+          >
+            {$t(better ? 'guide.trial.better' : 'guide.trial.notBetter')}
+          </Button>
+        {/each}
+      </div>
+    </div>
+  {:else if finish?.better}
+    <div class="actions">
+      {#each [{ to: 6, step: 'edit' }, { to: 7, step: 'rewrite' }] as const as item (item.to)}
+        <Button
+          aria-disabled={finish.disabled}
+          onclick={() => !finish.disabled && finish.onstep(item.to)}
+        >
+          {$t('guide.stepHeading', { n: item.to, name: $t(`guide.step.${item.step}.name`) })}
+        </Button>
+      {/each}
     </div>
   {/if}
   {#if advice.length}
@@ -195,6 +230,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .answers {
+    margin-block-start: var(--space-2);
   }
 
   /* The pane is narrow: a long label takes two lines. */

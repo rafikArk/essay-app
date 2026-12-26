@@ -12,14 +12,18 @@ import { current } from '../../stores/sheet';
 import { editorMode, methodPane, targetPopover } from '../../stores/ui';
 import GuideTab from './GuideTab.svelte';
 
-const fake = vi.hoisted(() => ({ state: {} as Record<string, unknown> }));
+const fake = vi.hoisted(() => ({
+  state: {} as Record<string, unknown>,
+  patches: [] as StatePatch[],
+}));
 
 vi.mock('../../api', () => ({
   getGuide: async () => ({ ...fake.state }),
-  saveGuide: async (_id: number, patch: StatePatch) => ({
-    ...fake.state,
-    ...patch,
-  }),
+  saveGuide: async (_id: number, patch: StatePatch) => {
+    fake.patches.push(patch);
+    Object.assign(fake.state, patch, patch.clearTrial ? { trial: null } : {});
+    return { ...fake.state };
+  },
   saveReadingList: async () => 0,
   listRebuilds: async () => [],
 }));
@@ -58,6 +62,7 @@ async function show(
     outline = '',
     trashed = false,
     rebuildPhase = null as GuideState['rebuildPhase'],
+    trial = null as GuideState['trial'],
   } = {},
 ): Promise<void> {
   const pane = document.body.appendChild(document.createElement('section'));
@@ -82,6 +87,7 @@ async function show(
     stepStates: 'nnnnnnnnn',
     readingList: '',
     rebuildPhase,
+    trial,
   } satisfies Partial<GuideState>;
   current.set({
     id: 1,
@@ -100,6 +106,7 @@ afterEach(() => {
   stop();
   editor.destroy();
   current.set(null);
+  fake.patches = [];
   editorMode.set('write');
   targetPopover.set(false);
   methodPane.set({ open: false, tab: 'outline' });
@@ -285,5 +292,77 @@ describe('placement list', () => {
     expect(rowButton(0, 'Set aside').getAttribute('aria-disabled')).toBe('true');
     await pressRow(0, 'Set aside');
     expect(essayText()).toContain('First old paragraph.');
+  });
+});
+
+describe('finished test', () => {
+  const question = () => document.body.textContent!.includes('Is the new version clearly better?');
+  const content = [para('a'), para('b')];
+  const texts = () => {
+    const found: string[] = [];
+    editor.state.doc.forEach((node) => found.push(node.textContent));
+    return found;
+  };
+  const quoted = () =>
+    [...document.querySelectorAll('.trial-compare blockquote')].map((q) => q.textContent!.trim());
+  const sentence = { kind: 'sentence' as const, ref: 'item0000000s', startedAt: 1 };
+
+  it('asks the question after the writer leaves Rewrite', async () => {
+    await show(9, { content });
+    expect(question()).toBe(false);
+    await press('Try a sentence');
+    expect(get(editorMode)).toBe('rewrite');
+    expect(question()).toBe(false);
+    expect(button('Try a sentence').getAttribute('aria-disabled')).toBe('true');
+    editorMode.set('write');
+    await settle();
+    expect(question()).toBe(true);
+  });
+
+  it.each([
+    ['Keep original', 'Original'],
+    ['Keep trial', 'Trial'],
+  ])('compares the two paragraphs, and "%s" keeps one', async (name) => {
+    await show(9, { content });
+    await press('Try a paragraph');
+    expect(quoted()).toEqual(['Text a.', 'Text a.']);
+    expect(question()).toBe(false);
+    const [original, copy] = [0, 1].map((i) => editor.state.doc.child(i).attrs.id);
+    await press(name);
+    expect(texts()).toEqual(['Text a.', 'Text b.']);
+    expect(editor.state.doc.child(0).attrs.id).toBe(name === 'Keep original' ? original : copy);
+    expect(JSON.stringify(editor.state.doc.attrs.setAside)).toContain('Text a.');
+    expect(quoted()).toEqual([]);
+    expect(question()).toBe(true);
+  });
+
+  it('shows the change of the trial paragraph that the writer types', async () => {
+    await show(9, { content });
+    await press('Try a paragraph');
+    const at = editor.state.doc.child(0).nodeSize + 1;
+    editor.view.dispatch(editor.state.tr.insertText('New. ', at));
+    await settle();
+    expect(quoted()).toEqual(['Text a.', 'New. Text a.']);
+  });
+
+  // US4 scenario 4.
+  it('offers step 6 and step 7 when the new version is clearly better', async () => {
+    await show(9, { content, trial: sentence });
+    await press('Clearly better');
+    expect(fake.patches).toEqual([{ clearTrial: true }]);
+    expect(question()).toBe(false);
+    await press('Step 7: Rewrite and reorder');
+    expect(fake.patches.at(-1)).toEqual({ currentStep: 7 });
+  });
+
+  // US4 scenario 5.
+  it('marks the essay as finished when it is not clearly better', async () => {
+    await show(9, { content, trial: sentence });
+    await press('Not clearly better');
+    expect(fake.patches).toEqual([
+      { clearTrial: true, finishedAt: expect.any(Number), stepStates: 'nnnnnnnnd' },
+    ]);
+    expect(question()).toBe(false);
+    expect(button('Step 6: Edit')).toBeUndefined();
   });
 });
