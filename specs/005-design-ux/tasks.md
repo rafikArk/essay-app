@@ -43,10 +43,10 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 **Goal**: the audit covers each state.
 
-- [ ] T007 Open the images of `03-blocks-lists`, `04-blocks-quote`, `07-link-cursor`, and `08-link-dialog` in `specs/005-design-ux/audit/before/`. Check both languages, both themes, and both sizes. Note each new problem.
-- [ ] T008 Open the images of `12-row-actions`, `14-new-group`, `15-trash-view`, and `18-confirm-delete` in the same way. Note each new problem.
-- [ ] T009 In `specs/005-design-ux/audit/audit.md`, add the new problems as P28 and later. Update "Capture gaps" and "Not checked in this audit". Record the cause of each difference that T006 found outside the gap.
-- [ ] T010 Map each new problem to one of plan Phases 2 to 9. Add a row to the problem map in `specs/005-design-ux/plan.md`, and add the ID to the matching task in this file.
+- [X] T007 Open the images of `03-blocks-lists`, `04-blocks-quote`, `07-link-cursor`, and `08-link-dialog` in `specs/005-design-ux/audit/before/`. Check both languages, both themes, and both sizes. Note each new problem.
+- [X] T008 Open the images of `12-row-actions`, `14-new-group`, `15-trash-view`, and `18-confirm-delete` in the same way. Note each new problem.
+- [X] T009 In `specs/005-design-ux/audit/audit.md`, add the new problems as P28 and later. Update "Capture gaps" and "Not checked in this audit". Record the cause of each difference that T006 found outside the gap.
+- [X] T010 Map each new problem to one of plan Phases 2 to 9. Add a row to the problem map in `specs/005-design-ux/plan.md`, and add the ID to the matching task in this file.
 
 **Gate**: no file under `frontend/`, `internal/`, or `main.go` changed. Commit.
 
@@ -106,7 +106,7 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 4b: Use the menus and popovers (plan Phase 4)
 
-- [ ] T034 [US2] In `frontend/src/lib/components/SheetList.svelte`, move the row actions (move, duplicate, trash, restore, delete forever) into `Menu`. Keep each 001 action. Update `SheetList.test.ts`.
+- [ ] T034 [US2] In `frontend/src/lib/components/SheetList.svelte`, move the row actions (move, duplicate, trash, restore, delete forever) into `Menu`. Keep each 001 action. Update `SheetList.test.ts` (P29).
 - [ ] T035 [US2] In `frontend/src/lib/components/Sidebar.svelte`, move the group actions (rename, move, color, icon, delete) into `Popover` next to the row, so the list does not move (P23). Update `Library.test.ts`.
 - [ ] T036 [US1] In `frontend/src/lib/editor/extensions/footnote.ts` and `frontend/src/lib/styles/editor.css`, open the footnote popover below the marker line with `place()`. Its width is at most the text column minus `--space-6` on each side. It is raised (P22).
 - [ ] T037 [US3] Window check: `06-footnote,12-row-actions,13-group-actions,19-confirm-group-delete`. Check that each menu and popover mirrors in `ar`.
@@ -131,9 +131,9 @@ description: "Task list for feature 005: essayApp Design and UX"
 - [ ] T044 [US1] Update `frontend/src/lib/components/EssayHeader.test.ts`, `Library.test.ts`, and `frontend/src/App.test.ts` for a `textarea` title and topic. Add tests: `Enter` moves focus and adds no break; pasted breaks become spaces; a read-only essay hides an empty topic.
 - [ ] T045 [US1] In `EssayHeader.svelte`, use growing `textarea` elements with the styles of components.md "Essay title and topic". Add the `language` icon. Keep the smart quotes (P04, P05, P26).
 - [ ] T046 [US1] In `frontend/src/lib/editor/contextMenu.ts`, update `TEXT_FIELDS` and `selectWord` for the `textarea` fields, so the spelling menu stays. Update `contextMenu.test.ts`.
-- [ ] T047 [US1] In `frontend/src/App.svelte`, move the header into the scroll area, inside the text column (P03).
+- [ ] T047 [US1] In `frontend/src/App.svelte`, move the header into the scroll area, inside the text column. The drag handle must not show over the top bar (P03, P28).
 - [ ] T048 [US1] Set pane widths, `--editor-measure`, and `--column-padding` as in research R8, in `App.svelte` and `tokens.css`. Update `frontend/src/lib/styles/column.test.ts`. At 800x600 with three panes, the text column holds about 40 characters (FR-003 exception; user answer to Q1, 2026-12-26). At 1100 px and wider, it holds 60 to 80. Do not close the library pane on its own (P06).
-- [ ] T049 [US1] In `frontend/src/lib/styles/editor.css`, apply the type scale and tokens to headings, lists, checklist box, quote, link, highlight, foreign term, text selection, and the drag handle (24 by 24 target).
+- [ ] T049 [US1] In `frontend/src/lib/styles/editor.css`, apply the type scale and tokens to headings, lists, checklist box, quote, link, highlight, foreign term, text selection, and the drag handle (24 by 24 target). A handle of a block that scrolled out of view must not show (P28, P31, P32).
 - [ ] T050 [US3] Window check: `01-main,02-essay-other-language,03-blocks-lists,04-blocks-quote,16-view-only`. Check the height budget and line lengths of [contracts/patterns.md](contracts/patterns.md), and the Arabic type sizes by eye. Record size changes in `contracts/tokens.md`.
 
 **Gate**: `make check` passes. The height budget holds at 800x600. Commit.
@@ -151,7 +151,7 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 - [ ] T055 [US2] Create `frontend/src/lib/components/PaneHeader.svelte` (components.md "Pane header"), with a gallery section.
 - [ ] T056 [US2] In `frontend/src/lib/components/Sidebar.svelte`, add the header "Library" with `new-group`. Style the library rows with all "List row" states, focused and unfocused selection, chevrons, and child indent (P12).
-- [ ] T057 [US2] In `Sidebar.svelte`, cut a long group name with an ellipsis at its logical end, in a `BidiText` isolate. Put the full name in the tooltip and the accessible name. Restyle the rename field and the group popover with tokens.
+- [ ] T057 [US2] In `Sidebar.svelte`, cut a long group name with an ellipsis at its logical end, in a `BidiText` isolate. Put the full name in the tooltip and the accessible name. Restyle the rename field and the group popover with tokens (P33).
 - [ ] T058 [US2] In `frontend/src/lib/components/SheetList.svelte`, add `PaneHeader` with the scope name, `sort`, and `new-essay`. The `sort` button opens a `Menu` with the sort field and the sort order. Update `SheetList.test.ts` and `components.md` "Select".
 - [ ] T059 [US3] Window check: `01-main,13-group-actions,14-new-group,15-trash-view`.
 
@@ -160,7 +160,7 @@ description: "Task list for feature 005: essayApp Design and UX"
 ## Phase 7b: Sheet rows and filter (plan Phase 7)
 
 - [ ] T060 [US2] Write `frontend/src/lib/ui/rowDate.test.ts`, then `rowDate.ts` (data-model.md "RowDate"). Use `updatedAt`, or `createdAt` for the creation sort.
-- [ ] T061 [US1] In `SheetList.svelte`, show title, preview (2 lines at most), and date at three levels, with the `star` and `more` icon buttons (P07).
+- [ ] T061 [US1] In `SheetList.svelte`, show title, preview (2 lines at most), and date at three levels, with the `star` and `more` icon buttons. The list edge must not cut their focus ring (P07, P30).
 - [ ] T062 [US2] In `SheetList.svelte`, add all row states with focused and unfocused selection, `aria-current`, ellipsis, and full-name tooltip (FR-019, P12).
 - [ ] T063 [US2] In `SheetList.svelte`, style the filter field with the `search` icon, a `--color-border-control` boundary, and a muted placeholder. `Escape` clears it (P11, P14).
 - [ ] T064 [US2] Add the library row and sheet row states to `frontend/src/gallery/Gallery.svelte`.
@@ -232,6 +232,7 @@ description: "Task list for feature 005: essayApp Design and UX"
 - [ ] T095 Do the manual checks of quickstart.md: states, reduced motion (as in T018), display scale 200% (`GDK_SCALE=2`), typing latency, and offline (SC-004, SC-005, SC-009, FR-041). Record each result of SC-001 to SC-009 in `audit/audit.md`. Check that the raw-value baseline in `frontend/src/lib/styles/tokens.test.ts` (from T012) is empty (FR-007).
 - [ ] T096 [P] Move `specs/005-design-ux/contracts/` to `docs/design/` with the values as built. Leave a pointer file in `contracts/`. Add one line to `docs/essayapp-brief.md` (FR-037, research R20). Update each link to the contracts.
 - [ ] T097 Stop for the user's review (SC-010). Give the user the before and after pairs of each screen, in both languages and themes, and ask for a rating of each. Ask the SC-006 first-essay test too. The feature is done only when the user accepts each screen and rates none "bland".
+- [ ] T098 After the user accepts the "after" set (SC-010), capture two 1280x800 README images with `tools/audit/capture.py` and the audit fixture (user request, 2026-12-26). Image 1: an `en` essay with Arabic phrases, light theme. Image 2: an `ar` essay, dark theme. Save them in `docs/assets/screenshots/`. Link them near the top of `README.md`, under the icon.
 
 ## Dependencies and order
 
@@ -281,5 +282,10 @@ Parallel example, Phase 3a: one worker does T020 (icons), one does T021 (registr
 | P24, P25 | T066 |
 | P26 | T045 |
 | P27 | T067 |
+| P28 | T047, T049 |
+| P29 | T034 |
+| P30 | T061 |
+| P31, P32 | T049 |
+| P33 | T057 |
 
-Each problem P01 to P27 has a task. Phase 1b adds P28 and later.
+Each problem P01 to P33 has a task. Phase 1b added P28 to P33.

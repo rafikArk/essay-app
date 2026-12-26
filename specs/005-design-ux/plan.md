@@ -134,8 +134,14 @@ Each problem maps to a decision and a phase. Phase 10 fills the "After" column o
 | P25 | Info banner uses a neutral fill, not the accent (components.md) | 8 |
 | P26 | Empty topic hidden in a view-only essay (R10) | 6 |
 | P27 | View-only notice: short message, actions on their own line when narrow, no wrap (components.md) | 8 |
+| P28 | The drag handle stays inside the scroll area of the editor; a handle of a hidden block does not show | 6 |
+| P29 | Row actions in a menu; the list does not move (R12) | 4 |
+| P30 | The row `⋯` icon button keeps its focus ring inside the list edge (components.md) | 7 |
+| P31 | Checkbox target 24 by 24 (components.md "Checklist checkbox") | 6 |
+| P32 | Token checkbox: `--color-border-control` boundary, no system fill (components.md "Checklist checkbox") | 6 |
+| P33 | Ellipsis at the logical end, full name in the tooltip (components.md) | 7 |
 
-Phase 1 can add problems (P28 and later) from the states that the audit did not open. Phase 1 maps each new problem to one of Phases 2 to 9.
+Phase 1b added P28 to P33 from the states that the first pass did not open.
 
 ## Other requirements by phase
 
@@ -167,7 +173,7 @@ A restyle phase (2 to 9) also ends with a window check: `tools/audit/capture.py 
 7. **Library and sheet list**. `PaneHeader`. List row states, focused and unfocused selection (R6, FR-019). Sheet row levels and the row date with tests first (P07). Filter field (P11, P14). Ellipsis with full names in tooltips. Gate: all row states in the gallery and in the window check.
 8. **Messages and dialogs**. Banner kinds (P24, P25). View-only notice (P27). Undo toast with its timer tests first (R15, FR-025). Dialog rules for Confirm, Link, Settings, and the close dialog: button order, danger, first focus, focus return (FR-023, FR-026, FR-030). Gate: each destructive action can be undone or canceled.
 9. **Empty states and keyboard**. `EmptyState` and the six empty states with their strings (P08 to P10). Shortcut list dialog (P17, FR-031). `Mod-A` rule (R17). `F6` reaches the toast. Gate: the keyboard-only walk of quickstart.md (SC-004); a new writer creates an essay from an empty library (SC-006).
-10. **"After" audit and review**. Capture the full set into `audit/after/` with the same fixture and sizes (FR-038). Run `contrast.py`. Fill the "After" column of `audit.md` for each problem (FR-039). Check SC-001 to SC-009. Move the contracts to `docs/design/` (R20). Ask the user to review each screen (SC-010). The feature is done only after the user accepts.
+10. **"After" audit and review**. Capture the full set into `audit/after/` with the same fixture and sizes (FR-038). Run `contrast.py`. Fill the "After" column of `audit.md` for each problem (FR-039). Check SC-001 to SC-009. Move the contracts to `docs/design/` (R20). Ask the user to review each screen (SC-010). The feature is done only after the user accepts. After the user accepts, capture the 2 README images (user request, 2026-12-26).
 
 ## Questions for the user
 
