@@ -100,13 +100,6 @@
 - WAITING FOR USER: the link label in a narrow margin. When the editor pane is near 40rem or less, the margin is only 24px and the label is not readable. No rule is added yet. Options: show the label above the block, show it in a floating box, or keep it cut.
 - The Vitest, `svelte-check`, and npm commands need Node 22 from nvm. The default `node` of the shell is too old.
 
-## Checkpoint A6 (2026-12-26)
+## Checkpoint A6 (2026-12-26, second agent)
 
-- Done: TA036 (f1bef2d). `svelte-check` and Vitest pass at the WIP commit of TA037 to TA039. `make check` did not run.
-- TA037 code is complete: `MethodPane.svelte`, `App.svelte`, the `method-pane` button, the keys. Left: tests of `Mod-3`, `Mod-Shift-O`, `Ctrl+PageUp/Down`, and `F6`.
-- TA038 code is complete: `OutlineTab.svelte`, `OutlineRow.svelte`. Left: gallery sections for each state.
-- TA039 code is complete. Left: `method/OutlineTab.test.ts` (10 items by keyboard, move and one undo, delete toast). Then tick TA037 to TA039.
-- Left after that: TA040 to TA043. `openOutline(id)` in `stores/ui.ts` is ready for `Mod-Alt-J`. `editor.linkBlock` and `editor.goToItem` are already in the registry (TA041 adds the handlers).
-- Design note for TA040: the column margin is only 24px at many widths, so a margin label does not fit. Proposal: above the block when the margin is narrow. Record it in `contracts/screens.md`.
-- TA039 decision: the field sends text each 500 ms (FR-039). `editItem` has a new 4th argument `join`, so one field edit stays one undo step. Add it to `contracts/method-api.md`.
-- `PaneHeader` has an optional `title`. `Toast` has a `message` prop.
+- Done: TA037 to TA042, and TA040. Vitest and `svelte-check` pass. The window check of states 33 to 36 passed (32 cases), and the gallery capture ran (images in no commit). Next for TA043: look at the gallery pages, run quickstart.md US1 items 4 to 10, run `make check`, tick TA043, update the A6 row. In the 24px margin, the label of state 36 breaks into parts of words (waits for the user).
