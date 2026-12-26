@@ -664,3 +664,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - The coordinator started a 006 agent for T011, T012, T013, T016. Running: 006 and 003. 004 T034 waits for a slot.
 - 003 is rebased on main (no conflicts). Phase 1 T001-T006 done (checkpoint 3f26b82, 1358 frontend tests). Only `find-api.md` changed (use `flush()` of `sheet.ts`). Migration 0004: 006 (0003) must merge first, else renumber. D27-D41 are "default (D113)" in 003 coordination.md. D41 follows D112. Agent choice: Phase 4 adds a find button on the editor top bar (user review). New Arabic strings need a native reader check.
 - The coordinator started a 003 Phase 2 agent. Running: 006 and 003. The next free slot goes to 004 T034.
+- 003 Phase 2 is done (T007-T012, checkpoint d7ccd5f, 1441 frontend tests). Default (D113): tatweel does not stop the hamza/madda composition. Next: 003 Phase 3 (T013-T019).
+- The coordinator started a 004 agent: `make check`, then T034, T035 (and T036 if room). Running: 006 and 004. The next free slot goes to 003 Phase 3.
