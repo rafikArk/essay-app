@@ -101,6 +101,11 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D90 | new | T097 review | Text size control | "The writer cannot choose a font or a text size in this feature." | 005 spec.md:225 | decision | T2 | none | decided |
 | D91 | 005 | T097 review | Block type menu labels | Menu items show only the shortcut | docs/design/components.md:44 | decision | T2 | 005 merge | decided |
 | D92 | release | T097 review | Library footer, app info | New request: app info, GitHub link, credits | T097 review 01-main note | decision | T2 | public release | deferred |
+| D93 | 004 US5 | W1 | WebView2 missing | "-webview2 browser": the app opens the download page and does not download WebView2 itself (FR-043) | 004 plan.md, Windows section | default | T2 | Windows release | decided |
+| D94 | 004 US5 | W2 | Tag vs app.Version | The release workflow does not compare the `v*` tag with `app.Version` | 004 plan.md | default | T2 | Windows release | decided (changed) |
+| D95 | 004 US5 | K10 | Speller menu on Windows | 001 FR-042 "Ignore" and "Add to dictionary" can be missing on Windows. FR-046 states the exception | 004 spec.md FR-046, walk-log.md | default | T2 | Windows release | decided |
+| D96 | 004 | FR-050 | PDF hidden on Windows | The export dialog hides PDF through `pdfAvailable` in `Defaults()`. Task T087, Phase 2b | 004 commit f25f9a7 | default | T2 | 004 Phase 2b | decided |
+| D97 | 001 | link opener | IPv6 link rule | The link opener refuses an IPv6 link with a raw `"`, a space, or a control character, on Linux too | commit faebaa0 | default | T2 | none (merged) | decided |
 | D79 | 004 | D15 | Maintainer and license | "essayApp <essayapp@localhost>... License: see the project owner." | plan.md:133 | decision | T3 | public release | open |
 
 Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
@@ -291,3 +296,42 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 3. After the user accepts the 005 fixes: T098, merge 005 into main, rebase 002, start 002 Phase A1.
 4. D90 (text size): specify a small new feature after 005 merges.
 5. Not committed: this ledger change. Pre-existing and not ours: `specs/001-writing-core/coordination.md`.
+
+## Next session (saved 2026-12-26, coordinator context at 122K)
+
+1. 005: the amender added T100 (D89 hover text), T101 (D91 menu labels), and T102 (recapture of 8 new images only). Commit `d558b4e` on `005-design-ux`. T097 is marked done.
+   - Flag for D89 [measured by the amender]: primary hover text is already white in light (8.23:1) and `#10211f` in dark (9.57:1). White fails in dark (1.74:1). T100 must find the source of the gray first. If it cannot, it stops and asks the user.
+   - Flag for D91 [read from code, not run]: the menu already renders names and shortcuts. `.block-type :global(button)` can squeeze the items to 104 px with muted text. This can also be the "gray" of D89.
+   - Next: show both flags to the user. Then one implementer for T100-T102. Then show the user only the changed images. Then T098, merge 005, start 002.
+2. 004 walk (user: "005 merge and 004"). Mode: triage for the 18 items of 004.
+   - D61 settled by the brief D07 (`docs/essayapp-brief.md:42`: each exporter isolates each quoted span). Shown to the user with no prompt. The user did not object yet. Record it as T0 if the user does not object.
+   - D60 prompt shown (1 of 7): A isolate characters plus `w:rtl` (recommended), B `w:rtl` only, C defer. No answer yet. Ask it again.
+   - Then D62 (PDF footnotes at the end, Linux only now), D63 (Western digits). Then 14 T2 items in 4 batches: D64-D67, D68-D71, D72-D75, D76-D77.
+   - Source lines: the 004 plan rows moved after the Windows amend `41e752a` (D5 is now `plan.md:193`, K1 `plan.md:227`, open questions `spec.md:288-292`). The text is the same. No item is stale.
+3. Windows session: has the D84-D88 answers. It committed this ledger on main (`f30a38a`) and amended 004 (`41e752a`). Its code changes are uncommitted in the 004 worktree. Do not touch them.
+4. Not committed: this "Next session" block.
+
+### D93-D97 Windows items for the user to check — added 2026-12-26
+- Source: a message from the session "Compiling for Windows binary distribution". Origin: claude-proposed (by that session). Not decided.
+- 004 US5 is merged into main as a fast-forward to `54613d0`. 004 Phases 0a and 0b are done on main. The other 004 phases keep their place after 002.
+- The `.exe` shows version 0.1.0 and "License: see the project owner" (D78, D79 still open).
+- User tasks (no prompt): create the GitHub repository (public or private) and push. Then watch the first workflow run. Then do the Windows person checks in `specs/004-import-export/walk-log.md`.
+- DONE 2026-12-26: D93-D97 decided in this session (see the log below).
+
+### D93-D96 Windows items (batch) — decided 2026-12-26
+- Answer (user, verbatim): "keep 1,3 and 4 add check to 2"
+- D93 keep: `-webview2 browser`. The app opens the WebView2 download page if WebView2 is missing (`Makefile:32`, `windows.yml:47`).
+- D94 changed: the release workflow must stop if the `v*` tag differs from `app.Version`. One new step in `.github/workflows/windows.yml`. Owner of the change: the Windows session.
+- D95 keep: the FR-046 exception for the WebView2 speller menu (004 `spec.md:202`).
+- D96 keep: PDF hidden on Windows through `pdfAvailable`, task T087 (not built yet [measured]).
+- Rejected: D94 without a check. Matches Claude's recommendation.
+- Conflicts: none. Cascade: D78 (release number) stays open. The check reads its value.
+
+### D97 IPv6 link rule — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: keep the rule of commit `faebaa0`. `OpenLink` refuses an IPv6 link with a raw `"`, a space, or a control character, on Linux and Windows.
+- Evidence: only links with an IPv6 host use this path. Other links use `BrowserOpenURL` (`frontend/src/lib/api/index.ts:204-207`). The editor encodes links first (`linkPolicy.ts:15`) [measured: read of `openlink.go:24-45`].
+- Rejected: B encode the characters; C remove the rule (argument injection risk on Windows). Matches Claude's recommendation.
+- Conflicts: none. Cascade: none. No source edit needed.
+- Sent to the Windows session: D93-D97 answers, with the D94 change (release workflow stops if the tag differs from `app.Version`).
+- D94 applied by the Windows session: commit `f01e32e` on main. The check runs in the build job after checkout, only on a `v*` tag. The release job needs the build job, so a wrong tag stops the release first. Reported local test: v0.1.0 passes, v0.2.0 fails against `app.Version` 0.1.0 [reported, not run here].
