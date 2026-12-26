@@ -109,6 +109,7 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D79 | 004 | D15 | Maintainer and license | "essayApp <essayapp@localhost>... License: see the project owner." | plan.md:133 | decision | T3 | public release | open |
 | D98 | all | conflict | Arabic digits vs 001 rule | 001 spec.md:242 "The interface uses Western digits (0-9) in both languages." | 001 spec.md:242; 006 spec.md:228; i18n/index.ts:14 | conflict | T3 | 004 start | decided |
 | D99 | 004 | conflict | DOCX Arabic digits | LibreOffice 24.2.7 shows `hindiNumbers` lists as 0-9; no OOXML Arabic-Indic value | 004 commit 010bea4, contracts/formats.md | conflict | T3 | 004 T010/T011 | decided |
+| D100 | 002 | A2 open question | Linked paragraph into list or quote | "a linked paragraph that goes into a list or a quote loses its link" | 002 coordination.md (A2 notes), spec.md FR-008 | decision | T2 | 002 A5 | decided |
 
 Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
 
@@ -466,3 +467,11 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 2. 004 later phases wait for 002 (build order). 003 and 006 items (D27-D59) wait until those features start. D78, D79, D92 wait for the public release.
 3. Remove the 005 worktree `agent-a1b77ea1938ae69b6` only when the user agrees.
 4. Pre-existing and not ours: `specs/001-writing-core/coordination.md` (uncommitted on main).
+
+### D100 Linked paragraph into list or quote — decided 2026-12-26
+- Question (A2 implementer): a linked paragraph that becomes a list or a quote loses its outline link. Must the new block keep it?
+- Answer (user, verbatim): "A"
+- Effect: the new list or quote keeps the link of the paragraph to its outline item. FR-008 already allows a link on a list or a quote.
+- Rejected: B drop the link (the link disappears silently); C ask each time (a dialog interrupts the writing, and the plan has no UI for it). Matches Claude's lean.
+- Undo: easy (no A5 code yet).
+- Conflicts: none. Cascade: 002 spec.md (edge case for FR-008), tasks-a.md Phase A5 (one transform rule and its tests). Not applied yet: the amender applies it after Phase A3.
