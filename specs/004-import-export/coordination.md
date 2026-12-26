@@ -18,8 +18,8 @@
 | 2 | T009-T019, T087 (UI) | DOCX writer, export service, export dialog | done | this commit | `make check` passed (824 frontend tests). `GOOS=windows go vet ./...` passed. No window check ran. |
 | 2a | T009-T012 | DOCX writer | done | 252f417 | `make check` passed (815 frontend tests). |
 | 2b | T013-T019 | Export service and dialog | in progress | this commit | T013, T014, T016 done. See the checkpoint. |
-| 3a | T020-T023 | HTML writer | not started | | |
-| 3b | T024-T031 | PDF | not started | | |
+| 3a | T020-T023 | HTML writer | done | 6e4af4e | Both HTML files checked with no network. |
+| 3b | T024-T031 | PDF | done | 2fada8c | `make check` passed (824 frontend tests). `pdfit` and `GOOS=windows go vet ./...` passed. Window check in English only. |
 | 4 | T032-T039 | MD, TXT, method material (needs 002) | not started | | |
 | 5 | T040-T047 | Import core, MD and TXT | not started | | |
 | 6a | T048-T053 | DOCX reader | not started | | |
@@ -151,9 +151,22 @@ The checkpoint above is closed. Phase 2 is done.
 Done: T020 to T028 (committed, ticked). `make check` passed after T023 (824 frontend tests). Next: finish the lam-alef fix, then T029, T030, T031, `make check`, `GOOS=windows go vet ./...`, walk-log, and the phase log.
 
 - T029 is in the tree and not ticked. `exportref -format pdf` and `internal/export/pdf/print_pdfit_test.go` exist. No Linux-only file in `tools/exportref` (the bridge stub covers Windows).
-- **Open defect**: the pdfit test fails for "آلاف" and "الأول" in `ref-ar`. WebKit draws lam-alef as `uniFEDF.rlig` + `uniFE8E.rlig`, which have no code point, so the PDF text loses "لا" (FR-016, risk K4). `tounicode.go` adds those glyphs to `/ToUnicode` (default (D113): my lean). Its unit test passes. The real PDF still fails. Check if `glyphMaps` finds the Skia font dicts (`/BaseFont` and `/ToUnicode` can be in the Type0 dict), then check the `norm` replacer of the test.
+- Lam-alef defect fixed (5fdd016). WebKit writes `<0000>` in `/ToUnicode` for a glyph with no code point. `tounicode.go` replaces those lines (default (D113): my lean).
 - WebKit ignores the `@page` margin. The bridge sets 20 mm in the GTK page setup.
 - The PDF print CSS has its own black checkboxes, because WebKit draws them in theme colors.
 - The PDF variant of the CSP adds `font-src data:`.
 - `ref-en.html` and `ref-ar.html` checked in headless Chrome with a dead proxy: direction and term order correct, no request from the page.
 - Window check (T030): run `pgrep -f capture.py` first.
+
+## Phase 3 results and notes for Phase 5 (2026-12-26)
+
+Phase 3 is complete (T020 to T031). Phase 4 waits for 002 on `main`. Phase 5 can start.
+
+- `pdfit` test: `DISPLAY=:1 go test -tags "webkit2_41 pdfit" ./internal/export/pdf/`. `make check` does not run it.
+- A shell with `LC_ALL` set hides `LC_PAPER`. Use `env -u LC_ALL` for paper size checks.
+- `go run -tags webkit2_41 ./tools/exportref -load -in testdata/export/input/ref-en.json` adds the essay to the library under `XDG_DATA_HOME`.
+- T047 exports to MD. MD is Phase 4 work (T032 to T039), and Phase 4 waits. Phase 5 must leave the export part of T047 open.
+- Window checks: import `tools/audit/capture.py` and set `capture.DISPLAY`. Another agent can hold Xephyr on `:99`, so use `:98`.
+- In a window check, click the essay in the list first. `Control+Shift+E` does nothing with no open essay.
+- Importers must use pure Go only (D86). Phase 6 must remove the space after the DOCX check box.
+- No menu entry for new commands (D112).

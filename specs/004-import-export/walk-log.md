@@ -104,3 +104,22 @@ Coordinator answer: keep `U+2067`. This is a default (D113), user to look at lat
 
 - [ ] Person: press `Control+Shift+E` in the app. Export an essay. Check the dialog and the status text.
 - [ ] Person: open both files in Writer. Check for no repair dialog, the Navigator headings, and the links.
+
+## Phase 3: HTML and PDF
+
+### Checks that ran
+
+- `ref-en.html` and `ref-ar.html` in headless Chrome with no network: direction and term order correct, no request.
+- `pdfit`: real WebKit output of both references. Search words, embedded Noto fonts, paper size, and margins pass.
+- Quickstart "US1: PDF" steps 1 to 4: A4 for `ar_EG` and `en_GB`, Letter for `en_US`. Page images correct.
+- Window check in English, on Xephyr `:98`: PDF export through the dialog. The window drew correctly and kept focus. The status text showed the file name.
+
+### Gaps
+
+- The window check did not run with the Arabic interface.
+- Quickstart "US1: PDF" steps 5 and 6 and "Export flow" steps 3 to 7 did not run.
+
+- [ ] Person: export a PDF with the dark theme and 150% zoom. The PDF must look the same.
+- [ ] Person: open `ref-ar.pdf` in the document viewer. Search for one Arabic word with "لا" and one English word.
+- [ ] Person: export over a file, then into a read-only folder. Check the replace question and the error dialog.
+- [ ] Person: export with the Arabic interface. The dialog must mirror.
