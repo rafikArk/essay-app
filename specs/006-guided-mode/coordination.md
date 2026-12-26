@@ -524,3 +524,25 @@ Defaults:
 User to check:
 
 - The look of the trial compare view and of the "Trial" label.
+
+## Checkpoint T065 and T075 (2026-12-27)
+
+T064, T065, T074, and T075 are done. The next tasks are T068, T069, T071, T072, T076, and T077. `make check` passes: 1625 frontend tests and all Go packages.
+
+Results:
+
+- `internal/store/crash_test.go` has `TestCrashRebuild` and `TestCrashTrial`, with 20 kills for each view. No app defect.
+- One defect fixed: in a trashed essay, some tool buttons and the step 5, 6, and 8 rows stayed enabled.
+
+Defaults:
+
+- In a view-only essay, the tool buttons that only move to a tool are also disabled, and so are the progress rows. default (D113)
+- The six new components are in `docs/design/components.md`, not in the 005 contracts folder. default (D113)
+
+What the next tasks need:
+
+- T068 and T077: no window check ran. A disabled progress row has the same look as an enabled row, as a disabled step row does.
+
+User to check:
+
+- A trashed essay with the guide on: the disabled buttons and rows.
