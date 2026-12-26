@@ -43,3 +43,26 @@
   inset-inline-end: var(--space-2);
   pointer-events: none;
 }
+
+/* A search field with the search icon at its start. */
+.search-box {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.search-box > svg {
+  position: absolute;
+  inset-inline-start: var(--space-2);
+  pointer-events: none;
+}
+
+/* The text can have the other direction, so both sides keep the space of the icon. */
+.search-box > .field {
+  padding-inline: calc(var(--size-icon) + 2 * var(--space-2));
+  -webkit-appearance: none;
+  appearance: none;
+}

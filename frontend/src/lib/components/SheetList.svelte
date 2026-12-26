@@ -175,7 +175,7 @@
     <Menu icon="sort" label={$t('list.sort')} items={sortItems} />
     <IconButton icon="new-essay" label={$t('list.new')} shortcut="app.newEssay" onclick={onnew} />
   </PaneHeader>
-  <div class="search">
+  <div class="search-box">
     <UiIcon name="search" />
     <!-- With no text, the field takes the direction of the interface. -->
     <input
@@ -247,28 +247,6 @@
     padding-block-end: var(--space-2);
     border-inline-end: 1px solid var(--color-separator);
     background: var(--color-surface-pane);
-  }
-
-  .search {
-    position: relative;
-    display: flex;
-    flex: none;
-    align-items: center;
-    margin-inline: var(--space-2);
-    color: var(--color-text-muted);
-  }
-
-  .search > :global(svg) {
-    position: absolute;
-    inset-inline-start: var(--space-2);
-    pointer-events: none;
-  }
-
-  /* The text can have the other direction, so both sides keep the space of the icon. */
-  .search > .filter {
-    padding-inline: calc(var(--size-icon) + 2 * var(--space-2));
-    -webkit-appearance: none;
-    appearance: none;
   }
 
   .none {

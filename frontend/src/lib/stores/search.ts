@@ -1,5 +1,5 @@
 // The library search. Its state stays while the writer opens the results (FR-030).
-import { writable } from "svelte/store";
+import { get, writable } from "svelte/store";
 import * as api from "../api/search";
 import type { Place, SearchResponse, SearchResult } from "../api/search";
 import { report } from "./library";
@@ -15,6 +15,29 @@ export const response = writable<SearchResponse | null>(null);
 
 /** True while a query runs. The first query also waits for the start-up index job. */
 export const searching = writable(false);
+
+/** True while the sheet list pane shows the search. */
+export const searchOpen = writable(false);
+
+/** Each new number asks the search field to take the focus. */
+export const searchFocus = writable(0);
+
+/** The place that the writer opened last, so the writer can find it again (FR-030). */
+export const openedPlace = writable<Place | null>(null);
+
+/** Shows the search, or goes to its field. An old text runs again, on the newest text (FR-031). */
+export function openSearch(): void {
+  if (!get(searchOpen)) {
+    searchOpen.set(true);
+    const text = get(query);
+    if (text.trim()) void searchLibrary(text);
+  }
+  searchFocus.update((n) => n + 1);
+}
+
+export function closeSearch(): void {
+  searchOpen.set(false);
+}
 
 // Only the newest query shows its answer.
 let turn = 0;
