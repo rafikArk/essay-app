@@ -95,7 +95,7 @@ class Screen:
 
     def key(self, combo):
         names = {'Ctrl': 0xffe3, 'Shift': 0xffe1, 'Tab': 0xff09, 'Return': 0xff0d, 'End': 0xff57,
-                 'Home': 0xff50, 'Escape': 0xff1b, ',': 0x2c}
+                 'Home': 0xff50, 'Escape': 0xff1b, 'Delete': 0xffff, ',': 0x2c}
         codes = [self.x.XKeysymToKeycode(self.d, C.c_ulong(names.get(k) or ord(k)))
                  for k in combo.split('+')]
         for code, down in [(c, 1) for c in codes] + [(c, 0) for c in reversed(codes)]:
