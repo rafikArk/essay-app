@@ -109,8 +109,8 @@
 **Needs**: all results of A1 to A6, B1 to B4, and C1 to C3.
 
 - [X] TC024 [P] Write the seeded random test in `frontend/src/lib/method/random.test.ts`: 100 mixed steps with 5 seeds (research R16). Include outline moves and block copy and paste; a copy must have no link. After each step, check one owner for each id, reachable version entries, correct links, and correct note targets (SC-004).
-- [ ] TC025 [P] Extend `internal/store/crash_test.go` with an outline item, a version, a set-aside entry, a word target, and a note. Do 50 forced stops. No edit older than 2 seconds is lost (SC-006, FR-039).
-- [ ] TC026 [P] Add view-only tests for all tools of a trashed essay in `frontend/src/lib/method/viewOnly.test.ts` and the component tests. Include outline, links, target, Rewrite, Reorder, notes, and set-aside.
+- [X] TC025 [P] Extend `internal/store/crash_test.go` with an outline item, a version, a set-aside entry, a word target, and a note. Do 50 forced stops. No edit older than 2 seconds is lost (SC-006, FR-039).
+- [X] TC026 [P] Add view-only tests for all tools of a trashed essay in `frontend/src/lib/method/viewOnly.test.ts` and the component tests. Include outline, links, target, Rewrite, Reorder, notes, and set-aside.
 - [ ] TC027 [P] Add a test in `frontend/src/lib/method/language.test.ts`: a change of essay language keeps versions, notes, links, and set-aside material. Sentences and counts follow the new rules.
 - [ ] TC028 [P] Write `internal/notes/lifecycle_test.go`: trash, restore, duplicate, put-back ids in the copy, and permanent delete keep or remove all method data (FR-040). Open a 001 document unchanged.
 - [ ] TC029 Fix each failure from TC024 to TC028 at its cause. Run the common gate.
