@@ -603,3 +603,5 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - The coordinator started a 002 agent for TC006-TC009 (end of C1, start of C2).
 - 002 C1 is done, and C2 part 1 is done (TC006-TC009, last 3fc476c, 1241 frontend tests). Defaults (D113): a failed note save shows the banner one time and tries again after 5 s. A save conflict reads the revision with `List` and sends again. The frontend counts an alias only when its entry id is in the body or set-aside (Go counts all).
 - The coordinator started a 002 agent for TC010-TC014. TC015 (window check) goes to its own agent.
+- 002 C2 part 2 is done (TC010-TC014, last d13d763, 1268 frontend tests). Defaults (D113): the note editor opens under its row, one at a time. A marker click focuses the row and opens no editor. The pointer gets a row delete button. "Add essay note" also shows above the list. No editor menu entry (D112).
+- The coordinator started a 002 TC015 agent (window check, Xephyr :99). Next: C3 (TC016-TC023).
