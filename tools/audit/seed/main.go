@@ -140,7 +140,11 @@ func (s *seeder) add(e essay, topic string, doc node) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	if _, err := s.sheets.UpdateMeta(sheet.ID, library.MetaPatch{Title: &e.title, Topic: &topic}); err != nil {
+	patch := library.MetaPatch{Title: &e.title, Topic: &topic}
+	if e.target > 0 {
+		patch.WordTarget = &e.target
+	}
+	if _, err := s.sheets.UpdateMeta(sheet.ID, patch); err != nil {
 		return 0, err
 	}
 	data, err := json.Marshal(doc)
@@ -200,7 +204,7 @@ func (s *seeder) content(variant string) error {
 		}
 	}
 	for _, long := range []struct{ lang, title, topic string }{{"ar", arTitle, arTopic}, {"en", enTitle, enTopic}} {
-		id, err := s.add(essay{lang: long.lang, title: long.title, group: "heat", starred: variant != "bare"},
+		id, err := s.add(essay{lang: long.lang, title: long.title, group: "heat", starred: variant != "bare", target: 2000},
 			long.topic, longDoc(long.lang))
 		if err != nil {
 			return err

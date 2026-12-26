@@ -40,42 +40,52 @@
     {/if}
     {$t(label.key)}
   </span>
-  <div class="counts">
-    {#if $stats.selection}
-      <span>
-        {$t('status.selection', {
-          words: formatNumber($stats.selection.words),
-          chars: formatNumber($stats.selection.characters),
-          sentences: formatNumber($stats.selection.sentences),
-          paragraphs: formatNumber($stats.selection.paragraphs),
+  <!-- The target stays at the inline-end when the counts wrap. -->
+  <div class="end">
+    <!-- The role puts the counts into the accessibility tree of WebKitGTK. -->
+    <div class="counts" role="group">
+      {#if $stats.selection}
+        <span>
+          {$t('status.selection', {
+            words: formatNumber($stats.selection.words),
+            chars: formatNumber($stats.selection.characters),
+            sentences: formatNumber($stats.selection.sentences),
+            paragraphs: formatNumber($stats.selection.paragraphs),
+          })}
+        </span>
+      {/if}
+      <span>{$t('status.words', { count: formatNumber($stats.essay.words) })}</span>
+      <span>{$t('status.chars', { count: formatNumber($stats.essay.characters) })}</span>
+      <span>{$t('status.sentences', { count: formatNumber($stats.essay.sentences) })}</span>
+      <span>{$t('status.paragraphs', { count: formatNumber($stats.essay.paragraphs) })}</span>
+    </div>
+    <button
+      type="button"
+      class="target"
+      aria-haspopup="dialog"
+      aria-expanded={targetOpen}
+      aria-label={$stats.wordTarget === null
+        ? undefined
+        : $t('target.name', {
+            words: formatNumber($stats.essay.words),
+            target: formatNumber($stats.wordTarget),
+          })}
+      aria-keyshortcuts={keysOf('app.wordTarget')}
+      bind:this={opener}
+      onclick={() => (targetOpen = !targetOpen)}
+      {@attach fromAction(tooltip, () => ({ label: $t('target.title'), keys: keysOf('app.wordTarget') }))}
+    >
+      <UiIcon name="target" />
+      {#if $stats.wordTarget === null}
+        {$t('target.set')}
+      {:else}
+        {$t('target.button', {
+          words: formatNumber($stats.essay.words),
+          target: formatNumber($stats.wordTarget),
         })}
-      </span>
-    {/if}
-    <span>{$t('status.words', { count: formatNumber($stats.essay.words) })}</span>
-    <span>{$t('status.chars', { count: formatNumber($stats.essay.characters) })}</span>
-    <span>{$t('status.sentences', { count: formatNumber($stats.essay.sentences) })}</span>
-    <span>{$t('status.paragraphs', { count: formatNumber($stats.essay.paragraphs) })}</span>
+      {/if}
+    </button>
   </div>
-  <button
-    type="button"
-    class="target"
-    aria-haspopup="dialog"
-    aria-expanded={targetOpen}
-    aria-keyshortcuts={keysOf('app.wordTarget')}
-    bind:this={opener}
-    onclick={() => (targetOpen = !targetOpen)}
-    {@attach fromAction(tooltip, () => ({ label: $t('target.title'), keys: keysOf('app.wordTarget') }))}
-  >
-    <UiIcon name="target" />
-    {#if $stats.wordTarget === null}
-      {$t('target.set')}
-    {:else}
-      {$t('target.button', {
-        words: formatNumber($stats.essay.words),
-        target: formatNumber($stats.wordTarget),
-      })}
-    {/if}
-  </button>
   {#if targetOpen && opener}
     <TargetPopover
       {opener}
@@ -121,6 +131,12 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     column-gap: var(--space-4);
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin-inline-start: auto;
   }
 

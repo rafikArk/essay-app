@@ -77,6 +77,7 @@ var groups = []group{
 type essay struct {
 	lang, group, title, first string
 	starred, trashed          bool
+	target                    int // the word target; 0 gives none
 }
 
 // The short essays. The list shows the last one at the top.

@@ -142,6 +142,7 @@
   "target.title": "الهدف من الكلمات",
   "target.set": "حدد هدفًا",
   "target.button": "{words} / {target}",
+  "target.name": "الهدف من الكلمات: {words} / {target}",
   "target.apply": "حدد",
   "target.remove": "أزل",
   "target.refused": "اكتب عددًا صحيحًا من 1 إلى 1,000,000.",

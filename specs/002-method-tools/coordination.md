@@ -9,7 +9,7 @@
 | A1 | Done | 8318c93 | `make check` passes: 808 frontend tests and all Go tests. |
 | A2 | Done | a9d58f1 | `make check` passes. Gallery window check passes. TA008 to TA014. |
 | A3 | Done | d97d8b8 | `make check` passes: 946 frontend tests and all Go tests. TA015 to TA021. |
-| A4 | Not started | | |
+| A4 | Gate left | 2cd8c4f + next | Checkpoint: TA022 to TA027 done. TA028 window check (24/24) and gallery pass. Next: run `make check`, tick TA028, set this row to Done. |
 | A5 | Not started | | |
 | A6 | Not started | | |
 | B1 | Not started | | |
@@ -69,3 +69,12 @@
 - A4: `query.ts` imports `countDoc` from `stores/stats.ts`. If `stats.ts` calls `methodCounts`, the two files import each other. Move `countDoc` to `lib/text/counts.ts` then.
 - `methodCounts` returns `characters`. The `Counts` type of 001 uses `chars`.
 - B: `refsIn` and `ownerOf` in `query.ts` are not exported. `ownerOf` walks the document for each id, so a function over all ids must make one walk.
+
+## Notes from A4
+
+- `countDoc` is in `lib/text/counts.ts` now. `stats.ts` imports `methodCounts`. The `stats` store uses `characters`, not `chars`.
+- `stats` is a derived store. `stores/sheet.ts` sets `wordTarget` in `stats.ts` from `current`.
+- `editMeta({ clearWordTarget: true })` removes the target. The saver drops the older of `wordTarget` and `clearWordTarget`.
+- WebKitGTK omits plain `span` counts from the accessibility tree. The `role="group"` on `.counts` in `StatusBar.svelte` shows them.
+- The repo has no Prettier config. Do not run `npx prettier`, because it reformats each file.
+- The seed gives the two long essays a target of 2,000 words.

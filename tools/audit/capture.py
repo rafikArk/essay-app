@@ -95,7 +95,7 @@ class Screen:
         self.x.XSync(self.d, 0)
 
     def key(self, combo):
-        names = {'Ctrl': 0xffe3, 'Shift': 0xffe1, 'Tab': 0xff09, 'Return': 0xff0d, 'End': 0xff57,
+        names = {'Ctrl': 0xffe3, 'Shift': 0xffe1, 'Alt': 0xffe9, 'Tab': 0xff09, 'Return': 0xff0d, 'End': 0xff57,
                  'Home': 0xff50, 'Escape': 0xff1b, 'Delete': 0xffff, ',': 0x2c}
         codes = [self.x.XKeysymToKeycode(self.d, C.c_ulong(names.get(k) or ord(k)))
                  for k in combo.split('+')]
@@ -504,6 +504,35 @@ def act_undo_toast(c):
            'undo toast')
 
 
+def status_text(c, key):
+    """Proof: the status bar has a count that starts with the text of this key."""
+    start = c.text(key).split('{')[0]
+    return c.find(lambda n: start in (n.get_name() or '')
+                  or ('Text' in n.get_interfaces() and start in own_text(n)), start)
+
+
+def act_status_counts(c):
+    lead(c)
+    status_text(c, 'status.sentences')
+    status_text(c, 'status.paragraphs')
+    # The seed gives the long essay a target of 2,000 words.
+    # WebKit gives a button with `aria-haspopup` the role "combo box".
+    c.find(lambda n: n.get_role_name() in ('button', 'combo box') and '2,000' in n.get_name(),
+           'target button')
+
+
+def act_target_popover(c):
+    lead(c)
+    c.screen.key('Ctrl+Alt+g')
+    name = c.text('target.title')
+    c.find(lambda n: n.get_role_name() == 'dialog' and n.get_name() == name, name)
+
+
+def act_selection_counts(c):
+    act_selection(c)
+    status_text(c, 'status.selection')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -579,6 +608,9 @@ STATES = [
     ('30-block-type-menu', {}, act_block_type_menu),
     ('31-primary-hover', {'variant': 'empty', 'open': 'none'}, act_primary_hover),
     ('32-danger-hover', {'scope': 'trash', 'open': 'none'}, act_danger_hover),
+    ('37-status-counts', {}, act_status_counts),
+    ('38-target-popover', {}, act_target_popover),
+    ('39-status-selection-counts', {}, act_selection_counts),
 ]
 
 

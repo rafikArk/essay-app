@@ -142,6 +142,7 @@
   "target.title": "Word target",
   "target.set": "Set target",
   "target.button": "{words} / {target}",
+  "target.name": "Word target: {words} / {target}",
   "target.apply": "Set",
   "target.remove": "Remove",
   "target.refused": "Type a whole number from 1 to 1,000,000.",
