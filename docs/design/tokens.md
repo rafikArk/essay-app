@@ -42,14 +42,14 @@ Status: design reference for 005, and for 002 to 004 (FR-037). Decisions: [resea
 | `--color-warning` | Warning icon and text | `#8a5300` | `#e3b25c` |
 | `--color-warning-subtle` | Warning banner fill | `#fbf0dc` | `#352b1a` |
 | `--color-success` | "Saved" icon | `#3b7034` | `#8fc27a` |
-| `--color-group-red` | Group color | `#b3362b` | `#e8776c` |
-| `--color-group-orange` | Group color | `#b25a12` | `#e8995a` |
-| `--color-group-yellow` | Group color | `#8a6d00` | `#d9bc4a` |
-| `--color-group-green` | Group color | `#477a2f` | `#8fbf72` |
-| `--color-group-teal` | Group color | `#1f7a74` | `#63bfb8` |
-| `--color-group-blue` | Group color | `#2f62a8` | `#7fa9e6` |
-| `--color-group-purple` | Group color | `#7a4a9e` | `#bd93d8` |
-| `--color-group-gray` | Group color | `#736e65` | `#a6a197` |
+| `--color-group-red` | Group and section color | `#b3362b` | `#e8776c` |
+| `--color-group-orange` | Group and section color | `#b25a12` | `#e8995a` |
+| `--color-group-yellow` | Group and section color | `#8a6d00` | `#d9bc4a` |
+| `--color-group-green` | Group and section color | `#477a2f` | `#8fbf72` |
+| `--color-group-teal` | Group and section color | `#1f7a74` | `#63bfb8` |
+| `--color-group-blue` | Group and section color | `#2f62a8` | `#7fa9e6` |
+| `--color-group-purple` | Group and section color | `#7a4a9e` | `#bd93d8` |
+| `--color-group-gray` | Group and section color | `#736e65` | `#a6a197` |
 
 The accent marks only actions, selection, links, and focus (FR-011). A notice, a banner, or a pane must not use the accent as a fill.
 
