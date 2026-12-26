@@ -6,6 +6,7 @@ import App from "./App.svelte";
 import ar from "./lib/i18n/ar.json";
 import { sentenceAt } from "./lib/method/query";
 import { failure } from "./lib/stores/library";
+import { closeSearch } from "./lib/stores/search";
 import { editorMode, methodPane } from "./lib/stores/ui";
 
 const state = vi.hoisted(() => ({
@@ -716,4 +717,34 @@ it("restores a version after a confirmation (003 FR-018)", async () => {
   ).not.toBeNull();
   expect(target.textContent).toContain(ar["history.restored"]);
   unmount(app);
+});
+
+it("opens the library search with Ctrl+Shift+F, over the method pane cover too (FR-025)", async () => {
+  const width = window.innerWidth;
+  window.innerWidth = 800;
+  const target = document.body.appendChild(document.createElement("div"));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  methodPane.set({ open: true, tab: "outline" });
+  window.dispatchEvent(
+    new KeyboardEvent("keydown", { code: "KeyN", ctrlKey: true }),
+  );
+  await settle();
+  const list = target.querySelector<HTMLElement>('[data-pane="sheetList"]')!;
+  expect(list.hidden).toBe(true);
+
+  window.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "F", ctrlKey: true, shiftKey: true }),
+  );
+  await settle();
+  expect(get(methodPane).open).toBe(false);
+  expect(list.hidden).toBe(false);
+  const field = list.querySelector<HTMLInputElement>('input[type="search"]')!;
+  expect(field.getAttribute("aria-label")).toBe(ar["search.title"]);
+  expect(document.activeElement).toBe(field);
+  closeSearch();
+  unmount(app);
+  target.remove();
+  window.innerWidth = width;
 });

@@ -39,6 +39,7 @@
     type EssayVersion,
   } from './lib/stores/history';
   import { createCloseFlow } from './lib/stores/saver';
+  import { openSearch } from './lib/stores/search';
   import {
     current,
     editContent,
@@ -77,6 +78,7 @@
     panes,
     replaceNotice,
     restoreFocus,
+    showPane,
     toggleMethodPane,
     watchUi,
   } from './lib/stores/ui';
@@ -328,6 +330,11 @@
     } else if (isModAltKey(event, 'j')) {
       event.preventDefault();
       if ($current) goToItem();
+    } else if (isModKey(event, 'f', true)) {
+      event.preventDefault();
+      // In a narrow window, this also closes the method pane that covers the list (FR-025).
+      showPane('sheetList');
+      openSearch();
     } else if (isModKey(event, 'o', true)) {
       event.preventDefault();
       if ($current) openOutline();
