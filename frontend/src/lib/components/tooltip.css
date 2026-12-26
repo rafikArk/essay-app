@@ -1,0 +1,22 @@
+/* The tooltip of Tooltip.ts. The rules replace the default popover box of the browser. */
+.tooltip {
+  position: fixed;
+  inset: auto;
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  line-height: var(--line-caption);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip bdi {
+  color: var(--color-text-muted);
+}

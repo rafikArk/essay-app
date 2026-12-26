@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import ar from './i18n/ar.json';
+import en from './i18n/en.json';
+import { displayKeys, keysOf, shortcuts } from './shortcuts';
+
+const sources = import.meta.glob<string>('/src/**/*.svelte', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const listed: string[] = shortcuts.flatMap((entry) => entry.keys.split(' '));
+
+describe('the shortcut registry', () => {
+  it('holds each literal aria-keyshortcuts value of the components', () => {
+    const used = Object.values(sources).flatMap((source) =>
+      [...source.matchAll(/aria-keyshortcuts="([^"{]*)"/g)].map((match) => match[1]),
+    );
+    expect(used.length).toBeGreaterThan(0);
+    expect(used.filter((keys) => !listed.includes(keys))).toEqual([]);
+  });
+
+  it('has a text in each language for each label', () => {
+    for (const { label } of shortcuts) {
+      expect(en[label], label).toBeTruthy();
+      expect(ar[label], label).toBeTruthy();
+    }
+  });
+
+  it('gives each id and each key to one command', () => {
+    const ids = shortcuts.map((entry) => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    // Escape and Mod-Z have one command for each place of the focus.
+    const global = listed.filter((keys) => keys !== 'Escape' && keys !== 'Control+Z');
+    expect(new Set(global).size).toBe(global.length);
+  });
+
+  it('keeps Ctrl+Enter free for feature 002', () => {
+    expect(listed).not.toContain('Control+Enter');
+  });
+
+  it('gives the keys of an id, and their display form', () => {
+    expect(keysOf('editor.bold')).toBe('Control+B');
+    expect(displayKeys('Control+Shift+Z Control+Y')).toBe('Ctrl+Shift+Z Ctrl+Y');
+  });
+});

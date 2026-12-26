@@ -75,11 +75,11 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 **Goal**: icons, shortcut registry, tooltip, and buttons exist. Screens change only in Phases 4 to 9.
 
-- [ ] T020 [P] Extend `frontend/src/lib/components/icons/icons.test.ts`, then `UiIcon.svelte`: one registry of name, path, and `mirror` for each icon of [contracts/icons.md](contracts/icons.md). Draw original 16x16 icons with a 1.5 stroke. Use `:root[dir='rtl'] .icon-mirror`. Update the current callers in `frontend/src/App.svelte` to the new names.
-- [ ] T021 [P] Write `frontend/src/lib/shortcuts.test.ts`, then add the typed registry to `frontend/src/lib/shortcuts.ts` with all 001 and 005 keys ([contracts/ui-shortcuts.md](contracts/ui-shortcuts.md)). The test checks each `aria-keyshortcuts` value in the components, and each `label` in `en.json` and `ar.json`. Keep `Ctrl+Enter` free.
-- [ ] T022 Write `frontend/src/lib/components/Tooltip.test.ts`, then `Tooltip.ts`: a `use:tooltip` action as in components.md "Tooltip" and research R11 (after T021).
-- [ ] T023 [P] Create `frontend/src/lib/components/Button.svelte` with the variants primary, secondary, danger, danger quiet, and link, and all common states (components.md) (P19).
-- [ ] T024 Create `frontend/src/lib/components/IconButton.svelte` with `aria-label`, `aria-pressed`, `aria-keyshortcuts`, and the tooltip action (after T020, T022).
+- [X] T020 [P] Extend `frontend/src/lib/components/icons/icons.test.ts`, then `UiIcon.svelte`: one registry of name, path, and `mirror` for each icon of [contracts/icons.md](contracts/icons.md). Draw original 16x16 icons with a 1.5 stroke. Use `:root[dir='rtl'] .icon-mirror`. Update the current callers in `frontend/src/App.svelte` to the new names.
+- [X] T021 [P] Write `frontend/src/lib/shortcuts.test.ts`, then add the typed registry to `frontend/src/lib/shortcuts.ts` with all 001 and 005 keys ([contracts/ui-shortcuts.md](contracts/ui-shortcuts.md)). The test checks each `aria-keyshortcuts` value in the components, and each `label` in `en.json` and `ar.json`. Keep `Ctrl+Enter` free.
+- [X] T022 Write `frontend/src/lib/components/Tooltip.test.ts`, then `Tooltip.ts`: a `use:tooltip` action as in components.md "Tooltip" and research R11 (after T021).
+- [X] T023 [P] Create `frontend/src/lib/components/Button.svelte` with the variants primary, secondary, danger, danger quiet, and link, and all common states (components.md) (P19).
+- [X] T024 Create `frontend/src/lib/components/IconButton.svelte` with `aria-label`, `aria-pressed`, `aria-keyshortcuts`, and the tooltip action (after T020, T022).
 
 **Gate**: `make check` passes. Commit.
 

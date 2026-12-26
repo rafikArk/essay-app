@@ -147,7 +147,7 @@
             title={$t('pane.library')}
             onclick={() => togglePane('library')}
           >
-            <UiIcon name="library" />
+            <UiIcon name="library-pane" />
           </button>
           <button
             type="button"
@@ -157,7 +157,7 @@
             title={$t('pane.sheetList')}
             onclick={() => togglePane('sheetList')}
           >
-            <UiIcon name="sheetList" />
+            <UiIcon name="sheet-list-pane" />
           </button>
           <button
             type="button"

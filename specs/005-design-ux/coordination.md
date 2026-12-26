@@ -42,3 +42,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 2b: `::selection` uses a 99% `color-mix` of `--color-text-selection`. WebKitGTK changes an opaque selection color (dark theme: (6,19,15) in place of `#25423e`).
 - 2b: `SheetList.svelte` draws the focus ring inside its list. T062 must keep this rule for the new row states. A new scroll list with no padding needs the same rule.
 - 2b: only `input`, `textarea`, `.ProseMirror`, and `[contenteditable='true']` let text be selected. A new part with text to copy must set `user-select: text` (with the `-webkit-` prefix).
+- 3a: `shortcuts.ts` holds all keys. Components use `keysOf(id)`. A space in `keys` separates two keys (redo), so selectors use `~=`. `Ctrl+click` and `Mod-A` are not entries. Editor extensions and key handlers keep their own key strings.
+- 3a: `IconButton` takes `shortcut` (a registry id). It attaches the `tooltip` action with `fromAction`, because `use:` is deprecated. Other elements can use `{@attach fromAction(tooltip, () => ({ label, keys }))}`.
+- 3a: `Tooltip.ts` has its own `place` method. T025 and later: Phase 4a can change it to the shared `place()`.
+- 3a: `capture.py --work <new dir>` ended with a segfault. Run it without `--work`. A failed run can leave a `capture.py --portal` process.

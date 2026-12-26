@@ -129,5 +129,13 @@
   "status.label": "الإحصاءات",
   "status.words": "الكلمات: {count}",
   "status.chars": "الأحرف: {count}",
-  "status.selection": "الكلمات المحددة: {words}، الأحرف: {chars}"
+  "status.selection": "الكلمات المحددة: {words}، الأحرف: {chars}",
+  "shortcuts.allPanes": "إظهار كل الألواح",
+  "shortcuts.open": "اختصارات لوحة المفاتيح",
+  "shortcuts.nextPane": "اللوح التالي",
+  "shortcuts.previousPane": "اللوح السابق",
+  "shortcuts.close": "إغلاق",
+  "shortcuts.clearFilter": "مسح التصفية",
+  "shortcuts.undoTrash": "التراجع عن النقل إلى سلة المهملات",
+  "shortcuts.undoReplacement": "التراجع عن الاستبدال التلقائي"
 }

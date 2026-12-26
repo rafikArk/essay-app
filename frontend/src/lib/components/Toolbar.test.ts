@@ -39,7 +39,7 @@ it('has a button for each block type, format, undo, and redo', () => {
   const toolbar = mount(Toolbar, { target, props: { editor } });
   flushSync();
   const button = (keys: string) =>
-    target.querySelector<HTMLButtonElement>(`[aria-keyshortcuts="Control+${keys}"]`)!;
+    target.querySelector<HTMLButtonElement>(`[aria-keyshortcuts~="Control+${keys}"]`)!;
   const commands = ['Alt+0', 'Alt+1', 'Alt+2', 'Alt+3', 'Shift+8', 'Shift+7', 'Shift+9', 'Shift+B'];
   for (const keys of [...commands, 'B', 'I', 'Shift+X', 'Shift+H', 'Alt+F', 'K', 'Z', 'Shift+Z']) {
     expect(button(keys), keys).not.toBeNull();

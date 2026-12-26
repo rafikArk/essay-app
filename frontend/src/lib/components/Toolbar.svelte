@@ -3,6 +3,7 @@
   import { addFootnote } from '../editor/extensions/footnote';
   import { applyLink, LINK_REQUEST } from '../editor/linkPolicy';
   import { t, type MessageKey } from '../i18n';
+  import { displayKeys, keysOf } from '../shortcuts';
   import LinkDialog from './LinkDialog.svelte';
 
   let { editor }: { editor: Editor } = $props();
@@ -20,7 +21,7 @@
 
   const heading = (level: 1 | 2 | 3): Button => ({
     label: `toolbar.heading${level}`,
-    keys: `Control+Alt+${level}`,
+    keys: keysOf(`editor.heading${level}`),
     run: (chain) => chain.toggleHeading({ level }).run(),
     mark: ['heading', { level }],
   });
@@ -45,7 +46,7 @@
     [
       {
         label: 'toolbar.paragraph',
-        keys: 'Control+Alt+0',
+        keys: keysOf('editor.paragraph'),
         run: (chain) => chain.setParagraph().run(),
         mark: ['paragraph'],
       },
@@ -54,25 +55,25 @@
       heading(3),
       {
         label: 'toolbar.bulletList',
-        keys: 'Control+Shift+8',
+        keys: keysOf('editor.bulletList'),
         run: (chain) => chain.toggleBulletList().run(),
         mark: ['bulletList'],
       },
       {
         label: 'toolbar.orderedList',
-        keys: 'Control+Shift+7',
+        keys: keysOf('editor.orderedList'),
         run: (chain) => chain.toggleOrderedList().run(),
         mark: ['orderedList'],
       },
       {
         label: 'toolbar.taskList',
-        keys: 'Control+Shift+9',
+        keys: keysOf('editor.taskList'),
         run: (chain) => chain.toggleTaskList().run(),
         mark: ['taskList'],
       },
       {
         label: 'toolbar.blockquote',
-        keys: 'Control+Shift+B',
+        keys: keysOf('editor.blockquote'),
         run: (chain) => chain.toggleBlockquote().run(),
         mark: ['blockquote'],
       },
@@ -80,43 +81,43 @@
     [
       {
         label: 'toolbar.bold',
-        keys: 'Control+B',
+        keys: keysOf('editor.bold'),
         run: (chain) => chain.toggleBold().run(),
         mark: ['bold'],
       },
       {
         label: 'toolbar.italic',
-        keys: 'Control+I',
+        keys: keysOf('editor.italic'),
         run: (chain) => chain.toggleItalic().run(),
         mark: ['italic'],
       },
       {
         label: 'toolbar.strike',
-        keys: 'Control+Shift+X',
+        keys: keysOf('editor.strike'),
         run: (chain) => chain.toggleStrike().run(),
         mark: ['strike'],
       },
       {
         label: 'toolbar.highlight',
-        keys: 'Control+Shift+H',
+        keys: keysOf('editor.highlight'),
         run: (chain) => chain.toggleHighlight().run(),
         mark: ['highlight'],
       },
       {
         label: 'toolbar.foreignTerm',
-        keys: 'Control+Shift+L',
+        keys: keysOf('editor.foreignTerm'),
         run: (chain) => chain.toggleForeignTerm().run(),
         mark: ['foreignTerm'],
       },
       {
         label: 'toolbar.link',
-        keys: 'Control+K',
+        keys: keysOf('editor.link'),
         run: openLinkDialog,
         mark: ['link'],
       },
       {
         label: 'toolbar.footnote',
-        keys: 'Control+Alt+F',
+        keys: keysOf('editor.footnote'),
         // The popover takes the focus, so no chain command moves it back.
         run: () => addFootnote(editor),
       },
@@ -124,13 +125,13 @@
     [
       {
         label: 'toolbar.moveUp',
-        keys: 'Alt+Shift+ArrowUp',
+        keys: keysOf('editor.moveUp'),
         run: (chain) => chain.moveBlockUp().run(),
         can: () => editor.can().moveBlockUp(),
       },
       {
         label: 'toolbar.moveDown',
-        keys: 'Alt+Shift+ArrowDown',
+        keys: keysOf('editor.moveDown'),
         run: (chain) => chain.moveBlockDown().run(),
         can: () => editor.can().moveBlockDown(),
       },
@@ -138,13 +139,13 @@
     [
       {
         label: 'toolbar.undo',
-        keys: 'Control+Z',
+        keys: keysOf('editor.undo'),
         run: (chain) => chain.undo().run(),
         can: () => editor.can().undo(),
       },
       {
         label: 'toolbar.redo',
-        keys: 'Control+Shift+Z',
+        keys: keysOf('editor.redo'),
         run: (chain) => chain.redo().run(),
         can: () => editor.can().redo(),
       },
@@ -187,7 +188,7 @@
           type="button"
           aria-pressed={states.get(button)?.pressed}
           aria-keyshortcuts={button.keys}
-          title="{$t(button.label)} ({button.keys.replace('Control', 'Ctrl')})"
+          title="{$t(button.label)} ({displayKeys(button.keys.split(' ')[0])})"
           disabled={states.get(button)?.disabled}
           onmousedown={(event) => event.preventDefault()}
           onclick={() => press(button)}

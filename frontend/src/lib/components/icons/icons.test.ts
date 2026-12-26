@@ -1,6 +1,9 @@
-import { expect, it } from 'vitest';
-import { groupIcons } from './groupIcons';
+import { flushSync, mount, unmount } from 'svelte';
+import { describe, expect, it } from 'vitest';
+import contract from '../../../../../specs/005-design-ux/contracts/icons.md?raw';
 import styles from '../../../../../internal/library/styles.go?raw';
+import { groupIcons } from './groupIcons';
+import UiIcon, { icons, type IconName } from './UiIcon.svelte';
 
 const goList = (name: RegExp) =>
   [
@@ -12,4 +15,38 @@ const goList = (name: RegExp) =>
 
 it('has one icon and one color for each name that Go accepts', () => {
   expect(Object.keys(groupIcons)).toEqual(goList(/groupIcons\s+= \[\]string\{/));
+});
+
+describe('UI icons', () => {
+  // The table of contracts/icons.md: name, meaning, mirror, where.
+  const rows = [...contract.matchAll(/^\| `([a-z-]+)` \|[^|]*\| (yes|no) \|/gm)].map(
+    ([, name, mirror]) => [name, mirror === 'yes'],
+  );
+
+  it('are the icons of the contract, with the same mirror values', () => {
+    expect(rows.length).toBeGreaterThan(30);
+    expect(Object.entries(icons).map(([name, icon]) => [name, icon.mirror])).toEqual(rows);
+  });
+
+  it('have their own drawings', () => {
+    // The two stars are one shape, with and without a fill.
+    const paths = Object.entries(icons)
+      .filter(([name]) => name !== 'star-filled')
+      .map(([, icon]) => icon.path);
+    expect(new Set(paths).size).toBe(paths.length);
+    expect(paths.every((path) => path.startsWith('M'))).toBe(true);
+  });
+
+  it.each<[IconName, boolean]>([
+    ['undo', true],
+    ['bold', false],
+  ])('draw %s with the mirror class only on request', (name, mirrored) => {
+    const target = document.createElement('div');
+    const view = mount(UiIcon, { target, props: { name } });
+    flushSync();
+    const svg = target.querySelector('svg')!;
+    expect(svg.classList.contains('icon-mirror')).toBe(mirrored);
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    unmount(view);
+  });
 });
