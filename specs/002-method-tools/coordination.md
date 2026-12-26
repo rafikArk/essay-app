@@ -8,7 +8,7 @@
 |---|---|---|---|
 | A1 | Done | 8318c93 | `make check` passes: 808 frontend tests and all Go tests. |
 | A2 | Done | a9d58f1 | `make check` passes. Gallery window check passes. TA008 to TA014. |
-| A3 | Not started | | |
+| A3 | Done | d97d8b8 | `make check` passes: 946 frontend tests and all Go tests. TA015 to TA021. |
 | A4 | Not started | | |
 | A5 | Not started | | |
 | A6 | Not started | | |
@@ -57,3 +57,14 @@
 - The shortcut list hides an area with no key.
 - `TabList` shows icons only when the names do not fit and each tab has an icon. With `prefix`, it sets `id` and `aria-controls`.
 - Vitest refuses a `?raw` import of a file over about 4 KB outside `frontend/`. `icons.test.ts` now uses `readFileSync`.
+
+## Notes from A3
+
+- The contract `sentence-rules.md` changed. In an `en` essay, `He said “no.” She left.` has two sentences. The old span rule gave one, against the example table.
+- Rule 5 now reads the next letter or digit, so a sentence that starts with a year splits. A `'` can close its own span. An apostrophe closes no span.
+- A straight or curly opening quote with no closing mark stops all splits to the end of the block. `’90s` typed as `‘90s` does this.
+- `sentencesOfBlock` gives sentences for `paragraph` nodes only.
+- `sentenceAt` gives `range` as offsets inside the block at `blockPos`, not as document positions.
+- A4: `query.ts` imports `countDoc` from `stores/stats.ts`. If `stats.ts` calls `methodCounts`, the two files import each other. Move `countDoc` to `lib/text/counts.ts` then.
+- `methodCounts` returns `characters`. The `Counts` type of 001 uses `chars`.
+- B: `refsIn` and `ownerOf` in `query.ts` are not exported. `ownerOf` walks the document for each id, so a function over all ids must make one walk.
