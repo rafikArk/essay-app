@@ -204,11 +204,11 @@ func PDF(d model.Document, paper string, fonts fs.FS, folder string, print Print
 	}
 	temp, err := os.CreateTemp(folder, ".essayapp-print-*.pdf")
 	if err != nil {
-		return nil, apperr.New(apperr.ExportWrite, err.Error())
+		return nil, apperr.New(apperr.ExportWrite, reason(err))
 	}
 	defer os.Remove(temp.Name())
 	if err := temp.Close(); err != nil {
-		return nil, apperr.New(apperr.ExportWrite, err.Error())
+		return nil, apperr.New(apperr.ExportWrite, reason(err))
 	}
 	if err := print(page, temp.Name(), paper); err != nil {
 		var app *apperr.Error
@@ -219,7 +219,7 @@ func PDF(d model.Document, paper string, fonts fs.FS, folder string, print Print
 	}
 	printed, err := os.ReadFile(temp.Name())
 	if err != nil {
-		return nil, apperr.New(apperr.ExportPDF, err.Error())
+		return nil, apperr.New(apperr.ExportPDF, reason(err))
 	}
 	data, err := pdf.StampPageNumbers(printed, d.Lang)
 	if err != nil {

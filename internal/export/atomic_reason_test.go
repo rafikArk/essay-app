@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	exporter "essayapp/internal/export"
+	"essayapp/internal/export/model"
 )
 
 // The error dialog shows the reason. The reason must not name the temporary file.
@@ -30,5 +31,17 @@ func TestWriteFileReasonHidesTemporaryName(t *testing.T) {
 		if strings.Contains(err.Error(), "essayapp-tmp") {
 			t.Errorf("the reason names the temporary file: %v", err)
 		}
+	}
+}
+
+// The PDF export prints to a temporary file first. The reason must not name it.
+func TestPDFReasonHidesTemporaryName(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), "missing")
+	_, err := exporter.PDF(model.Document{}, "a4", appFonts, missing, nil)
+	if err == nil {
+		t.Fatal("no error")
+	}
+	if strings.Contains(err.Error(), "essayapp-print") {
+		t.Errorf("the reason names the temporary file: %v", err)
 	}
 }
