@@ -16,9 +16,19 @@ const (
 	excerptLen = 120
 )
 
+const maxWordTarget = 1_000_000
+
 func checkLang(lang string) error {
 	if lang != "en" && lang != "ar" {
 		return apperr.New(apperr.InvalidInput, "lang")
+	}
+	return nil
+}
+
+// checkTarget checks the word target of a patch.
+func checkTarget(p MetaPatch) error {
+	if p.WordTarget != nil && (p.ClearWordTarget || *p.WordTarget < 1 || *p.WordTarget > maxWordTarget) {
+		return apperr.New(apperr.InvalidInput, "wordTarget")
 	}
 	return nil
 }

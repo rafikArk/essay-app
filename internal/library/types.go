@@ -32,6 +32,8 @@ type SheetSummary struct {
 	WordCount int    `json:"wordCount"`
 	CreatedAt int64  `json:"createdAt"`
 	UpdatedAt int64  `json:"updatedAt"`
+	// WordTarget is nil when the sheet has no word target.
+	WordTarget *int `json:"wordTarget"`
 }
 
 // Sheet is a sheet with its document.
@@ -62,6 +64,9 @@ type MetaPatch struct {
 	Title *string `json:"title"`
 	Topic *string `json:"topic"`
 	Lang  *string `json:"lang"`
+
+	WordTarget      *int `json:"wordTarget"`      // 1 to 1,000,000
+	ClearWordTarget bool `json:"clearWordTarget"` // removes the target; WordTarget must be nil
 }
 
 // SheetQuery selects and orders the rows of the sheet list.
