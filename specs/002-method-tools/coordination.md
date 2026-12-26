@@ -487,3 +487,156 @@ TC032 so far:
 For TC035: after `Ctrl+3` at 1280x800 with the long essay, a horizontal bar showed under the essay one time. Check it.
 
 For TC031, TC036, TC037: see "TC030 results" (typing with the pane open has some keys of 100 to 136 ms).
+
+## TC034: Arabic strings for the user review (2026-12-26)
+
+The user review is **not done**. The agent did not check the meaning or the grammar of the Arabic text.
+
+- Parity: `en.json` and `ar.json` have the same 305 keys. The i18n tests check this.
+- `{count}` is not in the Arabic `zero`, `one`, and `two` forms. This is correct for Arabic.
+- Mirrored screens: states 33 to 51, Arabic interface, light, 1280x800. No mirror defect.
+- The table lists each string that 002 adds or changes (141 rows).
+
+| Key | English | Arabic | Note |
+|---|---|---|---|
+| `status.sentences` | Sentences: {count} | الجمل: {count} | new |
+| `status.paragraphs` | Paragraphs: {count} | الفقرات: {count} | new |
+| `status.selection` | Selected words: {words}, characters: {chars}, sentences: {sentences}, paragraphs: {paragraphs} | الكلمات المحددة: {words}، الأحرف: {chars}، الجمل: {sentences}، الفقرات: {paragraphs} | changed |
+| `target.title` | Word target | الهدف من الكلمات | new |
+| `target.set` | Set target | حدد هدفًا | new |
+| `target.button` | {words} / {target} | {words} / {target} | new |
+| `target.name` | Word target: {words} / {target} | الهدف من الكلمات: {words} / {target} | new |
+| `target.apply` | Set | حدد | new |
+| `target.remove` | Remove | أزل | new |
+| `target.refused` | Type a whole number from 1 to 1,000,000. | اكتب عددًا صحيحًا من 1 إلى 1,000,000. | new |
+| `target.draftLine` | Draft target: {count} words | هدف المسودة: {count} كلمة | new |
+| `target.final` | Final: {words} / {target} words | النص النهائي: {words} / {target} كلمة | new |
+| `target.draft` | Draft: {words} / {target} words | المسودة: {words} / {target} كلمة | new |
+| `shortcuts.area.method-pane` | Method pane | لوحة المنهج | new |
+| `shortcuts.area.rewrite` | Rewrite | إعادة الصياغة | new |
+| `shortcuts.area.reorder` | Reorder | إعادة الترتيب | new |
+| `method.tab.outline` | Outline | المخطط | new |
+| `method.tab.notes` | Notes | الملاحظات | new |
+| `method.tab.setAside` | Set aside | المُنحّى جانبًا | new |
+| `pane.method` | Method pane | لوحة المنهج | new |
+| `method.close` | Close the method pane | إغلاق لوحة المنهج | new |
+| `outline.item` | Outline item {number} | البند {number} من المخطط | new |
+| `outline.written` | Written | مكتوب | new |
+| `outline.section` | Section {number} | القسم {number} | new |
+| `outline.sectionColor` | Section {number}, {color} | القسم {number}، {color} | new |
+| `outline.color` | Section color | لون القسم | new |
+| `outline.collapse` | Collapse sub-items | طي البنود الفرعية | new |
+| `outline.expand` | Show sub-items | عرض البنود الفرعية | new |
+| `outline.more` | Item actions | إجراءات البند | new |
+| `outline.write` | Write paragraph | كتابة فقرة | new |
+| `outline.goToText` | Go to text | الانتقال إلى النص | new |
+| `outline.link` | Link current block here | ربط الكتلة الحالية بهذا البند | new |
+| `outline.delete` | Delete item | حذف البند | new |
+| `outline.countOne` | 1 item (10 to 15 advised) | عدد البنود: 1 (يُنصح بين 10 و15) | new |
+| `outline.count` | {count} items (10 to 15 advised) | عدد البنود: {count} (يُنصح بين 10 و15) | new |
+| `outline.deleted` | Deleted the item “{title}” | حُذف البند «{title}» | new |
+| `outline.noItem` | No item | بلا بند | new |
+| `outline.noText` | (no text) | (بلا نص) | new |
+| `empty.outline.title` | No outline yet | لا يوجد مخطط بعد | new |
+| `empty.outline.reason` | Write one topic sentence for each part of your answer. | اكتب جملة محورية لكل جزء من إجابتك. | new |
+| `empty.outline.action` | Add first item | إضافة البند الأول | new |
+| `itemMenu.label` | Outline item of the block | بند المخطط لهذه الكتلة | new |
+| `itemMenu.none` | No item | بلا بند | new |
+| `shortcuts.outline` | Open the outline | فتح المخطط | new |
+| `shortcuts.previousTab` | Previous tab | علامة التبويب السابقة | new |
+| `shortcuts.nextTab` | Next tab | علامة التبويب التالية | new |
+| `shortcuts.addItem` | New outline item | بند جديد في المخطط | new |
+| `shortcuts.previousItem` | Previous item | البند السابق | new |
+| `shortcuts.nextItem` | Next item | البند التالي | new |
+| `shortcuts.indentItem` | Indent the item | إزاحة البند إلى الداخل | new |
+| `shortcuts.outdentItem` | Outdent the item | إزاحة البند إلى الخارج | new |
+| `shortcuts.moveItemUp` | Move the item and its text up | نقل البند ونصه إلى أعلى | new |
+| `shortcuts.moveItemDown` | Move the item and its text down | نقل البند ونصه إلى أسفل | new |
+| `shortcuts.collapseItem` | Collapse or expand the sub-items | طي البنود الفرعية أو عرضها | new |
+| `shortcuts.deleteItem` | Delete the item | حذف البند | new |
+| `shortcuts.goToText` | Go to the text of the item | الانتقال إلى نص البند | new |
+| `shortcuts.leaveItem` | Leave the item field | الخروج من حقل البند | new |
+| `shortcuts.linkBlock` | Link the block to an outline item | ربط الكتلة ببند من المخطط | new |
+| `shortcuts.goToItem` | Go to the outline item of the block | الانتقال إلى بند الكتلة | new |
+| `shortcuts.chooseVersion` | Choose the version | اختيار الصيغة | new |
+| `shortcuts.previousVersion` | Previous version | الصيغة السابقة | new |
+| `shortcuts.nextVersion` | Next version | الصيغة التالية | new |
+| `shortcuts.deleteVersion` | Delete the version | حذف الصيغة | new |
+| `shortcuts.closeRewrite` | Close Rewrite | إغلاق إعادة الصياغة | new |
+| `shortcuts.rewrite` | Rewrite the sentence | إعادة صياغة الجملة | new |
+| `rewrite.version` | Version {number} | الصيغة {number} | new |
+| `rewrite.inEssay` | In the essay | في المقال | new |
+| `rewrite.choose` | Choose | اختيار | new |
+| `rewrite.more` | Actions for version {number} | إجراءات الصيغة {number} | new |
+| `rewrite.delete` | Delete | حذف | new |
+| `rewrite.label` | Rewrite | إعادة الصياغة | new |
+| `rewrite.paragraph` | Paragraph of the sentence | فقرة الجملة | new |
+| `rewrite.add` | Add version | إضافة صيغة | new |
+| `rewrite.close` | Close | إغلاق | new |
+| `rewrite.chosen` | Version {title} is now in the essay | الصيغة {title} الآن في المقال | new |
+| `rewrite.footnotesMoved` | The footnotes stay at the end of the sentence. | تبقى الحواشي في نهاية الجملة. | new |
+| `rewrite.linkKept` | The earlier version keeps the link. | تحتفظ الصيغة السابقة بالرابط. | new |
+| `rewrite.count.zero` | {count} versions | لا صيغ | new |
+| `rewrite.count.one` | {count} version | صيغة واحدة | new |
+| `rewrite.count.two` | {count} versions | صيغتان | new |
+| `rewrite.count.few` | {count} versions | {count} صيغ | new |
+| `rewrite.count.many` | {count} versions | {count} صيغة | new |
+| `rewrite.count.other` | {count} versions | {count} صيغة | new |
+| `reorder.hasNotes` | Has notes | لها ملاحظات | new |
+| `reorder.label` | Reorder | إعادة الترتيب | new |
+| `reorder.level` | Level | المستوى | new |
+| `reorder.sentences` | Sentences | الجمل | new |
+| `reorder.paragraphs` | Paragraphs | الفقرات | new |
+| `reorder.sections` | Sections | الأقسام | new |
+| `reorder.close` | Close | إغلاق | new |
+| `reorder.moved` | Moved to position {n} of {total} | نُقل إلى الموضع {n} من {total} | new |
+| `reorder.subItems.count.zero` | {count} sub-items | لا بنود فرعية | new |
+| `reorder.subItems.count.one` | {count} sub-item | بند فرعي واحد | new |
+| `reorder.subItems.count.two` | {count} sub-items | بندان فرعيان | new |
+| `reorder.subItems.count.few` | {count} sub-items | {count} بنود فرعية | new |
+| `reorder.subItems.count.many` | {count} sub-items | {count} بندًا فرعيًا | new |
+| `reorder.subItems.count.other` | {count} sub-items | {count} بند فرعي | new |
+| `reorder.blocks.count.zero` | {count} blocks | لا مقاطع | new |
+| `reorder.blocks.count.one` | {count} block | مقطع واحد | new |
+| `reorder.blocks.count.two` | {count} blocks | مقطعان | new |
+| `reorder.blocks.count.few` | {count} blocks | {count} مقاطع | new |
+| `reorder.blocks.count.many` | {count} blocks | {count} مقطعًا | new |
+| `reorder.blocks.count.other` | {count} blocks | {count} مقطع | new |
+| `empty.reorder.title` | Nothing to reorder | لا شيء لإعادة ترتيبه | new |
+| `empty.reorder.reason` | Reorder needs two sentences, paragraphs, or sections. | تحتاج إعادة الترتيب إلى جملتين أو فقرتين أو قسمين. | new |
+| `empty.reorder.action` | Close | إغلاق | new |
+| `shortcuts.previousRow` | Select the previous row | اختيار الصف السابق | new |
+| `shortcuts.nextRow` | Select the next row | اختيار الصف التالي | new |
+| `shortcuts.moveRowUp` | Move the row up | نقل الصف لأعلى | new |
+| `shortcuts.moveRowDown` | Move the row down | نقل الصف لأسفل | new |
+| `shortcuts.previousLevel` | Previous level | المستوى السابق | new |
+| `shortcuts.nextLevel` | Next level | المستوى التالي | new |
+| `shortcuts.reorderCursor` | Close and put the cursor at the row | الإغلاق ووضع المؤشر عند الصف | new |
+| `shortcuts.closeReorder` | Close Reorder | إغلاق إعادة الترتيب | new |
+| `shortcuts.reorder` | Reorder | إعادة الترتيب | new |
+| `note.has` | Has notes | لها ملاحظات | new |
+| `note.add` | Add note | إضافة ملاحظة | new |
+| `note.empty` | Empty note | ملاحظة فارغة | new |
+| `note.field` | Note | ملاحظة | new |
+| `note.delete` | Delete note | حذف الملاحظة | new |
+| `note.delete.title` | Delete this note? | حذف هذه الملاحظة؟ | new |
+| `note.delete.message` | You cannot undo this. | لا يمكن التراجع عن هذا. | new |
+| `note.group.essay` | Essay | المقال | new |
+| `note.group.setAside` | In set-aside material | في النص المُنحّى جانبًا | new |
+| `empty.notes.title` | No notes | لا توجد ملاحظات | new |
+| `empty.notes.reason` | Notes keep ideas next to the essay, an item, or a sentence. | تحفظ الملاحظات الأفكار بجانب المقال أو البند أو الجملة. | new |
+| `empty.notes.action` | Add essay note | إضافة ملاحظة للمقال | new |
+| `shortcuts.addNote` | Add a note to the sentence | إضافة ملاحظة للجملة | new |
+| `shortcuts.saveForLater` | Save for later | حفظ لوقت لاحق | new |
+| `shortcuts.addItemNote` | Add a note to the item | إضافة ملاحظة للبند | new |
+| `shortcuts.openNote` | Open the note | فتح الملاحظة | new |
+| `shortcuts.deleteNote` | Delete the note | حذف الملاحظة | new |
+| `shortcuts.area.set-aside` | Set aside | النص المُنحّى | new |
+| `setAside.actions` | Actions for set-aside text | إجراءات النص المُنحّى | new |
+| `setAside.putBack` | Put back | إعادة إلى موضعه | new |
+| `setAside.putBackCursor` | Put back at cursor | إعادة عند المؤشر | new |
+| `setAside.delete` | Delete | حذف | new |
+| `setAside.delete.title` | Delete this set-aside text? | حذف هذا النص المُنحّى؟ | new |
+| `setAside.delete.message` | “{text}” | «{text}» | new |
+| `empty.setAside.title` | Nothing set aside | لا يوجد نص مُنحّى | new |
+| `empty.setAside.reason` | Text you save for later shows here. You can put it back. | يظهر هنا النص الذي تحفظه لوقت لاحق. يمكنك إعادته. | new |
