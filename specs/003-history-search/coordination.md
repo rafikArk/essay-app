@@ -262,3 +262,25 @@ Notes for T046 and T047:
 - T046: `App.svelte` keys the essay column on `$current.id`. A restore needs a second key, so the editor starts again with an empty undo history.
 - T046: the i18n keys of `history.restore.*` and `history.restored` are there in `en` and `ar`.
 - T047: `saveVersion('', 'before_replace_all')` calls `flushAll` and returns null on a failure.
+
+### Checkpoint phase 6b, part 1b (2026-12-26)
+
+Result: T046 and T047 are done. `make check` passes: 1568 frontend tests, all Go packages, `wails build`. Left: T048 and T049.
+
+Defaults:
+
+- default (D113): `HistoryTab.svelte` has no change. The only restore control is in the preview banner.
+- default (D113): After a restore, the focus goes to the essay.
+- default (D113): If a restore fails with `conflict` or `storage_full`, the History tab opens and shows the save-failed banner. Other errors show in the app banner.
+- default (D113): The "Replace all" failure banner is in the find bar, under the replace row. It has a close button. The next try removes it.
+- default (D113): If the writer changes the find or replace text during the version save, "Replace all" replaces nothing.
+- default (D113): "Replace all" is disabled during a version save.
+
+User review items:
+
+- Read the new Arabic text `find.replaceNotSaved` in `ar.json`.
+- Look at the failure banner in the window. It lies over the essay text.
+
+Notes for T048 and T049:
+
+- `stores/sheet.ts` `reopen` sets `current` to null, then to the restored essay. The `reopens` count gives a new editor.
