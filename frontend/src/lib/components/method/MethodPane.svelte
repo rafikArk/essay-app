@@ -3,8 +3,10 @@
   import type { Editor } from '@tiptap/core';
   import { tick } from 'svelte';
   import { t } from '../../i18n';
+  import { guide } from '../../stores/guide';
   import { closeMethodPane, methodPane, type MethodTab } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
+  import GuideStrip from '../guide/GuideStrip.svelte';
   import GuideTab from '../guide/GuideTab.svelte';
   import IconButton from '../IconButton.svelte';
   import PaneHeader from '../PaneHeader.svelte';
@@ -23,6 +25,12 @@
     { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
   ]);
   const select = (tab: string) => methodPane.set({ open: true, tab: tab as MethodTab });
+
+  // The strip goes away with its button, so the tab takes the focus first.
+  function showGuide(): void {
+    document.getElementById(`${id}-tab-guide`)?.focus();
+    select('guide');
+  }
 
   // `Ctrl+PageUp` and `Ctrl+PageDown` go to the tab before and after (FR-042).
   async function keydown(event: KeyboardEvent): Promise<void> {
@@ -52,6 +60,9 @@
     />
     <IconButton icon="close" label={$t('method.close')} onclick={closeMethodPane} />
   </PaneHeader>
+  {#if $methodPane.tab !== 'guide' && $guide?.enabled}
+    <GuideStrip onopen={showGuide} />
+  {/if}
   {#each tabs as tab (tab.id)}
     <div
       class="panel"
