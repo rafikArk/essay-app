@@ -66,3 +66,12 @@ No CRITICAL finding. All 43 FRs of that date have tasks. FR-044 to FR-052 (US5) 
 - **M3**: Microsoft Word is not verified for the DOCX isolates (risk K1).
 - **M4**: SC-005 needs two viewers. This machine can have only one.
 - **M5**: T017 and T056 use the 005 Dialog, Select, and List rows. Check their names on `main` first.
+
+## Coordinator handoff (2026-12-26, Windows build US5)
+
+- US5 is done and merged into main as a fast-forward (54613d0). Phases 0a and 0b are done. The review fixes are in (f25f9a7, faebaa0).
+- The ledger holds D84-D88 (decided) and D93-D97 (open, for the user to check).
+- USER: create the GitHub repo (public or private) and push. Before the first push, scan the history for secrets (D87).
+- USER: do the Windows person checks in walk-log.md. The first workflow run is the first Windows test.
+- USER: set D78 (version) and D79 (license) before the first `v*` tag.
+- The other 004 phases keep their place after 002.
