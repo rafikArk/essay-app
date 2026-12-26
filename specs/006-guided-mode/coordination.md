@@ -6,7 +6,7 @@
 
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
-| 1 Setup and Go foundation (T001 to T008) | Not started | | |
+| 1 Setup and Go foundation (T001 to T008) | T001 to T006 done. T007 and T008 are open. | 690ca93 | See "Checkpoint P1a". |
 | 2 Frontend logic (T009 to T016) | Not started | | |
 | 3 US1 guide shell (T017 to T024) | Not started | | |
 | 4 US1 text and flows (T025 to T032) | Not started | | |
@@ -65,3 +65,19 @@ The defaults are in use. See the decision table in [plan.md](plan.md).
 - User to check: in the rebuild outline view, `Mod-Z` does not bring back the old outline (FR-029). Research R10 rejects the old option.
 - The plan D6 row says "phase 1 and 3". The tasks add the changes in Phases 2, 3, 4, 5, and 7.
 - The plan risk "copy newer than the last outline change" has no stored time. T053 compares the two outlines.
+
+## Checkpoint P1a (2026-12-26)
+
+The branch is rebased on `main` (75f6506), with no conflicts. `make check` passes: 1320 frontend tests, all Go packages, and the `wails build`.
+
+Notes for T007 and T008:
+
+- In `main.go`, make the service with `guide.New()`, give it the store with `guide.Attach`, and bind it. Register the hook with `library.OnDuplicate(sheets, guide.CopyGuide)`.
+- `guide.Service` has `Get`, `Save`, `SaveReadingList`, `StartRebuild`, `ListRebuilds`, and `GetRebuild`.
+- Add `guideIntroSeen` to `Settings` and `SettingsPatch` in `frontend/src/lib/api/index.ts`. The Go field is in place.
+- `internal/store/crash_test.go` has `openServices`. Add the guide service there.
+- `ListRebuilds` returns `not_found` for an unknown sheet. `go-bindings.md` states it now.
+- `Restart` keeps `step7_done_at`, because the contract does not list it as cleared.
+- A trial needs `startedAt` above 0. A stored trial with a bad shape reads as no trial.
+
+T007 also blocks T016 of Phase 2.
