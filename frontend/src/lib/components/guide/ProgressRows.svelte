@@ -4,6 +4,7 @@
   import type { ProgressItem } from '../../guide/types';
   import type { EssayLang } from '../../text/bidi';
   import BidiText from '../BidiText.svelte';
+  import Button from '../Button.svelte';
   import '../listRow.css';
 
   interface Props {
@@ -12,9 +13,11 @@
     /** The language of the essay. The excerpts follow its direction (FR-035). */
     lang: EssayLang;
     onopen: (id: string) => void;
+    /** The buttons under each row. */
+    actions?: { label: MessageKey; disabled: boolean; onclick: (id: string) => void }[];
   }
 
-  let { label, items, lang, onopen }: Props = $props();
+  let { label, items, lang, onopen, actions = [] }: Props = $props();
 
   const MAX_ROWS = 50;
   const shown = $derived(items.slice(0, MAX_ROWS));
@@ -26,17 +29,31 @@
   <div class="progress-rows">
     <ul aria-label={$t(label)}>
       {#each shown as item (item.id)}
-        <li class="list-row">
-          <button type="button" class="row-main" onclick={() => onopen(item.id)}>
-            {#if item.text.trim()}
-              <span class="excerpt" dir={lang === 'ar' ? 'rtl' : 'ltr'} {lang}>
-                <BidiText text={item.text} {lang} clamped />
-              </span>
-            {:else}
-              <span class="excerpt muted">{$t('guide.list.noText')}</span>
-            {/if}
-            <span class="go">{$t('guide.list.goTo')}</span>
-          </button>
+        <li>
+          <div class="list-row">
+            <button type="button" class="row-main" onclick={() => onopen(item.id)}>
+              {#if item.text.trim()}
+                <span class="excerpt" dir={lang === 'ar' ? 'rtl' : 'ltr'} {lang}>
+                  <BidiText text={item.text} {lang} clamped />
+                </span>
+              {:else}
+                <span class="excerpt muted">{$t('guide.list.noText')}</span>
+              {/if}
+              <span class="go">{$t('guide.list.goTo')}</span>
+            </button>
+          </div>
+          {#if actions.length}
+            <div class="row-actions">
+              {#each actions as action (action.label)}
+                <Button
+                  aria-disabled={action.disabled}
+                  onclick={() => !action.disabled && action.onclick(item.id)}
+                >
+                  {$t(action.label)}
+                </Button>
+              {/each}
+            </div>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -72,6 +89,14 @@
     line-clamp: 2;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+  }
+
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-block-end: var(--space-2);
+    padding-inline: var(--space-2);
   }
 
   .muted,

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GuideState, StatePatch } from '../../api';
 import { id, items, para } from '../../method/test-helpers';
 import { createEditor } from '../../editor/createEditor';
+import { BLOCK_MENU } from '../../editor/extensions/drag-handle';
 import { watchGuideProgress } from '../../stores/guideProgress';
 import { current } from '../../stores/sheet';
 import { editorMode, methodPane, targetPopover } from '../../stores/ui';
@@ -15,12 +16,18 @@ const fake = vi.hoisted(() => ({ state: {} as Record<string, unknown> }));
 
 vi.mock('../../api', () => ({
   getGuide: async () => ({ ...fake.state }),
-  saveGuide: async (_id: number, patch: StatePatch) => ({ ...fake.state, ...patch }),
+  saveGuide: async (_id: number, patch: StatePatch) => ({
+    ...fake.state,
+    ...patch,
+  }),
   saveReadingList: async () => 0,
 }));
 vi.mock('../../stores/settings', async () => {
   const { writable } = await import('svelte/store');
-  return { settings: writable({ guideIntroSeen: true }), updateSettings: async () => {} };
+  return {
+    settings: writable({ guideIntroSeen: true }),
+    updateSettings: async () => {},
+  };
 });
 vi.mock('../../stores/library', () => ({ report: () => {} }));
 vi.mock('../../stores/sheet', async () => {
@@ -45,7 +52,12 @@ const settle = async () => {
 
 async function show(
   currentStep: number,
-  { content = [para('a')], outline = '', trashed = false } = {},
+  {
+    content = [para('a')],
+    outline = '',
+    trashed = false,
+    rebuildPhase = null as GuideState['rebuildPhase'],
+  } = {},
 ): Promise<void> {
   const pane = document.body.appendChild(document.createElement('section'));
   pane.dataset.pane = 'editor';
@@ -55,7 +67,11 @@ async function show(
     element: pane.appendChild(document.createElement('div')),
     lang: 'en',
     readOnly: trashed,
-    content: { type: 'doc', attrs: { outline: list.length ? list : null }, content },
+    content: {
+      type: 'doc',
+      attrs: { outline: list.length ? list : null },
+      content,
+    },
   });
   stop = watchGuideProgress(editor);
   fake.state = {
@@ -64,9 +80,15 @@ async function show(
     currentStep,
     stepStates: 'nnnnnnnnn',
     readingList: '',
-    rebuildPhase: null,
+    rebuildPhase,
   } satisfies Partial<GuideState>;
-  current.set({ id: 1, trashed, topic: '', wordTarget: null, lang: 'en' } as never);
+  current.set({
+    id: 1,
+    trashed,
+    topic: '',
+    wordTarget: null,
+    lang: 'en',
+  } as never);
   component = mount(GuideTab, { target: document.body, props: { editor } });
   await settle();
 }
@@ -169,9 +191,93 @@ describe('advice', () => {
   });
 
   it('adds the advice on the count of the items, with its number', async () => {
-    await show(4, { outline: 'a1 b1 c1 d1 e1 f1 g1 h1 i1 j1 k1 l1 m1 n1 o1 p1' });
+    await show(4, {
+      outline: 'a1 b1 c1 d1 e1 f1 g1 h1 i1 j1 k1 l1 m1 n1 o1 p1',
+    });
     expect(advice()).toContain(
       'The outline has more than 15 main items. Merge items, or move some under others.',
     );
+  });
+});
+
+// Step 8 after the new outline: the writer places each old paragraph (006 FR-031).
+describe('placement list', () => {
+  const content = [
+    para('one', undefined, 'First old paragraph.'),
+    para('two', undefined, 'Second old paragraph.'),
+  ];
+  const place = (changes = {}) =>
+    show(8, { content, outline: 'a1', rebuildPhase: 'place', ...changes });
+  const rows = () => [...document.querySelectorAll('.progress-rows li')];
+  const rowButton = (row: number, name: string) =>
+    [...rows()[row].querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
+  const pressRow = async (row: number, name: string) => {
+    rowButton(row, name).click();
+    await settle();
+  };
+  const essayText = () => editor.state.doc.textContent;
+  const asideText = () => JSON.stringify(editor.state.doc.attrs.setAside ?? []);
+
+  it('lists each unplaced paragraph with its three actions', async () => {
+    await place();
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0].textContent).toContain('First old paragraph.');
+    expect(rowButton(0, 'Link to item')).toBeTruthy();
+    expect(rowButton(0, 'Set aside')).toBeTruthy();
+  });
+
+  it('shows no list before the rebuild', async () => {
+    await place({ rebuildPhase: null });
+    expect(rows()).toHaveLength(0);
+  });
+
+  it('goes to the paragraph', async () => {
+    await place();
+    rows()[1].querySelector<HTMLButtonElement>('.row-main')!.click();
+    await settle();
+    expect(cursorBlock().id).toBe('block0000000two');
+  });
+
+  it('opens the item menu of the paragraph', async () => {
+    await place();
+    const asked: string[] = [];
+    const listen = (event: Event) => asked.push((event as CustomEvent<string>).detail);
+    window.addEventListener(BLOCK_MENU, listen);
+    await pressRow(1, 'Link to item');
+    window.removeEventListener(BLOCK_MENU, listen);
+    expect(asked).toEqual(['block0000000two']);
+    expect(cursorBlock().id).toBe('block0000000two');
+  });
+
+  it('sets a paragraph aside and loses no text', async () => {
+    await place();
+    await pressRow(0, 'Set aside');
+    expect(essayText()).toBe('Second old paragraph.');
+    expect(asideText()).toContain('First old paragraph.');
+    // The counts follow the essay after a short pause.
+    await vi.waitFor(() => expect(rows()).toHaveLength(1));
+  });
+
+  it('sets a whole list aside', async () => {
+    const item = {
+      type: 'listItem',
+      content: [para('in', undefined, 'In a list.')],
+    };
+    const list = {
+      type: 'bulletList',
+      attrs: { id: 'block000000list' },
+      content: [item, item],
+    };
+    await place({ content: [content[0], list] });
+    await pressRow(1, 'Set aside');
+    expect(essayText()).toBe('First old paragraph.');
+    expect(asideText().match(/In a list\./g)).toHaveLength(2);
+  });
+
+  it('disables the actions for an essay in the trash', async () => {
+    await place({ trashed: true });
+    expect(rowButton(0, 'Set aside').getAttribute('aria-disabled')).toBe('true');
+    await pressRow(0, 'Set aside');
+    expect(essayText()).toContain('First old paragraph.');
   });
 });

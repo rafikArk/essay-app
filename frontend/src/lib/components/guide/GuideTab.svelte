@@ -5,8 +5,10 @@
   import {
     focusTopic,
     goToBlock,
+    linkToItem,
     reorderSentences,
     rewriteSentence,
+    setAside,
     writeItem,
   } from '../../guide/tools';
   import { STEPS } from '../../guide/steps';
@@ -125,6 +127,16 @@
       onstart: () => void startRebuild(view!),
     };
   });
+  /** Step 8 after the new outline: the writer places each old paragraph (FR-031). */
+  const placing = $derived(step?.id === 'rebuild' && $guide?.rebuildPhase === 'place');
+  const placeActions = $derived.by(() => {
+    const view = editor;
+    const disabled = $guideReadOnly || !view;
+    return [
+      { label: 'guide.rebuild.link' as const, disabled, onclick: (id: string) => linkToItem(view!, id) },
+      { label: 'guide.rebuild.setAside' as const, disabled, onclick: (id: string) => setAside(view!, id) },
+    ];
+  });
   const advice = $derived(
     step ? [...step.advice, ...($guideProgress?.[step.id].advice ?? [])] : [],
   );
@@ -149,13 +161,14 @@
 
 <!-- Step 5 goes to the outline item, and writes nothing. Step 6 goes to the paragraph. -->
 {#snippet rows()}
-  {#if !$essayHidden && (step?.id === 'draft' || step?.id === 'edit')}
+  {#if !$essayHidden && (step?.id === 'draft' || step?.id === 'edit' || placing)}
     <ProgressRows
-      label="guide.list.{step.id}"
-      items={$guideProgress?.[step.id].items ?? []}
+      label="guide.list.{step!.id as 'draft' | 'edit' | 'rebuild'}"
+      actions={placing ? placeActions : undefined}
+      items={$guideProgress?.[step!.id].items ?? []}
       lang={$current!.lang}
       onopen={(id) => {
-        if (step.id === 'draft') openOutline(id);
+        if (step!.id === 'draft') openOutline(id);
         else if (editor) goToBlock(editor, id);
       }}
     />

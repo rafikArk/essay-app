@@ -2,10 +2,12 @@
 import type { Editor } from '@tiptap/core';
 import { TextSelection } from '@tiptap/pm/state';
 import { flushSync } from 'svelte';
+import { BLOCK_MENU } from '../editor/extensions/drag-handle';
 import { writeFromItem } from '../method/commands';
 import { openReorder, openRewrite } from '../method/modes';
 import { sentenceAt } from '../method/query';
 import { editorMode } from '../stores/ui';
+import { setAsideBlock } from './actions';
 
 /** Shows the essay column again. Rewrite and Reorder hide the topic and the essay text. */
 function showEssay(): void {
@@ -30,6 +32,19 @@ export function goToBlock(editor: Editor, blockId: string): void {
     if (node.attrs.id === blockId) moveTo(editor, pos + 1);
   });
   editor.view.focus();
+}
+
+/** Opens the 002 item menu next to the block. */
+export function linkToItem(editor: Editor, blockId: string): void {
+  goToBlock(editor, blockId);
+  window.dispatchEvent(new CustomEvent(BLOCK_MENU, { detail: blockId }));
+}
+
+/** Moves the whole block to the set-aside material (006 FR-031). */
+export function setAside(editor: Editor, blockId: string): void {
+  showEssay();
+  const tr = setAsideBlock(editor.state, blockId);
+  if (tr) editor.view.dispatch(tr);
 }
 
 /** Writes the paragraph of an outline item. */
