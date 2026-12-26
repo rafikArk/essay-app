@@ -70,7 +70,7 @@
 - [x] T005 Write `internal/export/model/model.go` and `build.go`: the types of data-model.md "Export model" and `Build(sheet, notes, opts)`. Add one function that gives a generated number in the digits of the essay language (plan D9, research R5). Leave `Outline` and `Notes` empty until Phase 4. Check the dumps by eye against the expected isolates.
 - [x] T006 [P] Write `internal/export/filename.go` (`ProposeName`, research R12) and `atomic.go` (temporary file, `fsync`, rename; earlier file unchanged on error), each with a test. Map `ENOSPC` to `storage_full`.
 - [x] T007 [P] Add codes `export_write` and `export_pdf` to `internal/apperr/apperr.go`. Add `error.export_write` and `error.export_pdf` to `frontend/src/lib/i18n/en.json` and `ar.json` (contracts/ui.md), and map them in `frontend/src/lib/api/errors.ts`. Embed `frontend/src/assets/fonts/*.ttf` and `OFL.txt` as a second `embed.FS` in `main.go`.
-- [ ] T008 Write `tools/exportref/main.go`: flags `-in`, `-format` (`dump` now; writers add formats later), `-out`, and `-load` (stores the input in the library of `XDG_DATA_HOME` through the public `library` methods). Run the gate. Dump `ref-en` and `ref-ar` and check the isolates.
+- [x] T008 Write `tools/exportref/main.go`: flags `-in`, `-format` (`dump` now; writers add formats later), `-out`, and `-load` (stores the input in the library of `XDG_DATA_HOME` through the public `library` methods). Run the gate. Dump `ref-en` and `ref-ar` and check the isolates.
 
 ---
 

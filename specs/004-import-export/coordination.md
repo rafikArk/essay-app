@@ -13,8 +13,8 @@
 | 0a | T073-T080 | Windows code and tests (US5, runs first) | done | 6879b63 | Gate passed on Linux. No Windows test ran yet. See walk-log.md. |
 | 0b | T081-T086 | Windows build, workflow, docs (US5) | done | 76200c4 | Gate passed. No `actionlint`. US5 is ready to merge into `main`. Person checks are open in walk-log.md. |
 | US5 review fixes | review findings 1-6 | Second start, IPv6 links, COM, WebView2 folder, exe info, Go version | done | faebaa0 | No Windows test ran yet. |
-| 1a | T001-T003, T088 | Bidi port, reference inputs, editor digits | not started | | |
-| 1b | T004-T008 | Export model and file writes | not started | | |
+| 1a | T001-T003, T088 | Bidi port, reference inputs, editor digits | done | 90b9e0d | Gate passed with 1b. No window check of the list markers ran. |
+| 1b | T004-T008 | Export model and file writes | done | this commit | `make check` passed (815 frontend tests). `GOOS=windows go vet ./...` passed. |
 | 2a | T009-T012 | DOCX writer | not started | | |
 | 2b | T013-T019 | Export service and dialog | not started | | |
 | 3a | T020-T023 | HTML writer | not started | | |
@@ -76,3 +76,30 @@ No CRITICAL finding. All 43 FRs of that date have tasks. FR-044 to FR-052 (US5) 
 - USER: do the Windows person checks in walk-log.md. The first workflow run is the first Windows test.
 - USER: set D78 (version) and D79 (license) before the first `v*` tag.
 - The other 004 phases keep their place after 002.
+
+## Phase 1 results and notes for Phase 2 (2026-12-26)
+
+### D93 to D97 and D113
+
+- D113 needed no default here. The user already decided D93 to D97 ([ledger](../../decisions/2026-12-26-feature-defaults.md)). Those answers stay.
+- D93, D95, D96, and D97: the defaults are kept. D94: changed. The release workflow compares the tag with `app.Version` (commit `f01e32e`).
+- Phase 1 met no new open question.
+
+### Choices of Phase 1 (data-model.md is updated)
+
+- `Document.Footnotes` is `[]Block`, not `[]string`. A footnote needs its isolates (001 FR-031), and writers do not call the bidi code.
+- A list block holds `item` blocks. `Checked` is on the item. `LeadDir` is on paragraphs and headings only.
+- A run that holds a foreign term keeps it as a nested isolate. Only a partial overlap cuts a span.
+- `Document.Title` stays a string. The title field has no term isolation (001 FR-031).
+- Each quoted span is an isolate, also a quote in the essay language.
+
+### For Phase 2
+
+- Call `model.Build(sheet, nil, model.Options{})`. `Outline` and `Notes` stay empty until Phase 4.
+- `model.Number(n, lang)` gives generated digits. DOCX and MD do not use it (D99).
+- Write files with `export.WriteFile(path, func(w io.Writer) error)`. It maps errors to `export_write` or `storage_full`. PDF (Phase 3b) can need a path, so check this first.
+- `export.ProposeName(title, untitled, ext)`: `ext` has no dot.
+- Add each writer format to `tools/exportref` (`-format`). `-load` needs an absolute `XDG_DATA_HOME`.
+- Read the reference inputs with `model.ReadSheet`. `model.Dump` shows a model as text. `go test ./internal/export/model -update` rewrites the dumps.
+- The fonts are in the `fonts` variable of `main.go`. No code reads it yet.
+- `errorText` fills `{reason}` with the error detail.
