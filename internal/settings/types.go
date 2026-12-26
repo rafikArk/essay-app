@@ -11,6 +11,7 @@ type Settings struct {
 	LastSheetID      *int64 `json:"lastSheetId"`
 	Scope            Scope  `json:"scope"`
 	Sort             Sort   `json:"sort"`
+	GuideIntroSeen   bool   `json:"guideIntroSeen"` // the writer closed the guide note
 }
 
 // Panes tells which side panes are open.
@@ -40,4 +41,5 @@ type SettingsPatch struct {
 	ClearLastSheet bool    `json:"clearLastSheet"`
 	Scope          *Scope  `json:"scope"`
 	Sort           *Sort   `json:"sort"`
+	GuideIntroSeen *bool   `json:"guideIntroSeen"`
 }

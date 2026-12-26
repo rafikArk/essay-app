@@ -34,7 +34,7 @@
 - [x] T003 Make T002 pass: add `internal/store/migrations/000N_guide.sql` with `guides` and `rebuilds` ([data-model.md](data-model.md)), `internal/guide/types.go`, and `Get`, `Save`, `SaveReadingList` in `internal/guide/service.go`.
 - [x] T004 Write failing tests in `internal/guide/rebuild_test.go`: the copy equals the stored sheet, two rebuilds give two rows, list order, `GetRebuild` `not_found`, `read_only` in the trash, duplicate (paragraph trial becomes NULL, sentence trial stays), and cascade on `DeleteForever`.
 - [x] T005 Make T004 pass: add `StartRebuild`, `ListRebuilds`, `GetRebuild`, and the duplicate hook in `internal/guide/rebuild.go`.
-- [ ] T006 [P] Write failing tests in `internal/settings/settings_test.go` for `GuideIntroSeen` (default, patch, bad stored value). Then add the field in `internal/settings/types.go` and `service.go`.
+- [x] T006 [P] Write failing tests in `internal/settings/settings_test.go` for `GuideIntroSeen` (default, patch, bad stored value). Then add the field in `internal/settings/types.go` and `service.go`.
 - [ ] T007 Bind `guide.Service` in `main.go`, and register its hook with `library.OnDuplicate`. Add the guide wrappers and the `guideIntroSeen` type to `frontend/src/lib/api/index.ts`, with tests in `frontend/src/lib/api/index.test.ts`.
 - [ ] T008 Add guide saves and a reading list save to the crash test in `internal/store/crash_test.go`. Then run the gate.
 
