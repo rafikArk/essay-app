@@ -276,5 +276,6 @@
   "shortcuts.previousLevel": "Previous level",
   "shortcuts.nextLevel": "Next level",
   "shortcuts.reorderCursor": "Close and put the cursor at the row",
-  "shortcuts.closeReorder": "Close Reorder"
+  "shortcuts.closeReorder": "Close Reorder",
+  "shortcuts.reorder": "Reorder"
 }

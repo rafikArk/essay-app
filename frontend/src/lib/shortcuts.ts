@@ -70,6 +70,7 @@ export const shortcuts = [
     label: 'shortcuts.undoReplacement',
   },
   { id: 'editor.rewrite', keys: 'Control+Enter', area: 'editor-text', label: 'shortcuts.rewrite' },
+  { id: 'editor.reorder', keys: 'Control+Alt+R', area: 'editor-text', label: 'shortcuts.reorder' },
   {
     id: 'editor.paragraph',
     keys: 'Control+Alt+0',

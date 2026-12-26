@@ -276,5 +276,6 @@
   "shortcuts.previousLevel": "المستوى السابق",
   "shortcuts.nextLevel": "المستوى التالي",
   "shortcuts.reorderCursor": "الإغلاق ووضع المؤشر عند الصف",
-  "shortcuts.closeReorder": "إغلاق إعادة الترتيب"
+  "shortcuts.closeReorder": "إغلاق إعادة الترتيب",
+  "shortcuts.reorder": "إعادة الترتيب"
 }

@@ -200,6 +200,37 @@ it('opens the item menu with Mod-Alt-K and from the drag handle', async () => {
   unmount(app);
 });
 
+it('opens Reorder with Mod-Alt-R and from the top bar button (FR-029, D112)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field.editor.commands.setContent('<p>One. Two.</p>');
+  field.editor.commands.setTextSelection(7);
+  field.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'r', ctrlKey: true, altKey: true, bubbles: true }),
+  );
+  await settle();
+  expect(get(editorMode)).toBe('reorder');
+  expect(target.querySelectorAll('.reorder-row')).toHaveLength(2);
+  const button = () =>
+    target.querySelector<HTMLButtonElement>('.icon-button[aria-keyshortcuts="Control+Alt+R"]');
+  expect(button()).toBeNull();
+
+  editorMode.set('write');
+  flushSync();
+  button()!.click();
+  await settle();
+  expect(get(editorMode)).toBe('reorder');
+  expect(target.querySelector('.reorder [aria-current]')!.textContent!.trim()).toBe('Two.');
+  editorMode.set('write');
+  unmount(app);
+});
+
 it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async () => {
   const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });

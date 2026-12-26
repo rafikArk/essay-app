@@ -16,12 +16,13 @@
     method?: boolean;
     /** Opens Rewrite. The button shows only with this. */
     onrewrite?: () => void;
+    onreorder?: () => void;
     onsettings: () => void;
     /** Opens the shortcut list. The button shows only with this. */
     onshortcuts?: () => void;
   }
 
-  let { editor, scrolled, method, onrewrite, onsettings, onshortcuts }: Props = $props();
+  let { editor, scrolled, method, onrewrite, onreorder, onsettings, onshortcuts }: Props = $props();
 </script>
 
 <div class={['top-bar', { scrolled }]}>
@@ -53,6 +54,14 @@
       label={$t(labelOf('editor.rewrite'))}
       shortcut="editor.rewrite"
       onclick={onrewrite}
+    />
+  {/if}
+  {#if onreorder}
+    <IconButton
+      icon="reorder"
+      label={$t(labelOf('editor.reorder'))}
+      shortcut="editor.reorder"
+      onclick={onreorder}
     />
   {/if}
   {#if method}

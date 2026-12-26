@@ -169,6 +169,12 @@
     editorMode.set('rewrite');
   }
 
+  /** Shows the sentences of the current paragraph as rows (FR-029). */
+  function openReorder(): void {
+    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
+    editorMode.set('reorder');
+  }
+
   /** True in the essay text. The footnote field is not a part of it. */
   const inEssayText = (target: EventTarget | null): boolean =>
     target instanceof Element &&
@@ -197,6 +203,9 @@
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
       openRewrite();
+    } else if (isModAltKey(event, 'r')) {
+      event.preventDefault();
+      if ($current) openReorder();
     } else if (isModAltKey(event, 'k')) {
       event.preventDefault();
       if ($current) openItemMenu();
@@ -283,6 +292,7 @@
           {scrolled}
           method={!!$current}
           onrewrite={$current && $editorMode === 'write' ? openRewrite : undefined}
+          onreorder={$current && $editorMode === 'write' ? openReorder : undefined}
           onsettings={() => (settingsOpen = true)}
           onshortcuts={() => (shortcutsOpen = true)}
         />
