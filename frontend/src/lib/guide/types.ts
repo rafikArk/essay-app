@@ -54,3 +54,11 @@ export interface ProgressItem {
   id: string;
   text: string;
 }
+
+export interface StepProgress {
+  /** Null when the step has no computed condition. */
+  met: boolean | null;
+  lines: ProgressLine[];
+  items?: ProgressItem[];
+  advice?: AdviceId[];
+}

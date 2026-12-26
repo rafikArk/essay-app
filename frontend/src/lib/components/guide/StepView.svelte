@@ -4,9 +4,10 @@
   import { stepText } from '../../guide/stepText';
   import { formatNumber, language, t, type MessageKey } from '../../i18n';
   import { NUMBERS } from '../../guide/steps';
-  import type { AdviceId, StepId, StepState } from '../../guide/types';
+  import type { AdviceId, StepId, StepProgress, StepState } from '../../guide/types';
   import UiIcon from '../icons/UiIcon.svelte';
   import Button from '../Button.svelte';
+  import ProgressList from './ProgressList.svelte';
 
   interface Props {
     n: number;
@@ -18,6 +19,8 @@
     onmarknotdone: () => void;
     onskip: () => void;
     onback: () => void;
+    /** The counts and the finish condition that come from the essay (US2). */
+    progress?: StepProgress;
     /** The buttons that go to the tool of the step (FR-015). */
     tools?: { label: MessageKey; disabled: boolean; onclick: () => void }[];
     /** The advice that applies now (FR-014). */
@@ -38,6 +41,7 @@
     onmarknotdone,
     onskip,
     onback,
+    progress,
     tools = [],
     advice = [],
     field,
@@ -75,6 +79,8 @@
   <div>
     <h4>{$t('guide.label.numbers')}</h4>
     <p>{$t(text.numbers, values)}</p>
+    <!-- The text of step 2 already gives its two numbers. -->
+    <ProgressList lines={id === 'length' ? [] : (progress?.lines ?? [])} met={progress?.met} />
   </div>
   <div>
     <h4>{$t('guide.label.done')}</h4>

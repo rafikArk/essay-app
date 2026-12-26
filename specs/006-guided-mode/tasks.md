@@ -96,7 +96,7 @@
 **Independent test**: use a prepared essay with a 1,000-word target. Add items and paragraphs, and check each count and mark.
 
 - [x] T033 [P] [US2] Create `guide/ReadingListField.svelte` with tests: essay direction and spell check, view-only in the trash, saver from `stores/guide.ts`, shown in step 3 (FR-022).
-- [ ] T034 [US2] Create `guide/ProgressList.svelte` and show the lines of `guideProgress` in `guide/StepView.svelte`, with "Met" and "No longer met" in `guide/StepRow.svelte`. Test US2 scenarios 1, 2, and 5.
+- [x] T034 [US2] Create `guide/ProgressList.svelte` and show the lines of `guideProgress` in `guide/StepView.svelte`, with "Met" and "No longer met" in `guide/StepRow.svelte`. Test US2 scenarios 1, 2, and 5.
 - [ ] T035 [US2] Add the lists for step 5 (items without a paragraph) and step 6 (short paragraphs) to `guide/StepView.svelte`: bidi excerpt, "Go to", at most 50 rows, then "and {n} more". Test scenarios 3 and 4.
 - [ ] T036 [P] [US2] Create `guide/GuideStrip.svelte` with tests: step name, main count, and a "Guide" link button.
 - [ ] T037 [US2] (changes 002) Show `GuideStrip` at the top of the Outline, Notes, and Set aside tabs in `frontend/src/lib/components/method/MethodPane.svelte` when the guide is on. Test it.

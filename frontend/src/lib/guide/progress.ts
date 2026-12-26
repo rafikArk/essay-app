@@ -13,7 +13,9 @@ import {
 import type { EssayLang } from '../text/bidi';
 import { textOfBlock } from '../text/counts';
 import { NUMBERS } from './steps';
-import type { AdviceId, ProgressItem, ProgressLine, StepId } from './types';
+import type { AdviceId, ProgressItem, ProgressLine, StepId, StepProgress } from './types';
+
+export type { StepProgress } from './types';
 
 export interface GuideInput {
   doc: ProseNode;
@@ -25,14 +27,6 @@ export interface GuideInput {
   /** With a null phase, step 8 `met` then uses the outline and placement counts only. */
   step8Done: boolean;
   finishedAt: number | null;
-}
-
-export interface StepProgress {
-  /** Null when the step has no computed condition. */
-  met: boolean | null;
-  lines: ProgressLine[];
-  items?: ProgressItem[];
-  advice?: AdviceId[];
 }
 
 const HAS_TEXT = /[\p{L}\p{N}]/u;

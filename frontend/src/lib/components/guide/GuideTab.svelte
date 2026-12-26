@@ -159,6 +159,7 @@
         onmarknotdone={() => void changeGuide((state) => markNotDone(state, state.currentStep))}
         onskip={() => void changeGuide(skip)}
         onback={() => void changeGuide(back)}
+        progress={$guideProgress?.[step.id]}
         {tools}
         {advice}
         field={step.id === 'reading' ? readingField : undefined}
