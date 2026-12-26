@@ -69,24 +69,24 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D57 | 006 | D13 | No question storage | "No storage." | plan.md:126 | default | T2 | 006 start | open |
 | D58 | 006 | D14 | Finished mark place | "In the guide and the status bar step button only." | plan.md:127 | default | T2 | 006 start | open |
 | D59 | 006 | D15 | Paragraph trial is a copy | "A copy of the paragraph (research R12)." | plan.md:128 | default | T2 | 006 start | open |
-| D60 | 004 | D5 + K1 | DOCX bidi isolates | "Unicode isolate characters in the text, plus w:bidi, w:rtl, and w:lang." + "Word support... is not verified." | plan.md:123, 155 | decision | T3 | 004 start | open |
-| D61 | 004 | OQ2 | Direction marks in MD/TXT | "Default: yes, as D07 says." | spec.md:242 | decision | T3 | 004 start | open |
-| D62 | 004 | OQ3 | PDF footnotes at end | "Default: no. They are at the end." | spec.md:243 | decision | T3 | 004 start | open |
-| D63 | 004 | D9 | Western digits everywhere | "0 to 9 for list, footnote, and page numbers in both languages." | plan.md:127 | decision | T3 | 004 start | open |
-| D64 | 004 | D4 | PDF page number stamper | "Own stamper with vector digits, bottom center (R2)." | plan.md:122 | default | T2 | 004 start | open |
-| D65 | 004 | OQ1 | Outline and notes export | "Default: only if the writer chooses them." | spec.md:241 | default | T2 | 004 start | open |
-| D66 | 004 | OQ4 | No Windows-1256 import | "Default: no." | spec.md:244 | default | T2 | 004 start | open |
-| D67 | 004 | OQ5 | No library backup | "Default: no. A later feature adds it." | spec.md:245 | default | T2 | 004 start | open |
-| D68 | 004 | assumptions, D3 | Images dropped, fonts named | "Imported images are dropped..." + "Named, not embedded." | spec.md:230, plan.md:121 | default | T2 | 004 start | open |
-| D69 | 004 | D2 | PDF in-process | "Hidden WebKit view in the app process (R1)." | plan.md:120 | default | T2 | 004 start | open |
-| D70 | 004 | D6 | DOCX checklist control | "w14:checkbox content control (R7)." | plan.md:124 | default | T2 | 004 start | open |
-| D71 | 004 | D7 | TXT rules | "Quote lines indented by 4 spaces. TXT import takes the title from the file name." | plan.md:125 | default | T2 | 004 start | open |
-| D72 | 004 | D8 | 004 keys | "Control+Shift+E export, Control+O import." | plan.md:126 | default | T2 | 004 start | open |
-| D73 | 004 | D10 | DOCX language marks | "A run gets foreignTerm only with its own w:lang of en or ar..." | plan.md:128 | default | T2 | 004 start | open |
-| D74 | 004 | D11 | Menu texts, Arabic name | "Arabic generic name 'محرر المقالات'" | plan.md:129 | default | T2 | 004 start | open |
-| D75 | 004 | D12 | Export messages | "Status bar text on success. An error dialog on failure (R16)." | plan.md:130 | default | T2 | 004 start | open |
-| D76 | 004 | D13 | Heading levels on import | "If the file has a title ... ## or Heading 1 is level 1." (user to check) | plan.md:131 | default | T2 | 004 start | open |
-| D77 | 004 | D16 | DOCX footnote paragraphs | "The paragraphs join with a space." | plan.md:134 | default | T2 | 004 start | open |
+| D60 | 004 | D5 + K1 | DOCX bidi isolates | "Unicode isolate characters in the text, plus w:bidi, w:rtl, and w:lang." + "Word support... is not verified." | plan.md:123, 155 | decision | T3 | 004 start | decided |
+| D61 | 004 | OQ2 | Direction marks in MD/TXT | "Default: yes, as D07 says." | spec.md:242 | decision | T0 | 004 start | decided |
+| D62 | 004 | OQ3 | PDF footnotes at end | "Default: no. They are at the end." | spec.md:243 | decision | T3 | 004 start | decided |
+| D63 | 004 | D9 | Western digits everywhere | "0 to 9 for list, footnote, and page numbers in both languages." | plan.md:127 | decision | T3 | 004 start | decided (changed) |
+| D64 | 004 | D4 | PDF page number stamper | "Own stamper with vector digits, bottom center (R2)." | plan.md:122 | default | T2 | 004 start | decided |
+| D65 | 004 | OQ1 | Outline and notes export | "Default: only if the writer chooses them." | spec.md:241 | default | T2 | 004 start | decided |
+| D66 | 004 | OQ4 | No Windows-1256 import | "Default: no." | spec.md:244 | default | T2 | 004 start | decided |
+| D67 | 004 | OQ5 | No library backup | "Default: no. A later feature adds it." | spec.md:245 | default | T2 | 004 start | decided |
+| D68 | 004 | assumptions, D3 | Images dropped, fonts named | "Imported images are dropped..." + "Named, not embedded." | spec.md:230, plan.md:121 | default | T2 | 004 start | decided |
+| D69 | 004 | D2 | PDF in-process | "Hidden WebKit view in the app process (R1)." | plan.md:120 | default | T2 | 004 start | decided |
+| D70 | 004 | D6 | DOCX checklist control | "w14:checkbox content control (R7)." | plan.md:124 | default | T2 | 004 start | decided |
+| D71 | 004 | D7 | TXT rules | "Quote lines indented by 4 spaces. TXT import takes the title from the file name." | plan.md:125 | default | T2 | 004 start | decided |
+| D72 | 004 | D8 | 004 keys | "Control+Shift+E export, Control+O import." | plan.md:126 | default | T2 | 004 start | decided |
+| D73 | 004 | D10 | DOCX language marks | "A run gets foreignTerm only with its own w:lang of en or ar..." | plan.md:128 | default | T2 | 004 start | decided |
+| D74 | 004 | D11 | Menu texts, Arabic name | "Arabic generic name 'محرر المقالات'" | plan.md:129 | default | T2 | 004 start | decided |
+| D75 | 004 | D12 | Export messages | "Status bar text on success. An error dialog on failure (R16)." | plan.md:130 | default | T2 | 004 start | decided |
+| D76 | 004 | D13 | Heading levels on import | "If the file has a title ... ## or Heading 1 is level 1." (user to check) | plan.md:131 | default | T2 | 004 start | decided |
+| D77 | 004 | D16 | DOCX footnote paragraphs | "The paragraphs join with a space." | plan.md:134 | default | T2 | 004 start | decided |
 | D78 | 004 | D14 | Release version | "The user sets the release number." | plan.md:132 | decision | T3 | public release | open |
 | D80 | brief | conflict | Brief line on ؛ | "the sentence rules (`.` `?` `!` `؟` `؛` and more)" | docs/essayapp-brief.md:40 | conflict | T3 | 002 start | decided |
 | D81 | 005 | conflict | Disabled icons vs FR-016 | FR-016: 3:1 for meaningful icons, no exemption for disabled | 005 spec.md FR-016, contracts/components.md | conflict | T3 | 005 merge | decided |
@@ -107,6 +107,8 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D96 | 004 | FR-050 | PDF hidden on Windows | The export dialog hides PDF through `pdfAvailable` in `Defaults()`. Task T087, Phase 2b | 004 commit f25f9a7 | default | T2 | 004 Phase 2b | decided |
 | D97 | 001 | link opener | IPv6 link rule | The link opener refuses an IPv6 link with a raw `"`, a space, or a control character, on Linux too | commit faebaa0 | default | T2 | none (merged) | decided |
 | D79 | 004 | D15 | Maintainer and license | "essayApp <essayapp@localhost>... License: see the project owner." | plan.md:133 | decision | T3 | public release | open |
+| D98 | all | conflict | Arabic digits vs 001 rule | 001 spec.md:242 "The interface uses Western digits (0-9) in both languages." | 001 spec.md:242; 006 spec.md:228; i18n/index.ts:14 | conflict | T3 | 004 start | decided |
+| D99 | 004 | conflict | DOCX Arabic digits | LibreOffice 24.2.7 shows `hindiNumbers` lists as 0-9; no OOXML Arabic-Indic value | 004 commit 010bea4, contracts/formats.md | conflict | T3 | 004 T010/T011 | decided |
 
 Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
 
@@ -335,3 +337,107 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - Conflicts: none. Cascade: none. No source edit needed.
 - Sent to the Windows session: D93-D97 answers, with the D94 change (release workflow stops if the tag differs from `app.Version`).
 - D94 applied by the Windows session: commit `f01e32e` on main. The check runs in the build job after checkout, only on a `v*` tag. The release job needs the build job, so a wrong tag stops the release first. Reported local test: v0.1.0 passes, v0.2.0 fails against `app.Version` 0.1.0 [reported, not run here].
+
+### D61 Direction marks in MD/TXT — settled 2026-12-26 (T0)
+- Settled by the brief D07 (`docs/essayapp-brief.md:42`: each exporter isolates each quoted span). Shown to the user with no prompt. The user did not object.
+- Effect: keep 004 spec open question 2 default (`spec.md:289`): MD and TXT hold the isolate and direction characters.
+
+### D60 DOCX bidi isolates — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: keep 004 plan D5 (`plan.md:193`) and research R6: U+2066, U+2067, and U+2069 in `w:t`, plus `w:bidi`, `w:rtl`, and `w:lang`. Risk K1 (Word support not tested) stays, with its fallback to `w:rtl` only.
+- Rejected: B `w:rtl` only (breaks FR-011, needs a DOCX exception); C defer (blocks T010). Matches Claude's recommendation.
+- Evidence: no `internal/export` code yet [measured: `ls internal/export`]. Undo: easy (spec text only).
+- Conflicts: none with D07, D61, D86, or FR-030 (importers remove the isolate characters). Cascade: none. No source edit needed.
+
+### D62 PDF footnotes at end — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: keep 004 spec open question 3 default (`spec.md:290`) and FR-009: PDF lists the footnotes at the end of the essay. DOCX keeps real page footnotes.
+- Rejected: B footnotes at each page foot (own page layout or a second engine, "thousands of lines" per research.md:37); C defer (blocks the PDF phase). Matches Claude's recommendation.
+- Evidence: plan D1 (`plan.md:189`): WebKit has no page-foot footnote layout. PDF is Linux only (D86). Undo: easy.
+- Conflicts: none. Cascade: none. No source edit needed.
+
+### D63 Generated digits — decided 2026-12-26
+- Answer (user, verbatim): "B"
+- D63 changed: in an Arabic essay, generated numbers use the Arabic-Indic digits ٠ to ٩, in the editor and in the exports. This replaces 004 plan D9 (`plan.md:197`) and research.md:115. Typed digits stay as typed.
+- Rejected: A 0 to 9 everywhere (Claude recommended A, from the 001 rule); C ٠ to ٩ in exports only; D defer.
+- Evidence: the editor writes footnote numbers with `String(number)` (`frontend/src/lib/editor/extensions/footnote.ts:118`). Ordered lists use the default CSS marker (`editor.css:57`). The app forces Latin digits for Arabic with `ar-u-nu-latn` (`i18n/index.ts:14`) [measured: grep, read].
+- Reversibility: costly (001 editor code and its tests).
+- Conflict: 001 `spec.md:242` and 006 `spec.md:228` say "The interface uses Western digits (0-9)". New item D98 (scope of the change).
+- Cascade: D64 (PDF page number stamper) options changed: it needs vector glyphs for ٠ to ٩. D71 (TXT rules) options changed: TXT list markers. Constraint [estimated, from CommonMark section 5.2, not measured: an ordered list marker is 1 to 9 digits 0-9]: MD list markers must stay 0 to 9.
+
+### D98 Arabic digits vs 001 rule (conflict from D63) — decided 2026-12-26
+- Answer (user, verbatim): "a"
+- Effect: ٠ to ٩ apply to essay content only: list numbers, footnote numbers, and PDF page numbers of an Arabic essay, in the editor and in the exports. The status bar, dialogs, and other interface text keep 0 to 9. MD list markers stay 0 to 9 (syntax).
+- Source edits at apply: one line in 001 `spec.md:242` and 006 `spec.md:228` that says the rule covers the interface, not essay content. 004 plan D9, research.md:115, and formats.md change to the D63 rule.
+- Code (owner to set at apply): editor footnote marker `footnote.ts:118` and ordered list marker `editor.css:57` for an Arabic essay [measured].
+- Rejected: B ٠ to ٩ in the Arabic interface too (supersedes the 001 rule); C revise D63 back to 0 to 9. Matches Claude's recommendation.
+- Conflicts: none left. Cascade: D64 and D71 options changed (see D63).
+
+### D64-D67 004 small defaults, batch 1 — decided 2026-12-26
+- Answer (user, verbatim): "accept all"
+- D64 keep the own PDF page number stamper (vector digits, bottom center, research R2). Changed by D63/D98: an Arabic essay gets ٠ to ٩ outlines from `NotoNaskhArabic-Regular.ttf`. An English essay gets 0 to 9 from `NotoSans-Regular.ttf`. Both fonts are in `frontend/src/assets/fonts/` [measured: find].
+- D65 keep: outline and notes only if the writer ticks the export options (both off). Sentence versions and set-aside material never.
+- D66 keep: no Windows-1256 import.
+- D67 keep: no library backup export in v1.
+- Rejected: none named. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### D68-D71 004 small defaults, batch 2 — decided 2026-12-26
+- Answer (user, verbatim): "accept all"
+- D68 keep: an import drops images and keeps their description text. HTML export names the fonts and does not embed them.
+- D69 keep: PDF from a hidden WebKit view in the app process. The helper process is the fallback (K2).
+- D70 keep: DOCX checklist items are `w14:checkbox` content controls.
+- D71 keep: TXT quote lines get 4 spaces of indent. TXT import takes the title from the file name. Changed by D63/D98: in an Arabic essay, TXT list and footnote numbers use ٠ to ٩. TXT import reads no list markers (research.md:257), so a round trip does not break.
+- Rejected: none named. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### D72-D75 004 small defaults, batch 3 — decided 2026-12-26
+- Answer (user, verbatim): "accept all"
+- D72 keep: `Control+Shift+E` export, `Control+O` import (no clash, verified T1 note above).
+- D73 keep: a DOCX run becomes `foreignTerm` only with its own `w:lang` of `en` or `ar` that differs from the essay language (R8).
+- D74 keep: `Name=essayApp` in both languages, Arabic generic name "محرر المقالات", Arabic comment as in `contracts/package.md:53`. The user accepts the proposal text.
+- D75 keep: status bar text on success, an error dialog on failure (R16).
+- Rejected: none named. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### D76-D77 004 import rules, batch 4 — decided 2026-12-26
+- Answer (user, verbatim): "accept all"
+- D76 keep: heading levels on import as in 004 plan D13 (`plan.md:201`, research.md:201). The user saw the rule with an example.
+- D77 keep: a DOCX footnote with several paragraphs joins them with a space (cut to 2,000 characters).
+- Rejected: none named. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### 004 walk closed — 2026-12-26
+- Decided: D60, D61 (T0), D62, D63 (changed), D98 (conflict), D64-D77. No implied or moot items.
+- Still open: D78 (release number) and D79 (maintainer and license). Both wait for the public release, with D92.
+- Source edits needed (D63, D98, D64, D71): 004 plan D9 and research R2 line 53 and research.md:115, formats.md (MD, TXT, DOCX, HTML/PDF numbers), 001 `spec.md:242`, 006 `spec.md:228`. One editor task for ٠ to ٩ in Arabic essays (`footnote.ts:118`, `editor.css:57`), owner not set.
+
+### Apply step for the 004 walk — 2026-12-26
+- User: "a" (send to an amender).
+- Amender commits (not pushed): `010bea4` on `004-import-export` (004 plan, research, spec, tasks, quickstart, coordination, contracts/formats.md, and the 004 copy of 001 `spec.md`), `4f73d52` on `006-guided-mode` (006 `spec.md:228`).
+- New task T088 (editor ٠ to ٩ for footnote and list markers). Phase 1 split: 1a = T001-T003 and T088, 1b = T004-T008. MD footnote labels `[^1]` stay 0 to 9.
+- DOCX choice: `w:numFmt="hindiNumbers"` for Arabic lists and footnotes, `decimal` for English. Not checked in Word.
+- Conflict found: new item D99.
+
+### D99 DOCX Arabic digits (conflict from D63) — options (see the decision entry below)
+- Facts [reported by the amender]: LibreOffice 24.2.7 shows `hindiNumbers` lists as 0 to 9 (test file). LibreOffice saves its own Arabic-Indic lists to DOCX as `decimal`. OOXML has no Arabic-Indic value. In Word, `hindiNumbers` can mean Devanagari digits [not checked].
+- Options to show the user (blocks 004 T010/T011):
+  - A. DOCX exception, like MD: DOCX keeps 0 to 9 with real Word numbering. Undo easy.
+  - B. `hindiNumbers` for lists, and literal ٠ to ٩ footnote marks with `w:customMarkFollows`. LibreOffice still shows 0 to 9 lists. Needs a Word check.
+  - C. Literal ٠ to ٩ text for list markers too (no real Word lists; the lists do not import back as lists).
+  - D. Defer until a person checks a DOCX in Word.
+- Claude leans to A (same reason as the MD exception), with B footnotes as a possible addition. Not asked yet.
+
+## Next session (saved 2026-12-26, coordinator context at 126K)
+
+1. D99 is decided (A, see the log). Spawn one `speckit-lean:amender` in the 004 worktree: replace `hindiNumbers` with `decimal` for Arabic DOCX lists and footnotes in `contracts/formats.md`, research, plan D9, and tasks T010/T011. State the DOCX exception next to the MD exception. Commit on `004-import-export`.
+2. 005 question asked, no answer yet: which control showed the gray hover text? A block type menu (`Toolbar.svelte:245-251`: width about 104 px, `--color-text-muted`), B a primary button (name it), C unknown (T100 finds the source, stops if not found). Then one implementer for T100-T102, show the changed images, then T098, merge 005, start 002.
+3. 004 walk done except D78, D79 (public release). 003 and 006 items wait until those features start.
+4. Not committed: this ledger (main). Suggested: `git add decisions/2026-12-26-feature-defaults.md && git commit -m "Record the 004 walk decisions D60-D77, D98, and D99"`. Pre-existing and not ours: `specs/001-writing-core/coordination.md`.
+
+### D99 DOCX Arabic digits — decided 2026-12-26
+- Answer (user, verbatim): "Accept the word format exception"
+- Effect: DOCX is an exception to D63, like MD. A DOCX export keeps 0 to 9 for list and footnote numbers, with real Word numbering (`w:numFmt="decimal"`). HTML, PDF, and TXT keep ٠ to ٩ for an Arabic essay. The editor keeps ٠ to ٩ (T088).
+- Rejected: B `hindiNumbers` plus literal footnote marks (LibreOffice shows 0 to 9; Word can show Devanagari); C literal list markers (no real Word lists); D defer. Matches Claude's lean.
+- Undo: easy (spec text only, no DOCX code yet).
+- Conflicts: none (D98 already allows a syntax exception for MD). Cascade: 004 `contracts/formats.md`, research, plan D9, and T010/T011 drop `hindiNumbers`. Not applied yet: see "Next session" item 1.
