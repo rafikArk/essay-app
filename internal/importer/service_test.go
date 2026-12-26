@@ -12,6 +12,7 @@ import (
 	"essayapp/internal/apperr"
 	"essayapp/internal/doc"
 	"essayapp/internal/importer"
+	"essayapp/internal/importer/docx"
 	"essayapp/internal/library"
 	"essayapp/internal/store"
 )
@@ -182,20 +183,37 @@ func TestImportDialog(t *testing.T) {
 	}
 }
 
-// Each MD and TXT test file goes through the whole import (quickstart US3).
+// DOCX has a larger size limit than the text kinds.
+func TestImportSizeLimits(t *testing.T) {
+	f := newFixture(t)
+	report, err := f.service.ImportPaths([]string{
+		// Larger than the text limit, so the DOCX reader gets it and finds no zip.
+		write(t, "mid.docx", "PK"+strings.Repeat("a", importer.MaxFileSize)),
+		write(t, "big.docx", "PK"+strings.Repeat("a", docx.MaxSize-1)),
+	}, nil, "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := []string{report.Files[0].Error, report.Files[1].Error}; !slices.Equal(got, []string{"damaged", "too_large"}) {
+		t.Errorf("errors %v", got)
+	}
+}
+
+// Each test file goes through the whole import (quickstart US3).
 func TestImportTestFiles(t *testing.T) {
 	f := newFixture(t)
 	var paths []string
-	for _, pattern := range []string{"*.md", "*.txt"} {
+	for _, pattern := range []string{"*.md", "*.txt", "*.docx"} {
 		found, err := filepath.Glob("../../testdata/import/" + pattern)
 		if err != nil {
 			t.Fatal(err)
 		}
 		paths = append(paths, found...)
 	}
-	failures := map[string]string{"empty.txt": "empty", "cp1256.txt": "unsupported_encoding"}
+	failures := map[string]string{"empty.txt": "empty", "cp1256.txt": "unsupported_encoding",
+		"png-renamed.docx": "not_docx", "protected.docx": "protected_or_old"}
 	report, err := f.service.ImportPaths(paths, nil, "ar")
-	if err != nil || len(paths) < 14 {
+	if err != nil || len(paths) < 20 {
 		t.Fatalf("%d files, %v", len(paths), err)
 	}
 	for _, r := range report.Files {

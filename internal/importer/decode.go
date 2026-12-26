@@ -14,9 +14,10 @@ import (
 
 	"essayapp/internal/apperr"
 	"essayapp/internal/doc"
+	"essayapp/internal/importer/docx"
 )
 
-// MaxFileSize is the size limit of an imported file, in bytes.
+// MaxFileSize is the size limit of an MD or TXT file, in bytes. DOCX has docx.MaxSize.
 const MaxFileSize = 20 << 20
 
 // The file kinds that Kind gives.
@@ -39,7 +40,7 @@ func Kind(path string) (string, error) {
 	return "", apperr.New(apperr.UnsupportedType, filepath.Base(path))
 }
 
-// ReadFile reads a regular file of MaxFileSize bytes or less.
+// ReadFile reads a regular file that is not larger than the limit of its kind.
 func ReadFile(path string) ([]byte, error) {
 	name := filepath.Base(path)
 	fail := func(err error) error {
@@ -47,6 +48,10 @@ func ReadFile(path string) ([]byte, error) {
 			return apperr.New(apperr.NotFound, name)
 		}
 		return apperr.New(apperr.Unreadable, name)
+	}
+	limit := MaxFileSize
+	if kind, _ := Kind(path); kind == KindDOCX {
+		limit = docx.MaxSize
 	}
 	// The check comes before the open, because the open of a named pipe does not return.
 	info, err := os.Stat(path)
@@ -61,11 +66,11 @@ func ReadFile(path string) ([]byte, error) {
 		return nil, fail(err)
 	}
 	defer f.Close()
-	data, err := io.ReadAll(io.LimitReader(f, MaxFileSize+1))
+	data, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
 	if err != nil {
 		return nil, fail(err)
 	}
-	if len(data) > MaxFileSize {
+	if len(data) > limit {
 		return nil, apperr.New(apperr.TooLarge, name)
 	}
 	return data, nil

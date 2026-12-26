@@ -9,13 +9,14 @@ import (
 
 	"essayapp/internal/apperr"
 	"essayapp/internal/importer/build"
+	"essayapp/internal/importer/docx"
 	"essayapp/internal/importer/md"
 	"essayapp/internal/importer/txt"
 	"essayapp/internal/library"
 	"essayapp/internal/store"
 )
 
-// readers holds one reader of decoded text for each text kind. DOCX is not text.
+// readers holds one reader of decoded text for each text kind. DOCX is not text, so read handles it.
 var readers = map[string]func(text, path string) build.Essay{
 	KindMD:  md.Read,
 	KindTXT: txt.Read,
@@ -95,7 +96,7 @@ func (s *Service) ImportPaths(paths []string, groupID *int64, uiLang string) (Re
 
 func (s *Service) importFile(path string, groupID *int64, uiLang string) FileResult {
 	result := FileResult{Path: path, Name: filepath.Base(path), Dropped: []string{}}
-	essay, err := read(path)
+	essay, err := read(path, uiLang)
 	var id int64
 	lang := ""
 	if err == nil {
@@ -113,24 +114,25 @@ func (s *Service) importFile(path string, groupID *int64, uiLang string) FileRes
 	return result
 }
 
-func read(path string) (build.Essay, error) {
+func read(path, uiLang string) (build.Essay, error) {
+	var none build.Essay
 	kind, err := Kind(path)
 	if err != nil {
-		return build.Essay{}, err
-	}
-	reader := readers[kind]
-	if reader == nil {
-		return build.Essay{}, apperr.New(apperr.UnsupportedType, filepath.Base(path))
+		return none, err
 	}
 	data, err := ReadFile(path)
 	if err != nil {
-		return build.Essay{}, err
+		return none, err
+	}
+	// DOCX is a zip file, so it does not go through Decode.
+	if kind == KindDOCX {
+		return docx.Read(data, path, func(text string) string { return Language(text, uiLang) })
 	}
 	text, err := Decode(data)
 	if err != nil {
-		return build.Essay{}, err
+		return none, err
 	}
-	return reader(text, path), nil
+	return readers[kind](text, path), nil
 }
 
 func (s *Service) create(essay build.Essay, groupID *int64, lang string) (int64, error) {
