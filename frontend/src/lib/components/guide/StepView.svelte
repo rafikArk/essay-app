@@ -2,8 +2,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { stepText } from '../../guide/stepText';
-  import { formatNumber, language, t } from '../../i18n';
-  import type { StepId, StepState } from '../../guide/types';
+  import { formatNumber, language, t, type MessageKey } from '../../i18n';
+  import { NUMBERS } from '../../guide/steps';
+  import type { AdviceId, StepId, StepState } from '../../guide/types';
+  import UiIcon from '../icons/UiIcon.svelte';
   import Button from '../Button.svelte';
 
   interface Props {
@@ -16,6 +18,10 @@
     onmarknotdone: () => void;
     onskip: () => void;
     onback: () => void;
+    /** The buttons that go to the tool of the step (FR-015). */
+    tools?: { label: MessageKey; disabled: boolean; onclick: () => void }[];
+    /** The advice that applies now (FR-014). */
+    advice?: readonly AdviceId[];
     /** The field of the step, under "What to do". */
     field?: Snippet;
     /** The parts of the step, between the texts and the actions. */
@@ -32,6 +38,8 @@
     onmarknotdone,
     onskip,
     onback,
+    tools = [],
+    advice = [],
     field,
     children,
   }: Props = $props();
@@ -43,6 +51,10 @@
   const format = (_lang: string) =>
     Object.fromEntries(Object.entries(text.values).map(([k, v]) => [k, formatNumber(v)]));
   const values = $derived(format($language));
+  const limits = (_lang: string) => ({
+    max: formatNumber(NUMBERS.items.max),
+    limit: formatNumber(NUMBERS.subOutlineAbove),
+  });
 </script>
 
 <section class="step-view" aria-labelledby={heading}>
@@ -69,6 +81,23 @@
     <p>{$t(text.done, values)}</p>
   </div>
   {@render children?.()}
+  {#if tools.length}
+    <div class="actions">
+      {#each tools as tool (tool.label)}
+        <Button aria-disabled={tool.disabled} onclick={tool.onclick}>{$t(tool.label)}</Button>
+      {/each}
+    </div>
+  {/if}
+  {#if advice.length}
+    <div class="advice">
+      <UiIcon name="info" />
+      <div>
+        {#each advice as item (item)}
+          <p>{$t(`guide.advice.${item}`, limits($language))}</p>
+        {/each}
+      </div>
+    </div>
+  {/if}
   <div class="actions">
     {#if state === 'n'}
       <Button variant="primary" aria-disabled={readOnly} onclick={onmarkdone}>
@@ -111,6 +140,17 @@
 
   ul {
     padding-inline-start: var(--space-4);
+  }
+
+  .advice {
+    display: flex;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  .advice p {
+    font-size: var(--text-caption);
+    line-height: var(--line-caption);
   }
 
   .actions {

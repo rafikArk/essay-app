@@ -42,7 +42,14 @@ vi.mock('../wailsjs/go/spell/Service', () => ({
   SetLanguage: async (lang: string) => ({ lang, dictionary: 'en_US', available: true }),
 }));
 vi.mock('../wailsjs/go/guide/Service', () => {
-  const guide = { sheetId: 1, enabled: false, currentStep: 1, stepStates: 'nnnnnnnnn' };
+  const guide = {
+    sheetId: 1,
+    enabled: false,
+    currentStep: 1,
+    stepStates: 'nnnnnnnnn',
+    readingList: '',
+    rebuildPhase: null,
+  };
   return {
     Get: async (id: number) => ({ ...Object.assign(guide, { sheetId: id }) }),
     Save: async (_: number, patch: object) => ({ ...Object.assign(guide, patch) }),

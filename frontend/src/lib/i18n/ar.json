@@ -319,6 +319,7 @@
   "guide.step.draft.name": "المسودة الأولى",
   "guide.step.edit.name": "التحرير",
   "guide.step.rewrite.name": "إعادة الصياغة والترتيب",
+  "guide.step.rewrite.toolReorder": "إعادة ترتيب الجمل",
   "guide.step.rebuild.name": "إعادة البناء",
   "guide.step.finished.name": "هل اكتمل؟",
   "guide.state.n": "لم تبدأ",

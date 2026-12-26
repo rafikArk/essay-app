@@ -26,6 +26,7 @@
   import { language, t } from './lib/i18n';
   import { turnOff, turnOn } from './lib/guide/transitions';
   import { changeGuide, dismissOffer, guideOffered, offerGuide } from './lib/stores/guide';
+  import { watchGuideProgress } from './lib/stores/guideProgress';
   import OfferBanner from './lib/components/guide/OfferBanner.svelte';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
@@ -49,8 +50,8 @@
   import { isLinkedType } from './lib/editor/extensions/outline-link';
   import { addSentenceNote } from './lib/method/addNote';
   import { saveForLater } from './lib/method/commands';
-  import { mergeSentenceIds } from './lib/method/commands';
-  import { itemOfBlock, sentenceAt, sentenceIds } from './lib/method/query';
+  import { openReorder, openRewrite } from './lib/method/modes';
+  import { itemOfBlock } from './lib/method/query';
   import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
   import {
@@ -150,6 +151,11 @@
     restoreFocus('sheetList');
   }
 
+  // The guide counts the text of the editor that shows now.
+  $effect(() => {
+    if (editor && !editor.isDestroyed) return watchGuideProgress(editor);
+  });
+
   const cursorBlock = (at: TipTap) => at.state.doc.maybeChild(at.state.selection.$from.index(0));
 
   /** Opens the item menu of a block that can have a link. */
@@ -168,29 +174,6 @@
     const block = cursorBlock(editor);
     const item = block && itemOfBlock(editor.state.doc, block.attrs.id);
     if (item) openOutline(item.id);
-  }
-
-  /** Shows the versions of the sentence at the cursor (FR-023). */
-  function openRewrite(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
-    const { state } = editor;
-    if (!state.selection.$from.parent.isTextblock) return;
-    const found = sentenceAt(state);
-    if (!found) return;
-    const lang = essayLangKey.getState(state)!;
-    // A join gives one sentence two ids. Rewrite shows one version list.
-    const merged = mergeSentenceIds(
-      state,
-      sentenceIds(state.doc, found.blockPos, found.range, lang),
-    );
-    if (merged) editor.view.dispatch(merged);
-    editorMode.set('rewrite');
-  }
-
-  /** Shows the sentences of the current paragraph as rows (FR-029). */
-  function openReorder(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
-    editorMode.set('reorder');
   }
 
   /** True in the essay text. The footnote field is not a part of it. */
@@ -226,7 +209,7 @@
     } else if (isModCode(event, 'Enter', 'Enter')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
-      openRewrite();
+      if (editor) openRewrite(editor);
     } else if (isModAltKey(event, 'n')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
@@ -240,7 +223,7 @@
       }
     } else if (isModAltKey(event, 'r')) {
       event.preventDefault();
-      if ($current) openReorder();
+      if ($current && editor) openReorder(editor);
     } else if (isModAltKey(event, 'k')) {
       event.preventDefault();
       if ($current) openItemMenu();
@@ -332,8 +315,12 @@
           editor={$current && !$current.trashed && $editorMode === 'write' ? editor : undefined}
           {scrolled}
           method={!!$current}
-          onrewrite={$current && $editorMode === 'write' ? openRewrite : undefined}
-          onreorder={$current && $editorMode === 'write' ? openReorder : undefined}
+          onrewrite={$current && $editorMode === 'write'
+            ? () => editor && openRewrite(editor)
+            : undefined}
+          onreorder={$current && $editorMode === 'write'
+            ? () => editor && openReorder(editor)
+            : undefined}
           onsettings={() => (settingsOpen = true)}
           onshortcuts={() => (shortcutsOpen = true)}
         />

@@ -319,6 +319,7 @@
   "guide.step.draft.name": "First draft",
   "guide.step.edit.name": "Edit",
   "guide.step.rewrite.name": "Rewrite and reorder",
+  "guide.step.rewrite.toolReorder": "Reorder sentences",
   "guide.step.rebuild.name": "Rebuild",
   "guide.step.finished.name": "Finished?",
   "guide.state.n": "Not started",

@@ -1,6 +1,14 @@
 <!-- The guide of the open essay (specs/006-guided-mode/contracts/screens.md "Guide tab content"). -->
 <script lang="ts">
-  import { t } from '../../i18n';
+  import type { Editor } from '@tiptap/core';
+  import { t, type MessageKey } from '../../i18n';
+  import {
+    focusTopic,
+    goToBlock,
+    reorderSentences,
+    rewriteSentence,
+    writeItem,
+  } from '../../guide/tools';
   import { STEPS } from '../../guide/steps';
   import {
     back,
@@ -18,7 +26,7 @@
   import { guideProgress } from '../../stores/guideProgress';
   import { settings, updateSettings } from '../../stores/settings';
   import { current } from '../../stores/sheet';
-  import { closeMethodPane } from '../../stores/ui';
+  import { closeMethodPane, openOutline, targetPopover } from '../../stores/ui';
   import Button from '../Button.svelte';
   import Dialog from '../Dialog.svelte';
   import EmptyState from '../EmptyState.svelte';
@@ -27,6 +35,10 @@
   import ReadingListField from './ReadingListField.svelte';
   import StepList from './StepList.svelte';
   import StepView from './StepView.svelte';
+
+  let { editor }: { editor?: Editor } = $props();
+
+  let root: HTMLDivElement;
 
   const met = $derived(STEPS.map((step) => $guideProgress?.[step.id].met ?? null));
   const step = $derived($guide ? STEPS[$guide.currentStep - 1] : undefined);
@@ -52,6 +64,49 @@
     { label: $t('guide.action.hide'), onselect: closeMethodPane },
   ]);
 
+  const tool = (label: MessageKey, disabled: boolean, onclick: () => void) => ({
+    label,
+    disabled,
+    onclick,
+  });
+  /** The buttons of the step. Steps 8 and 9 get theirs with their views. */
+  const tools = $derived.by(() => {
+    if (!step) return [];
+    const label = `guide.step.${step.id}.tool` as MessageKey;
+    const view = editor;
+    const readOnly = $guideReadOnly;
+    switch (step.tool) {
+      case 'topicField':
+        return [tool(label, readOnly, focusTopic)];
+      case 'targetPopover':
+        return [tool(label, readOnly, () => targetPopover.set(true))];
+      case 'readingListField':
+        return [
+          tool(label, false, () => root.querySelector<HTMLElement>('.reading-list textarea')?.focus()),
+        ];
+      case 'outlineTab':
+        return [tool(label, false, () => openOutline())];
+      case 'writeFromItem': {
+        const next = $guideProgress?.draft.items?.[0];
+        return [tool(label, readOnly || !view || !next, () => writeItem(view!, next!.id))];
+      }
+      case 'shortParagraph': {
+        const next = $guideProgress?.edit.items?.[0];
+        return [tool(label, !view || !next, () => goToBlock(view!, next!.id))];
+      }
+      case 'rewriteOrReorder':
+        return [
+          tool(label, readOnly || !view, () => rewriteSentence(view!)),
+          tool('guide.step.rewrite.toolReorder', readOnly || !view, () => reorderSentences(view!)),
+        ];
+      default:
+        return [];
+    }
+  });
+  const advice = $derived(
+    step ? [...step.advice, ...($guideProgress?.[step.id].advice ?? [])] : [],
+  );
+
   // `Alt+PageUp` and `Alt+PageDown` open the step before and after, with no state change.
   function keydown(event: KeyboardEvent): void {
     if (!event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
@@ -72,7 +127,7 @@
 
 <!-- The keys come from the controls inside. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="guide-tab" onkeydown={keydown}>
+<div class="guide-tab" bind:this={root} onkeydown={keydown}>
   <PaneHeader title={$t('guide.title')}>
     <Menu label={$t('guide.menu')} items={menu} />
   </PaneHeader>
@@ -95,6 +150,8 @@
         onmarknotdone={() => void changeGuide((state) => markNotDone(state, state.currentStep))}
         onskip={() => void changeGuide(skip)}
         onback={() => void changeGuide(back)}
+        {tools}
+        {advice}
         field={step.id === 'reading' ? readingField : undefined}
       />
     </div>

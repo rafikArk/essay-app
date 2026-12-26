@@ -61,7 +61,7 @@
       hidden={$methodPane.tab !== tab.id}
     >
       {#if tab.id === 'guide' && $methodPane.tab === 'guide'}
-        <GuideTab />
+        <GuideTab {editor} />
       {:else if tab.id === 'outline' && $methodPane.tab === 'outline'}
         <OutlineTab {editor} {topic} {lang} />
       {:else if tab.id === 'notes' && $methodPane.tab === 'notes'}
