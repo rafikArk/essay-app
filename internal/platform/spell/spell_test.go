@@ -3,6 +3,7 @@ package spell
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"testing"
 
@@ -10,6 +11,9 @@ import (
 )
 
 func TestSearchDirs(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no Hunspell folders")
+	}
 	tests := []struct {
 		env  map[string]string
 		user string
@@ -27,6 +31,9 @@ func TestSearchDirs(t *testing.T) {
 }
 
 func TestService(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no missing-dictionary case; see spell_windows_test.go")
+	}
 	empty, full := t.TempDir(), t.TempDir()
 	if err := os.WriteFile(filepath.Join(full, "en_US.dic"), nil, 0o600); err != nil {
 		t.Fatal(err)

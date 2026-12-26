@@ -4,6 +4,7 @@ package spell
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"essayapp/internal/apperr"
 )
@@ -45,6 +46,11 @@ func (s *Service) Status(lang string) (SpellStatus, error) {
 		return SpellStatus{}, apperr.New(apperr.InvalidInput, "lang")
 	}
 	status := SpellStatus{Lang: lang, Dictionary: name}
+	// WebView2 has its own dictionaries, so no message must show (FR-048).
+	if runtime.GOOS == "windows" {
+		status.Available = true
+		return status, nil
+	}
 	for _, dir := range s.dirs {
 		if _, err := os.Stat(filepath.Join(dir, name+".dic")); err == nil {
 			status.Available = true

@@ -33,9 +33,9 @@
 - [X] T073 [P] [US5] Add `//go:build !windows` to `internal/platform/lock/lock.go`. Write `lock_windows.go` (plan "Code"). Make `golang.org/x/sys` a direct dependency. In `lock_test.go`, skip `TestLockFileIsPrivate` on Windows.
 - [X] T074 [P] [US5] Split `DataDir` into `internal/app/datadir.go` (`!windows`) and `datadir_windows.go` (`%LOCALAPPDATA%\essayapp`), each with its own test file. Use `filepath.Join` in `TestInfo`.
 - [X] T075 [P] [US5] Move only the opener of `internal/app/openlink.go` into `openlink_unix.go` and `openlink_windows.go` (`windows.ShellExecute`). Keep the link checks. Split `openlink_test.go` so that the fake `xdg-open` tests have the tag `!windows`.
-- [ ] T076 [P] [US5] Add `//go:build !windows` to `internal/platform/theme/portal.go` and `portal_test.go`. Write `theme_windows.go` (scheme "unknown", so the WebView query sets the theme).
-- [ ] T077 [P] [US5] Make `spell.Status` report `Available: true` on Windows, with a test in `spell_windows_test.go`. Skip the Linux-only cases of `spell_test.go`. Do not change `contextMenu.ts`. Note risk K10 in `walk-log.md`.
-- [ ] T078 [P] [US5] Write `internal/platform/locale` (plan "Code") with a test, and use its `Getenv` in `main.go` for the settings service and `stopWithError`.
+- [X] T076 [P] [US5] Add `//go:build !windows` to `internal/platform/theme/portal.go` and `portal_test.go`. Write `theme_windows.go` (scheme "unknown", so the WebView query sets the theme).
+- [X] T077 [P] [US5] Make `spell.Status` report `Available: true` on Windows, with a test in `spell_windows_test.go`. Skip the Linux-only cases of `spell_test.go`. Do not change `contextMenu.ts`. Note risk K10 in `walk-log.md`.
+- [X] T078 [P] [US5] Write `internal/platform/locale` (plan "Code") with a test, and use its `Getenv` in `main.go` for the settings service and `stopWithError`.
 - [ ] T079 [US5] Add the `windows` target to `Makefile` (plan "Build"). Run it. Commit `build/windows/`.
 - [ ] T080 [US5] Read each Go test for a Unix path, a permission bit, a symlink, a shell script, or an open file at cleanup. Fix it or skip it on Windows with the reason. Run the gate.
 

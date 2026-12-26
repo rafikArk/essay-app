@@ -16,6 +16,7 @@ import (
 
 	"essayapp/internal/app"
 	"essayapp/internal/library"
+	"essayapp/internal/platform/locale"
 	"essayapp/internal/platform/spell"
 	"essayapp/internal/platform/theme"
 	"essayapp/internal/settings"
@@ -35,7 +36,7 @@ func main() {
 		log.Fatal(err)
 	}
 	application := app.New(dataDir)
-	prefs := settings.NewService(os.Getenv)
+	prefs := settings.NewService(locale.Getenv)
 	sheets := library.NewSheets()
 	groups := library.NewGroups()
 	speller := spell.NewService(os.Getenv)
@@ -99,7 +100,7 @@ func main() {
 // stopWithError shows the reason and ends the process.
 func stopWithError(ctx context.Context, cause error) {
 	log.Print(cause)
-	title, message := app.StartErrorText(cause, settings.ResolveLocale(os.Getenv))
+	title, message := app.StartErrorText(cause, settings.ResolveLocale(locale.Getenv))
 	_, err := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
 		Type:    runtime.ErrorDialog,
 		Title:   title,
