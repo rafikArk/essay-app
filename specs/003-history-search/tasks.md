@@ -185,8 +185,8 @@
 
 - [x] T065 [P] Write the SC-002 set for find in `frontend/src/lib/find/sc002.test.ts`: at least 30 searches per language with diacritics and mixed scripts, exact expected matches.
 - [x] T066 [P] Write the SC-002 set for library search in `internal/search/sc002_test.go`: at least 30 searches per language, exact expected essays.
-- [ ] T067 [P] (changes 005) Add the new tokens, icons, and keys to `specs/005-design-ux/contracts/tokens.md`, `icons.md`, and the 005 shortcut contract.
-- [ ] T068 [P] (changes 002) Add the History tab and the icon-only tab rule to `specs/002-method-tools/contracts/screens.md`.
+- [x] T067 [P] (changes 005) Add the new tokens, icons, and keys to `specs/005-design-ux/contracts/tokens.md`, `icons.md`, and the 005 shortcut contract.
+- [x] T068 [P] (changes 002) Add the History tab and the icon-only tab rule to `specs/002-method-tools/contracts/screens.md`.
 - [ ] T069 Run all tests, `TestRestoreCrash`, both speed tests, and the full window check with `nmcli networking off`, only with the user's approval for that command (SC-008). Without approval, search the new code for network calls and record the manual check as open in `coordination.md`.
 
 ---

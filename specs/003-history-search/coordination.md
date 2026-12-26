@@ -395,3 +395,28 @@ Defaults:
 User review list:
 
 - A search result can open the find bar with "Match case" off and "Ignore diacritics" on, against the saved options.
+
+### Checkpoint phase 8 window check and contract docs (2026-12-26)
+
+T064, T067, and T068 are done. Phase 8 is complete. `make check` passes, with 1675 frontend tests. Next: T069 (it needs the user's approval for `nmcli networking off`).
+
+Window check: 800x600, `en` and `ar` interfaces and essays, light and dark. States: `79-search-start`, `80-search-results`, `81-search-empty`, and `82` to `87` (`search-open-title`, `text`, `footnote`, `outline`, `note`, `set-aside`). Next free capture state: 88.
+
+Images: `/tmp/claude-1000/s/029897560752/scratchpad/003/final/`.
+
+Defects fixed:
+
+- The end ellipsis cut the match in the place rows. A row now shows at most 12 characters before the match.
+- A long essay name hid the group name. The group name now keeps up to 80 px (`ResultRow.svelte`).
+
+Defaults:
+
+- default (D113): The 12 characters replace the 20 of phase 8 part 1.
+- default (D113): States 79 and 82 to 87 are extra to the two states of T064.
+- default (D113): The `search-results` query is "shade" or "الظل". Each essay quotes the other language, so no new seed text is necessary.
+- default (D113): T067 added only shortcuts. `docs/design/tokens.md` and `icons.md` had the 003 entries already.
+
+User review list:
+
+- In the `ar` interface, the pane title "البحث في كل المقالات" is cut at 800x600.
+- In a narrow pane, the essay name in a result head shows only two or three words.

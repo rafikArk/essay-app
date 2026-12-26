@@ -11,6 +11,20 @@ The 001 list stays in force: [001 ui-shortcuts.md](../../specs/001-writing-core/
 | `Mod-A` (focus outside a field and the editor) | Does nothing; the page text is not selected | App | FR-033 |
 | `F6`, `Shift+F6` | Also reach the toast while it shows | App | FR-025, FR-029 |
 
+## Shortcuts of 003
+
+The 003 keys are in [003 ui-shortcuts.md](../../specs/003-history-search/contracts/ui-shortcuts.md). No 001 or 005 key changes.
+
+| Shortcut | Command | Area |
+|---|---|---|
+| `Ctrl+Shift+F` | Search all essays | `app` |
+| `ArrowUp`, `ArrowDown`, `Enter`, `Escape` (library search) | Move in the results, open a place, clear or close | `library` |
+| `Ctrl+F`, `Ctrl+H` | Find, find and replace | `find` |
+| `Ctrl+S` | Save a version | `history` |
+| `Mod-5` | Show or hide the History tab | `history` |
+
+`Mod-F` in the sheet list keeps the 001 meaning. The two keys never have the focus at the same time.
+
 ## Registry
 
 All shortcuts of 001 and 005 move into one typed list in `frontend/src/lib/shortcuts.ts`.
@@ -19,7 +33,7 @@ All shortcuts of 001 and 005 move into one typed list in `frontend/src/lib/short
 |---|---|---|
 | `id` | string | `editor.bold` |
 | `keys` | string, `aria-keyshortcuts` syntax | `Control+B` |
-| `area` | `app`, `library`, `editor-text`, `editor-blocks` | `editor-text` |
+| `area` | `app`, `library`, `editor-text`, `editor-blocks`, and the areas of later features (`find`, `history`) | `editor-text` |
 | `label` | message key | `toolbar.bold` |
 
 - The tooltip action, `aria-keyshortcuts`, and the shortcut list dialog read this list (research R16).
