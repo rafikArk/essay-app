@@ -345,6 +345,20 @@ describe('finished test', () => {
     expect(quoted()).toEqual(['Text a.', 'New. Text a.']);
   });
 
+  it('asks the question when one block of the trial is gone', async () => {
+    await show(9, {
+      content,
+      trial: {
+        kind: 'paragraph',
+        originalBlockId: content[0].attrs!.id as string,
+        trialBlockId: 'block0000000z',
+        startedAt: 1,
+      },
+    });
+    expect(quoted()).toEqual([]);
+    expect(question()).toBe(true);
+  });
+
   // US4 scenario 4.
   it('offers step 6 and step 7 when the new version is clearly better', async () => {
     await show(9, { content, trial: sentence });

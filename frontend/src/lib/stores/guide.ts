@@ -250,26 +250,40 @@ export async function tryParagraph(editor: Editor): Promise<void> {
   });
 }
 
+/** Where the text of a trial is. `gone` is true when the essay holds none of it. */
+function findTrial(editor: Editor, trial: Trial) {
+  const { doc } = editor.state;
+  if (trial.kind === 'sentence') {
+    const lang = essayLangKey.getState(editor.state)!;
+    const sentence = sentenceById(doc, lang, trial.ref!);
+    return { sentence, gone: !sentence };
+  }
+  const ids = [trial.originalBlockId, trial.trialBlockId];
+  return { sentence: null, gone: !doc.children.some((node) => ids.includes(node.attrs.id)) };
+}
+
 /**
- * Shows the view of a stored trial again, one time after each load (006 spec edge case). A
- * sentence trial opens Rewrite on its sentence.
+ * Acts on a stored trial one time after each load (006 spec edge case). A trial with no text
+ * left is cleared. Else its view shows again: a sentence trial opens Rewrite on its sentence.
  */
 export function resumeTrial(editor: Editor): void {
   const state = get(guide);
   if (!state || state.sheetId !== resumeId || editor.isDestroyed) return;
   resumeId = null;
   const { trial } = state;
-  if (!trial || !state.enabled || state.currentStep !== 9 || get(guideReadOnly)) return;
-  if (get(essayHidden)) return;
-  if (trial.kind === 'sentence') {
-    const lang = essayLangKey.getState(editor.state)!;
-    const found = sentenceById(editor.state.doc, lang, trial.ref!);
-    if (!found) return;
-    openMethodPane('guide');
+  if (!trial || get(guideReadOnly)) return;
+  const { sentence, gone } = findTrial(editor, trial);
+  if (gone) {
+    void changeGuide(() => ({ clearTrial: true }));
+    return;
+  }
+  if (!state.enabled || state.currentStep !== 9 || get(essayHidden)) return;
+  openMethodPane('guide');
+  if (sentence) {
     showEssay();
-    moveTo(editor, found.blockPos + 1 + found.range.from);
+    moveTo(editor, sentence.blockPos + 1 + sentence.range.from);
     openRewrite(editor);
-  } else openMethodPane('guide');
+  }
 }
 
 /** Saves the answer to "Is the new version clearly better?" (006 FR-033). */

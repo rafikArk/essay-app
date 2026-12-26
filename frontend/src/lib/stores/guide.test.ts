@@ -443,6 +443,63 @@ describe('the finished test', () => {
     editor.destroy();
   });
 
+  const pair = (original: string, trial: string) => ({
+    kind: 'paragraph' as const,
+    originalBlockId: `block0000000${original}`,
+    trialBlockId: `block0000000${trial}`,
+    startedAt: 1,
+  });
+
+  it.each([
+    ['a sentence trial with a lost sentence', { ...stored, ref: itemId('z') }],
+    ['a paragraph trial with no block left', pair('x', 'y')],
+  ])('clears %s when the essay opens', async (_, trial) => {
+    fake.trial = trial;
+    await open(1);
+    const editor = withId();
+    resumeTrial(editor);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fake.patches).toEqual([{ clearTrial: true }]);
+    expect(get(guide)?.trial).toBeNull();
+    expect(get(editorMode)).toBe('write');
+    editor.destroy();
+  });
+
+  it('clears a lost trial when the guide is off', async () => {
+    fake.off.add(1);
+    fake.trial = pair('x', 'y');
+    await open(1);
+    const editor = openEditor([para('a')]);
+    resumeTrial(editor);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fake.patches).toEqual([{ clearTrial: true }]);
+    editor.destroy();
+  });
+
+  it.each([
+    ['the original stays', pair('a', 'y')],
+    ['the trial copy stays', pair('x', 'a')],
+  ])('keeps a paragraph trial when %s', async (_, trial) => {
+    fake.trial = trial;
+    await open(1);
+    const editor = openEditor([para('a')]);
+    resumeTrial(editor);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fake.patches).toEqual([]);
+    expect(get(guide)?.trial).toEqual(trial);
+    editor.destroy();
+  });
+
+  it('clears no trial on a view-only essay', async () => {
+    fake.trial = pair('x', 'y');
+    await open(1, true);
+    const editor = openEditor([para('a')]);
+    resumeTrial(editor);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fake.patches).toEqual([]);
+    editor.destroy();
+  });
+
   it('marks the essay as finished after the answer "Not clearly better"', async () => {
     fake.trial = stored;
     await open(1);
