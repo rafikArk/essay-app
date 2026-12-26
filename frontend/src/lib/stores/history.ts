@@ -3,13 +3,16 @@ import { get, writable } from 'svelte/store';
 import { getSheet } from '../api';
 import { parseError } from '../api/errors';
 import * as api from '../api/history';
-import type { SaveVersionRequest, VersionSummary } from '../api/history';
+import type { EssayVersion, SaveVersionRequest, VersionSummary } from '../api/history';
 import { showNotice, type UndoNotice } from '../ui/undoNotice';
 import { report } from './library';
+import { preview } from './preview';
 import { flushAll } from './saver';
 import { current, openRevision } from './sheet';
+import { choiceNotice, editorMode, replaceNotice } from './ui';
 
-export type { VersionSummary };
+export { preview };
+export type { EssayVersion, VersionSummary };
 
 /** The versions of the open essay, newest first. Null during the load and with no essay. */
 export const versions = writable<VersionSummary[] | null>(null);
@@ -26,6 +29,8 @@ export const historyNotice = writable<UndoNotice | null>(null);
 let sheetId: number | null = null;
 // Only the newest load shows its list.
 let turn = 0;
+// Only the newest request shows its preview.
+let previewTurn = 0;
 
 /** Reads the list of the open essay again. */
 export async function reloadVersions(): Promise<void> {
@@ -46,8 +51,33 @@ current.subscribe((sheet) => {
   sheetId = next;
   versions.set(null);
   saveFailed.set(false);
+  closePreview();
   void reloadVersions();
 });
+
+/** Shows a version of the open essay. The essay does not change. */
+export async function openPreview(id: number): Promise<void> {
+  const mine = ++previewTurn;
+  try {
+    const version = await api.getVersion(id);
+    if (mine !== previewTurn || version.sheetId !== sheetId) return;
+    // Rewrite and Reorder replace the essay column (research R9). An undo button of a toast
+    // would change the essay that does not show.
+    editorMode.set('write');
+    choiceNotice.set(null);
+    replaceNotice.set(null);
+    preview.set(version);
+  } catch (error) {
+    if (mine === previewTurn) report(error);
+  }
+}
+
+export function closePreview(): void {
+  previewTurn++;
+  if (!get(preview)) return;
+  editorMode.set('write');
+  preview.set(null);
+}
 
 // The revision of the open essay comes from its saver. Another essay is read from the library.
 const revisionOf = async (id: number) =>

@@ -17,6 +17,25 @@ export interface VersionSummary {
   lang: Lang;
 }
 
+export interface VersionNote {
+  targetKind: 'essay' | 'item' | 'sentence';
+  targetRef: string | null;
+  docJson: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** The full data of a version. */
+export interface EssayVersion extends VersionSummary {
+  format: number;
+  title: string;
+  topic: string;
+  docJson: string;
+  wordTarget: number | null;
+  charCount: number;
+  notes: VersionNote[];
+}
+
 export interface SaveVersionRequest {
   sheetId: number;
   baseRevision: number;
@@ -28,6 +47,8 @@ export interface SaveVersionRequest {
 
 export const listVersions = (sheetId: number) =>
   call<VersionSummary[]>(() => History.List(sheetId));
+
+export const getVersion = (id: number) => call<EssayVersion>(() => History.Get(id));
 
 // The generated type is a class. Go reads the plain object.
 export const saveVersion = (request: SaveVersionRequest) =>

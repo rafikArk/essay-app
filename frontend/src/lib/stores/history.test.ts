@@ -1,8 +1,15 @@
+import { flushSync, mount, unmount } from 'svelte';
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import EssayHeader from '../components/EssayHeader.svelte';
+import Editor from '../editor/Editor.svelte';
+import { setLanguage } from '../i18n';
 import {
+  closePreview,
   deleteVersion,
   historyBusy,
+  openPreview,
+  preview,
   reloadVersions,
   renameVersion,
   saveFailed,
@@ -23,7 +30,8 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock('../api', () => ({
-  setWindowTitle: async () => {},
+  setWindowTitle: async (title: string) => void api.calls.push(`title ${title}`),
+  listNotes: async () => [],
   setSpellLanguage: async () => ({ available: true }),
   saveSettings: async () => ({}),
   updateMeta: async () => ({ updatedAt: 1 }),
@@ -61,6 +69,18 @@ vi.mock('../api/history', () => ({
     if (error) throw error;
     return version(99, r.name || null);
   },
+  getVersion: async (id: number) => ({
+    ...version(id),
+    sheetId: Math.floor(id / 10),
+    lang: 'ar',
+    title: 'عنوان',
+    topic: '',
+    docJson: JSON.stringify({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'نص قديم' }] }],
+    }),
+    notes: [],
+  }),
   renameVersion: async (id: number, name: string) => version(id, name || null),
   deleteVersion: async (id: number) => void api.calls.push(`delete ${id}`),
 }));
@@ -161,5 +181,60 @@ describe('history store', () => {
     expect(get(versions)?.[0].name).toBe('Draft');
     await deleteVersion(11);
     expect(ids()).toEqual([10]);
+  });
+});
+
+describe('version preview', () => {
+  it('reads the version and does not change the open essay', async () => {
+    const sheet = get(current);
+    await openPreview(11);
+    expect(get(preview)).toMatchObject({ id: 11, title: 'عنوان' });
+    expect(get(current)).toBe(sheet);
+    expect(api.calls).toEqual([]);
+    closePreview();
+    expect(get(preview)).toBeNull();
+  });
+
+  it('closes when a different essay opens', async () => {
+    await openPreview(11);
+    await open(2);
+    expect(get(preview)).toBeNull();
+  });
+
+  it('does not show a version of a different essay', async () => {
+    await openPreview(21);
+    expect(get(preview)).toBeNull();
+  });
+
+  it('does not show after a close during the load', async () => {
+    const opening = openPreview(11);
+    closePreview();
+    await opening;
+    expect(get(preview)).toBeNull();
+  });
+
+  it('shows the header and the text view-only, in the version direction', async () => {
+    setLanguage('en');
+    await openPreview(11);
+    const version = get(preview)!;
+    const target = document.body.appendChild(document.createElement('div'));
+    const header = mount(EssayHeader, {
+      target,
+      props: { ...version, preview: true, onchange: () => {} },
+    });
+    const editor = mount(Editor, { target, props: { version, lang: version.lang } });
+    flushSync();
+    const title = target.querySelector('textarea')!;
+    expect([title.value, title.readOnly, title.dir]).toEqual(['عنوان', true, 'rtl']);
+    expect(target.querySelector('select')!.disabled).toBe(true);
+    const text = target.querySelector<HTMLElement>('.ProseMirror')!;
+    expect(text.textContent).toContain('نص قديم');
+    expect(text.getAttribute('contenteditable')).toBe('false');
+    expect(text.closest('[lang="ar"], [dir="rtl"]')).not.toBeNull();
+    // The window keeps the title of the open essay.
+    expect(api.calls).toEqual([]);
+    unmount(header);
+    unmount(editor);
+    target.remove();
   });
 });

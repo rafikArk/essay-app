@@ -132,7 +132,7 @@
 
 **Independent test**: Quickstart US2, steps 3 to 6 and 8, and US1 step 4.
 
-- [ ] T043 [US2] (changes 001) Let `frontend/src/lib/editor/Editor.svelte` and `frontend/src/lib/components/EssayHeader.svelte` read a view-only version source from the history store, in the version direction and fonts. The open essay does not change. Test first in `history.test.ts`.
+- [x] T043 [US2] (changes 001) Let `frontend/src/lib/editor/Editor.svelte` and `frontend/src/lib/components/EssayHeader.svelte` read a view-only version source from the history store, in the version direction and fonts. The open essay does not change. Test first in `history.test.ts`.
 - [ ] T044 [US2] (changes 002) Add a source parameter to the view-only method tools in `frontend/src/lib/components/method/`: outline, sentence versions, notes, and set-aside material of the version, with copy. Test first. Plan fallback: read-only lists in the History tab.
 - [ ] T045 [US2] Build `frontend/src/lib/history/PreviewBanner.svelte`: name and date, "Restore this version", "Close preview", `Escape`. `Ctrl+F` finds in the preview with replace disabled.
 - [ ] T046 [US2] Build the restore dialog and flow in `frontend/src/lib/stores/history.ts` and `HistoryTab.svelte`: focus on Cancel, close Rewrite or Reorder, `flushAll`, restore, reopen the sheet with an empty undo history, reload notes, toast. Test first.

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Editor, JSONContent } from '@tiptap/core';
   import { onMount } from 'svelte';
+  import type { EssayVersion } from '../api/history';
   import ReorderMode from '../components/method/ReorderMode.svelte';
   import RewriteMode from '../components/method/RewriteMode.svelte';
   import { t } from '../i18n';
@@ -18,6 +19,8 @@
     lang,
     readOnly = false,
     topic = '',
+    version,
+    active = true,
     onupdate,
     oneditor,
   }: {
@@ -27,6 +30,10 @@
     readOnly?: boolean;
     /** Rewrite and Reorder show it at their top. */
     topic?: string;
+    /** Shows this version, view-only, in place of `content`. */
+    version?: EssayVersion;
+    /** False while the pane shows a different editor. */
+    active?: boolean;
     onupdate?: (editor: Editor) => void;
     oneditor?: (editor: Editor) => void;
   } = $props();
@@ -34,15 +41,17 @@
   let element: HTMLDivElement;
   let editor = $state.raw<Editor>();
   /** Rewrite or Reorder shows in place of the essay text. */
-  const mode = $derived(editor ? $editorMode : 'write');
+  const mode = $derived(editor && active ? $editorMode : 'write');
+  const viewOnly = $derived(readOnly || !!version);
+  const shownLang = $derived(version?.lang ?? lang);
 
   onMount(() => {
     const created = createEditor({
       element,
-      content,
+      content: version ? (JSON.parse(version.docJson) as JSONContent) : content,
       essayId,
-      lang,
-      readOnly,
+      lang: shownLang,
+      readOnly: viewOnly,
       onUpdate: (changed) => onupdate?.(changed),
     });
     editor = created;
@@ -51,11 +60,11 @@
   });
 
   $effect(() => {
-    if (editor) setEssayLang(editor, lang);
+    if (editor) setEssayLang(editor, shownLang);
   });
 
   $effect(() => {
-    if (editor) setEditable(editor, !readOnly);
+    if (editor) setEditable(editor, !viewOnly);
   });
 
   // The essay text box needs a name for assistive tools (FR-042).
@@ -69,9 +78,10 @@
 
   $effect(() => {
     if (!editor) return;
-    const refs = ($notes ?? []).flatMap((note) =>
-      note.target.kind === 'sentence' ? [note.target.ref!] : [],
-    );
+    const targets = version
+      ? version.notes.map((note) => ({ kind: note.targetKind, ref: note.targetRef }))
+      : ($notes ?? []).map((note) => note.target);
+    const refs = targets.flatMap((target) => (target.kind === 'sentence' ? [target.ref!] : []));
     setNoteMarkers(editor, refs, $t('note.has'));
   });
 </script>
@@ -79,7 +89,7 @@
 <!-- The essay editor stays while a mode shows, because the mode changes its document. -->
 <div class="essay-editor" hidden={mode !== 'write'} bind:this={element}></div>
 {#if mode === 'rewrite'}
-  <RewriteMode editor={editor!} {topic} {lang} />
+  <RewriteMode editor={editor!} {topic} lang={shownLang} />
 {:else if mode === 'reorder'}
-  <ReorderMode editor={editor!} {topic} {lang} />
+  <ReorderMode editor={editor!} {topic} lang={shownLang} />
 {/if}
