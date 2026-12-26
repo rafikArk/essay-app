@@ -9,6 +9,7 @@ import { BlockMove } from './extensions/block-move';
 import { BlockDragHandle } from './extensions/drag-handle';
 import { LogicalArrows } from './extensions/logical-arrows';
 import { OutlineLink } from './extensions/outline-link';
+import { cleanVersions } from './extensions/sentence-ref';
 import { SmartTypography } from './extensions/smart-typography';
 import { essayExtensions } from './schema';
 
@@ -116,8 +117,9 @@ export function createEditor(options: EditorOptions): Editor {
     onUpdate: ({ editor }) => options.onUpdate?.(editor),
   });
 
-  // A loaded document can have blocks with no id. This is not an edit by the writer.
-  const tr = fixBlockIds(editor.state.tr);
+  // A loaded document can have blocks with no id and unused versions. These changes are not
+  // edits by the writer.
+  const tr = cleanVersions(fixBlockIds(editor.state.tr));
   if (tr.docChanged) {
     editor.view.dispatch(tr.setMeta('addToHistory', false).setMeta('preventUpdate', true));
   }

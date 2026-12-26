@@ -18,7 +18,16 @@ Each command returns one `Transaction` or `null` when it does not apply. One com
 
 `editItem` takes an optional 4th argument `join`: the first transaction of the same field edit. The change then goes into the undo step of that transaction. The outline field sends its text each 500 ms (FR-039), and one field edit stays one undo step.
 
-`chooseVersion` returns `{ tr, notice }`. `notice` is `null`, `'footnotesMoved'`, `'linkKept'`, or both (spec edge case "chosen version").
+`chooseVersion` returns `{ tr, notice }`, or `null`. `notice` is `null` or an array with `'footnotesMoved'`, `'linkKept'`, or both (spec edge case "chosen version").
+
+**Version commands**
+
+- `sentence` of `ensureSentenceId` is the `range` of `sentenceAt`. The command returns `null` when the sentence owns an id already. The meta `sentenceId` of the transaction has the new id.
+- `addVersion` with `afterSlot` -1 adds the version first. The meta `slot` of the transaction has its index.
+- `editVersion` takes an optional 5th argument `join`, as `editItem` does. Send it for each later change of the same field edit, also for the chosen slot.
+- For the chosen slot, `content` can hold the footnotes of the body sentence. They only give the place. All other body footnotes go before the end mark.
+- For the chosen slot, `editVersion` and `chooseVersion` return `null` for content with no text.
+- After a change of the body sentence, only the new text has the mark.
 `deleteItem` deletes the item and its sub-items. It does not touch the text (research R3).
 `moveItem` moves the item, its sub-items, and their linked text. It returns the transaction of `moveSection` (research R11, FR-013). `moveSection` accepts an item of any level.
 
@@ -38,6 +47,9 @@ export function paragraphs(doc: ProseNode, lang: EssayLang): Array<{
 export function sentenceAt(state: EditorState): {
   blockPos: number; index: number; range: Sentence; id: string | null;
 } | null;
+export function sentenceIds(doc: ProseNode, blockPos: number, range: Sentence, lang: EssayLang): string[];
+                                                                    // the ids that the sentence owns
+export function versionsOf(doc: ProseNode): Versions;               // {} for none
 export function versionCount(doc: ProseNode, id: string | null, liveText: string): number; // FR-028
 export function sentenceVersionStats(doc: ProseNode, lang: EssayLang, min: number): {
   sentences: number; atLeast: number;

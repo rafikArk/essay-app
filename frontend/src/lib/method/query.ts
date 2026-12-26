@@ -5,7 +5,7 @@ import { essayLangKey } from '../editor/essayLang';
 import type { EssayLang } from '../text/bidi';
 import { countDoc, countText, textOfBlock } from '../text/counts';
 import { sentencesOfBlock, type Sentence } from '../text/sentences';
-import type { OutlineItem } from './types';
+import type { OutlineItem, VersionEntry, Versions } from './types';
 
 export { draftTarget } from './goals';
 
@@ -56,7 +56,7 @@ export function paragraphs(
 }
 
 /** The ids of the `sentenceRef` marks in one sentence, in text order. */
-function refsIn(block: ProseNode, { from, to }: Sentence): string[] {
+export function refsIn(block: ProseNode, { from, to }: Sentence): string[] {
   const ids: string[] = [];
   block.nodesBetween(from, to, (node) => {
     for (const mark of node.marks) {
@@ -67,16 +67,29 @@ function refsIn(block: ProseNode, { from, to }: Sentence): string[] {
 }
 
 /** The first sentence of the document with the id. It owns the id (research R4). */
-function ownerOf(doc: ProseNode, id: string, lang: EssayLang) {
-  let owner: { blockPos: number; index: number } | undefined;
+export function ownerOf(doc: ProseNode, id: string, lang: EssayLang) {
+  let owner: { blockPos: number; index: number; range: Sentence } | undefined;
   doc.descendants((node, pos) => {
     if (owner) return false;
     if (!node.isTextblock) return true;
     const index = sentencesOfBlock(node, lang).findIndex((s) => refsIn(node, s).includes(id));
-    if (index >= 0) owner = { blockPos: pos, index };
+    if (index >= 0) owner = { blockPos: pos, index, range: sentencesOfBlock(node, lang)[index] };
     return false;
   });
   return owner;
+}
+
+/** The ids that one sentence owns, in text order. A join gives more than one. */
+export function sentenceIds(
+  doc: ProseNode,
+  blockPos: number,
+  range: Sentence,
+  lang: EssayLang,
+): string[] {
+  return [...new Set(refsIn(doc.nodeAt(blockPos)!, range))].filter((id) => {
+    const owner = ownerOf(doc, id, lang)!;
+    return owner.blockPos === blockPos && owner.range.from === range.from;
+  });
 }
 
 /**
@@ -96,11 +109,60 @@ export function sentenceAt(
   const index = Math.max(started - 1, 0);
   const range = sentences[index];
   const blockPos = $from.before();
-  const id = refsIn(block, range).find((ref) => {
-    const owner = ownerOf(state.doc, ref, lang)!;
-    return owner.blockPos === blockPos && owner.index === index;
-  });
+  const id = sentenceIds(state.doc, blockPos, range, lang)[0];
   return { blockPos, index, range, id: id ?? null };
+}
+
+export const versionsOf = (doc: ProseNode): Versions =>
+  (doc.attrs.versions as Versions | null) ?? {};
+
+/** NFC, each run of white space as one space, and no space at the ends. */
+const normalized = (text: string): string =>
+  text.replace(/\ufffc/g, '').normalize('NFC').replace(/\s+/g, ' ').trim();
+
+/** The number of distinct texts in the live sentence and the stored slots (FR-028, D9). */
+function countVersions(entries: VersionEntry[], liveText: string): number {
+  const texts = [liveText];
+  for (const slot of entries.flatMap((entry) => entry.list)) {
+    if (slot) texts.push(slot.map((node) => node.text ?? ' ').join(''));
+  }
+  return new Set(texts.map(normalized).filter(Boolean)).size;
+}
+
+export function versionCount(doc: ProseNode, id: string | null, liveText: string): number {
+  const entry = id === null ? undefined : versionsOf(doc)[id];
+  return entry ? countVersions([entry], liveText) : 1;
+}
+
+/** `atLeast` is the number of sentences with `min` versions or more. */
+export function sentenceVersionStats(
+  doc: ProseNode,
+  lang: EssayLang,
+  min: number,
+): { sentences: number; atLeast: number } {
+  const versions = versionsOf(doc);
+  // The first sentence with an id owns it, so one walk is enough.
+  const owned = new Set<string>();
+  let sentences = 0;
+  let atLeast = 0;
+  doc.descendants((node) => {
+    if (!node.isTextblock) return true;
+    for (const range of sentencesOfBlock(node, lang)) {
+      const entries: VersionEntry[] = [];
+      for (const id of refsIn(node, range)) {
+        if (owned.has(id)) continue;
+        owned.add(id);
+        if (versions[id]) entries.push(versions[id]);
+      }
+      const text = node.textBetween(range.from, range.to, '', (leaf) =>
+        leaf.type.name === 'hardBreak' ? ' ' : '',
+      );
+      sentences++;
+      if ((entries.length ? countVersions(entries, text) : 1) >= min) atLeast++;
+    }
+    return false;
+  });
+  return { sentences, atLeast };
 }
 
 export function outlineItems(doc: ProseNode): OutlineItem[] {

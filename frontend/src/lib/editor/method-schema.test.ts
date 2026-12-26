@@ -78,7 +78,10 @@ describe('document attributes', () => {
   });
 
   it.each(attributes)('keep %s through load, save, undo, and redo', (name, value) => {
-    open(docOf(paragraph('One.')));
+    // A version entry with no sentence goes away at the next load.
+    const sentence = paragraph('One.');
+    sentence.content = [text('One.', { type: 'sentenceRef', attrs: { id: REF } })];
+    open(docOf(sentence));
     editor.view.dispatch(editor.state.tr.setDocAttribute(name, value));
     expect(saved().attrs?.[name]).toEqual(value);
 
