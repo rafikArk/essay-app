@@ -656,3 +656,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 002 is merged into local `main` (84439ed, no conflict). Nothing pushed.
 - The coordinator started two agents: 006 rebase and its first phase; 004 rebase and Phase 4 T032-T035. 003 rebase starts when one slot is free. Then 007 after 006, 003, 004 merge.
 - Add to the user review list: SC-001 and SC-003 timing, and the clamp cut in `SheetRow.svelte` and toasts.
+- 006 is rebased on main (no conflicts). T001-T006 done (checkpoint 8896e25, 1320 frontend tests). D42-D59 are "default (D113)" in 006 coordination.md. Migration `0003_guide.sql`. Agent choices: `ListRebuilds` gives `not_found` for an unknown sheet. `Restart` keeps `step7_done_at`. A trial needs `startedAt` above 0.
+- The coordinator started a 006 agent for T007-T008 and the next tasks (up to 6). 003 rebase starts when the 004 agent ends.
