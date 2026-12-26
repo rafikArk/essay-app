@@ -34,7 +34,7 @@
     guideReadOnly,
     offerGuide,
     guide,
-    resumeTrial,
+    resumeView,
   } from './lib/stores/guide';
   import { watchGuideProgress } from './lib/stores/guideProgress';
   import OfferBanner from './lib/components/guide/OfferBanner.svelte';
@@ -164,9 +164,9 @@
     restoreFocus('sheetList');
   }
 
-  // A stored trial of the finished test shows again after a load (006 FR-032).
+  // A stored rebuild or finished test shows again after a load (006 FR-032).
   $effect(() => {
-    if ($guide && editor && !editor.isDestroyed) resumeTrial(editor);
+    if ($guide && editor && !editor.isDestroyed) resumeView(editor);
   });
 
   // The guide counts the text of the editor that shows now.

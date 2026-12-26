@@ -20,7 +20,7 @@ import {
   rebuilds,
   earlierDraft,
   answerTrial,
-  resumeTrial,
+  resumeView,
   trialBetter,
   tryParagraph,
   trySentence,
@@ -116,6 +116,7 @@ beforeEach(async () => {
   fake.steps.clear();
   fake.off.clear();
   fake.trial = null;
+  fake.phase = null;
   fake.patches = [];
   editorMode.set('write');
   methodPane.set({ open: false, tab: 'outline' });
@@ -418,12 +419,12 @@ describe('the finished test', () => {
     fake.trial = stored;
     await open(1);
     const editor = withId();
-    resumeTrial(editor);
+    resumeView(editor);
     expect(get(editorMode)).toBe('rewrite');
     expect(editor.state.selection.from).toBe(12);
     expect(get(methodPane)).toEqual({ open: true, tab: 'guide' });
     editorMode.set('write');
-    resumeTrial(editor);
+    resumeView(editor);
     expect(get(editorMode)).toBe('write');
     editor.destroy();
   });
@@ -433,12 +434,12 @@ describe('the finished test', () => {
     const editor = withId();
     await trySentence(editor);
     editorMode.set('write');
-    resumeTrial(editor);
+    resumeView(editor);
     expect(get(editorMode)).toBe('write');
     await open(2);
     fake.trial = { ...stored, ref: itemId('z') };
     await open(1);
-    resumeTrial(editor);
+    resumeView(editor);
     expect(get(editorMode)).toBe('write');
     editor.destroy();
   });
@@ -457,7 +458,7 @@ describe('the finished test', () => {
     fake.trial = trial;
     await open(1);
     const editor = withId();
-    resumeTrial(editor);
+    resumeView(editor);
     await vi.advanceTimersByTimeAsync(0);
     expect(fake.patches).toEqual([{ clearTrial: true }]);
     expect(get(guide)?.trial).toBeNull();
@@ -470,7 +471,7 @@ describe('the finished test', () => {
     fake.trial = pair('x', 'y');
     await open(1);
     const editor = openEditor([para('a')]);
-    resumeTrial(editor);
+    resumeView(editor);
     await vi.advanceTimersByTimeAsync(0);
     expect(fake.patches).toEqual([{ clearTrial: true }]);
     editor.destroy();
@@ -483,18 +484,34 @@ describe('the finished test', () => {
     fake.trial = trial;
     await open(1);
     const editor = openEditor([para('a')]);
-    resumeTrial(editor);
+    resumeView(editor);
     await vi.advanceTimersByTimeAsync(0);
     expect(fake.patches).toEqual([]);
     expect(get(guide)?.trial).toEqual(trial);
     editor.destroy();
   });
 
+  it.each(['outline', 'place'] as const)(
+    'shows the guide again after a restart in the rebuild phase %s',
+    async (phase) => {
+      methodPane.set({ open: false, tab: 'outline' });
+      fake.phase = phase;
+      await open(1);
+      const editor = openEditor([para('a')]);
+      resumeView(editor);
+      expect(get(methodPane)).toEqual({ open: true, tab: 'guide' });
+      methodPane.set({ open: false, tab: 'guide' });
+      resumeView(editor);
+      expect(get(methodPane).open).toBe(false);
+      editor.destroy();
+    },
+  );
+
   it('clears no trial on a view-only essay', async () => {
     fake.trial = pair('x', 'y');
     await open(1, true);
     const editor = openEditor([para('a')]);
-    resumeTrial(editor);
+    resumeView(editor);
     await vi.advanceTimersByTimeAsync(0);
     expect(fake.patches).toEqual([]);
     editor.destroy();

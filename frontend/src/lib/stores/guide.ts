@@ -178,7 +178,7 @@ export async function startRebuild(editor: Editor): Promise<void> {
 /** True after the answer "Clearly better": the guide offers steps 6 and 7 (006 FR-033). */
 export const trialBetter = writable(false);
 
-// The essay whose loaded guide had a trial. That trial is from before this load.
+// The essay whose loaded guide had a trial or a rebuild. Both are from before this load.
 let resumeId: number | null = null;
 
 /** The guide state when the writer can start a trial. */
@@ -263,15 +263,19 @@ function findTrial(editor: Editor, trial: Trial) {
 }
 
 /**
- * Acts on a stored trial one time after each load (006 spec edge case). A trial with no text
- * left is cleared. Else its view shows again: a sentence trial opens Rewrite on its sentence.
+ * Acts on a stored rebuild or trial one time after each load (006 spec edge case). A rebuild
+ * shows the guide again. A trial with no text left is cleared. Else its view shows again: a
+ * sentence trial opens Rewrite on its sentence.
  */
-export function resumeTrial(editor: Editor): void {
+export function resumeView(editor: Editor): void {
   const state = get(guide);
   if (!state || state.sheetId !== resumeId || editor.isDestroyed) return;
   resumeId = null;
   const { trial } = state;
-  if (!trial || get(guideReadOnly)) return;
+  if (get(guideReadOnly)) return;
+  // The hidden view and the list of step 8 need the guide.
+  if (state.rebuildPhase && state.enabled) openMethodPane('guide');
+  if (!trial) return;
   const { sentence, gone } = findTrial(editor, trial);
   if (gone) {
     void changeGuide(() => ({ clearTrial: true }));
@@ -327,7 +331,7 @@ async function load(id: number): Promise<void> {
     await flush();
     const state = await getGuide(id);
     if (mine !== turn) return;
-    resumeId = state.trial ? id : null;
+    resumeId = state.trial || state.rebuildPhase ? id : null;
     guide.set(state);
   } catch (error) {
     if (mine !== turn) return;
