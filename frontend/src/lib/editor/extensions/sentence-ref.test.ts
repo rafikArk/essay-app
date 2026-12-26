@@ -2,6 +2,8 @@ import type { Editor, JSONContent } from '@tiptap/core';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SetAsideEntry, Versions } from '../../method/types';
+import { chooseVersion } from '../../method/commands';
+import { run } from '../../method/test-helpers';
 import { createEditor } from '../createEditor';
 
 let editor: Editor;
@@ -81,6 +83,83 @@ describe('typed text (D108)', () => {
     type(7, ' More.');
     expect(editor.state.doc.firstChild!.textContent).toBe('First. More. Other.');
     expect(refs()).toEqual(['x:First.']);
+  });
+});
+
+describe.each([
+  ['en', 'He left.', '!', 'She stayed.', ['?', '…', '"', '’']],
+  ['ar', 'غادر الرجل.', '؟', 'بقيت المرأة.', ['!', '.', '"', '»']],
+] as const)('end marks typed at the end (D111, %s)', (lang, old, mark, next, more) => {
+  const changed = old.slice(0, -1) + mark;
+  const end = 1 + old.length;
+  const start = () => {
+    editor?.destroy();
+    const list = [null, [text(next)]];
+    editor = createEditor({
+      lang,
+      content: {
+        type: 'doc',
+        attrs: { versions: { [X]: { list, aliases: [] } } },
+        content: [para('1', text(old, X))],
+      },
+    });
+  };
+  /** Types as the writer does, so the smart quotes run. */
+  const type = (value: string, pos: number) => {
+    const { view } = editor;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
+    for (const char of value) {
+      const { from, to } = view.state.selection;
+      const done = view.someProp('handleTextInput', (f) =>
+        f(view, from, to, char, () => view.state.tr.insertText(char, from, to)),
+      );
+      if (!done) view.dispatch(view.state.tr.insertText(char, from, to));
+    }
+  };
+  const all = () => editor.state.doc.textContent;
+  const marked = () =>
+    refs()
+      .map((ref) => ref.slice(2))
+      .join('');
+
+  it('replaces a retyped end mark at the next choice', () => {
+    start();
+    editor.view.dispatch(editor.state.tr.delete(end - 1, end));
+    type(mark, end - 1);
+    expect(marked()).toBe(changed);
+    run(editor, chooseVersion(editor.state, X, 1)!.tr);
+    expect(all()).toBe(next);
+  });
+
+  it('covers a mark typed before the old one is deleted', () => {
+    start();
+    type(mark, end);
+    editor.view.dispatch(editor.state.tr.delete(end - 1, end));
+    expect(marked()).toBe(changed);
+  });
+
+  it.each(more)('covers %s', (value) => {
+    start();
+    type(value, end);
+    expect(all().length).toBe(old.length + 1);
+    expect(marked()).toBe(all());
+  });
+
+  it.each(['a', 'ب', '5', '٥', ' ', '(', ','])('does not cover "%s"', (value) => {
+    start();
+    type(value, end);
+    expect(marked()).toBe(old);
+  });
+
+  it('does not cover a mark after a space, or a pasted mark', () => {
+    start();
+    type(` ${mark}`, end);
+    expect(marked()).toBe(old);
+    start();
+    editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, end)));
+    editor.view.pasteText(mark, new Event('paste') as ClipboardEvent);
+    expect(all()).toBe(old + mark);
+    expect(marked()).toBe(old);
   });
 });
 

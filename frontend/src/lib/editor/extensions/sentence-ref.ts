@@ -3,6 +3,7 @@ import { Mark, mergeAttributes, type JSONContent } from '@tiptap/core';
 import { isHistoryTransaction } from '@tiptap/pm/history';
 import { Fragment, Slice, type Node as ProseNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state';
+import { ReplaceStep } from '@tiptap/pm/transform';
 import { versionsOf } from '../../method/query';
 import type { SetAsideEntry, Versions } from '../../method/types';
 
@@ -66,6 +67,33 @@ function unmarkSplit(oldDoc: ProseNode, tr: Transaction): void {
   }
 }
 
+/** End marks and closing quote marks. */
+const END_TEXT = /^[.!?؟…”’»›"']+$/;
+
+/**
+ * The mark is not inclusive, but it covers an end mark or a closing quote mark that the writer
+ * types at its end. A retyped end mark then goes away at the next choice (D111).
+ */
+function markEndMarks(transactions: readonly Transaction[], tr: Transaction): void {
+  let typed: { from: number; to: number }[] = [];
+  for (const t of transactions) {
+    typed = typed.map((r) => ({ from: t.mapping.map(r.from, 1), to: t.mapping.map(r.to, -1) }));
+    if (['paste', 'drop'].includes(t.getMeta('uiEvent'))) continue;
+    t.steps.forEach((step, i) => {
+      if (!(step instanceof ReplaceStep) || !step.slice.size || step.slice.openStart) return;
+      const rest = t.mapping.slice(i + 1);
+      const to = step.from + step.slice.size;
+      typed.push({ from: rest.map(step.from, 1), to: rest.map(to, -1) });
+    });
+  }
+  const type = tr.doc.type.schema.marks.sentenceRef;
+  for (const { from, to } of typed) {
+    if (from >= to || !END_TEXT.test(tr.doc.textBetween(from, to, '\n', '\ufffc'))) continue;
+    const mark = type.isInSet(tr.doc.resolve(from).nodeBefore?.marks ?? []);
+    if (mark && !tr.doc.rangeHasMark(from, to, type)) tr.addMark(from, to, mark);
+  }
+}
+
 /** Removes the version entries with no sentence. Only for a document with no undo history. */
 export function cleanVersions(tr: Transaction): Transaction {
   const all = Object.entries(versionsOf(tr.doc));
@@ -78,7 +106,8 @@ export function cleanVersions(tr: Transaction): Transaction {
 
 export const SentenceRef = Mark.create({
   name: 'sentenceRef',
-  // Text that the writer types inside the sentence keeps the mark. Text at its end does not (D108).
+  // Text that the writer types inside the sentence keeps the mark. Text at its end does not (D108),
+  // but end marks and closing quote marks do (D111).
   inclusive: false,
 
   addAttributes() {
@@ -106,6 +135,7 @@ export const SentenceRef = Mark.create({
           }
           const tr = newState.tr;
           unmarkSplit(oldState.doc, tr);
+          markEndMarks(transactions, tr);
           return tr.docChanged ? tr : null;
         },
       }),

@@ -67,7 +67,7 @@ An item delete does not touch the text. Its blocks show as unlinked. One undo br
 
 **Decision**: a sentence gets an identity only when it needs one, at its first Rewrite or its first note. The app then puts the mark `sentenceRef {id}` on the whole text of the sentence and adds an entry `versions[id]`. The id is a 12-character base-36 string, as for blocks.
 
-- The mark is `inclusive: false` (D108). Typed text inside the sentence keeps it. Text typed at its end does not take it.
+- The mark is `inclusive: false` (D108). Typed text inside the sentence keeps it. Text typed at its end does not take it. End marks and closing quote marks typed directly at its end take it (D111). A plugin adds the mark after the transaction. Paste, drop, undo, and redo do not run this rule.
 - The chosen version is all text with the mark in the block of the owner sentence (D108). It can hold two sentences. The next choice replaces all of it. Spaces at its ends are not a part of it.
 - Each sentence in the marked text of a chosen version owns its id (D109). A Rewrite on the second sentence opens the same versions, for all the marked text. It does not get its own id.
 - A chosen version stays in one block (D110). When a transaction puts one id into a second block, a plugin removes the mark from the later block. Undo and redo do not run this rule. The next choice changes the first block only.

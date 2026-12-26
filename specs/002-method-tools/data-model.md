@@ -121,7 +121,7 @@ A copy and paste of a linked block gives an unlinked copy (plan, decision D3). A
 
 | Attribute | Value | Rules |
 |---|---|---|
-| `id` | string, 12 characters, base 36 | Key of `versions`. `inclusive: false`: text typed at its end does not take the mark (D108). Rendered as a `span` with `data-sentence-ref`. Visible only through the note marker decoration. |
+| `id` | string, 12 characters, base 36 | Key of `versions`. `inclusive: false`: text typed at its end does not take the mark (D108). End marks (`. ! ? ؟ …`) and closing quote marks typed directly at its end take it (D111). Pasted marks do not. Rendered as a `span` with `data-sentence-ref`. Visible only through the note marker decoration. |
 
 Chosen version: all text with the mark, in the block of the owner sentence. It can hold two sentences (D108).
 Paragraph split: Enter inside a chosen version keeps the mark in the first paragraph. The second paragraph gets plain text with no mark (D110).
