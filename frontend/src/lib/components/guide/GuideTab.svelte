@@ -34,6 +34,7 @@
   import EmptyState from '../EmptyState.svelte';
   import Menu, { type MenuItem } from '../Menu.svelte';
   import PaneHeader from '../PaneHeader.svelte';
+  import ProgressRows from './ProgressRows.svelte';
   import ReadingListField from './ReadingListField.svelte';
   import StepList from './StepList.svelte';
   import StepView from './StepView.svelte';
@@ -134,6 +135,21 @@
   />
 {/snippet}
 
+<!-- Step 5 goes to the outline item, and writes nothing. Step 6 goes to the paragraph. -->
+{#snippet rows()}
+  {#if step?.id === 'draft' || step?.id === 'edit'}
+    <ProgressRows
+      label="guide.list.{step.id}"
+      items={$guideProgress?.[step.id].items ?? []}
+      lang={$current!.lang}
+      onopen={(id) => {
+        if (step.id === 'draft') openOutline(id);
+        else if (editor) goToBlock(editor, id);
+      }}
+    />
+  {/if}
+{/snippet}
+
 <!-- The keys come from the controls inside. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="guide-tab" bind:this={root} onkeydown={keydown}>
@@ -160,6 +176,7 @@
         onskip={() => void changeGuide(skip)}
         onback={() => void changeGuide(back)}
         progress={$guideProgress?.[step.id]}
+        list={rows}
         {tools}
         {advice}
         field={step.id === 'reading' ? readingField : undefined}

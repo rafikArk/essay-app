@@ -21,6 +21,8 @@
     onback: () => void;
     /** The counts and the finish condition that come from the essay (US2). */
     progress?: StepProgress;
+    /** The list of the step, under the texts (US2). */
+    list?: Snippet;
     /** The buttons that go to the tool of the step (FR-015). */
     tools?: { label: MessageKey; disabled: boolean; onclick: () => void }[];
     /** The advice that applies now (FR-014). */
@@ -42,6 +44,7 @@
     onskip,
     onback,
     progress,
+    list,
     tools = [],
     advice = [],
     field,
@@ -86,6 +89,7 @@
     <h4>{$t('guide.label.done')}</h4>
     <p>{$t(text.done, values)}</p>
   </div>
+  {@render list?.()}
   {@render children?.()}
   {#if tools.length}
     <div class="actions">

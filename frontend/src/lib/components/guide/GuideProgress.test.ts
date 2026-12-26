@@ -10,6 +10,7 @@ import { createEditor } from '../../editor/createEditor';
 import { guide } from '../../stores/guide';
 import { watchGuideProgress } from '../../stores/guideProgress';
 import { current } from '../../stores/sheet';
+import { methodPane, outlineFocus } from '../../stores/ui';
 import GuideTab from './GuideTab.svelte';
 
 const fake = vi.hoisted(() => ({ state: {} as Record<string, unknown> }));
@@ -82,6 +83,8 @@ afterEach(() => {
   stop();
   editor.destroy();
   current.set(null);
+  methodPane.set({ open: false, tab: 'outline' });
+  outlineFocus.set(null);
   document.body.innerHTML = '';
 });
 
@@ -109,5 +112,40 @@ describe('progress', () => {
   it('marks a done step that is no longer met', async () => {
     await show(4, { stepStates: 'nnndnnnnn', content: [para('a', undefined, long)] });
     expect(document.querySelectorAll('.step-row')[3].textContent).toContain('No longer met');
+  });
+
+  const rows = () =>
+    [...document.querySelectorAll('.progress-rows .excerpt')].map((e) => e.textContent!.trim());
+  const open = async (at: number) => {
+    document.querySelectorAll<HTMLButtonElement>('.progress-rows button')[at].click();
+    await settle();
+  };
+
+  it('shows 7 of 10 and lists the 3 items with no paragraph', async () => {
+    await show(5, {
+      outline: 'a1 b1 c1 d1 e1 f1 g1 h1 i1 j1',
+      content: [...'abcdefg'].map((name) => para(name, name)),
+    });
+    expect(numbers()[0]).toBe('Items with a paragraph: 7 of 10.');
+    expect(rows()).toEqual(['Topic h.', 'Topic i.', 'Topic j.']);
+    await open(1);
+    expect(get(methodPane)).toEqual({ open: true, tab: 'outline' });
+    expect(get(outlineFocus)).toEqual({ id: id('i') });
+    // "Go to" writes nothing.
+    expect(editor.state.doc.childCount).toBe(7);
+  });
+
+  it('lists each short paragraph and goes to it', async () => {
+    await show(6, { content: [para('a', undefined, long), para('b'), para('c')] });
+    expect(rows()).toHaveLength(2);
+    await open(1);
+    expect(editor.state.selection.$from.parent.attrs.id).toBe('block0000000c');
+  });
+
+  it('shows 50 rows at most, then the number of the other rows', async () => {
+    const names = Array.from({ length: 53 }, (_, n) => String.fromCharCode(0x100 + n));
+    await show(6, { content: names.map((name) => para(name)) });
+    expect(rows()).toHaveLength(50);
+    expect(document.querySelector('.progress-rows p')!.textContent).toBe('and 3 more');
   });
 });

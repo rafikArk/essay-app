@@ -97,7 +97,7 @@
 
 - [x] T033 [P] [US2] Create `guide/ReadingListField.svelte` with tests: essay direction and spell check, view-only in the trash, saver from `stores/guide.ts`, shown in step 3 (FR-022).
 - [x] T034 [US2] Create `guide/ProgressList.svelte` and show the lines of `guideProgress` in `guide/StepView.svelte`, with "Met" and "No longer met" in `guide/StepRow.svelte`. Test US2 scenarios 1, 2, and 5.
-- [ ] T035 [US2] Add the lists for step 5 (items without a paragraph) and step 6 (short paragraphs) to `guide/StepView.svelte`: bidi excerpt, "Go to", at most 50 rows, then "and {n} more". Test scenarios 3 and 4.
+- [x] T035 [US2] Add the lists for step 5 (items without a paragraph) and step 6 (short paragraphs) to `guide/StepView.svelte`: bidi excerpt, "Go to", at most 50 rows, then "and {n} more". Test scenarios 3 and 4.
 - [ ] T036 [P] [US2] Create `guide/GuideStrip.svelte` with tests: step name, main count, and a "Guide" link button.
 - [ ] T037 [US2] (changes 002) Show `GuideStrip` at the top of the Outline, Notes, and Set aside tabs in `frontend/src/lib/components/method/MethodPane.svelte` when the guide is on. Test it.
 - [ ] T038 [US2] Limit `stores/guideProgress.ts` to one update each 250 ms, only while the Guide tab or the strip is visible, tests first. Check that counts update within 1 s (FR-019), and that the guide never changes size or moves essay text (FR-036). Measure typing on step 7 in a 20,000-word essay, under 100 ms (SC-004). If it is slower, compute step 7 only when that step is open. Record the number in `coordination.md`.
