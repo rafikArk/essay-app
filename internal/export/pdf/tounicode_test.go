@@ -12,7 +12,7 @@ import (
 // The lam and the alef of a lam-alef are two glyphs with no code point. WebKit gives
 // them no text, so a search for a word with them finds nothing.
 func TestStampAddsGlyphText(t *testing.T) {
-	cmap := "begincmap\n1 beginbfchar\n<0013> <0622>\nendbfchar\n1 beginbfrange\n<0040> <0042> <0061>\nendbfrange\nendcmap\n"
+	cmap := "begincmap\n2 beginbfchar\n<0013> <0622>\n<0006> <0000>\nendbfchar\n1 beginbfrange\n<0040> <0042> <0061>\nendbfrange\nendcmap\n"
 	var packed bytes.Buffer
 	z := zlib.NewWriter(&packed)
 	z.Write([]byte(cmap))
@@ -47,6 +47,10 @@ func TestStampAddsGlyphText(t *testing.T) {
 		if strings.Count(string(text), want) != 1 {
 			t.Errorf("%q is not there one time", want)
 		}
+	}
+	// WebKit writes U+0000 for a glyph with no code point. That line gets the text.
+	if strings.Contains(string(text), "<0000>") {
+		t.Error("the empty text of a glyph stays")
 	}
 	// A glyph that WebKit gave a text keeps it.
 	if strings.Contains(string(text), "<0041> <") {
