@@ -156,10 +156,10 @@ T023 is done. The non-window part of T024 is done. T024 stays unticked until its
 
 Window-check plan for T024:
 
-1. Run `tools/audit/capture.py <scratch dir>/states --only 50-guide-off,51-guide-step1,53-guide-step-list-states,54-status-step-button,56-guide-narrow --lang en,ar --theme light,dark --size 800x600,1280x800`. Run it in the background with a log file. It uses Xephyr `:99`. This gives 40 images.
+1. Run `tools/audit/capture.py <scratch dir>/states --only 53-guide-off,54-guide-step1,56-guide-step-list-states,57-status-step-button,59-guide-narrow --lang en,ar --theme light,dark --size 800x600,1280x800`. Run it in the background with a log file. It uses Xephyr `:99`. This gives 40 images.
 2. Run the same command again with `--only gallery` and `<scratch dir>/gallery`. The gallery needs its own build.
 3. Open each image. Check that no guide text is cut or overlaps a control.
-4. At 800x600, check about 40 characters on each essay line in `56-guide-narrow`. Check that the sheet list gives its place to the method pane.
+4. At 800x600, check about 40 characters on each essay line in `59-guide-narrow`. Check that the sheet list gives its place to the method pane.
 5. Check the Arabic images: the pane mirrors, and the step numbers use Western digits.
 6. In the gallery, check the sections `StepRow`, `StepList`, `StepView`, and `StatusStepButton`.
 7. Fix each defect, tests first. Run `make check`. Then tick T024 and update the phase log.
@@ -167,12 +167,16 @@ Window-check plan for T024:
 Notes for the window check:
 
 - The new proofs never ran. A proof can fail because WebKit gives another role or name. Then fix the proof.
-- `53-guide-step-list-states` shows no "Met" mark until T034. Capture it again after T034.
-- The names `50-guide-off` and `51-guide-step1` have the same numbers as two 002 states. The full names differ, so `--only` works.
+- `56-guide-step-list-states` shows no "Met" mark until T034. Capture it again after T034.
+- The 006 state numbers changed in T024. See "Coordinator override" below.
 
 Next tasks: the T024 window check, then T025 (Phase 4).
 
 Defaults of this run:
 
 - The state names follow T024, although the numbers 50 and 51 are in use. default (D113)
+
+Coordinator override (T024, replaces the default above): `main` uses 50 and 51 for 002 states.
+The 006 states are `52` to `69` and `90` to `93`. Feature 003 uses `70` and up.
+The block of `90` to `93` keeps the last four states of US4 clear of the 003 numbers. default (D113)
 - The gallery gives `StatusStepButton` a sample state through a prop. It does not set the `guide` store. default (D113)

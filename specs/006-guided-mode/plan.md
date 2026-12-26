@@ -98,7 +98,7 @@ frontend/src/lib/
 ├── shortcuts.ts                           # guide area and keys
 └── i18n/en.json, ar.json                  # guide.* and empty.guide, empty.rebuilds
 frontend/src/gallery/                      # new component sections
-tools/audit/capture.py                     # states 49 to 70
+tools/audit/capture.py                     # states 52 to 69 and 90 to 93
 specs/005-design-ux/contracts/             # rows for the icons and components
 specs/002-method-tools/contracts/          # rows for sentenceById and the fourth tab
 ```
@@ -161,7 +161,7 @@ Each phase has at most 8 tasks.
 | A crash between `StartRebuild` and the outline clear leaves the old outline | On open, phase `outline` with a copy newer than the last outline change shows "Clear the old outline?" with one button. Phase 9 tests it. |
 | `progress` is too slow in a large essay at step 7 | The 002 sentence cache and the 250 ms throttle. Phase 5 measures the 20,000-word essay. Fallback: compute step 7 only when the step is open. |
 | Guide text reads like the source page | The writing rules in `guide-content.md`, the originality test, and a person compares the text in phase 10. |
-| The method pane gets crowded with four tabs at 800x600 | Tabs show icons with text names in tooltips when the pane is narrow (005 icon button rules). Window check `56-guide-narrow`. |
+| The method pane gets crowded with four tabs at 800x600 | Tabs show icons with text names in tooltips when the pane is narrow (005 icon button rules). Window check `59-guide-narrow`. |
 
 ## Complexity Tracking
 

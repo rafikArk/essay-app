@@ -954,11 +954,11 @@ STATES = [
     ('50-set-aside-list', {'notes': 'true'}, open_set_aside),
     ('51-set-aside-delete-dialog', {'notes': 'true'}, act_set_aside_delete),
     # The 006 states. The numbers come from the 006 tasks.
-    ('50-guide-off', {}, act_guide_off),
-    ('51-guide-step1', {'guide': 'on'}, act_guide_step1),
-    ('53-guide-step-list-states', {'guide': 'steps'}, act_guide_step_states),
-    ('54-status-step-button', {'guide': 'steps'}, act_status_step_button),
-    ('56-guide-narrow', {'guide': 'on'}, act_guide_narrow),
+    ('53-guide-off', {}, act_guide_off),
+    ('54-guide-step1', {'guide': 'on'}, act_guide_step1),
+    ('56-guide-step-list-states', {'guide': 'steps'}, act_guide_step_states),
+    ('57-status-step-button', {'guide': 'steps'}, act_status_step_button),
+    ('59-guide-narrow', {'guide': 'on'}, act_guide_narrow),
 ]
 
 

@@ -90,13 +90,13 @@ Area `guide` is new. The shortcut list shows it after the 002 areas. No 001, 005
 
 ## Window checks (005 capture tool)
 
-Add these states to `STATES` in `tools/audit/capture.py`, numbered after the last state on `main` (002 ends at `48`). The numbers below assume 002 only. Each action proves its state with an AT-SPI node before the screenshot.
+Add these states to `STATES` in `tools/audit/capture.py`, numbered after the last state on `main` (002 ends at `51`). The 006 states use `52` to `69` and `90` to `93`. Feature 003 uses `70` and up. Each action proves its state with an AT-SPI node before the screenshot.
 Each story phase ends with a window check of its states: `--lang en,ar`, `--theme light,dark`, `--size 800x600,1280x800`. Each state has an English essay and an Arabic essay.
 
 | Story | States |
 |---|---|
-| US1 | `49-guide-offer`, `50-guide-off`, `51-guide-step1`, `52-guide-intro`, `53-guide-step-list-states`, `54-status-step-button`, `55-guide-restart-dialog`, `56-guide-narrow` (800x600, guide in the sheet list place) |
-| US2 | `57-guide-step3-reading`, `58-guide-step4-strip`, `59-guide-step5-missing`, `60-guide-step6-short`, `61-guide-step7-versions`, `62-guide-no-longer-met` |
+| US1 | `52-guide-offer`, `53-guide-off`, `54-guide-step1`, `55-guide-intro`, `56-guide-step-list-states`, `57-status-step-button`, `58-guide-restart-dialog`, `59-guide-narrow` (800x600, guide in the sheet list place) |
+| US2 | `60-guide-step3-reading`, `61-guide-step4-strip`, `62-guide-step5-missing`, `63-guide-step6-short`, `64-guide-step7-versions`, `65-guide-no-longer-met` |
 | US3 | All US1 and US2 states with the essay language opposite to the interface language |
-| US4 | `63-rebuild-dialog`, `64-rebuild-outline-hidden`, `65-rebuild-show-dialog`, `66-rebuild-place`, `67-rebuild-earlier-draft`, `68-trial-paragraph`, `69-finish-question`, `70-finished` |
+| US4 | `66-rebuild-dialog`, `67-rebuild-outline-hidden`, `68-rebuild-show-dialog`, `69-rebuild-place`, `90-rebuild-earlier-draft`, `91-trial-paragraph`, `92-finish-question`, `93-finished` |
 | Gallery | `gallery` (005 state, with the new components) |

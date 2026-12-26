@@ -68,7 +68,7 @@
 - [x] T021 [US1] (changes 002) Add the fourth tab `guide`, first in order, to `frontend/src/lib/components/method/MethodPane.svelte` and `methodPane.tab` in `frontend/src/lib/stores/ui.ts`, tests first. Show icons with tooltips if the pane is narrow. Add the tab to `specs/002-method-tools/contracts/screens.md`.
 - [x] T022 [US1] Create `guide/StatusStepButton.svelte`, and show it in `frontend/src/lib/components/StatusBar.svelte`. Add `Mod-Shift-G`, `Mod-4`, `Alt-PageUp`, `Alt-PageDown` in the `guide` and `app` areas of `frontend/src/lib/shortcuts.ts`, with handlers and tests (FR-001, FR-010, plan D12).
 - [x] T023 [P] [US1] Add gallery sections for the step row, the step view section, and the status bar step button, all states, to `frontend/src/gallery/Gallery.svelte`.
-- [ ] T024 [US1] Add the states `50-guide-off`, `51-guide-step1`, `53-guide-step-list-states`, `54-status-step-button`, `56-guide-narrow` with AT-SPI proofs to `tools/audit/capture.py`, with guide rows in `tools/audit/seed/`. Window check these states and `gallery`. Check about 40 characters per line at 800x600. Then run the gate.
+- [ ] T024 [US1] Add the states `53-guide-off`, `54-guide-step1`, `56-guide-step-list-states`, `57-status-step-button`, `59-guide-narrow` with AT-SPI proofs to `tools/audit/capture.py`, with guide rows in `tools/audit/seed/`. Window check these states and `gallery`. Check about 40 characters per line at 800x600. Then run the gate.
 
 ---
 
@@ -85,7 +85,7 @@
 - [ ] T029 [US1] (changes 002) Let a store value open `frontend/src/lib/components/method/TargetPopover.svelte`, so that step 2 can open it. Test it.
 - [ ] T030 [US1] Add the tool button and the advice to `guide/StepView.svelte`: topic field, target popover, reading list field, Outline tab, `writeFromItem`, first short paragraph, Rewrite or Reorder (FR-014, FR-015). Steps 8 and 9 get their actions in Phases 7 and 8. Test each link.
 - [ ] T031 [US1] Add "Start again" with its dialog on `ConfirmDialog.svelte` to the `more` menu in `guide/GuideTab.svelte`, tests first. Essay text, outline, notes, and versions must not change (FR-009).
-- [ ] T032 [US1] Add the states `49-guide-offer`, `52-guide-intro`, `55-guide-restart-dialog` to `tools/audit/capture.py`. Window check `49` to `56`. Run the US1 steps of [quickstart.md](quickstart.md). Then run the gate.
+- [ ] T032 [US1] Add the states `52-guide-offer`, `55-guide-intro`, `58-guide-restart-dialog` to `tools/audit/capture.py`. Window check `52` to `59`. Run the US1 steps of [quickstart.md](quickstart.md). Then run the gate.
 
 ---
 
@@ -102,7 +102,7 @@
 - [ ] T037 [US2] (changes 002) Show `GuideStrip` at the top of the Outline, Notes, and Set aside tabs in `frontend/src/lib/components/method/MethodPane.svelte` when the guide is on. Test it.
 - [ ] T038 [US2] Limit `stores/guideProgress.ts` to one update each 250 ms, only while the Guide tab or the strip is visible, tests first. Check that counts update within 1 s (FR-019), and that the guide never changes size or moves essay text (FR-036). Measure typing on step 7 in a 20,000-word essay, under 100 ms (SC-004). If it is slower, compute step 7 only when that step is open. Record the number in `coordination.md`.
 - [ ] T039 [P] [US2] Add gallery sections for the progress list row and the reading list field (`en` and `ar`) to `frontend/src/gallery/Gallery.svelte`.
-- [ ] T040 [US2] Add the states `57-guide-step3-reading` to `62-guide-no-longer-met` to `tools/audit/capture.py`, with seed data. Window check them and `gallery`. Then run the gate.
+- [ ] T040 [US2] Add the states `60-guide-step3-reading` to `65-guide-no-longer-met` to `tools/audit/capture.py`, with seed data. Window check them and `gallery`. Then run the gate.
 
 ---
 
@@ -117,7 +117,7 @@
 - [ ] T043 [P] [US3] Add Arabic cases with `.` `?` `!` `؟` `؛` to `testdata/guide/essays.json`. Test that step 6 and step 7 counts equal the 002 status bar counts (FR-027).
 - [ ] T044 [P] [US3] Test in `frontend/src/lib/stores/guide.test.ts` that an essay language change keeps all states and updates the counts.
 - [ ] T045 [US3] Seed an English essay and an Arabic essay for each US1 and US2 state in `tools/audit/seed/`. Add to `tools/audit/capture.py` what you need to set the essay language opposite to the interface language.
-- [ ] T046 [US3] Window check states `49` to `62` in the four language combinations and both themes. Check that no control is clipped (SC-006). Then run the gate.
+- [ ] T046 [US3] Window check states `52` to `65` in the four language combinations and both themes. Check that no control is clipped (SC-006). Then run the gate.
 
 ---
 
@@ -134,7 +134,7 @@
 - [ ] T051 [US4] Add the step 8 placement list to `guide/StepView.svelte` in phase `place`: "Go to", "Link to item" with the 002 item menu, "Set aside" with `setAsideBlock`. Test that no text is lost (FR-031).
 - [ ] T052 [US4] Create `guide/EarlierDraftView.svelte` (read-only copy with its outline and view-only notice), the draft list with date and words, `empty.rebuilds`, and the days since step 7 line. Test them (FR-028, FR-030).
 - [ ] T053 [US4] If the phase is `outline` and the live outline still equals the outline of the newest copy, show "Clear the old outline?" with one button, in `guide/RebuildOutlineView.svelte`. Test it.
-- [ ] T054 [US4] Add the states `63-rebuild-dialog` to `67-rebuild-earlier-draft` to `tools/audit/capture.py`, with seed data. Window check them in both essay languages and both themes. Then run the gate.
+- [ ] T054 [US4] Add the states `66-rebuild-dialog` to `90-rebuild-earlier-draft` to `tools/audit/capture.py`, with seed data. Window check them in both essay languages and both themes. Then run the gate.
 
 ---
 
@@ -151,7 +151,7 @@
 - [ ] T059 [US4] Show "Finished" in the guide and in `guide/StatusStepButton.svelte`, and add "Remove finished mark". Test that a later edit keeps the mark.
 - [ ] T060 [US4] Clear a trial on essay open in `stores/guide.ts`, tests first: a sentence trial if its id is gone, a paragraph trial if both blocks are gone. If one block stays, show the question.
 - [ ] T061 [P] [US4] Add gallery sections for the trial compare block and the finished step button to `frontend/src/gallery/Gallery.svelte`.
-- [ ] T062 [US4] Add the states `68-trial-paragraph`, `69-finish-question`, `70-finished` to `tools/audit/capture.py`, with seed data. Window check them and `gallery` in both essay languages and both themes. Then run the gate.
+- [ ] T062 [US4] Add the states `91-trial-paragraph`, `92-finish-question`, `93-finished` to `tools/audit/capture.py`, with seed data. Window check them and `gallery` in both essay languages and both themes. Then run the gate.
 
 ---
 
@@ -176,7 +176,7 @@
 - [ ] T074 [P] Add the six new components to `specs/005-design-ux/contracts/components.md`.
 - [ ] T075 [P] (changes 002) Add the guide strip, the outline column prop, and the disabled tabs to `specs/002-method-tools/contracts/screens.md`.
 - [ ] T076 Ask the user to check the Arabic guide text in `frontend/src/lib/i18n/ar.json`. Record the open points and the SC-001 and SC-002 tests with a person in `coordination.md`.
-- [ ] T077 Run the full window check: states `49` to `70` and `gallery`, both essay languages, both themes, both sizes. Then run the gate.
+- [ ] T077 Run the full window check: states `52` to `69` and `90` to `93` and `gallery`, both essay languages, both themes, both sizes. Then run the gate.
 
 ---
 
