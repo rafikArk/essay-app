@@ -123,3 +123,25 @@ Defaults of this run:
 - The `subOutline` advice shows for each target above 1,000 words. default (D113)
 - The count advice shows at step 4 only. default (D113)
 - The Arabic `؛` in a sentence does not split it, as in the 002 rules. default (D113)
+
+## Checkpoint P3a (2026-12-26)
+
+T017 to T022 are done. `make check` passes with 1416 frontend tests. The next task is T023. T024 ends with a window check. The window check goes to its own agent.
+
+Notes for the next tasks:
+
+- `components/guide/` holds `GuideTab`, `StepList`, `StepRow`, `StepView`, and `StatusStepButton`.
+- `StepView` has a `children` slot between the heading and the actions. T026 puts the step sections there.
+- The gallery (T023) can mount `StepRow`, `StepView`, and `StepList` with props. `StatusStepButton` reads the `guide` store, so the gallery must set that store or copy the markup.
+- `toggleGuideTab` in `stores/ui.ts` shows or hides the Guide tab.
+- The met marks show no value until T034 calls `watchGuideProgress(editor)`.
+- The `more` menu has "Turn off guide" and "Hide guide" only. T027 adds "Before you start". "Start again" and its dialog have a later task.
+- The shortcut area is `guide`, last in the list. `ArrowUp`, `ArrowDown`, and `Enter` are also in that area.
+
+Defaults of this run:
+
+- The icon rows are in `docs/design/icons.md`, not in `specs/005-design-ux/contracts/`. The icon test reads that file. default (D113)
+- The Guide tab has its own header with "Guide" and the `more` menu. The method pane header keeps the one `close` button. default (D113)
+- `Mod-Shift-G` changes the guide state only. It does not open the method pane. default (D113)
+- In the trash, the step rows do not open a step, because the current step is a saved value. default (D113)
+- The method pane still opens on the Outline tab at the start. default (D113)
