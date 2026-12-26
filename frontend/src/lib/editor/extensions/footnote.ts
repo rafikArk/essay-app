@@ -8,6 +8,7 @@ import { NodeSelection, Plugin, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type NodeView } from '@tiptap/pm/view';
 import { translate } from '../../i18n';
 import { stripBidiControls } from '../../text/sanitize';
+import { popoverOffset } from '../../ui/place';
 import { essayLangKey, essayLanguage } from '../essayLang';
 import { BidiIsolation } from './bidi-isolation';
 import { newId } from './block-ids';
@@ -87,14 +88,6 @@ function popoverEditor(outer: Editor, element: HTMLElement, text: string, close:
       },
     },
   });
-}
-
-type Span = Pick<DOMRect, 'left' | 'right'>;
-
-/** The change of `inset-inline-start` that keeps the popover in the column, in pixels. */
-export function popoverOffset(dir: 'ltr' | 'rtl', popover: Span, column: Span): number {
-  const overflow = dir === 'rtl' ? column.left - popover.left : popover.right - column.right;
-  return overflow > 0 ? -overflow : 0;
 }
 
 /** The marker, and the popover while it is open. */

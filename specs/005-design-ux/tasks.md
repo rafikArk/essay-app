@@ -96,11 +96,11 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 4a: Menu and popover parts (plan Phase 4)
 
-- [ ] T029 [US2] Write `frontend/src/lib/ui/place.test.ts`: below, inline-end, flip, viewport margin, `rtl`, and the footnote line case (data-model.md "Placement").
-- [ ] T030 [US2] Create `frontend/src/lib/ui/place.ts`. Move `popoverOffset` of `frontend/src/lib/editor/extensions/footnote.ts` into it, and move its cases from `footnote.test.ts`.
-- [ ] T031 [US2] Write `frontend/src/lib/components/Menu.test.ts`, then `Menu.svelte`: `popover`, menu roles, arrows, `Home`, `End`, `Enter`, `Space`, `Escape`, `Tab`, focus return, danger item last (components.md "Menu button and menu").
-- [ ] T032 [US2] Create `frontend/src/lib/components/Popover.svelte`: non-modal panel, `Escape` and outside click close it, focus returns to the opener, position from `place()`.
-- [ ] T033 [US3] Add `Menu` and `Popover` sections to `frontend/src/gallery/Gallery.svelte`. Window check: `gallery`.
+- [X] T029 [US2] Write `frontend/src/lib/ui/place.test.ts`: below, inline-end, flip, viewport margin, `rtl`, and the footnote line case (data-model.md "Placement").
+- [X] T030 [US2] Create `frontend/src/lib/ui/place.ts`. Move `popoverOffset` of `frontend/src/lib/editor/extensions/footnote.ts` into it, and move its cases from `footnote.test.ts`.
+- [X] T031 [US2] Write `frontend/src/lib/components/Menu.test.ts`, then `Menu.svelte`: `popover`, menu roles, arrows, `Home`, `End`, `Enter`, `Space`, `Escape`, `Tab`, focus return, danger item last (components.md "Menu button and menu").
+- [X] T032 [US2] Create `frontend/src/lib/components/Popover.svelte`: non-modal panel, `Escape` and outside click close it, focus returns to the opener, position from `place()`.
+- [X] T033 [US3] Add `Menu` and `Popover` sections to `frontend/src/gallery/Gallery.svelte`. Window check: `gallery`.
 
 **Gate**: `make check` passes. Commit.
 

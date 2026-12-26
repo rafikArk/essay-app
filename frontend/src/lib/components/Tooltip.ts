@@ -1,5 +1,6 @@
 // The tooltip of a control: its name and its shortcut (contracts/components.md "Tooltip", R11).
 import { displayKeys } from '../shortcuts';
+import { place } from '../ui/place';
 import './tooltip.css';
 
 export interface TooltipText {
@@ -37,21 +38,22 @@ export function tooltip(node: HTMLElement, text: TooltipText) {
     document.body.append(tip);
     // The top layer keeps the tooltip above dialogs and menus. jsdom has no popover.
     tip.showPopover?.();
-    place(tip);
+    position(tip);
     window.addEventListener('keydown', escape, true);
   }
 
   /** Below the control, at its start edge. Above it when there is no room below. */
-  function place(element: HTMLElement): void {
-    const anchor = node.getBoundingClientRect();
-    const { width, height } = element.getBoundingClientRect();
-    const { clientWidth, clientHeight } = document.documentElement;
-    const rtl = document.documentElement.dir === 'rtl';
-    const gap = 4;
-    const start = rtl ? anchor.right - width : anchor.left;
-    const below = anchor.bottom + gap;
-    element.style.left = `${Math.max(0, Math.min(start, clientWidth - width))}px`;
-    element.style.top = `${below + height <= clientHeight ? below : anchor.top - gap - height}px`;
+  function position(element: HTMLElement): void {
+    const { clientWidth: width, clientHeight: height } = document.documentElement;
+    const dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+    const at = place(
+      node.getBoundingClientRect(),
+      element.getBoundingClientRect(),
+      { width, height },
+      dir,
+    );
+    element.style.left = `${at.left}px`;
+    element.style.top = `${at.top}px`;
   }
 
   function hide(): void {

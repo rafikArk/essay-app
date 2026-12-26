@@ -4,9 +4,11 @@
   Hover, press, and focus need a person or the keyboard walk.
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import Button from '../lib/components/Button.svelte';
   import IconButton from '../lib/components/IconButton.svelte';
+  import Menu, { type MenuItem } from '../lib/components/Menu.svelte';
+  import Popover from '../lib/components/Popover.svelte';
   import UiIcon, { icons, type IconName } from '../lib/components/icons/UiIcon.svelte';
   import { fillTooltip } from '../lib/components/Tooltip';
   import { t, type MessageKey } from '../lib/i18n';
@@ -21,6 +23,24 @@
     ['danger-quiet', 'group.delete'],
     ['link', 'settings.open'],
   ];
+
+  const none = () => {};
+  const items = $derived<MenuItem[]>([
+    { label: $t('list.move'), onselect: none },
+    { label: $t('list.star'), onselect: none, role: 'menuitemcheckbox', checked: true },
+    { label: $t('list.duplicate'), onselect: none, disabled: true },
+    { label: $t('trash.delete'), onselect: none, danger: true },
+  ]);
+  let anchor = $state<HTMLElement>();
+  let main: HTMLElement;
+  let samples: HTMLElement;
+
+  // The samples leave the top layer, so that each one stays in its section.
+  async function settle(): Promise<void> {
+    await tick();
+    for (const panel of samples.querySelectorAll('.floating')) panel.removeAttribute('popover');
+    main.scrollTop = 0;
+  }
 
   let manual: HTMLElement;
   let auto: HTMLElement;
@@ -51,6 +71,7 @@
 
   onMount(() => {
     const offUi = watchUi();
+    void settle();
     void loadSettings();
     popover = checkPopover() ? 'pass' : 'fail';
     query = answer(narrow) === 'narrow' && answer(wide) === 'wide' ? 'pass' : 'fail';
@@ -58,7 +79,7 @@
   });
 </script>
 
-<main>
+<main bind:this={main}>
   <section>
     <h2 dir="ltr">UiIcon</h2>
     <ul>
@@ -107,6 +128,24 @@
       <button bind:this={opener} popovertarget="gallery-auto" hidden>auto</button>
       <div bind:this={auto} id="gallery-auto" popover="auto">auto</div>
       <div bind:this={manual} class="tooltip corner" popover="manual" dir="ltr">popover</div>
+    </section>
+  </div>
+
+  <div class="samples" bind:this={samples}>
+    <section>
+      <h2 dir="ltr">Menu</h2>
+      <Menu label={$t('list.actions')} {items} open />
+    </section>
+
+    <section>
+      <h2 dir="ltr">Popover</h2>
+      <span bind:this={anchor}><IconButton icon="more" label={$t('group.actions')} /></span>
+      {#if anchor}
+        <Popover opener={anchor} label={$t('group.actions')} onclose={none}>
+          <label>{$t('group.name')} <input /></label>
+          <Button>{$t('group.rename')}</Button>
+        </Popover>
+      {/if}
     </section>
   </div>
 </main>
@@ -173,6 +212,19 @@
   .corner {
     inset-block-end: var(--space-2);
     inset-inline-end: var(--space-2);
+  }
+
+  .samples {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .samples :global(.floating) {
+    position: static;
+    inline-size: fit-content;
   }
 
   /* The two boxes are the input of the container query check. */

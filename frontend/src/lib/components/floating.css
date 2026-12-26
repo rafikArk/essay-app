@@ -1,0 +1,20 @@
+/* The surface of a menu and a popover. The rules replace the default popover box of the
+   browser. They also stop the styles of a list row, because the panel can be inside one. */
+.floating {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-block-size: calc(100% - var(--space-4));
+  margin: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  font-size: var(--text-ui);
+  font-weight: normal;
+  line-height: var(--line-ui);
+  text-align: start;
+  white-space: normal;
+}
