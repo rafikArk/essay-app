@@ -13,7 +13,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 3a Shared parts | Done | aa6bb37 | Gate pass. 726 frontend tests and `go test ./...` pass. Window check: `01-main`, en and ar, light, 1280x800, 0 failed. |
 | 3b Gallery | Done | 5b62c2c | Gate pass. 726 frontend tests and `go test ./...` pass. Window check: `gallery`, 8 images, 0 failed. `frontend/dist/` of `make build` has no gallery code. |
 | 4a Menu and popover parts | Done | 5882639 | Gate pass. `make check` passes, with 753 frontend tests. Window check: `gallery`, en and ar, light, 800x600, 0 failed. |
-| 4b Menus and popovers in use | Not started | | |
+| 4b Menus and popovers in use | Done | e6a0446, 0941864 | Gate pass. `make check` passes, with 751 frontend tests. Window check: `06-footnote`, `12-row-actions`, `13-group-actions`, `19-confirm-group-delete`, and `gallery`, en and ar, light and dark, both sizes, 0 failed. |
 | 5 Top bar and toolbar | Not started | | |
 | 6a Essay page | Not started | | |
 | 6b Status bar | Not started | | |
@@ -57,3 +57,10 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 4a: `popoverOffset` is now in `ui/place.ts`. `footnote.ts` uses it until T036.
 - 4a: jsdom hides an element with a `popover` attribute. Set the `popover` property, not the attribute.
 - 4a: the gallery removes `popover` from its samples, so they scroll with the page. 4b must check real top layer placement (T037).
+- 4b: the row menu lists each move target as a `menuitemradio` under the heading "Move to". `MenuItem` has `id`, `section`, and `depth` for this. No submenu exists.
+- 4b: a new group parent closes the group panel and moves the focus to the `⋯` button of the row. Rename, color, and icon keep the panel open.
+- 4b: `Escape` in the group panel moves the focus to the opener, so a typed new name is saved. The old inline panel saved it on blur too.
+- 4b: the footnote popover opens above the marker line when there is more room there. It never covers that line.
+- 4b: WebKit gives a button with `aria-haspopup` the AT-SPI role "combo box". `capture.py` accepts this role.
+- 4b: `popoverOffset` is removed.
+- 4b: the capture does not test `Escape` or outside click in the real window. Only jsdom tests them.
