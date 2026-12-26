@@ -136,9 +136,9 @@
 - D111: the same plugin adds the mark to end marks and closing quote marks typed at its end. Paste and drop do not.
 - `sentenceVersionStats` did not change. The second sentence of a chosen version still counts as a sentence with one version.
 
-## Checkpoint B2 (2026-12-26, second agent)
+## Checkpoint B2 (2026-12-26, third agent)
 
-TB009, TB010 (47b2fc6), and TB011 are done. Next is TB012 to TB016. `make check` passes: 1172 frontend tests, 0 `svelte-check` errors. No window check yet.
+TB009 to TB015 are done. Only TB016 is left. `make check` passes: 1180 frontend tests, 0 `svelte-check` errors. No window check yet.
 
 ### Decided by D112 (user, 2026-12-26)
 
@@ -148,19 +148,32 @@ The `set-aside` row of `contracts/screens.md` also names an editor menu. D112 do
 
 ### What exists now
 
-- `editor/createVersionEditor.ts`: the inline editor of the cards and of the read-only paragraph. It has no history.
-- `VersionCard.svelte` and `RewriteMode.svelte`. `Editor.svelte` shows Rewrite when `editorMode` is `rewrite`. The gallery opens it with a button.
-- `query.ts` has `sentenceAtPos`. `addVersion` has an optional `join`.
-- `App.svelte` hides the essay header and the toolbar outside `write`. `openItemMenu` and `goToItem` do nothing then. `goToText` in `OutlineTab` sets `write`.
-- The `rewrite.*` keys are in `en.json` and `ar.json`, with the six plural forms of the count. TB015 adds the strings of TB012 to TB014 and checks them.
-- `RewriteMode.test.ts` has 5 tests. TB013 adds the key tests there.
+- `App.svelte`: `openRewrite` serves `Ctrl+Enter` and the top bar button. The button shows only in `write` mode. It also shows for a trashed essay, which opens view-only.
+- `RewriteMode.svelte`: `keydown` runs in the capture phase, so it wins over the version fields. `VersionCard.svelte` has its own `LinkDialog` for `Mod-K`.
+- `stores/ui.ts`: `choiceNotice`. `App.svelte` shows it with a second `Toast`, which has a new `notes` prop.
+- The toast stays after Close. The next change of the essay closes it, so its Undo always reverses the choice.
 
-### Left and traps
+### TB016: what to capture
 
-- TB012: call `mergeSentenceIds` before `editorMode.set('rewrite')`. `RewriteMode` reads the sentence at the essay cursor when it mounts.
-- TB012: `Ctrl+Enter` in `App.svelte` must skip the footnote popover. Also check `focusPane` and `restoreFocus`: the essay editor is `hidden` in Rewrite.
-- TB013: `RewriteMode.close()` puts the cursor in the sentence. `VersionCard.focus()` and `focused` exist. `add()` adds after the focused version.
-- TB013: `Mod-K` in a card only sends `LINK_REQUEST` on its dom. Nothing listens yet, because the toolbar is hidden. Add a `LinkDialog` for the card.
-- TB013: the card menu shows `Ctrl+Shift+Backspace` for Delete. The key itself does not exist yet.
-- TB014: `choose()` drops `result.notice`. Show the toast there.
-- The topic in Rewrite is read-only text.
+- `40-rewrite-versions`: a topic, a paragraph with the sentence marked, and three versions.
+- `41-rewrite-chosen-toast`: choose a version of a sentence that has a footnote and a link. Then the toast has three lines.
+- `42-rewrite-foreign-term`: in the `ar` essay, a sentence with a quoted English term. Check the order and the `« »` quotes in each version.
+
+### TB016: what to look at
+
+- The top bar at 800x600: the Rewrite button is new. The toolbar must move items to "more", and nothing must overlap.
+- The toast: it must not hide Add version or Close. It must be readable in both directions and themes.
+- The `ar` interface: the count with 1, 2, and 3 versions ("صيغة واحدة", "صيغتان", "3 صيغ").
+- The card `more` menu: it shows `Ctrl+Shift+Backspace`.
+- The shortcut list: it has the new "Rewrite" area.
+
+### TB016: known risks
+
+No test can check these, because jsdom has no layout:
+
+- `ArrowUp` and `ArrowDown` between versions use `endOfTextblock`. Try a version with two or more lines, in `en` and `ar`.
+- `Escape` with the card menu or the link dialog open must close only that part.
+- `Ctrl+Shift+Backspace` must not also delete a word in WebKit.
+- The toast must stay after Choose. A late change of the essay document closes it.
+- After a toast Undo in Rewrite, the cards must show the earlier text.
+
