@@ -637,3 +637,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - The coordinator started a 002 C4 agent (TC024-TC029). Next: C5 (TC030-TC037, split in two: TC030-TC034, then TC035-TC037).
 - 002 C4: TC024-TC028 done (last 52b7e60). Found and fixed: a version choice or edit dropped the versions of a sentence inside the chosen text. A merge left set-aside marks with no version entry. Random test: 600 of 600 seeds pass. TC029 not ticked: the gate did not run after the last type fix.
 - The coordinator started a 002 agent: finish TC029, then TC030, TC032, TC033, TC034. Left after it: TC031, TC035-TC037 (window and final checks), then merge 002.
+- 002 C4 is done (TC029, 4f19fb7, 1318 frontend tests). C5: TC030 done (74547f9). Counts max 144 ms. Typing with the pane closed max 88-110 ms. With the pane open, some keys take 100-136 ms (likely WebKit paint). Defaults (D113): each of 1,000 sentences has 2 versions; no code change for the pane-open delay. TC032 fixes in (b4aff3d): Shift+Tab outdent, double Escape in the note editor.
+- Add to the user review list: type in the long essay with the pane open on the real desktop.
+- The coordinator started a 002 agent for TC032 (finish), TC033, TC034. Left after it: TC031, TC035-TC037, then merge 002.
