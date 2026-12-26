@@ -341,3 +341,23 @@ it('adds a sentence note with Mod-Alt-N, and opens it from its marker (FR-031)',
   expect(document.activeElement).toBe(target.querySelector('.note-row .row-main'));
   unmount(app);
 });
+
+it('moves the sentence at the cursor out with Mod-Alt-S (FR-035, D13)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field.editor.commands.setContent('<p>One. Two.</p>');
+  field.editor.commands.setTextSelection(2);
+  field.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 's', ctrlKey: true, altKey: true, bubbles: true }),
+  );
+  await settle();
+  expect(field.editor.state.doc.textContent).toBe('Two.');
+  expect(field.editor.state.doc.attrs.setAside).toHaveLength(1);
+  unmount(app);
+});

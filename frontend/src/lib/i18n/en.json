@@ -291,6 +291,7 @@
   "empty.notes.reason": "Notes keep ideas next to the essay, an item, or a sentence.",
   "empty.notes.action": "Add essay note",
   "shortcuts.addNote": "Add a note to the sentence",
+  "shortcuts.saveForLater": "Save for later",
   "shortcuts.addItemNote": "Add a note to the item",
   "shortcuts.openNote": "Open the note",
   "shortcuts.deleteNote": "Delete the note"

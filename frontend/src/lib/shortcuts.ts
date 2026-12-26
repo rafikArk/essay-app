@@ -72,6 +72,7 @@ export const shortcuts = [
   { id: 'editor.rewrite', keys: 'Control+Enter', area: 'editor-text', label: 'shortcuts.rewrite' },
   { id: 'editor.reorder', keys: 'Control+Alt+R', area: 'editor-text', label: 'shortcuts.reorder' },
   { id: 'editor.note', keys: 'Control+Alt+N', area: 'editor-text', label: 'shortcuts.addNote' },
+  { id: 'editor.saveForLater', keys: 'Control+Alt+S', area: 'editor-text', label: 'shortcuts.saveForLater' },
   {
     id: 'editor.paragraph',
     keys: 'Control+Alt+0',

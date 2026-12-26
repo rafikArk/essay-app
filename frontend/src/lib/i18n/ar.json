@@ -291,6 +291,7 @@
   "empty.notes.reason": "تحفظ الملاحظات الأفكار بجانب المقال أو البند أو الجملة.",
   "empty.notes.action": "إضافة ملاحظة للمقال",
   "shortcuts.addNote": "إضافة ملاحظة للجملة",
+  "shortcuts.saveForLater": "حفظ لوقت لاحق",
   "shortcuts.addItemNote": "إضافة ملاحظة للبند",
   "shortcuts.openNote": "فتح الملاحظة",
   "shortcuts.deleteNote": "حذف الملاحظة"

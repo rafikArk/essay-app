@@ -91,7 +91,7 @@
 
 - [x] TC016 [US5] Write failing tests in `frontend/src/lib/method/setAside.test.ts` for `saveForLater`, `putBack`, `deleteSetAside`, and `setAsideEntries`. Cover one undo step, part of a list or quote, footnotes, versions, links, notes, each origin rule of research R10, origin gone, view-only, serialize and load, and counts.
 - [x] TC017 [US5] Implement the three commands in `frontend/src/lib/method/commands.ts` and `setAsideEntries` in `query.ts` until TC016 passes.
-- [ ] TC018 [US5] Add Save for Later to `Mod-Alt-S` and the editor menu, with the sentence at the cursor when there is no selection (D13). Update `frontend/src/lib/shortcuts.ts` and add its test.
+- [x] TC018 [US5] Add Save for Later to `Mod-Alt-S` and the editor menu, with the sentence at the cursor when there is no selection (D13). Update `frontend/src/lib/shortcuts.ts` and add its test.
 - [ ] TC019 [US5] Build `SetAsideTab.svelte` in `frontend/src/lib/components/method/`. Include the rows newest first, saved date, origin label, `empty.setAside`, `Enter`, `Shift+Enter`, `Delete`, the danger dialog, and view-only. Add component tests.
 - [ ] TC020 [US5] Add the group "In set-aside material" and its test to `frontend/src/lib/components/method/NotesTab.svelte`. A deleted entry moves its notes under "Essay".
 - [ ] TC021 [P] [US5] Add the set-aside strings to `frontend/src/lib/i18n/en.json` and `ar.json`. Add the set-aside row, all states, to `frontend/src/gallery/`.

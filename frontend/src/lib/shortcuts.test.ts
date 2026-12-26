@@ -105,3 +105,10 @@ describe('the word target key', () => {
     expect(isModAltKey(event({ key: 'g', ctrlKey: true }), 'g')).toBe(false);
   });
 });
+
+describe('Save for Later (FR-035)', () => {
+  it('is Mod-Alt-S in the essay text', () => {
+    const entry = shortcuts.find(({ id }) => id === 'editor.saveForLater');
+    expect(entry).toMatchObject({ keys: 'Control+Alt+S', area: 'editor-text' });
+  });
+});
