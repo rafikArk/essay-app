@@ -2,9 +2,9 @@
 // transaction for one undo step, or null when it does not apply.
 import type { JSONContent } from '@tiptap/core';
 import { closeHistory } from '@tiptap/pm/history';
-import type { Node as ProseNode } from '@tiptap/pm/model';
+import { Slice, type Node as ProseNode } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
-import { TextSelection } from '@tiptap/pm/state';
+import { Selection, TextSelection } from '@tiptap/pm/state';
 import { essayLangKey } from '../editor/essayLang';
 import { newId } from '../editor/extensions/block-ids';
 import { isLinkedType } from '../editor/extensions/outline-link';
@@ -15,12 +15,21 @@ import {
   markedRange,
   outlineItems,
   ownerOf,
+  sentenceAt,
   sentenceIds,
+  setAsideEntries,
   subtreeEnd,
   versionsOf,
 } from './query';
 import { isEditable, moveSection } from './reorder';
-import type { OutlineItem, SectionColor, VersionEntry, Versions } from './types';
+import type {
+  OutlineItem,
+  SectionColor,
+  SetAsideEntry,
+  SetAsideOrigin,
+  VersionEntry,
+  Versions,
+} from './types';
 
 /** data-model.md: the limit of the item text. */
 const MAX_LENGTH = 1000;
@@ -436,4 +445,136 @@ export function mergeSentenceIds(state: EditorState, ids: string[]): Transaction
   const start = owner.blockPos + 1;
   tr.addMark(start + from, start + to, type.create({ id: first }));
   return closeHistory(tr.setDocAttribute('versions', versions));
+}
+
+// Set-aside material (FR-035 to FR-037, research R10).
+
+/** The selection, else the sentence at the cursor with one space next to it (D13). */
+function rangeToSave(state: EditorState): { from: number; to: number } | null {
+  if (!state.selection.empty) return state.selection;
+  if (!state.selection.$from.parent.isTextblock) return null;
+  const found = sentenceAt(state);
+  if (!found) return null;
+  const block = state.doc.nodeAt(found.blockPos)!;
+  let { from, to } = found.range;
+  // The text that stays has no double space and no end space.
+  const space = (at: number) => /^\s$/.test(block.textBetween(at, at + 1, '', '\ufffc'));
+  if (to < block.content.size && space(to)) to++;
+  else if (from > 0 && space(from - 1)) from--;
+  const start = found.blockPos + 1;
+  return { from: start + from, to: start + to };
+}
+
+/** True when the range holds all the content of each top-level block that it touches. */
+function coversBlocks(doc: ProseNode, from: number, to: number): boolean {
+  const $from = doc.resolve(from);
+  const $to = doc.resolve(to);
+  if ($from.parentOffset > 0 || $to.parentOffset < $to.parent.content.size) return false;
+  for (let depth = 1; depth < $from.depth; depth++) {
+    if ($from.index(depth) > 0) return false;
+  }
+  for (let depth = 1; depth < $to.depth; depth++) {
+    if ($to.index(depth) < $to.node(depth).childCount - 1) return false;
+  }
+  return true;
+}
+
+const setList = (tr: Transaction, list: SetAsideEntry[]): Transaction =>
+  closeHistory(tr.setDocAttribute('setAside', list.length ? list : null));
+
+/** Moves the selection, else the sentence at the cursor, out of the essay (FR-035). */
+export function saveForLater(state: EditorState): Transaction | null {
+  if (!isEditable(state)) return null;
+  const range = rangeToSave(state);
+  if (!range) return null;
+  const { doc } = state;
+  let { from, to } = range;
+  let material = false;
+  doc.nodesBetween(from, to, (node) => {
+    if (node.isInline) material = true;
+  });
+  if (!material) return null;
+
+  const $from = doc.resolve(from);
+  const whole = coversBlocks(doc, from, to);
+  if (whole) {
+    const $to = doc.resolve(to);
+    if ($from.depth) from = $from.before(1);
+    if ($to.depth) to = $to.after(1);
+  }
+  const index = $from.index(0);
+  const first = doc.child(index);
+  const inline = !whole && $from.sameParent(doc.resolve(to));
+  // With the parents, a part of a list or quote keeps its block type.
+  const slice = doc.slice(from, to, !whole && !inline);
+  const origin: SetAsideOrigin = {
+    blockId: whole ? null : first.attrs.id,
+    offset: whole ? null : from - $from.posAtIndex(index, 0) - 1,
+    prevBlockId: whole ? (doc.maybeChild(index - 1)?.attrs.id ?? null) : null,
+    nextBlockId: whole ? (doc.maybeChild(doc.resolve(to).index(0))?.attrs.id ?? null) : null,
+    outlineItem: first.attrs.outlineItem ?? null,
+  };
+  const entry: SetAsideEntry = {
+    id: newId(),
+    savedAt: Date.now(),
+    slice: {
+      content: slice.content.toJSON() as JSONContent[],
+      openStart: slice.openStart,
+      openEnd: slice.openEnd,
+    },
+    origin,
+  };
+  const list = (doc.attrs.setAside as SetAsideEntry[] | null) ?? [];
+  return setList(state.tr.delete(from, to), [...list, entry]).scrollIntoView();
+}
+
+/** The position of the place of origin, or null when it is gone. */
+function originPos(doc: ProseNode, origin: SetAsideOrigin): number | null {
+  const blocks = new Map<string, { node: ProseNode; pos: number }>();
+  doc.forEach((node, pos) => blocks.set(node.attrs.id, { node, pos }));
+  if (origin.blockId) {
+    const found = blocks.get(origin.blockId);
+    if (!found) return null;
+    const pos = found.pos + 1 + Math.min(origin.offset ?? 0, found.node.content.size);
+    return doc.resolve(pos).parent.isTextblock ? pos : Selection.near(doc.resolve(pos)).from;
+  }
+  const before = blocks.get(origin.prevBlockId ?? '');
+  if (before) return before.pos + before.node.nodeSize;
+  return blocks.get(origin.nextBlockId ?? '')?.pos ?? null;
+}
+
+/** Puts set-aside material back at its place of origin, or at the cursor (FR-036). */
+export function putBack(
+  state: EditorState,
+  entryId: string,
+  where: 'origin' | 'cursor',
+): Transaction | null {
+  const list = setAsideEntries(state.doc);
+  const entry = list.find((found) => found.id === entryId);
+  if (!entry || !isEditable(state)) return null;
+  const slice = Slice.fromJSON(state.schema, entry.slice);
+  let pos = where === 'origin' ? originPos(state.doc, entry.origin) : null;
+  const tr = state.tr;
+  if (pos !== null) {
+    tr.replace(pos, pos, slice);
+  } else {
+    pos = state.selection.from;
+    const $pos = state.doc.resolve(pos);
+    if (slice.content.firstChild?.isInline && !$pos.parent.isTextblock) {
+      pos = Selection.near($pos).from;
+    }
+    tr.replaceRange(pos, pos, slice);
+  }
+  // With no place for the material, the entry stays.
+  if (!tr.docChanged) return null;
+  tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(pos, 1)), -1));
+  const rest = list.filter((found) => found !== entry).reverse();
+  return setList(tr, rest).scrollIntoView();
+}
+
+export function deleteSetAside(state: EditorState, entryId: string): Transaction | null {
+  if (!isEditable(state)) return null;
+  const list = (state.doc.attrs.setAside as SetAsideEntry[] | null) ?? [];
+  const rest = list.filter((entry) => entry.id !== entryId);
+  return rest.length < list.length ? setList(state.tr, rest) : null;
 }

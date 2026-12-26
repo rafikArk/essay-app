@@ -5,7 +5,7 @@ import { essayLangKey } from '../editor/essayLang';
 import type { EssayLang } from '../text/bidi';
 import { countDoc, countText, textOfBlock } from '../text/counts';
 import { sentencesOfBlock, type Sentence } from '../text/sentences';
-import type { OutlineItem, VersionEntry, Versions } from './types';
+import type { OutlineItem, SetAsideEntry, VersionEntry, Versions } from './types';
 
 export { draftTarget } from './goals';
 
@@ -266,4 +266,11 @@ export function writtenItems(doc: ProseNode): Set<string> {
     if (linked.has(id)) for (const own of [...path].reverse()) written.add(own);
   }
   return written;
+}
+
+/** The set-aside material, newest first. */
+export function setAsideEntries(doc: ProseNode): SetAsideEntry[] {
+  const list = (doc.attrs.setAside as SetAsideEntry[] | null) ?? [];
+  // The list is in the order of the saves. Two saves can have the same time.
+  return [...list].reverse().sort((a, b) => b.savedAt - a.savedAt);
 }
