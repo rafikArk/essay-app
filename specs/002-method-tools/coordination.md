@@ -202,3 +202,50 @@ Probe script (scratch): `/tmp/claude-1000/s/352405712530/scratchpad/probe.py`. I
 - Default (D113): a move adds no text. A last sentence with no end mark then joins the sentence after it. B4 must read the rows again after each move.
 - B4: `toIndex` of `moveBlock` is an index among all top-level blocks, headings included. Change the row index of the Paragraphs level to this index.
 - B4: `moveBlock` keeps the cursor in its block. `moveSentence` does not keep the cursor. `Enter` must set it.
+
+## Checkpoint B4 (2026-12-26, part 1 of 2)
+
+TB023 to TB028 are done. Only TB029 is left. `make check` passes: 1219 frontend tests. No window check yet.
+
+### What exists now
+
+- `ReorderMode.svelte` and `ReorderRow.svelte` in `components/method/`. `Editor.svelte` shows the mode.
+- `Mod-Alt-R` and the top bar button open it. The shortcut list has the "Reorder" area with 8 entries.
+- The drag uses pointer events, not HTML drag and drop. `pointerdown` on `.grip`, then `pointermove` and `pointerup` on `window`.
+- The gallery has the `ReorderRow` states. It has no `ReorderMode` sample.
+
+### Defaults (D113)
+
+- With the cursor outside a paragraph (a heading), Reorder opens at Paragraphs. default (D113)
+- `empty.reorder` shows when the level has fewer than two rows. default (D113)
+- The Sentences level shows the paragraph of the row that was selected last at another level. default (D113)
+- The item label of a row is the text of the linked item. default (D113)
+- `Enter` on a section with no linked text keeps the cursor. default (D113)
+- `Mod-Shift-Z` and `Mod-Y` redo a move in the mode. default (D113)
+- The note marker is the `noted` prop of `ReorderRow`. Phase C2 sets it.
+
+### TB029: what to capture
+
+- `43-reorder-sentences`: cursor in a paragraph with a footnote, a link, and versions.
+- `44-reorder-paragraphs`: a heading, linked and unlinked paragraphs, and a list. Press `Ctrl+PageDown`.
+- `45-reorder-sections`: a level-1 item with sub-items. Press `Ctrl+PageDown` two times.
+- `46-reorder-dragging`: send `pointerdown` to a `.grip` and `pointermove` to `window`. Send no `pointerup`.
+
+### TB029: what to look at
+
+- The top bar at 800x600: the Reorder button is new. The toolbar must move items to "more", and nothing must overlap.
+- The grip is on the inline-start side in the `en` and `ar` interfaces.
+- An `ar` essay in the `en` interface, and the reverse: text direction, punctuation, and label direction.
+- The drop line, the selected row color, and the focus ring in both themes.
+- The `ar` counts of sub-items and blocks with 0, 1, 2, and 3.
+- quickstart.md section 3, US4.
+
+### TB029: known risks
+
+No test can check these, because jsdom has no layout:
+
+- A real drag in WebKitGTK, and the scroll of a long list during a drag. The list scrolls only when the pointer moves.
+- `Alt+Shift` can switch the keyboard layout on the desktop. The 001 block move uses the same keys.
+- The view must show the selected row after a move in a long list.
+- Focus must be on the row after `Mod-Alt-R` and after the top bar button.
+- After Restore of a trashed essay with Reorder open, the grips must show again.
