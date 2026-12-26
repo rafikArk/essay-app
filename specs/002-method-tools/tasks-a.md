@@ -75,7 +75,7 @@
 - [x] TA025 [US2] In `frontend/src/lib/components/StatusBar.svelte`, add sentences and paragraphs to the counts, selection counts first. Add the quiet target button at the inline-end. In the trash, the popover is view-only.
 - [x] TA026 [US2] Add `Mod-Alt-G` to `shortcuts.ts` with its test, and handle it in `frontend/src/App.svelte`. It opens the popover only when an essay is open and no dialog is open.
 - [x] TA027 [US2] Add the states `37-status-counts`, `38-target-popover`, and `39-status-selection-counts` with AT-SPI proofs to `tools/audit/capture.py`. Add a target to one English essay and one Arabic essay in `tools/audit/seed/`.
-- [ ] TA028 [US2] Window check: `37-status-counts,38-target-popover,39-status-selection-counts`. Then `gallery` as a second command. Then the gate.
+- [x] TA028 [US2] Window check: `37-status-counts,38-target-popover,39-status-selection-counts`. Then `gallery` as a second command. Then the gate.
 
 ---
 

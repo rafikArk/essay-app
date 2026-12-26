@@ -9,7 +9,7 @@
 | A1 | Done | 8318c93 | `make check` passes: 808 frontend tests and all Go tests. |
 | A2 | Done | a9d58f1 | `make check` passes. Gallery window check passes. TA008 to TA014. |
 | A3 | Done | d97d8b8 | `make check` passes: 946 frontend tests and all Go tests. TA015 to TA021. |
-| A4 | Gate left | 2cd8c4f + next | Checkpoint: TA022 to TA027 done. TA028 window check (24/24) and gallery pass. Next: run `make check`, tick TA028, set this row to Done. |
+| A4 | Done | 2cd8c4f, decce89 | TA022 to TA028. The window check (24/24), `gallery`, and `make check` pass (957 frontend tests, all Go packages). |
 | A5 | Not started | | |
 | A6 | Not started | | |
 | B1 | Not started | | |
