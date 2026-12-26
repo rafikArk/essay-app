@@ -237,3 +237,19 @@ T047 is not ticked. It waits for the MD writer of Phase 4.
 - default (D113): a list with checklist items and other items becomes separate lists.
 - default (D113): the title is the first `#` heading at the top level. A `#` heading in a quote or a list is not the title.
 - default (D113): a document that is too large after the conversion gives `too_large`.
+
+## Phase 6a part 1 results (2026-12-26)
+
+Checkpoint: T048 to T051 are done. `make check` passes. Next: T052 and T053.
+
+- API: `docx.Read(data, path, language)`, with `language = func(text) string { return Language(text, uiLang) }`.
+- T052: `ReadFile` stops at 20 MB. DOCX needs a 50 MB limit (`docx.MaxSize`). Do not call `Decode` for DOCX.
+- T052: a throwaway test gave equal title and document for `ref-en` and `ref-ar`, from essayApp output and from a LibreOffice 24.2.7 re-save.
+- New error codes in `apperr`: `not_docx`, `protected_or_old`, `damaged`.
+- LibreOffice writes a character background as `w:shd`. The reader gives no highlight for it (R8 names `w:highlight` only).
+- `protected.docx` has only the OLE header. It is not a real encrypted file.
+- default (D113): "Block Quotation" and "Quotations" are also quote styles.
+- default (D113): the first top-level heading for the title is a level 1 heading outside a quote and a table.
+- default (D113): a DOCX file with no text gives `empty`.
+- default (D113): the reader also limits XML to 2,000,000 elements, depth 200, and 10,000 footnotes.
+- default (D113): ordered list numbers of one abstract list continue one list, until a `w:startOverride`.
