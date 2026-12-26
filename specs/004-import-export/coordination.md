@@ -334,3 +334,17 @@ T039 and T047 are done. `make check` passes (1,336 frontend tests, all Go packag
 - default (D113): the MD round-trip test ignores the empty paragraph, the `foreignTerm` mark, and the order of marks.
 - default (D113): no new task for the vowel marks in PDF text. WebKit makes that order, and the stored text is correct.
 - default (D113): Chrome with a dead proxy replaces Firefox in quickstart "US2" step 3. A person check stays for Firefox.
+
+## Checkpoint Phase 6b (2026-12-26)
+
+T054 to T057 are done. `make check` passes (1,354 frontend tests) and `GOOS=windows go vet ./...` passes. T058 is not ticked. Next: finish T058, then Phase 8.
+
+- T058 done: the gate and the English window run of quickstart "US3" steps 1 to 5, 7, and the imports of step 9. FR-025: the writer changed the language of an imported essay from Arabic to English.
+- T058 left: the Arabic interface run (step 6, the report mirror, the `ref-ar` imports), the step 8 database query with Python `sqlite3` (no `sqlite3` command), and the walk-log.md "Phase 6b" section with person checks.
+- Scripts: scratchpad `004/p6b/` has `session.sh <LANG>`, `d.py`, `files/`, and the library in `run/data/`. Start Xephyr `:97` first. Call `top()` in `d.py` before keys go to the file dialog.
+- Step 10 did not run: `unshare -rn` is not permitted here.
+- default (D113): the import button shows the busy state with `aria-busy` and `aria-disabled`.
+- default (D113): after an import from trash, starred, or a filter, the list shows all essays with no filter.
+- default (D113): `Escape` in the report does the same as "Close". The new key is `import.report.close`.
+- default (D113): the icon row is in `docs/design/icons.md`, which holds the 005 contract.
+- For Phase 8: the capture states of contracts/ui.md are not in `tools/audit/capture.py` yet.
