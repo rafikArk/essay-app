@@ -182,12 +182,12 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 8b: Dialogs (plan Phase 8)
 
-- [ ] T073 [US4] Write tests, then change `frontend/src/lib/components/ConfirmDialog.svelte`: Cancel then confirm, `Button` variants, focus on Cancel, focus return, `Escape`, widths of components.md "Dialog". The message names the item and the result.
-- [ ] T074 [P] [US4] In `frontend/src/lib/components/LinkDialog.svelte`, apply the dialog rules, the text field states with the error state, and focus on the first field.
-- [ ] T075 [P] [US2] In `frontend/src/lib/components/Settings.svelte`, apply the dialog rules and the native select style.
-- [ ] T076 [US4] In `App.svelte`, set the close dialog focus to "Keep the app open". Check that each string of each dialog says what happened and what to do (FR-028).
-- [ ] T077 [US4] Check each destructive action: move to trash can be undone; delete forever and group delete can be canceled. A theme or language change with an open dialog keeps focus. Record the results in `coordination.md`.
-- [ ] T078 [US3] Window check: `08-link-dialog,17-settings,18-confirm-delete,19-confirm-group-delete`. The button order must mirror in `ar`.
+- [x] T073 [US4] Write tests, then change `frontend/src/lib/components/ConfirmDialog.svelte`: Cancel then confirm, `Button` variants, focus on Cancel, focus return, `Escape`, widths of components.md "Dialog". The message names the item and the result.
+- [x] T074 [P] [US4] In `frontend/src/lib/components/LinkDialog.svelte`, apply the dialog rules, the text field states with the error state, and focus on the first field.
+- [x] T075 [P] [US2] In `frontend/src/lib/components/Settings.svelte`, apply the dialog rules and the native select style.
+- [x] T076 [US4] In `App.svelte`, set the close dialog focus to "Keep the app open". Check that each string of each dialog says what happened and what to do (FR-028).
+- [x] T077 [US4] Check each destructive action: move to trash can be undone; delete forever and group delete can be canceled. A theme or language change with an open dialog keeps focus. Record the results in `coordination.md`.
+- [x] T078 [US3] Window check: `08-link-dialog,17-settings,18-confirm-delete,19-confirm-group-delete`. The button order must mirror in `ar`.
 
 **Gate**: `make check` passes. Commit.
 

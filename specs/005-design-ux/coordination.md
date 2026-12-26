@@ -20,7 +20,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 7a Pane headers and library | Done | ec63816 | Gate pass. `make check` passes, with 766 frontend tests. Window check: `01-main`, `13`, `14`, `15`, `23`, `28-sort-menu`, and `gallery`, en and ar, light and dark, both sizes. |
 | 7b Sheet rows and filter | Done | 7c9b9b8 | Gate pass. `make check` passes, with 771 frontend tests. Window check: `01-main`, `05`, `10`, `12`, `15`, `26`, and `gallery`, en and ar, light and dark, both sizes, 0 failed. |
 | 8a Banners and undo | Done | 079ac75, 0e84165 | Gate pass. `make check` passes, with 779 frontend tests and 0 svelte-check warnings. Window check: `16`, `20`, `21`, `28-undo-toast`, en and ar, light and dark, both sizes, 0 failed. |
-| 8b Dialogs | Not started | | |
+| 8b Dialogs | Done | 9748d7b | Gate pass. `make check` passes. Window check: `08`, `17`, `18`, `19`, en and ar, light and dark, both sizes, 0 failed. |
 | 9a Empty states | Not started | | |
 | 9b Shortcut list and keyboard | Not started | | |
 | 10a After capture, English review | Not started | | |
@@ -96,3 +96,8 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 8a: the toast message has at most 2 lines. A new bidi isolate uses `text/isolate.ts`.
 - 8a: `Mod-Z` and `F6` to the toast are tested in jsdom only, not in the real window.
 - 8a: at 1280x800 and 800x600 the editor pane is blank after the writer moves the open essay to the trash. T081 adds the empty state.
+- 8b: `Dialog.svelte` is the one modal shell. It holds the width, the first focus (`data-autofocus`), the `Tab` loop, and the focus return. A new dialog uses it.
+- 8b, T077 destructive actions: a move to the trash has Undo (toast) and Restore. "Delete forever", "Delete group", and "Quit without saving" have a dialog that the writer can cancel. Cancel has the first focus. A removed link returns with the editor undo.
+- 8b, T077: jsdom tests show that a language or theme change keeps the focus in an open dialog. The capture does not test `Escape`, focus return, or the `Tab` loop in the real window. It also has no state for the close dialog. The user review (10c) can check them.
+- 8b: after a confirmed delete, the opener can be gone. The focus then goes to the page, as before. 9b (T088) must check this in the keyboard walk.
+- 8b: the delete dialog title names the essay. The group dialog says that the writer can restore the essays, but cannot undo the group delete. The user review (10b, 10c) must check the new Arabic strings.
