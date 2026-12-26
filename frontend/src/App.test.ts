@@ -82,6 +82,9 @@ it('creates an essay, shows a save failure, and runs the close flow', async () =
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
   expect(document.activeElement).toBe(target.querySelector('textarea.title'));
   expect(target.querySelector('.ProseMirror')?.getAttribute('dir')).toBe('rtl');
+  expect(target.querySelector('.ProseMirror')?.getAttribute('aria-label')).toBe(ar['essay.label']);
+  // The scrollbar is at the end side of the essay, away from the link bars.
+  expect(target.querySelector('.scroll')?.getAttribute('dir')).toBe('rtl');
   expect(target.querySelector('[role="toolbar"]')).not.toBeNull();
 
   state.fail = true;

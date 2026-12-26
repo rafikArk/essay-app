@@ -58,6 +58,15 @@
     if (editor) setEditable(editor, !readOnly);
   });
 
+  // The essay text box needs a name for assistive tools (FR-042).
+  $effect(() => {
+    if (!editor) return;
+    const box = editor.view.dom;
+    box.setAttribute('role', 'textbox');
+    box.setAttribute('aria-multiline', 'true');
+    box.setAttribute('aria-label', $t('essay.label'));
+  });
+
   $effect(() => {
     if (!editor) return;
     const refs = ($notes ?? []).flatMap((note) =>
