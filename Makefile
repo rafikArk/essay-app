@@ -6,7 +6,7 @@ export GOTOOLCHAIN := local
 NODE := source "$$HOME/.nvm/nvm.sh" && nvm use 22 >/dev/null
 TAGS := webkit2_41
 
-.PHONY: deps build test check dev sample-library
+.PHONY: deps build test check dev windows sample-library
 
 deps:
 	$(NODE) && cd frontend && npm ci
@@ -26,6 +26,10 @@ check: build
 
 dev:
 	$(NODE) && wails dev -tags $(TAGS)
+
+# One file for Windows 10 and 11. The WebView2 strategy "browser" opens the download page.
+windows:
+	$(NODE) && wails build -platform windows/amd64 -webview2 browser
 
 # The sample library for the performance checks. XDG_DATA_HOME must name a scratch folder.
 sample-library:

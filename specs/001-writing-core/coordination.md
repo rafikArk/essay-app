@@ -122,3 +122,80 @@ State when the coordinator stopped at 120K:
 - `README.md` shows the icon.
 - `main.go` embeds `build/appicon.png` as the Linux window icon (user approved). Not checked in a running window yet. Packaging in 004 uses the derived sizes.
 - The original Gemini download was the same file as the source. The user approved its deletion, and it is deleted.
+
+## Coordinator handoff (2026-12-26, after Phase 25)
+
+State:
+- Feature 001 is done. Phase 25 passes (caf39ae, b2c45d1). All tasks are ticked. `make check` passes (512 Vitest tests, Go tests). svelte-check gives 2 warnings that nobody has read.
+- `001-writing-core` is merged into `main` (83016c6, user request). No remote is set. Nothing is pushed.
+- 005: the amender wrote the FR-005, FR-006, and FR-011 answers (6be5e25). The 005 branch is rebased onto `001-writing-core` (now b0bb564), in worktree `.claude/worktrees/agent-a1b77ea1938ae69b6`.
+- 005 next: an implementer captures the "before" audit (FR-038, FR-039) into `specs/005-design-ux/audit/`, with a fixture script in `tools/audit/`. Then planner, tasker, and implement phases with window checks.
+- Open: run `speckit-lean:usage` for 001.
+
+## Pending request (2026-12-26): README screenshot
+
+- The user wants a good screenshot in `README.md`.
+- Plan: after 005 Phase 1a ends, an amender adds a task to 005 Phase 10c, after the user accepts the "after" set (SC-010).
+- The task: capture two 1280x800 images with `tools/audit/capture.py` and the audit fixture. Image 1: an `en` essay with Arabic phrases, light theme. Image 2: an `ar` essay, dark theme.
+- Save them in `docs/assets/screenshots/`. Link them near the top of `README.md`, under the icon.
+
+## Coordinator handoff (2026-12-26, autonomous run, coordinator at 122K)
+
+The user is away for 8+ hours (from about the time of this note). Orders: continue the 005 plan and implementation until the 5-hour quota ends. Do as much in parallel as is safe. Do not wait for answers. Take plan defaults and record each decision in `specs/005-design-ux/coordination.md`. Stop before 005 Phase 10c (user review, SC-010). Notify the user only at the end, when the work needs review.
+
+005 (worktree `.claude/worktrees/agent-a1b77ea1938ae69b6`, branch `005-design-ux`):
+- Done: spec answers (6be5e25), rebase on 001, "before" capture (23f760e), audit.md P01-P27 (dc73d50), plan (9e2a802), tasks 20 phases T001-T097 (a95b112), amend H1-H3 and Q1 = accept 40 characters at 800x600 (66eb671).
+- Running: implementer for Phase 1a (T001-T006, capture gaps). It writes `tasks.md` and `coordination.md` in that worktree.
+- Next, when 1a reports: run in parallel (a) Phase 1b (T007-T010, docs only) in a NEW worktree from branch `005-design-ux`, which also adds the README screenshot task to Phase 10c (see "Pending request" above), then merge it back; (b) Phase 2a in the 005 worktree. Then 2b, 3a, 3b, 4a ... 10b in order, one implementer each. Phases share `App.svelte`, `tokens.css`, and display `:99`, so code phases do not run in parallel.
+
+006 (worktree `.claude/worktrees/006-guided-mode`, branch `006-guided-mode`, from main):
+- Done: guide summary `docs/research/essay-guide-steps.md` (77ef248), spec with 4 stories and 37 FRs (e9b600b).
+- Open questions for the user, with defaults: guide off by default for new essays (offer it); same numbers for Arabic; the original sentence counts as one of the 3 versions; plain-line reading list with no citation fields; no forced wait before the rebuild (suggest 2 days).
+- Next: 006 depends on 002. Specify 002 first, with the points under "Dependencies" in the 006 spec. Plan 006 after 002. This is not part of the autonomous run unless 005 work is blocked.
+
+Standard implementer prompt: feature dir, worktree path, phase and task IDs, env rules (Go 1.22.2 `GOTOOLCHAIN=local`, Wails at `~/.local/bin/wails`, `-tags webkit2_41`, nvm 22, XTest in `Xephyr :99`, scratch `XDG_DATA_HOME`, fake `xdg-open`, no `until ... sleep`), tick tasks, phase log row, commit, report in 8 lines, lean prompt block.
+- 002: specifier running in worktree `.claude/worktrees/002-method-tools` (branch `002-method-tools`, from main). It covers brief items 2, 3, 5, 6, 7, 8 and the 006 dependencies. After it: plan 002 (planner) can run in parallel with 005 code phases. Implement 002 only after 005.
+- 002 spec done (0aa6871): 5 stories, 45 FRs. Open questions with defaults: `؛` ends a sentence (yes); notes with no essay (no); an outline move also moves text (no, Reorder does); manual sentence-boundary fix (no); versions stay after a sentence delete (no). Planner running (Opus) in the 002 worktree. Then tasker. Implement after 005.
+- 005 Phase 1a done (e50cc2e, cbc55ea). Flaky: `20-banner-save-failure_en_light_800x600` fails its proof at random; run it again.
+- 005 Phase 1b done on branch `005-phase1b` (492cae0): P28-P33, T098 added. PENDING: after Phase 2a commits, merge `005-phase1b` into `005-design-ux`, add its phase log row to `specs/005-design-ux/coordination.md`: `| 1b Audit unopened states | Done | 492cae0 | Gate pass. P28 to P33 added. 88 of 216 images checked by eye. No difference outside the gaps in the recaptured images. |`. Then remove worktree `.claude/worktrees/005-phase1b`.
+- T098 note: a quote in the other language shows its final period on the essay-direction side (001 FR-021). Choose README text that does not end a quote with a period.
+- DONE: 005-phase1b merged into 005-design-ux, worktree and branch removed (3d625f9). 005 Phase 2a done (2e6c673). Phase 2b running.
+- 002 plan done (f529272): 15 phases, parts A (6), B (4), C (5), one tasks file per part (`tasks-a.md` ...). D1-D17 defaults in plan.md. Conflict found: the plan hid panes in a narrow window, against 005 Q1. Amender running to change it. Next: tasker for `tasks-a.md`, then B and C.
+- 002 D5 amended to follow 005 Q1 (c008ebd). 002 tasks: A 43 tasks (7b7dea1), B 29 (48d3fe8), C 37 (24c270e); 109 tasks in 15 phases. Amender running for the cross-part findings (footnote U+FFFC in sentence rules, C2 note data for Reorder, quickstart count, TB006 ownership). After it, 002 is ready; implement after 005 merges into main.
+- 002 cross-part amend done (e76ef8d). 002 is ready; implement after 005 merges into main. Order notes are in `specs/002-method-tools/coordination.md`.
+- 006 planner running (Opus) in the 006 worktree. Next: tasker for 006. 006 is implemented after 005 and 002.
+- Coordinator context passed 160K. It keeps turns short. If this session ends, a new coordinator resumes from this section and from `specs/005-design-ux/coordination.md`.
+- 005 Phase 2b done (174d975, 2efc232). Phase 3a done (aa6bb37, 5026752). Phase 3b running. Implementer rules file: /tmp/claude-1000/s/018472476128/scratchpad/impl-rules-005.md (if it is gone, use the "Standard implementer prompt" above).
+- 006 plan done (4cf922a): 10 phases, about 70 tasks. D1-D16 defaults. User to check: D6 (006 adds `sentenceById` and a fourth tab to 002), D7 (a duplicated essay drops an open paragraph trial), D9/D10 (no arrange command, no delete of earlier drafts in v1). Tasker running.
+- 005 Phase 3b done (5b62c2c, b211eb3). USER: hover, press, and focus states in the gallery need a person (R19). Phase 4a running.
+- 006 tasks done (ad747e4): 77 tasks, 10 phases. Amender running for H1 (step 8 `met`) and H2 (R10 vs FR-029, user to check). 003 and 004 specifiers running in worktrees `.claude/worktrees/003-history-search` and `.claude/worktrees/004-import-export` (from main). After them: plan and tasks for each.
+- 006 amend done (6bef0c6). 003 spec done (c7ad63b, 37 FRs); planner running. 004 spec done (5911a77, 43 FRs; open defaults: outline/notes export opt-in off, direction marks in MD/TXT yes, PDF footnotes at end, no Windows-1256 import, no library backup); planner running.
+- 005 Phase 4a done (5882639, eb4a0e5); 4b running. 003 plan done (cea2cca): 9 phases, about 60 tasks; needs 005 and 002, not 006. Key conflicts handled: `Mod-F` area split, F3/Enter for next match, History tab `Mod-5`, new `FoldSearch` (001 `Fold` removes hamza), table `essay_versions`, method pane tabs icon-only. 003 tasker running.
+- 003 tasks done (318f131): 72 tasks. USER to confirm: find and history commands go in the editor `more` menu (T026, T041); contracts do not list them yet. 004 planner and 005 Phase 4b running.
+- 004 plan done (b45f9ab): 8 phases. PDF through the WebKitGTK print path (Arabic spike passed), own Go writers for DOCX/TXT/HTML/MD, goldmark for MD import, `dpkg-deb` script. USER must set D14 (release version) and D15 (license, maintainer) before a public release. Risk: DOCX bidi isolates not checked in Word. 004 tasker running.
+- 004 tasks done (ed5c225, 72 tasks), amend H1/H2 done (157e03a); D13 heading rule is "user to check". All six features now have spec, plan, and tasks. Only 005 code phases remain in this run (4b running).
+- 005 Phase 4b done (head e288f1e). Phase 5 running.
+- 005 Phase 5 done (290b88b, f34ab5b). Phase 6a running.
+- 005 Phase 6a done (003fc58, 05ef9a8). MVP of 005 (Phases 1a-6a) is complete. Phase 6b running.
+- 005 Phase 6b done (146ff3c, bdd6ecb). Note for 10c review: disabled toolbar icons are only a little lighter. Phase 7a running.
+- 005 Phase 7a done (ec63816, e97b74a). For 10c review: new session-only group collapse chevron (can be dropped); long group names cut at 800x600 (tooltip). Phase 7b running.
+- 005 Phase 7b done (7c9b9b8, 60bb204). For 10c review: a starred essay always shows its star; "today"/"Yesterday" refresh only on list reload. Phase 8a running.
+- 005 Phase 8a done (079ac75, 0e84165, 8e0548a). Phase 8b running.
+- 005 Phase 8b done (9748d7b, f523cad). For 10c review: new Arabic dialog strings. Phase 9a running.
+- 005 Phase 9a done (d54884c, 5345ef9). For 10c review: new Arabic empty-state strings. Phase 9b running. After 9b: 10a and 10b, then STOP before 10c (user review).
+- 005 Phase 9b partial (234e2a2, 9a14f76): agent hit its ceiling. A second agent finishes T088, T089, and the open keyboard items.
+- 005 Phase 9b done (cdca833, 18e7cd4). For 10c review: new "Open link" button string in Arabic. Phase 10a running.
+- 005 Phase 10a done (0ad00ff, 49f246d): 240 "after" images, 0 contrast failures, English review clean. Phase 10b running. Then STOP: 10c waits for the user.
+
+## Autonomous run result (2026-12-26/27): stopped before 005 Phase 10c
+
+005: Phases 1a-10b done (head f378224 on `005-design-ux`). 10c waits for the user review (SC-010), then T098 README images.
+USER review list for 10c:
+- "After" set: `specs/005-design-ux/audit/after/` (240 images); before/after table in `specs/005-design-ux/audit/audit.md`.
+- Mixed-direction names are cut at the wrong visual place ("مسودات Drafts 2026", "Spring seminar ندوة…"). A CSS clamp failed and was reverted; a real fix needs a measured cut in script.
+- P22: the footnote popover still covers 2-4 lines. P30: no capture with focus on `⋯`.
+- Disabled toolbar icons are only a little lighter. New group collapse chevron (can be dropped). A starred essay always shows its star.
+- New Arabic strings: dialogs, empty states, "Open link". Gallery hover, press, and focus need a person.
+Other features (spec, plan, tasks done; implement after 005 merges):
+- 002 (e76ef8d), 006 (6bef0c6, user to check D6, D7, D9/D10, R10 undo rule), 003 (318f131, user to confirm the `more` menu commands), 004 (157e03a, user must set D14 version and D15 license and maintainer; D13 heading rule to check).
+- Order: 005 → 002 → 006 and 003 (either order) → 004 phase 4 needs 002.

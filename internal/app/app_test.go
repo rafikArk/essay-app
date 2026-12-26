@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -10,28 +11,9 @@ import (
 	"essayapp/internal/platform/lock"
 )
 
-func TestDataDir(t *testing.T) {
-	cases := []struct{ xdg, want string }{
-		{"/data", "/data/essayapp"},
-		{"", "/home/w/.local/share/essayapp"},
-		// The XDG specification says to ignore a relative path.
-		{"rel", "/home/w/.local/share/essayapp"},
-	}
-	for _, c := range cases {
-		vars := map[string]string{"XDG_DATA_HOME": c.xdg, "HOME": "/home/w"}
-		got, err := DataDir(func(key string) string { return vars[key] })
-		if err != nil || got != c.want {
-			t.Errorf("XDG_DATA_HOME=%q: got %q, %v", c.xdg, got, err)
-		}
-	}
-	if _, err := DataDir(func(string) string { return "" }); err == nil {
-		t.Error("no HOME: want an error")
-	}
-}
-
 func TestInfo(t *testing.T) {
 	got := New("/data/essayapp").Info()
-	if got.Version != Version || got.LibraryPath != "/data/essayapp/library.db" {
+	if got.Version != Version || got.LibraryPath != filepath.Join("/data/essayapp", "library.db") {
 		t.Fatalf("got %+v", got)
 	}
 }
@@ -84,5 +66,24 @@ func TestStartErrorText(t *testing.T) {
 	_, other := StartErrorText(errors.New("disk fault"), "en")
 	if en == ar || en == other {
 		t.Fatalf("texts are not distinct: %q, %q, %q", en, ar, other)
+	}
+}
+
+// The version of essayapp.exe comes from wails.json.
+func TestWailsVersion(t *testing.T) {
+	data, err := os.ReadFile("../../wails.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config struct {
+		Info struct {
+			ProductVersion string `json:"productVersion"`
+		} `json:"info"`
+	}
+	if err := json.Unmarshal(data, &config); err != nil {
+		t.Fatal(err)
+	}
+	if config.Info.ProductVersion != Version {
+		t.Errorf("wails.json productVersion = %q, want %q", config.Info.ProductVersion, Version)
 	}
 }

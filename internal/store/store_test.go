@@ -6,6 +6,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 
 	"essayapp/internal/apperr"
@@ -129,8 +131,20 @@ func TestNewerDatabaseFails(t *testing.T) {
 	}
 }
 
+// SQLite reads the part after "file://" as a host, so the path must start after "///".
+func TestFileURIHasNoHost(t *testing.T) {
+	uri := fileURI(filepath.Join(t.TempDir(), "library.db"))
+	if !strings.HasPrefix(uri, "file:///") {
+		t.Errorf("uri = %q", uri)
+	}
+}
+
 func TestPathWithURICharacters(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "a ?#%20 مجلد", "library.db")
+	name := "a ?#%20 مجلد"
+	if runtime.GOOS == "windows" {
+		name = "a #%20 مجلد" // Windows does not permit "?" in a file name.
+	}
+	path := filepath.Join(t.TempDir(), name, "library.db")
 	s := open(t, path)
 	if _, err := os.Stat(path); err != nil {
 		t.Fatal(err)

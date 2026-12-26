@@ -6,16 +6,19 @@ import (
 	"embed"
 	"log"
 	"os"
+	"path/filepath"
 	"sync/atomic"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/linux"
+	"github.com/wailsapp/wails/v2/pkg/options/windows"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"essayapp/internal/app"
 	"essayapp/internal/library"
+	"essayapp/internal/platform/locale"
 	"essayapp/internal/platform/spell"
 	"essayapp/internal/platform/theme"
 	"essayapp/internal/settings"
@@ -35,7 +38,7 @@ func main() {
 		log.Fatal(err)
 	}
 	application := app.New(dataDir)
-	prefs := settings.NewService(os.Getenv)
+	prefs := settings.NewService(locale.Getenv)
 	sheets := library.NewSheets()
 	groups := library.NewGroups()
 	speller := spell.NewService(os.Getenv)
@@ -60,7 +63,7 @@ func main() {
 		},
 		// Wails runs OnStartup at the same time as the single-instance check.
 		// A second copy exits in that check, before GTK can show a dialog.
-		// The flock keeps the database closed in each other case.
+		// The library lock keeps the database closed in each other case.
 		OnStartup: func(ctx context.Context) {
 			app.Startup(application, ctx)
 			lib, err := app.OpenLibrary(dataDir)
@@ -92,7 +95,9 @@ func main() {
 			}
 		},
 		Linux: &linux.Options{Icon: icon},
-		Bind:  []interface{}{application, prefs, sheets, groups, speller},
+		// With no path, WebView2 makes a profile folder in %APPDATA%.
+		Windows: &windows.Options{WebviewUserDataPath: filepath.Join(dataDir, "webview2")},
+		Bind:    []interface{}{application, prefs, sheets, groups, speller},
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -102,7 +107,7 @@ func main() {
 // stopWithError shows the reason and ends the process.
 func stopWithError(ctx context.Context, cause error) {
 	log.Print(cause)
-	title, message := app.StartErrorText(cause, settings.ResolveLocale(os.Getenv))
+	title, message := app.StartErrorText(cause, settings.ResolveLocale(locale.Getenv))
 	_, err := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
 		Type:    runtime.ErrorDialog,
 		Title:   title,

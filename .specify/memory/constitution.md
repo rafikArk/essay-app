@@ -1,3 +1,14 @@
+<!--
+Sync Impact Report
+- Version change: 1.0.0 -> 1.1.0 (MINOR: a new target platform)
+- Changed section: Constraints, "Target" (adds Windows 10 and 11, x64, WebView2)
+- Principles: no change
+- Reason: the user put a Windows build in v1 scope (ledger D84).
+- Templates checked: .specify/templates/plan-template.md reads the gates from this file. No change.
+- Updated with this change: docs/essayapp-brief.md, specs/004-import-export/
+- Follow-up: none
+-->
+
 # essayApp Constitution
 
 ## Core Principles
@@ -41,7 +52,7 @@ Bundle only fonts and assets with an open license (for example OFL).
 
 ## Constraints
 
-- Target: Linux (Ubuntu 24.04 and later), WebKitGTK 4.1.
+- Target: Linux (Ubuntu 24.04 and later), WebKitGTK 4.1. Windows 10 and 11, x64, WebView2.
 - Data: one SQLite library file. Autosave. No data loss on crash: every edit is in the library within 2 seconds.
 - Product and technical decisions: `docs/essayapp-brief.md`.
 
@@ -50,4 +61,4 @@ Bundle only fonts and assets with an open license (for example OFL).
 This constitution overrides other practices. A change to it needs a written reason, a version increase, and an update of dependent templates.
 The reviewer checks every plan and every task phase against these principles.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-25 | **Last Amended**: 2026-12-25
+**Version**: 1.1.0 | **Ratified**: 2026-12-25 | **Last Amended**: 2026-12-26

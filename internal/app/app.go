@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	goruntime "runtime"
 	"sync/atomic"
 	"time"
 
@@ -18,20 +19,6 @@ import (
 const Version = "0.1.0"
 
 const databaseName = "library.db"
-
-// DataDir gives the folder of the library: $XDG_DATA_HOME/essayapp/.
-// The default base folder is ~/.local/share.
-func DataDir(getenv func(string) string) (string, error) {
-	base := getenv("XDG_DATA_HOME")
-	if !filepath.IsAbs(base) {
-		home := getenv("HOME")
-		if !filepath.IsAbs(home) {
-			return "", errors.New("HOME is not set")
-		}
-		base = filepath.Join(home, ".local", "share")
-	}
-	return filepath.Join(base, "essayapp"), nil
-}
 
 // Library is the open store and the lock that protects it.
 type Library struct {
@@ -100,7 +87,11 @@ func Startup(a *App, ctx context.Context) { a.ctx.Store(&ctx) }
 // Focus brings the window of a to the front.
 func Focus(a *App) {
 	if ctx := a.ctx.Load(); ctx != nil {
-		runtime.WindowUnminimise(*ctx) // gtk_window_present
+		// On Windows, unminimise also shrinks a maximized window.
+		// On Linux, it is gtk_window_present, which also raises the window.
+		if goruntime.GOOS != "windows" || runtime.WindowIsMinimised(*ctx) {
+			runtime.WindowUnminimise(*ctx)
+		}
 		runtime.Show(*ctx)
 	}
 }

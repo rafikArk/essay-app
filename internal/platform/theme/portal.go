@@ -1,3 +1,5 @@
+//go:build !windows
+
 // Package theme reads the color scheme of the desktop from the XDG Settings portal.
 package theme
 

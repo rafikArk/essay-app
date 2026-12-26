@@ -1,0 +1,77 @@
+# Coordination: 004 Import, Export, and Packaging
+
+**Start condition**: 005 is merged into `main`, and this branch is rebased on `main`. **Phase 4 also needs 002 merged into `main`.** Phases 1 to 3 need only 005.
+
+**Build-order exception (D85)**: Phase 0 (US5, Windows build) runs now from `main`. It depends on 001 only and merges into `main` before 005. The ledger order (005 → 002 → 006 and 003 → 004) stays for all other phases.
+
+**Tasks**: [tasks.md](tasks.md). One agent does one phase.
+
+## Phase log
+
+| Phase | Tasks | Content | Status | Commit | Notes |
+|---|---|---|---|---|---|
+| 0a | T073-T080 | Windows code and tests (US5, runs first) | done | 6879b63 | Gate passed on Linux. No Windows test ran yet. See walk-log.md. |
+| 0b | T081-T086 | Windows build, workflow, docs (US5) | done | 76200c4 | Gate passed. No `actionlint`. US5 is ready to merge into `main`. Person checks are open in walk-log.md. |
+| US5 review fixes | review findings 1-6 | Second start, IPv6 links, COM, WebView2 folder, exe info, Go version | done | faebaa0 | No Windows test ran yet. |
+| 1 | T001-T008 | Foundation | not started | | |
+| 2a | T009-T012 | DOCX writer | not started | | |
+| 2b | T013-T019 | Export service and dialog | not started | | |
+| 3a | T020-T023 | HTML writer | not started | | |
+| 3b | T024-T031 | PDF | not started | | |
+| 4 | T032-T039 | MD, TXT, method material (needs 002) | not started | | |
+| 5 | T040-T047 | Import core, MD and TXT | not started | | |
+| 6a | T048-T053 | DOCX reader | not started | | |
+| 6b | T054-T058 | Import UI | not started | | |
+| 7 | T059-T065 | Package | not started | | |
+| 8a | T066-T068 | Speed and documents | not started | | |
+| 8b | T069-T072 | Walks | not started | | |
+
+## Notes for later phases
+
+### Windows (D84 to D88)
+
+- From Phase 1 on: pure Go, no Linux-only call, and `GOOS=windows go vet ./...` passes. PDF is Linux only.
+- Defaults for the user to check: W1 (`-webview2 browser`) and W2 (tag and `app.Version` are not compared). See plan.md.
+- The user creates the GitHub repository and pushes. Public or private, D78, and D79 stay open.
+
+### Defaults for the user to check (plan D1 to D16)
+
+| # | Decision | Default now |
+|---|---|---|
+| D1 | Spec open questions 1 to 5 | Outline and notes only on request; direction characters in MD and TXT; PDF footnotes at the end; no Windows-1256; no library backup. |
+| D2 | PDF engine | Hidden WebKit view in the app process. |
+| D3 | Fonts in the HTML export | Named, not embedded. |
+| D4 | PDF page numbers | Own stamper with vector digits, bottom center. |
+| D5 | Isolation in DOCX | Unicode isolate characters plus `w:bidi`, `w:rtl`, `w:lang`. |
+| D6 | DOCX checklist | `w14:checkbox` content control. |
+| D7 | TXT details | Quote lines indented by 4 spaces. Import takes the title from the file name. |
+| D8 | Keys | `Control+Shift+E` export, `Control+O` import. 003 and 006 must not use them. |
+| D9 | Generated digits | 0 to 9 in both languages. |
+| D10 | DOCX language marks on import | Only from the run's own `w:lang` of `en` or `ar` that differs from the essay language. |
+| D11 | Menu entry texts | `Name=essayApp`; Arabic generic name and comment as in contracts/package.md. |
+| D12 | Export result messages | Status bar text on success, error dialog on failure. |
+| D13 | Heading levels on import | With a title, `##` or `Heading 1` is level 1. If not, the lowest level becomes level 1. Levels after 3 become 3. **User to check.** See H2 below. |
+| D14 | Package version | `app.Version` (`0.1.0`). **User must set before a public release.** |
+| D15 | Package maintainer and app license | `essayApp <essayapp@localhost>`; "License: see the project owner". No `LICENSE` file. **User must set before a public release.** |
+| D16 | DOCX footnote with several paragraphs on import | The paragraphs join with a space. |
+
+### Points from the analysis (2026-12-26)
+
+No CRITICAL finding. All 43 FRs of that date have tasks. FR-044 to FR-052 (US5) came later, with T073 to T086.
+
+- **H1**: fixed. The "Round trip" line in contracts/formats.md excludes `foreignTerm` for MD, as T047 does.
+- **H2**: adopted as the default. **User to check.** D13 now says: If the file has a title (`#` or style `Title`), `##` or `Heading 1` is level 1. If not, the lowest level becomes level 1. Levels after 3 become 3. An extra `#` heading after the title also becomes level 1. An essay with an empty title and no level 1 heading can still shift levels.
+- **M1**: MD round trip can lose empty paragraphs and can join two adjacent lists. SC-003 does not name these cases.
+- **M2**: SC-006 and the Arabic menu entry need a person (T064).
+- **M3**: Microsoft Word is not verified for the DOCX isolates (risk K1).
+- **M4**: SC-005 needs two viewers. This machine can have only one.
+- **M5**: T017 and T056 use the 005 Dialog, Select, and List rows. Check their names on `main` first.
+
+## Coordinator handoff (2026-12-26, Windows build US5)
+
+- US5 is done and merged into main as a fast-forward (54613d0). Phases 0a and 0b are done. The review fixes are in (f25f9a7, faebaa0).
+- The ledger holds D84-D88 (decided) and D93-D97 (open, for the user to check).
+- USER: create the GitHub repo (public or private) and push. Before the first push, scan the history for secrets (D87).
+- USER: do the Windows person checks in walk-log.md. The first workflow run is the first Windows test.
+- USER: set D78 (version) and D79 (license) before the first `v*` tag.
+- The other 004 phases keep their place after 002.

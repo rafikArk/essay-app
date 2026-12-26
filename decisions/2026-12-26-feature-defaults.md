@@ -1,0 +1,457 @@
+# Decision ledger: open defaults of features 002 to 006
+
+Input: the open defaults that agents took during the autonomous run of 2026-12-26.
+Sources: `specs/001-writing-core/coordination.md` (handoff) and the spec, plan, and coordination files of each feature worktree under `.claude/worktrees/`.
+Worktree paths: 005 = `agent-a1b77ea1938ae69b6`, 002 = `002-method-tools`, 003 = `003-history-search`, 004 = `004-import-export`, 006 = `006-guided-mode`. In the table, a path starts at `specs/<feature>/` in that worktree.
+
+Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build step that needs the answer.
+
+## Harvest table
+
+| ID | Feature | Source ID | Title | Default now (short quote) | Source | Kind | Tier | Blocks | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| D01 | 005 | 10b open item | Mixed-direction name cut | "A correct fix must measure the name in script... must decide if this is necessary." | audit/audit.md:88-92 | decision | T3 | 005 merge | decided |
+| D02 | 005 | 7a note | Group collapse chevron | "A group with subgroups now has a chevron... The user review (10c) can remove it." | coordination.md:82 | default | T2 | 005 merge | decided |
+| D03 | 005 | 7b note | Star always visible | "a starred essay shows its star at all times." | coordination.md:89 | default | T2 | 005 merge | decided |
+| D04 | 005 | 6b note | Disabled icon contrast | "They look lighter than the others, but the difference is small." | coordination.md:81 | default | T2 | 005 merge | decided (changed) |
+| D05 | 005 | P22 | Footnote popover covers lines | "P22: the footnote popover still covers 2-4 lines." | 001 coordination.md (autonomous run result) | default | T2 | 005 merge | decided |
+| D06 | 005 | 9b decision | "Open link" button | "the link dialog has an 'Open link' button (`link.open`)... opens the saved address" | coordination.md:110 | default | T2 | 005 merge | decided |
+| D07 | 002 | Q1 + D11 | Sentence split rules | "؛ ends a sentence. Default: yes" + "a lowercase letter after an end mark cancels the split" | spec.md:254, plan.md:131 | decision | T3 | 002 start | decided (changed) |
+| D08 | 002 | Q2 | Notes with no essay | "Default: no. Each note belongs to an essay." | spec.md:255 | decision | T3 | 002 start | decided |
+| D09 | 002 | Q5 + D4 | Versions after delete or move | "Default: no. Save for Later keeps them." + "The paste drops the versions." | spec.md:258, plan.md:124 | decision | T3 | 002 start | decided |
+| D10 | 002 | D16 | Method data in doc_json | "In `doc_json` (R1)" | plan.md:136 | decision | T3 | 002 start | decided |
+| D11 | 002 | Q3 + D2 | Outline move and headings | "Default: no. Reorder moves the text." + "Moves with the section in Reorder." | spec.md:256, plan.md:122 | default | T2 | 002 start | decided (changed) |
+| D12 | 002 | Q4 | No manual sentence fix | "Default: no. The writer changes the punctuation." | spec.md:257 | default | T2 | 002 start | decided |
+| D13 | 002 | D3 | Copy keeps link | "The copy keeps the link." | plan.md:123 | default | T2 | 002 start | decided (changed) |
+| D14 | 002 | D5 | Method pane, narrow window | "it covers the sheet list place while it is open. No pane closes on its own." | plan.md:125 | default | T2 | 002 start | decided |
+| D15 | 002 | D6, D17 | 002 keys and Mod-0 | "ui-shortcuts.md" + "Shows the library and the sheet list only" | plan.md:126, 137 | default | T2 | 002 start | decided |
+| D16 | 002 | D7 | New version copies focused | "Starts as a copy of the focused version." | plan.md:127 | default | T2 | 002 start | decided |
+| D17 | 002 | D8 | Section colors | "The 8 group colors of 005 and 'none'." | plan.md:128 | default | T2 | 002 start | decided |
+| D18 | 002 | D9 | Identical versions rule | "Same normalized plain text. Formatting does not count." | plan.md:129 | default | T2 | 002 start | decided |
+| D19 | 002 | D10 | Selection covers sentences | "Sentences that intersect the selection." | plan.md:130 | default | T2 | 002 start | decided |
+| D20 | 002 | D12 | Note with gone target | "Shows under the essay at once." | plan.md:132 | default | T2 | 002 start | decided |
+| D21 | 002 | D13 | Save for Later, no selection | "Takes the sentence at the cursor." | plan.md:133 | default | T2 | 002 start | decided |
+| D22 | 002 | D14 | Outline delete undo | "No dialog. A toast offers Undo" | plan.md:134 | default | T2 | 002 start | decided |
+| D23 | 002 | D15 | Word target range | "1 to 1,000,000 words." | plan.md:135 | default | T2 | 002 start | decided |
+| D24 | 003 | D3 | History tab place | "Fifth tab of the method pane... Icon-only tabs when five do not fit." | plan.md:103 | decision | T3 | 002 start (pane tabs) | decided |
+| D25 | 006 | D6 | 006 changes to 002 | "sentenceById, a fourth tab, and an outline prop" | plan.md:119 | decision | T3 | 002 start | decided |
+| D26 | 006 | D2 | Guide place | "First tab of the method pane, a status bar step button, and a strip" | plan.md:115 | decision | T3 | 002 start (pane tabs) | decided |
+| D27 | 003 | OQ2 + D12 | Arabic letter forms in search | "treat `أ إ آ ا`, `ى ي`, and `ة ه` as equal? Default: no." + "New FoldSearch with the hamza table." | spec.md:210, plan.md:112 | decision | T3 | 003 start | open |
+| D28 | 003 | D7 | Snapshot storage | "Plain text columns, no compression." | plan.md:107 | decision | T3 | 003 start | open |
+| D29 | 003 | D8 | Find options scope | "App-wide, two settings keys." | plan.md:108 | decision | T3 | 003 start | open |
+| D30 | 003 | OQ1 | No timer versions | "save versions on a timer or at each close? Default: no." | spec.md:209 | default | T2 | 003 start | open |
+| D31 | 003 | OQ3 | Search skips trash | "Must library search include the trash? Default: no." | spec.md:211 | default | T2 | 003 start | open |
+| D32 | 003 | OQ4 | Duplicate drops history | "Must a duplicate essay copy the version history? Default: no." | spec.md:212 | default | T2 | 003 start | open |
+| D33 | 003 | OQ5 + A1 | No version limit | "There is no limit on the number of versions." | spec.md:201, 213 | default | T2 | 003 start | open |
+| D34 | 003 | D2, D5 | 003 keys, Ctrl+S popover | "Opens the save version popover. It does not save at once." | plan.md:102, 105 | default | T2 | 003 start | open |
+| D35 | 003 | D4 | No confirm on replace all | "None. The count is in the button label." | plan.md:104 | default | T2 | 003 start | open |
+| D36 | 003 | D6 | Search result shape | "One row per essay, up to 3 places, at most 200 essays." | plan.md:106 | default | T2 | 003 start | open |
+| D37 | 003 | D9 | Library search place | "The sheet list pane." | plan.md:109 | default | T2 | 003 start | open |
+| D38 | 003 | D10 | History of trashed essay | "Not allowed. The history is view-only." | plan.md:110 | default | T2 | 003 start | open |
+| D39 | 003 | D11 | Restore and 006 guide | "The restore does not write guides." | plan.md:111 | default | T2 | 003 start | open |
+| D40 | 003 | D13 | Version name length | "1 to 200 characters." | plan.md:113 | default | T2 | 003 start | open |
+| D41 | 003 | M1 | Menu commands for find | "FR-001 and FR-012 need a menu command... Check this default with the user." | coordination.md:48 | default | T2 | 003 start | open |
+| D42 | 006 | OQ2 | Same numbers for Arabic | "Default: no." | spec.md:237 | decision | T3 | 006 start | open |
+| D43 | 006 | OQ3 | Original is one version | "Default: yes. The writer adds two." | spec.md:238 | decision | T3 | 006 start | open |
+| D44 | 006 | U1 / R10 | Mod-Z in rebuild view | "does not bring back the old outline (FR-029)" | coordination.md:34 | decision | T3 | 006 start | open |
+| D45 | 006 | OQ1 | Guide off by default | "Default: no. The app offers it at creation." | spec.md:236 | default | T2 | 006 start | open |
+| D46 | 006 | OQ4 | Plain-line reading list | "Default: yes." | spec.md:239 | default | T2 | 006 start | open |
+| D47 | 006 | OQ5 | No forced wait | "Default: no. It suggests 2 days." | spec.md:240 | default | T2 | 006 start | open |
+| D48 | 006 | assumption | Step 6 paragraph rule | "10 sentences or 100 words." | spec.md:229 | default | T2 | 006 start | open |
+| D49 | 006 | D3 | Mark done confirms | "The 'Mark done' action is the confirmation" | plan.md:116 | default | T2 | 006 start | open |
+| D50 | 006 | D4 | Step 5 base | "Top-level items, with the 002 written rule" | plan.md:117 | default | T2 | 006 start | open |
+| D51 | 006 | D5 | Intro note once | "Once for the app, stored in settings" | plan.md:118 | default | T2 | 006 start | open |
+| D52 | 006 | D7 | Duplicate drops trial | "The copy drops the trial." | plan.md:120 | default | T2 | 006 start | open |
+| D53 | 006 | D8 | Excerpt in hidden rebuild | "Stays visible (research R11)." | plan.md:121 | default | T2 | 006 start | open |
+| D54 | 006 | D9, D10 | No arrange, no draft delete | "Not added." + "Not in v1." | plan.md:122-123 | default | T2 | 006 start | open (options changed by D11) |
+| D55 | 006 | D11 | No revision check | "None. The 001 instance lock allows one window." | plan.md:124 | default | T2 | 006 start | open |
+| D56 | 006 | D12 | 006 keys | "Mod-Shift-G, Mod-4, Alt-PageUp, Alt-PageDown" | plan.md:125 | default | T2 | 006 start | open |
+| D57 | 006 | D13 | No question storage | "No storage." | plan.md:126 | default | T2 | 006 start | open |
+| D58 | 006 | D14 | Finished mark place | "In the guide and the status bar step button only." | plan.md:127 | default | T2 | 006 start | open |
+| D59 | 006 | D15 | Paragraph trial is a copy | "A copy of the paragraph (research R12)." | plan.md:128 | default | T2 | 006 start | open |
+| D60 | 004 | D5 + K1 | DOCX bidi isolates | "Unicode isolate characters in the text, plus w:bidi, w:rtl, and w:lang." + "Word support... is not verified." | plan.md:123, 155 | decision | T3 | 004 start | decided |
+| D61 | 004 | OQ2 | Direction marks in MD/TXT | "Default: yes, as D07 says." | spec.md:242 | decision | T0 | 004 start | decided |
+| D62 | 004 | OQ3 | PDF footnotes at end | "Default: no. They are at the end." | spec.md:243 | decision | T3 | 004 start | decided |
+| D63 | 004 | D9 | Western digits everywhere | "0 to 9 for list, footnote, and page numbers in both languages." | plan.md:127 | decision | T3 | 004 start | decided (changed) |
+| D64 | 004 | D4 | PDF page number stamper | "Own stamper with vector digits, bottom center (R2)." | plan.md:122 | default | T2 | 004 start | decided |
+| D65 | 004 | OQ1 | Outline and notes export | "Default: only if the writer chooses them." | spec.md:241 | default | T2 | 004 start | decided |
+| D66 | 004 | OQ4 | No Windows-1256 import | "Default: no." | spec.md:244 | default | T2 | 004 start | decided |
+| D67 | 004 | OQ5 | No library backup | "Default: no. A later feature adds it." | spec.md:245 | default | T2 | 004 start | decided |
+| D68 | 004 | assumptions, D3 | Images dropped, fonts named | "Imported images are dropped..." + "Named, not embedded." | spec.md:230, plan.md:121 | default | T2 | 004 start | decided |
+| D69 | 004 | D2 | PDF in-process | "Hidden WebKit view in the app process (R1)." | plan.md:120 | default | T2 | 004 start | decided |
+| D70 | 004 | D6 | DOCX checklist control | "w14:checkbox content control (R7)." | plan.md:124 | default | T2 | 004 start | decided |
+| D71 | 004 | D7 | TXT rules | "Quote lines indented by 4 spaces. TXT import takes the title from the file name." | plan.md:125 | default | T2 | 004 start | decided |
+| D72 | 004 | D8 | 004 keys | "Control+Shift+E export, Control+O import." | plan.md:126 | default | T2 | 004 start | decided |
+| D73 | 004 | D10 | DOCX language marks | "A run gets foreignTerm only with its own w:lang of en or ar..." | plan.md:128 | default | T2 | 004 start | decided |
+| D74 | 004 | D11 | Menu texts, Arabic name | "Arabic generic name 'محرر المقالات'" | plan.md:129 | default | T2 | 004 start | decided |
+| D75 | 004 | D12 | Export messages | "Status bar text on success. An error dialog on failure (R16)." | plan.md:130 | default | T2 | 004 start | decided |
+| D76 | 004 | D13 | Heading levels on import | "If the file has a title ... ## or Heading 1 is level 1." (user to check) | plan.md:131 | default | T2 | 004 start | decided |
+| D77 | 004 | D16 | DOCX footnote paragraphs | "The paragraphs join with a space." | plan.md:134 | default | T2 | 004 start | decided |
+| D78 | 004 | D14 | Release version | "The user sets the release number." | plan.md:132 | decision | T3 | public release | open |
+| D80 | brief | conflict | Brief line on ؛ | "the sentence rules (`.` `?` `!` `؟` `؛` and more)" | docs/essayapp-brief.md:40 | conflict | T3 | 002 start | decided |
+| D81 | 005 | conflict | Disabled icons vs FR-016 | FR-016: 3:1 for meaningful icons, no exemption for disabled | 005 spec.md FR-016, contracts/components.md | conflict | T3 | 005 merge | decided |
+| D82 | 002 | amender rule | Outline move with no text | "if no other item has linked blocks, an outline move changes only the outline" (claude-proposed) | 002 commit 479dd71, research R11 | decision | T2 | 002 start | decided |
+| D83 | 002 | amender rule | Link survives cut only in session | "a paste keeps a link only for a block cut in this app session" (claude-proposed) | 002 commit 479dd71 | decision | T2 | 002 start | decided |
+| D84 | all | Windows session | Windows build scope | Add a Windows build (local cross-compile plus GitHub Actions). Out of scope now: brief:31, constitution:44, 004 spec.md:223 | Windows session message, 2026-12-26 | decision | T0 | constitution amend | decided |
+| D85 | 004 | Windows session | Windows phase: where and when | A: 004 US5 "Windows build", depends on 001 only, runs now from main, merges before 005 | Windows session message | decision | T3 | Windows work | decided |
+| D86 | 004 | Windows session | Windows parity for v1 | A: core writing, WebView2 speller, Windows theme, %LOCALAPPDATA%\essayapp, no PDF export on Windows | Windows session message; 004 risk K2 | decision | T3 | Windows work | decided |
+| D87 | 004 | Windows session | GitHub repo and workflow | User creates the repo and pushes. `windows-latest` runner on `v*` tag (Release) and `workflow_dispatch` (artifact) | Windows session message; touches D78 | decision | T3 | Windows CI | decided |
+| D88 | 004 | Windows session | Windows code signing | Unsigned in v1 (004 spec.md:235 "Package signing is not part of v1") | 004 spec.md:235 | default | T2 | Windows release | decided |
+| D89 | 005 | T097 review | Hover text color | Pressed-state check failed: hover gives gray text on primary controls | T097 review 2026-12-26; themes.css:13-19, 59-65 | decision | T2 | 005 merge | decided |
+| D90 | new | T097 review | Text size control | "The writer cannot choose a font or a text size in this feature." | 005 spec.md:225 | decision | T2 | none | decided |
+| D91 | 005 | T097 review | Block type menu labels | Menu items show only the shortcut | docs/design/components.md:44 | decision | T2 | 005 merge | decided |
+| D92 | release | T097 review | Library footer, app info | New request: app info, GitHub link, credits | T097 review 01-main note | decision | T2 | public release | deferred |
+| D93 | 004 US5 | W1 | WebView2 missing | "-webview2 browser": the app opens the download page and does not download WebView2 itself (FR-043) | 004 plan.md, Windows section | default | T2 | Windows release | decided |
+| D94 | 004 US5 | W2 | Tag vs app.Version | The release workflow does not compare the `v*` tag with `app.Version` | 004 plan.md | default | T2 | Windows release | decided (changed) |
+| D95 | 004 US5 | K10 | Speller menu on Windows | 001 FR-042 "Ignore" and "Add to dictionary" can be missing on Windows. FR-046 states the exception | 004 spec.md FR-046, walk-log.md | default | T2 | Windows release | decided |
+| D96 | 004 | FR-050 | PDF hidden on Windows | The export dialog hides PDF through `pdfAvailable` in `Defaults()`. Task T087, Phase 2b | 004 commit f25f9a7 | default | T2 | 004 Phase 2b | decided |
+| D97 | 001 | link opener | IPv6 link rule | The link opener refuses an IPv6 link with a raw `"`, a space, or a control character, on Linux too | commit faebaa0 | default | T2 | none (merged) | decided |
+| D79 | 004 | D15 | Maintainer and license | "essayApp <essayapp@localhost>... License: see the project owner." | plan.md:133 | decision | T3 | public release | open |
+| D98 | all | conflict | Arabic digits vs 001 rule | 001 spec.md:242 "The interface uses Western digits (0-9) in both languages." | 001 spec.md:242; 006 spec.md:228; i18n/index.ts:14 | conflict | T3 | 004 start | decided |
+| D99 | 004 | conflict | DOCX Arabic digits | LibreOffice 24.2.7 shows `hindiNumbers` lists as 0-9; no OOXML Arabic-Indic value | 004 commit 010bea4, contracts/formats.md | conflict | T3 | 004 T010/T011 | decided |
+
+Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
+
+Not decisions (doc fixes for an amender): 006 plan D6 phase wording (coordination.md:35); 003 `/tmp` paths in quickstart.md:23 and plan.md:141; 006 D16 migration number (an implementer picks it).
+
+## User tasks (not decisions; no prompt)
+
+- 005 T097: rate the 240 "after" images (`specs/005-design-ux/audit/after/`, table in `audit/audit.md`). SC-010 gate.
+- 005: Arabic strings (dialogs, empty states, "Open link"); gallery hover, press, and focus states; SC-006 first-essay test.
+- 001 USER steps in `walk-log.md`: offline run, SC-001, `hunspell-ar` removal check.
+- 002 TC034, TC037: Arabic strings; SC-001 and SC-003 with a person.
+- 006 T071, T072, T076: compare English steps with the source page; offline run; Arabic guide text.
+- 004 T064, M4: Arabic menu entry and SC-006 speed check; SC-005 needs two viewers.
+
+## Log
+
+### D01 Mixed-direction name cut — decided 2026-12-26
+- Answer (user, verbatim): "A. Accept"
+- Effect: keep the CSS cut and the tooltip. Record the cut as a known limit in `audit.md` "Open item".
+- Rejected: B cut in script in reading order (Claude recommended B: bilingual users, one component); C defer.
+- Evidence: `Name.svelte` 25 lines, 3 uses [measured: `grep -rn "<Name"`, `wc -l`].
+- Conflicts: none. Cascade: none.
+
+### D02-D05 005 small design defaults (batch) — decided 2026-12-26
+- Answer (user, verbatim): "Keep the chevron, Keep the star, Keep the popover"
+- D02 keep the group collapse chevron (state not stored). D03 keep the star visible on starred essays. D05 keep the footnote popover as built.
+- D04 changed: make disabled icons clearly lighter than normal icons (`IconButton.svelte:70`). Needs a 005 task before merge.
+- Rejected: remove chevron; star on hover only; smaller or margin popover. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### D06, D11, D12, D13 (batch) — decided 2026-12-26
+- Answer (user, verbatim): "Keep 1 and 3 only"
+- D06 keep the "Open link" button in the 005 link dialog. D12 keep: no manual sentence boundary fix.
+- D11 changed: a move in the 002 outline view also moves the linked text. This replaces 002 spec Q3 default and the plan D1 clause "The outline view moves the outline only". The amender must add undo and conflict rules. D2 (heading moves with its section) still applies.
+- D13 changed: a copy of a linked block is unlinked. The paste rule clears `outlineItem` on a copy (plan.md:123 notes this rule).
+- Rejected: remove the link button; manual boundary fix; outline-only moves; linked copies. Claude recommended keeping all four.
+- Conflicts: none with D01-D05. Cascade: D54 (006 D9 "no arrange-in-outline command") options changed, because the 002 outline view now moves text. Measure it again when 006 items come up.
+
+### D14-D17 (batch) — decided 2026-12-26
+- Answer (user, verbatim): "keep all 4"
+- D14 method pane takes the sheet list place in a narrow window. D15 002 keys and `Mod-0` as in the contract. D16 a new version copies the focused one. D17 section colors are the 8 group colors and "none".
+- Note: `Alt-Shift-Arrow` in the outline now also moves linked text (D11). The amender must update the contract row "outline only, FR-013".
+- Conflicts: none. Cascade: none.
+
+### D18-D21 (batch) — decided 2026-12-26
+- Answer (user, verbatim): "keep all 4"
+- D18 identical versions compare plain text only. D19 a selection covers every sentence that it touches. D20 a note whose target is gone shows at the essay level at once. D21 Save for Later with no selection takes the sentence at the cursor.
+- Conflicts: none. Cascade: none.
+
+### D22-D23 (batch) — decided 2026-12-26
+- Answer (user, verbatim): "keep both"
+- D22 outline delete has no dialog; a toast offers Undo. Linked paragraphs stay in the essay without a link (verified: 002 spec.md:32). D23 word target range 1 to 1,000,000.
+- Conflicts: none. Cascade: none.
+
+### D10 Method data in doc_json — decided 2026-12-26
+- Answer (user, verbatim): "keep it in the document"
+- Effect: outline, versions, set-aside material, and paragraph links stay in `sheets.doc_json` (002 research R1). Notes in table `notes`; word target in `sheets.word_target`.
+- Rejected: B separate SQLite tables (second undo system, crash risk); C defer. Matches Claude's recommendation.
+- Evidence: 003 plan.md refers to this design 10 times [measured: `grep -c -E "doc_json|sentenceRef|versions"`].
+- Conflicts: none. Cascade: D28 (003 snapshot storage) unchanged; it stores `doc_json` snapshots.
+
+### D07 Sentence split rules — decided 2026-12-26
+- Answer (user, verbatim): "B" then "keep the other rules"
+- D07 changed: `؛` does NOT end a sentence, the same as `;`. This replaces 002 spec open question 1 default (spec.md:254) and contracts/sentence-rules.md:28. The Arabic vectors with `؛` must change (for example `لماذا نكتب؟ لأننا نفكر؛ ونفهم.` gives 2 sentences).
+- Kept (plan D11): abbreviations, one capital initial, English lowercase after an end mark, end marks inside quotes, a footnote after the end mark.
+- Rejected: A `؛` ends a sentence (Claude recommended A, from the brief).
+- Conflict: the brief line `docs/essayapp-brief.md:40` listed `؛` with the sentence rules. New item D80.
+
+### D80 Brief line on ؛ (conflict from D07) — decided 2026-12-26
+- Answer (user, verbatim): "update the brief"
+- Effect: `docs/essayapp-brief.md:40` now reads "the sentence rules (`.` `?` `!` `؟` and more end a sentence; `؛` and `;` do not)". Edited now, not committed.
+- Rejected: keep the brief and record an exception.
+- Cascade: none in the queue.
+
+### D09 Versions after delete or move — decided 2026-12-26
+- Answer (user, verbatim): "keep the default, Save for Later is enough"
+- Effect: a sentence delete also deletes its versions at the next open (undo restores them in the session). Save for Later keeps them. A cut and paste into another essay drops the versions; notes stay in the source essay.
+- Rejected: B a "removed" list in the essay; C a cross-essay clipboard store. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### D08 Notes with no essay — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: every note belongs to an essay (essay, outline item, or sentence). No library notes. Brief item 1 "notes" is read through brief item 7.
+- Rejected: B library notes (Claude did not recommend); C defer (Claude recommended C).
+- Conflicts: none (brief item 7 states the same). Cascade: none.
+
+### D24, D25, D26 Method pane tabs — decided 2026-12-26
+- Answer (user, verbatim): "AAA"
+- D26 the Guide is the first tab of the method pane, with a status bar step button and a strip on the other tabs (006 D2). D24 History is the fifth tab (003 D3). Five tabs show icons only with tooltips when the names do not fit. D25 006 adds `sentenceById`, the fourth tab, and an outline prop to 002 (006 D6).
+- Rejected: guide without a tab; history in a dialog; a "More" menu for tabs. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### Apply step — 2026-12-26
+- User: "send them to amender agents now".
+- 005 amender: commit `bec108c` on `005-design-ux`. T099 added (first in Phase 10c). D01 known limit in audit.md. D02, D03, D05, D06 recorded as kept. Found conflict D81.
+- 002 amender: commit `479dd71` on `002-method-tools`. TA044 added (`moveSection`), TB021 removed, 10 tasks changed. Proposed D82 and D83.
+
+### D81 Disabled icons vs FR-016 (conflict from D04) — decided 2026-12-26
+- Answer (user, verbatim): "Option A"
+- Effect: FR-016 and `contracts/components.md` get an exemption for disabled controls, with a target of about 2:1 (WCAG 1.4.11 also exempts inactive controls). T099 builds it with a token.
+- Rejected: B keep 3:1 and the current icons; C keep 3:1 and use other cues.
+
+### D82, D83 002 amender rules (batch) — decided 2026-12-26
+- Answer (user, verbatim): "Keep botyh"
+- D82 keep: if no other outline item has linked blocks, or the moved items have none, an outline move changes only the outline. The text stays, with no message. Sources: 002 `spec.md:178` (FR-013), `research.md:185` (R11), TA044.
+- D83 keep: a paste keeps `outlineItem` only for a block that the open essay held in this app session and that is not in the body or in `setAside`. Every copy is unlinked. Sources: 002 `research.md:74` (R4), FR-010 `spec.md:171`, TA034, TB003, TC024.
+- Rejected: D82 B a status bar message when the text does not move; D83 B every paste unlinks, only a drag keeps the link (breaks FR-010, changes 4 tasks). Matches Claude's recommendation.
+- Evidence: no 002 code and no done 002 task [measured: `ls frontend/src/lib/method`, `grep -c '\[x\]' tasks-*.md`]. Undo: easy (spec text only).
+- Conflicts: none with D11, D13, or FR-010. Cascade: none. No source edit needed; commit 479dd71 already holds both rules.
+
+### D89-D92 005 review findings (T097) — decided 2026-12-26
+- Ratings (user): all 30 screens "Good". Checks: pressed states Fail; latency, offline, SC-006, SC-007 Pass.
+- D89 (user, verbatim): "The change should be in the text color on hover, now it gives like a gray, maybe white can do, but I don't want a full screen capture cycle, because they tak a long time." Effect: in 005, change the text color of primary (accent) controls on hover, for example to white, in both themes. Measured before: accent to accent-hover step 1.31 light, 1.19 dark. Recapture only the images that show the change. No full 240-image cycle.
+- D90 (user): "B to just increase or decrease font size and not font family". Effect: a small new feature after 005 merges: increase and decrease the essay text size. No font family choice. Can run beside 002.
+- D91 (user): "Add the \"Paragraph|Title 1|Title 2\" text to the dropdown menu without an icon". Effect: in 005, each block type menu item shows its name ("Paragraph", "Heading 1", "Heading 2") and its shortcut. No icons.
+- D92 (user): "B". Effect: the library footer (app info, GitHub link, credits) waits for the release decisions D78, D79, and D87.
+- Conflicts: none. Cascade: D92 depends on D87 (GitHub repo) and D79.
+
+### D84-D88 Windows build — added 2026-12-26
+- Source: a message from the Claude session "Compiling for Windows binary distribution". That session owns the 004 amend, the constitution and brief change, the code, and the workflow file. This ledger owns the decisions.
+- D84 is reported as decided by the user. Ask the user to confirm it.
+- Walk D85, D86, D87, D88 with the user, then send the answers to that session. It does not amend specs before the answers arrive.
+
+### D84 Windows build scope — confirmed 2026-12-26
+- Answer (user, verbatim): "Windows build is now in scope"
+- Effect: the Windows build is in v1 scope. The Windows session must amend the brief line 31, constitution line 44 ("Target: Linux..."), and 004 spec.md:223.
+- Evidence: the spike worktree of the Windows session changes 2 files and adds `lock_windows.go` (38 lines) and `build/windows/` [measured: `git diff --stat`, `wc -l`]. Linux-only code: `spell/bridge_webkit.go`, the XDG data path in `internal/app`.
+- Conflicts: brief:31, constitution:44, and 004 spec.md:223 say "out of scope". Expected: the Windows session owns these amends. Cascade: D85-D88 now need answers.
+
+### D85 Windows phase: where and when — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: a new 004 user story "Windows build" (US5). It depends on 001 only. It runs now from `main` and merges before 005.
+- Rejected: B a new feature 007 after 005 merges; C defer. Matches Claude's recommendation.
+- Evidence: the spike changes 2 files and adds `lock_windows.go` (38 lines) and `build/windows/`. 005 changes 3 Go files, all in `tools/audit/seed`, so no file is in common [measured: `git diff --stat main...005-design-ux -- '*.go'`].
+- Reversibility: easy.
+- Conflicts: the build order line of this ledger (005 → 002 → 006 and 003 → 004). Accepted as an exception: only US5 of 004 runs early. Cascade: none.
+
+### D86 Windows parity for v1 — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: Windows v1 has core writing, the WebView2 spell checker, the Windows light and dark theme, and data in `%LOCALAPPDATA%\essayapp`. No PDF export on Windows. DOCX, HTML, MD, and TXT export work.
+- Rejected: B full parity with a WebView2 PDF engine (two engines to test, risk K2); C core writing only; D defer. Matches Claude's recommendation.
+- Evidence: on `main`, one Go file has a Linux-only build tag (`spell/bridge_webkit.go`) [measured: `grep -rl '^//go:build .*linux'`]. Theme reads the Linux portal; data path uses XDG. Arabic spell check on Windows needs the Windows Arabic language pack [estimated, not tested].
+- Reversibility: easy (PDF can come later).
+- Conflicts: 004 FR-001 and FR-016 promise PDF in all builds. Accepted as an exception: the 004 spec gets a "Linux only" note for PDF. The option table showed this before the answer. Cascade: none.
+
+### D87 GitHub repo and workflow — decided 2026-12-26
+- Answer (user, verbatim): "B"
+- Effect: the user creates the GitHub repository and pushes. One workflow on `windows-latest` has three triggers: a `v*` tag makes a GitHub Release, `workflow_dispatch` makes a build artifact, and each push to `main` builds and runs `go test` on Windows.
+- Rejected: A tag and manual builds only (Windows errors found late); C local build only; D defer. Matches Claude's recommendation.
+- Evidence: no git remote and no `.github` folder [measured: `git remote -v`, `ls .github`]. The Go code builds without C: `modernc.org/sqlite`, `go-webview2` [measured: `go.mod`]. Windows runner minutes cost 2x on a private repository [estimated].
+- Reversibility: the workflow is easy to undo. The first push is one-way: 111 commits become visible if the repository is public.
+- Open sub-question (owner: user, at repository creation): public or private. Not answered. Before the first push, scan the history for secrets. With D79 open, a public repository has no license.
+- Conflicts: none. Cascade: D92 (library footer GitHub link) can use the repository URL when it exists.
+
+### D88 Windows code signing — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: the Windows `.exe` is unsigned in v1, as `004 spec.md:235` states. SmartScreen warns at the first run [estimated, not tested].
+- Rejected: B sign the `.exe` (yearly certificate or cloud signing, needs a publisher name from D79); C defer. Matches Claude's recommendation.
+- Reversibility: easy (one workflow step later).
+- Conflicts: none. Cascade: none.
+
+### Windows walk closed — 2026-12-26
+- D84 confirmed. D85-D88 decided. No implied or moot items.
+- Next: send D84-D88 to the session "Compiling for Windows binary distribution". It owns the 004 US5 amend, the brief and constitution change, the code, and the workflow file.
+- Sent 2026-12-26 (user: "yes, send them to the Windows session"). The message is in that session's inbox. It also says: do not create the repository and do not push.
+
+## Queue (saved 2026-12-26, coordinator context at 120K)
+
+Mode (user): "Blockers only". Decided: D01-D05. Remaining prompts, in this order:
+1. DONE: D06, D11, D12, D13.
+2. DONE: D14-D17.
+3. DONE: D18-D21.
+4. DONE: D22-D23.
+5. DONE: D10, D07 (+D80), D09, D08.
+6. DONE: D25, D26, D24. All blockers are decided.
+7. DONE: D82 and D83 kept (2026-12-26).
+8. DONE: brief and ledger committed to main, `5900de3`.
+9. DONE: D81 applied in 005, commit `edcf87a` (FR-016, components.md, T099, token `--color-icon-disabled`).
+After the blockers: D27-D79 wait as deferred until 003, 004, and 006 start.
+Open follow-up: D04 needs a 005 task (lighter disabled icons) before 005 merges. D01 needs a "known limit" line in `audit.md`.
+Prompt rule (user feedback): the dialog hides the chat text. Put each option table in a plain chat reply, and let the user answer in chat, or keep the facts visible in the dialog itself.
+
+## Next session (saved 2026-12-26, coordinator context at 121K)
+
+1. 005: spawn `speckit-lean:amender` to add tasks for D89 (hover text color) and D91 (block type menu labels) to Phase 10c of `specs/005-design-ux/tasks.md`, before T098. Rule: recapture only the affected images. Then one implementer for those tasks. Then show the user only the changed images.
+2. DONE 2026-12-26: D84 confirmed, D85-D88 decided (send status: see the log). Was: confirm D84 with the user. Walk D85-D88 one at a time, in a plain chat reply (no dialog). Send the answers to the session "Compiling for Windows binary distribution". That session holds all Windows spec amends until then. Fact for D85 (from that session, not measured here): a test cross-compile built `essayapp.exe` in 10 s with one new file, `lock_windows.go`. Option A runs from main and does not wait on 005.
+3. After the user accepts the 005 fixes: T098, merge 005 into main, rebase 002, start 002 Phase A1.
+4. D90 (text size): specify a small new feature after 005 merges.
+5. Not committed: this ledger change. Pre-existing and not ours: `specs/001-writing-core/coordination.md`.
+
+## Next session (saved 2026-12-26, coordinator context at 122K)
+
+1. 005: the amender added T100 (D89 hover text), T101 (D91 menu labels), and T102 (recapture of 8 new images only). Commit `d558b4e` on `005-design-ux`. T097 is marked done.
+   - Flag for D89 [measured by the amender]: primary hover text is already white in light (8.23:1) and `#10211f` in dark (9.57:1). White fails in dark (1.74:1). T100 must find the source of the gray first. If it cannot, it stops and asks the user.
+   - Flag for D91 [read from code, not run]: the menu already renders names and shortcuts. `.block-type :global(button)` can squeeze the items to 104 px with muted text. This can also be the "gray" of D89.
+   - Next: show both flags to the user. Then one implementer for T100-T102. Then show the user only the changed images. Then T098, merge 005, start 002.
+2. 004 walk (user: "005 merge and 004"). Mode: triage for the 18 items of 004.
+   - D61 settled by the brief D07 (`docs/essayapp-brief.md:42`: each exporter isolates each quoted span). Shown to the user with no prompt. The user did not object yet. Record it as T0 if the user does not object.
+   - D60 prompt shown (1 of 7): A isolate characters plus `w:rtl` (recommended), B `w:rtl` only, C defer. No answer yet. Ask it again.
+   - Then D62 (PDF footnotes at the end, Linux only now), D63 (Western digits). Then 14 T2 items in 4 batches: D64-D67, D68-D71, D72-D75, D76-D77.
+   - Source lines: the 004 plan rows moved after the Windows amend `41e752a` (D5 is now `plan.md:193`, K1 `plan.md:227`, open questions `spec.md:288-292`). The text is the same. No item is stale.
+3. Windows session: has the D84-D88 answers. It committed this ledger on main (`f30a38a`) and amended 004 (`41e752a`). Its code changes are uncommitted in the 004 worktree. Do not touch them.
+4. Not committed: this "Next session" block.
+
+### D93-D97 Windows items for the user to check — added 2026-12-26
+- Source: a message from the session "Compiling for Windows binary distribution". Origin: claude-proposed (by that session). Not decided.
+- 004 US5 is merged into main as a fast-forward to `54613d0`. 004 Phases 0a and 0b are done on main. The other 004 phases keep their place after 002.
+- The `.exe` shows version 0.1.0 and "License: see the project owner" (D78, D79 still open).
+- User tasks (no prompt): create the GitHub repository (public or private) and push. Then watch the first workflow run. Then do the Windows person checks in `specs/004-import-export/walk-log.md`.
+- DONE 2026-12-26: D93-D97 decided in this session (see the log below).
+
+### D93-D96 Windows items (batch) — decided 2026-12-26
+- Answer (user, verbatim): "keep 1,3 and 4 add check to 2"
+- D93 keep: `-webview2 browser`. The app opens the WebView2 download page if WebView2 is missing (`Makefile:32`, `windows.yml:47`).
+- D94 changed: the release workflow must stop if the `v*` tag differs from `app.Version`. One new step in `.github/workflows/windows.yml`. Owner of the change: the Windows session.
+- D95 keep: the FR-046 exception for the WebView2 speller menu (004 `spec.md:202`).
+- D96 keep: PDF hidden on Windows through `pdfAvailable`, task T087 (not built yet [measured]).
+- Rejected: D94 without a check. Matches Claude's recommendation.
+- Conflicts: none. Cascade: D78 (release number) stays open. The check reads its value.
+
+### D97 IPv6 link rule — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: keep the rule of commit `faebaa0`. `OpenLink` refuses an IPv6 link with a raw `"`, a space, or a control character, on Linux and Windows.
+- Evidence: only links with an IPv6 host use this path. Other links use `BrowserOpenURL` (`frontend/src/lib/api/index.ts:204-207`). The editor encodes links first (`linkPolicy.ts:15`) [measured: read of `openlink.go:24-45`].
+- Rejected: B encode the characters; C remove the rule (argument injection risk on Windows). Matches Claude's recommendation.
+- Conflicts: none. Cascade: none. No source edit needed.
+- Sent to the Windows session: D93-D97 answers, with the D94 change (release workflow stops if the tag differs from `app.Version`).
+- D94 applied by the Windows session: commit `f01e32e` on main. The check runs in the build job after checkout, only on a `v*` tag. The release job needs the build job, so a wrong tag stops the release first. Reported local test: v0.1.0 passes, v0.2.0 fails against `app.Version` 0.1.0 [reported, not run here].
+
+### D61 Direction marks in MD/TXT — settled 2026-12-26 (T0)
+- Settled by the brief D07 (`docs/essayapp-brief.md:42`: each exporter isolates each quoted span). Shown to the user with no prompt. The user did not object.
+- Effect: keep 004 spec open question 2 default (`spec.md:289`): MD and TXT hold the isolate and direction characters.
+
+### D60 DOCX bidi isolates — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: keep 004 plan D5 (`plan.md:193`) and research R6: U+2066, U+2067, and U+2069 in `w:t`, plus `w:bidi`, `w:rtl`, and `w:lang`. Risk K1 (Word support not tested) stays, with its fallback to `w:rtl` only.
+- Rejected: B `w:rtl` only (breaks FR-011, needs a DOCX exception); C defer (blocks T010). Matches Claude's recommendation.
+- Evidence: no `internal/export` code yet [measured: `ls internal/export`]. Undo: easy (spec text only).
+- Conflicts: none with D07, D61, D86, or FR-030 (importers remove the isolate characters). Cascade: none. No source edit needed.
+
+### D62 PDF footnotes at end — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: keep 004 spec open question 3 default (`spec.md:290`) and FR-009: PDF lists the footnotes at the end of the essay. DOCX keeps real page footnotes.
+- Rejected: B footnotes at each page foot (own page layout or a second engine, "thousands of lines" per research.md:37); C defer (blocks the PDF phase). Matches Claude's recommendation.
+- Evidence: plan D1 (`plan.md:189`): WebKit has no page-foot footnote layout. PDF is Linux only (D86). Undo: easy.
+- Conflicts: none. Cascade: none. No source edit needed.
+
+### D63 Generated digits — decided 2026-12-26
+- Answer (user, verbatim): "B"
+- D63 changed: in an Arabic essay, generated numbers use the Arabic-Indic digits ٠ to ٩, in the editor and in the exports. This replaces 004 plan D9 (`plan.md:197`) and research.md:115. Typed digits stay as typed.
+- Rejected: A 0 to 9 everywhere (Claude recommended A, from the 001 rule); C ٠ to ٩ in exports only; D defer.
+- Evidence: the editor writes footnote numbers with `String(number)` (`frontend/src/lib/editor/extensions/footnote.ts:118`). Ordered lists use the default CSS marker (`editor.css:57`). The app forces Latin digits for Arabic with `ar-u-nu-latn` (`i18n/index.ts:14`) [measured: grep, read].
+- Reversibility: costly (001 editor code and its tests).
+- Conflict: 001 `spec.md:242` and 006 `spec.md:228` say "The interface uses Western digits (0-9)". New item D98 (scope of the change).
+- Cascade: D64 (PDF page number stamper) options changed: it needs vector glyphs for ٠ to ٩. D71 (TXT rules) options changed: TXT list markers. Constraint [estimated, from CommonMark section 5.2, not measured: an ordered list marker is 1 to 9 digits 0-9]: MD list markers must stay 0 to 9.
+
+### D98 Arabic digits vs 001 rule (conflict from D63) — decided 2026-12-26
+- Answer (user, verbatim): "a"
+- Effect: ٠ to ٩ apply to essay content only: list numbers, footnote numbers, and PDF page numbers of an Arabic essay, in the editor and in the exports. The status bar, dialogs, and other interface text keep 0 to 9. MD list markers stay 0 to 9 (syntax).
+- Source edits at apply: one line in 001 `spec.md:242` and 006 `spec.md:228` that says the rule covers the interface, not essay content. 004 plan D9, research.md:115, and formats.md change to the D63 rule.
+- Code (owner to set at apply): editor footnote marker `footnote.ts:118` and ordered list marker `editor.css:57` for an Arabic essay [measured].
+- Rejected: B ٠ to ٩ in the Arabic interface too (supersedes the 001 rule); C revise D63 back to 0 to 9. Matches Claude's recommendation.
+- Conflicts: none left. Cascade: D64 and D71 options changed (see D63).
+
+### D64-D67 004 small defaults, batch 1 — decided 2026-12-26
+- Answer (user, verbatim): "accept all"
+- D64 keep the own PDF page number stamper (vector digits, bottom center, research R2). Changed by D63/D98: an Arabic essay gets ٠ to ٩ outlines from `NotoNaskhArabic-Regular.ttf`. An English essay gets 0 to 9 from `NotoSans-Regular.ttf`. Both fonts are in `frontend/src/assets/fonts/` [measured: find].
+- D65 keep: outline and notes only if the writer ticks the export options (both off). Sentence versions and set-aside material never.
+- D66 keep: no Windows-1256 import.
+- D67 keep: no library backup export in v1.
+- Rejected: none named. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### D68-D71 004 small defaults, batch 2 — decided 2026-12-26
+- Answer (user, verbatim): "accept all"
+- D68 keep: an import drops images and keeps their description text. HTML export names the fonts and does not embed them.
+- D69 keep: PDF from a hidden WebKit view in the app process. The helper process is the fallback (K2).
+- D70 keep: DOCX checklist items are `w14:checkbox` content controls.
+- D71 keep: TXT quote lines get 4 spaces of indent. TXT import takes the title from the file name. Changed by D63/D98: in an Arabic essay, TXT list and footnote numbers use ٠ to ٩. TXT import reads no list markers (research.md:257), so a round trip does not break.
+- Rejected: none named. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### D72-D75 004 small defaults, batch 3 — decided 2026-12-26
+- Answer (user, verbatim): "accept all"
+- D72 keep: `Control+Shift+E` export, `Control+O` import (no clash, verified T1 note above).
+- D73 keep: a DOCX run becomes `foreignTerm` only with its own `w:lang` of `en` or `ar` that differs from the essay language (R8).
+- D74 keep: `Name=essayApp` in both languages, Arabic generic name "محرر المقالات", Arabic comment as in `contracts/package.md:53`. The user accepts the proposal text.
+- D75 keep: status bar text on success, an error dialog on failure (R16).
+- Rejected: none named. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### D76-D77 004 import rules, batch 4 — decided 2026-12-26
+- Answer (user, verbatim): "accept all"
+- D76 keep: heading levels on import as in 004 plan D13 (`plan.md:201`, research.md:201). The user saw the rule with an example.
+- D77 keep: a DOCX footnote with several paragraphs joins them with a space (cut to 2,000 characters).
+- Rejected: none named. Matches Claude's recommendation.
+- Conflicts: none. Cascade: none.
+
+### 004 walk closed — 2026-12-26
+- Decided: D60, D61 (T0), D62, D63 (changed), D98 (conflict), D64-D77. No implied or moot items.
+- Still open: D78 (release number) and D79 (maintainer and license). Both wait for the public release, with D92.
+- Source edits needed (D63, D98, D64, D71): 004 plan D9 and research R2 line 53 and research.md:115, formats.md (MD, TXT, DOCX, HTML/PDF numbers), 001 `spec.md:242`, 006 `spec.md:228`. One editor task for ٠ to ٩ in Arabic essays (`footnote.ts:118`, `editor.css:57`), owner not set.
+
+### Apply step for the 004 walk — 2026-12-26
+- User: "a" (send to an amender).
+- Amender commits (not pushed): `010bea4` on `004-import-export` (004 plan, research, spec, tasks, quickstart, coordination, contracts/formats.md, and the 004 copy of 001 `spec.md`), `4f73d52` on `006-guided-mode` (006 `spec.md:228`).
+- New task T088 (editor ٠ to ٩ for footnote and list markers). Phase 1 split: 1a = T001-T003 and T088, 1b = T004-T008. MD footnote labels `[^1]` stay 0 to 9.
+- DOCX choice: `w:numFmt="hindiNumbers"` for Arabic lists and footnotes, `decimal` for English. Not checked in Word.
+- Conflict found: new item D99.
+
+### D99 DOCX Arabic digits (conflict from D63) — options (see the decision entry below)
+- Facts [reported by the amender]: LibreOffice 24.2.7 shows `hindiNumbers` lists as 0 to 9 (test file). LibreOffice saves its own Arabic-Indic lists to DOCX as `decimal`. OOXML has no Arabic-Indic value. In Word, `hindiNumbers` can mean Devanagari digits [not checked].
+- Options to show the user (blocks 004 T010/T011):
+  - A. DOCX exception, like MD: DOCX keeps 0 to 9 with real Word numbering. Undo easy.
+  - B. `hindiNumbers` for lists, and literal ٠ to ٩ footnote marks with `w:customMarkFollows`. LibreOffice still shows 0 to 9 lists. Needs a Word check.
+  - C. Literal ٠ to ٩ text for list markers too (no real Word lists; the lists do not import back as lists).
+  - D. Defer until a person checks a DOCX in Word.
+- Claude leans to A (same reason as the MD exception), with B footnotes as a possible addition. Not asked yet.
+
+## Next session (saved 2026-12-26, coordinator context at 126K)
+
+1. DONE 2026-12-26: D99 applied, commit `53edef3` on `004-import-export` (formats.md, plan D9, research, spec, tasks T010-T012, coordination). Was: spawn one `speckit-lean:amender` in the 004 worktree: replace `hindiNumbers` with `decimal` for Arabic DOCX lists and footnotes in `contracts/formats.md`, research, plan D9, and tasks T010/T011. State the DOCX exception next to the MD exception. Commit on `004-import-export`.
+2. 005 question asked, no answer yet: which control showed the gray hover text? A block type menu (`Toolbar.svelte:245-251`: width about 104 px, `--color-text-muted`), B a primary button (name it), C unknown (T100 finds the source, stops if not found). Then one implementer for T100-T102, show the changed images, then T098, merge 005, start 002.
+3. 004 walk done except D78, D79 (public release). 003 and 006 items wait until those features start.
+4. Ledger committed on main: `aedf5f7` and the D99 apply record. Pre-existing and not ours: `specs/001-writing-core/coordination.md`.
+
+### D99 DOCX Arabic digits — decided 2026-12-26
+- Answer (user, verbatim): "Accept the word format exception"
+- Effect: DOCX is an exception to D63, like MD. A DOCX export keeps 0 to 9 for list and footnote numbers, with real Word numbering (`w:numFmt="decimal"`). HTML, PDF, and TXT keep ٠ to ٩ for an Arabic essay. The editor keeps ٠ to ٩ (T088).
+- Rejected: B `hindiNumbers` plus literal footnote marks (LibreOffice shows 0 to 9; Word can show Devanagari); C literal list markers (no real Word lists); D defer. Matches Claude's lean.
+- Undo: easy (spec text only, no DOCX code yet).
+- Conflicts: none (D98 already allows a syntax exception for MD). Cascade: 004 `contracts/formats.md`, research, plan D9, and T010/T011 drop `hindiNumbers`. Not applied yet: see "Next session" item 1.
+- Applied: commit `53edef3` on `004-import-export`. `hindiNumbers` stays only as a rejected option (formats.md:26, plan.md:197, research.md:115) [measured: grep].
+
+### D89 follow-up: which control is gray — answered 2026-12-26
+- Answer (user, verbatim): "The Primiary and dangerous buttons on hover"
+- Effect: T100 targets the `primary` and `danger` variants of `Button.svelte` (005). Not the block type menu.
+- Second answer (user, verbatim): "It was in the gallery screen". The gray shows on hover in the component gallery (`frontend/src/gallery/Gallery.svelte`, variants list lines 33-39).
+- Leads [read from code, not run]: `Button.svelte:44-47` and `:75-78` change only the background on hover. No global hover rule changes the text color [measured: grep of `lib/styles`]. `Button.svelte` has no `appearance: none`, so the WebKitGTK native button theme can repaint the hover state [estimated]. In dark, the hover backgrounds are lighter than the base (`#95cfc9`, `#f4a196`), so a button can look washed out [measured: themes.css:64-79].
+
+### D89, D91 applied in 005 — 2026-12-26
+- Implementer commits on `005-design-ux`: `6ee4ce3`, `af2a26f`, `9bc02b6`. T100-T102 done. `make check` passed [reported].
+- Cause [reported, reproduced in the WebKitGTK gallery]: `.primary:hover` and `.danger:hover` beat the disabled rule. A hovered DISABLED button got the hover fill with muted text (1.09 to 1.30 contrast). Fix: the disabled selectors in `Button.svelte` also cover `:hover` and `:active`. Enabled hover is unchanged (8.23 to 9.57).
+- D91: the `Toolbar.svelte` button style no longer reaches the block type menu items.
+- Images for the user (20): `specs/005-design-ux/audit/after/` sets `30-block-type-menu`, `31-primary-hover`, `32-danger-hover`, `gallery-hover-primary-disabled`, `gallery-hover-danger-disabled`.
+- Next: the user looks at the 20 images. Then T098, merge 005 into main, rebase 002, start 002 Phase A1.

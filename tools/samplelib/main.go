@@ -104,7 +104,8 @@ func target() (string, error) {
 	if given, givenErr := os.Stat(base); err == nil && givenErr == nil && os.SameFile(real, given) {
 		return "", errors.New("XDG_DATA_HOME is the real data folder")
 	}
-	return app.DataDir(os.Getenv)
+	// Not app.DataDir: on Windows it gives the real library.
+	return filepath.Join(base, "essayapp"), nil
 }
 
 func run(longLang string) error {

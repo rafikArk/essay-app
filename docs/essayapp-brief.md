@@ -4,7 +4,7 @@ Decisions: Forkdeck session `20261225-2106-buza`, 2026-12-25. Research: `docs/re
 
 ## Role and context
 
-You design and build **essayApp**. It is an offline desktop writing app for Linux. It follows the structured essay method of the essay.app writing guide. It has the look and feel of a macOS writing app, inspired by Ulysses.
+You design and build **essayApp**. It is an offline desktop writing app for Linux and Windows. It follows the structured essay method of the essay.app writing guide. It has the look and feel of a macOS writing app, inspired by Ulysses.
 
 Users are general writers. Each article is in English or in Arabic.
 
@@ -28,7 +28,7 @@ The v1 covers the method core (D05):
 10. **Version history**: save, name, preview, and restore versions.
 11. **Export and import**: see D11.
 
-These items are out of scope: accounts, sync, sharing, comments, feedback, the classroom product, AI text generation, topic recommendations, citations and references (D12), and macOS and Windows builds.
+These items are out of scope: accounts, sync, sharing, comments, feedback, the classroom product, AI text generation, topic recommendations, citations and references (D12), and macOS builds.
 
 ## Language and direction
 
@@ -37,7 +37,7 @@ These items are out of scope: accounts, sync, sharing, comments, feedback, the c
   - the editor font
   - the spell-check dictionary
   - the smart-quote style (en `“ ”`, ar `« »`)
-  - the sentence rules (`.` `?` `!` `؟` `؛` and more)
+  - the sentence rules (`.` `?` `!` `؟` and more end a sentence; `؛` and `;` do not)
   - the direction of the exported file
 - **Quoted terms in the other language (D07)**: an Arabic article can quote an English term, and the reverse is also true. The renderer and each exporter put a bidi isolate around each quoted span and each run of the other script. With a shortcut, the user marks a span as a foreign term. The mark stores `lang` on the span. Hidden Unicode controls never go into the stored text.
 - **Interface (D08)**: the interface is in English and in Arabic. The system locale selects the language, and a setting changes it. The Arabic interface mirrors the layout. Use only logical CSS properties.
@@ -46,15 +46,15 @@ These items are out of scope: accounts, sync, sharing, comments, feedback, the c
 
 | Area | Decision |
 |---|---|
-| GUI (D01) | Wails v2. The Go backend does storage, export, and file access. The UI runs in WebKitGTK 4.1 (build tag `webkit2_41`). |
+| GUI (D01) | Wails v2. The Go backend does storage, export, and file access. The UI runs in WebKitGTK 4.1 (build tag `webkit2_41`) on Linux and in WebView2 on Windows. |
 | Editor (D02) | ProseMirror through TipTap. The document is stored as a JSON tree. Markdown is an export. |
 | Frontend (D03) | Svelte + TypeScript, built with Vite. |
 | Storage (D04) | One SQLite library at `~/.local/share/essayapp/library.db`. It uses `modernc.org/sqlite` (no cgo), FTS5 search, and autosave. |
-| Window (D09) | The native GTK title bar. The window content has a macOS style: sidebar, sheet list, light and dark themes, original icons. Do not copy Ulysses assets or trade dress. |
+| Window (D09) | The native title bar (GTK on Linux). The window content has a macOS style: sidebar, sheet list, light and dark themes, original icons. Do not copy Ulysses assets or trade dress. |
 | Fonts (D10) | Bundled Noto fonts (OFL): Noto Sans, Noto Serif, Noto Naskh Arabic, and Noto Kufi Arabic. |
-| Formats (D11) | Export: MD, TXT, HTML, DOCX, and PDF. Import: MD, TXT, and DOCX. PDF comes from the WebKit print engine. DOCX comes from a pure-Go writer with `w:bidi` and `w:rtl`. Do not use pandoc. |
-| Spell check (D13) | The WebKitGTK spell checker with the system Hunspell dictionaries (`hunspell-en-us`, `hunspell-ar`). The app sets the language for each article. |
-| Packaging (D14) | A single binary, a `.deb` that declares `libwebkit2gtk-4.1-0` and the dictionaries as dependencies, and a `.desktop` file. |
+| Formats (D11) | Export: MD, TXT, HTML, DOCX, and PDF. Import: MD, TXT, and DOCX. PDF comes from the WebKit print engine and is Linux only. DOCX comes from a pure-Go writer with `w:bidi` and `w:rtl`. Do not use pandoc. |
+| Spell check (D13) | The WebKitGTK spell checker with the system Hunspell dictionaries (`hunspell-en-us`, `hunspell-ar`). On Linux, the app sets the language for each article. Windows uses the WebView2 spell checker. |
+| Packaging (D14) | A single binary, a `.deb` that declares `libwebkit2gtk-4.1-0` and the dictionaries as dependencies, and a `.desktop` file. Windows: one unsigned `essayapp.exe`, no installer. |
 | Tests (D15) | Go unit tests for storage, versions, and export. Vitest for the editor logic: Arabic sentence splitting, bidi isolation, and smart quotes. Golden files for MD, HTML, and DOCX in both languages. |
 
 ## Environment (verified on 2026-12-25)

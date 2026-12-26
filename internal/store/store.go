@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"essayapp/internal/apperr"
 )
@@ -27,11 +28,7 @@ func Open(path string) (*Store, error) {
 		return nil, apperr.From(err)
 	}
 	// A file URI keeps characters such as "?" and "#" as part of the path.
-	dsn := url.URL{Scheme: "file", Path: path, RawQuery: url.Values{
-		"_pragma": {"busy_timeout(5000)", "journal_mode(WAL)", "synchronous(FULL)", "foreign_keys(ON)"},
-		"_txlock": {"immediate"},
-	}.Encode()}
-	db, err := sql.Open("sqlite", dsn.String())
+	db, err := sql.Open("sqlite", fileURI(path))
 	if err != nil {
 		return nil, apperr.From(err)
 	}
@@ -43,6 +40,20 @@ func Open(path string) (*Store, error) {
 		return nil, apperr.From(err)
 	}
 	return s, nil
+}
+
+// fileURI gives the data source of the absolute path.
+// A Windows path such as C:\a needs the form file:///C:/a. SQLite reads "C:" after "//" as a host.
+func fileURI(path string) string {
+	path = filepath.ToSlash(path)
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	uri := url.URL{Scheme: "file", Path: path, RawQuery: url.Values{
+		"_pragma": {"busy_timeout(5000)", "journal_mode(WAL)", "synchronous(FULL)", "foreign_keys(ON)"},
+		"_txlock": {"immediate"},
+	}.Encode()}
+	return uri.String()
 }
 
 // Close closes the library.
