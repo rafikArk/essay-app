@@ -709,3 +709,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 004 is done (Phase 8 ends, last 9a46310, 1354 frontend tests, Windows vet and `make pdf-check` pass). "Checkpoint 004 done" lists the person checks. Fixed: the export error named a hidden temporary file; the desktop text scale enlarged the PDF text. SC-001 to SC-004 pass; SC-005 and SC-007 partial (Word and network off need a person); SC-006 not run. Ready to merge after 006 and 003: rebase on main and run the gate again.
 - Add to the user review list (004): the export error reason stays English in the Arabic interface. T071 reused the T058 "US3" run (D113).
 - The coordinator started a 003 agent for T041 and T042 (window :97). Running: 006 T032 and 003. Merge order: 006, 003, 004, then 007.
+- New coordinator session (after /clear, 22:55). 003 Phase 6a is done (T041, T042, last e97c06b, 1547 frontend tests, `make check` passes). Capture states 73-75 (next free 76). Five-tab fit at 800x600 in Arabic: check again after 006 merges.
+- Add to the user review list (003): a version with no name shows its date on both lines (as `contracts/screens.md` asks).
+- The coordinator started a 003 agent for T043-T047 (Phase 6b part 1). T048-T049 (window) go to their own agent. Running: 006 T032 window agent (:99) and 003.
