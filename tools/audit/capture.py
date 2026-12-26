@@ -83,7 +83,8 @@ class Screen:
         for i in range(n.value):
             a = Attributes()
             self.x.XGetWindowAttributes(self.d, C.c_ulong(children[i]), C.byref(a))
-            if a.w >= 600 and a.h >= 400:
+            # pad[19] is map_state. A window that does not show yet (not 2) cannot take focus.
+            if a.w >= 600 and a.h >= 400 and a.pad[19] == 2:
                 return C.c_ulong(children[i])
         return None
 
