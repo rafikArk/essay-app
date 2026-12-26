@@ -64,7 +64,7 @@
 - [x] T016 [US1] Write `replaceOne` and `replaceAll` in `frontend/src/lib/find/commands.ts` (research R6).
 - [x] T017 [US1] Write `frontend/src/lib/find/plugin.test.ts`: open, close, current match, wrap in both directions, update within 100 ms after an edit, current match stays at or after its old place.
 - [x] T018 [US1] Write `findKey`, `findPlugin`, `setFind`, `nextMatch`, and the decorations `find-match` and `find-match-current` in `frontend/src/lib/find/plugin.ts`. Add their styles with the two tokens to `frontend/src/lib/find/find.css`.
-- [ ] T019 [US1] Add the SC-001 speed test to `frontend/src/lib/find/speed.test.ts`: 20,000 words, matches under 0.5 s, under 100 ms after a one-block edit, replace all under 2 s.
+- [x] T019 [US1] Add the SC-001 speed test to `frontend/src/lib/find/speed.test.ts`: 20,000 words, matches under 0.5 s, under 100 ms after a one-block edit, replace all under 2 s.
 
 **Checkpoint**: Find logic is complete. The story window check is in Phase 4.
 
