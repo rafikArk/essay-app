@@ -191,7 +191,25 @@ The app ran on Xephyr `:97` with a scratch library for each interface language. 
 - Step 10 did not run. `unshare -rn` is not permitted on this computer.
 - The GTK file dialog stays in English with `LANG=ar_EG.UTF-8` on this computer.
 - The MD imports lose the foreign-term underline that the DOCX imports keep. Markdown has no mark for it.
-- The `tracked.docx` row says "not imported: tracked changes (accepted)" in Arabic. The words "not imported" do not fit this row well.
+- The `tracked.docx` row starts with "Left out:" (Arabic: "not imported") and then says "tracked changes (accepted)". The start does not fit this row well.
 
 - [ ] Person: disconnect the network, then import a DOCX file and an MD file. The essays must be the same as with the network on (step 10, FR-043).
 - [ ] Person: read the Arabic report of `tracked.docx` and accept or change its words.
+
+## Phase 8: polish
+
+### Speed (T066, SC-004)
+
+The inputs `long-en.json` and `long-ar.json` have 20,000 words. The computer is an i7-10750H with a load average of 6.
+
+| Work | English | Arabic | Budget |
+|---|---|---|---|
+| MD, TXT, HTML writers (benchmark) | under 2 ms | under 4 ms | 0.5 s |
+| DOCX writer (benchmark) | 5 ms | 6 ms | 1 s |
+| MD reader (benchmark) | 9 ms | 12 ms | 2 s |
+| DOCX reader (benchmark) | 16 ms | 47 ms | 2 s |
+| `exportref` MD, TXT, HTML, DOCX | under 0.2 s | under 0.2 s | 10 s |
+| `exportref` PDF, first run | 4.1 s | 5.4 s | 10 s |
+| `exportref` PDF, three later runs | 2.1 s | 3.7 s | 10 s |
+
+The first Arabic PDF run is over the 5 s budget of research R17. SC-004 (10 s) passes. The PDF files have 65 and 56 pages.
