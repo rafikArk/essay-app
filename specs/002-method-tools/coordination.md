@@ -364,3 +364,7 @@ TC010 to TC014 are done. `make check` passes: 1268 frontend tests, all Go packag
 - `noteRefs` and `effectiveTarget` moved to `lib/method/noteRefs.ts`. `stores/notes` exports them again.
 - D112: there is no editor menu path for "add note".
 - `NotesTab.test.ts` was written before `NotesTab.svelte`, but its first run was after it. The other new tests failed first.
+
+## Checkpoint TC015 (2026-12-26)
+
+Done: states 47 to 49 and the `-notes` seed, 48 of 48 captures, US5 steps 1 and 4 (DB checked, both essay languages), fixes `c40e17f` and `f6493c2` (crash of the web process in a note with a task list and Arabic text with an accessibility client, so the note editor has `role="group"`; circle bullets; check box place; long group name cut at its start). Next: run `make check`, look at `us5_ar_*.png` if it is still in the scratchpad, then tick TC015. default (D113): the CSS fixes have no test. For the user: check a note with a screen reader, also view-only, and check the same crash in the essay editor; the gallery note rows had no window check.
