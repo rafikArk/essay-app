@@ -14,9 +14,15 @@ import {
   guideOffered,
   guideReadOnly,
   offerGuide,
+  essayHeld,
+  newestCopyOutline,
+  openDraft,
+  rebuilds,
+  earlierDraft,
 } from './guide';
 import { guideProgress, watchGuideProgress } from './guideProgress';
 import { current, flush, locked } from './sheet';
+import { editorMode, essayHidden } from './ui';
 
 const fake = vi.hoisted(() => ({
   calls: [] as string[],
@@ -26,6 +32,18 @@ const fake = vi.hoisted(() => ({
   off: new Set<number>(),
   /** The stored step of each sheet. */
   steps: new Map<number, number>(),
+  phase: null as 'outline' | 'place' | null,
+}));
+
+const copy = vi.hoisted(() => (id: number) => ({
+  id,
+  sheetId: 1,
+  createdAt: id * 1000,
+  wordCount: id,
+  title: '',
+  topic: 'Why?',
+  lang: 'en',
+  docJson: JSON.stringify({ type: 'doc', attrs: { outline: [{ id: 'a' }] }, content: [] }),
 }));
 
 const stateOf = vi.hoisted(() => (sheetId: number): GuideState => ({
@@ -35,13 +53,15 @@ const stateOf = vi.hoisted(() => (sheetId: number): GuideState => ({
   stepStates: 'nnnnnnnnn',
   step7DoneAt: null,
   finishedAt: null,
-  rebuildPhase: null,
+  rebuildPhase: fake.phase,
   trial: null,
   readingList: `list ${sheetId}`,
   updatedAt: 0,
 }));
 
 vi.mock('../api', () => ({
+  listRebuilds: async (id: number) => (id === 1 ? [copy(2), copy(1)] : []),
+  getRebuild: async (id: number) => copy(id),
   getGuide: async (id: number) => (fake.calls.push(`get ${id}`), stateOf(id)),
   saveGuide: async (id: number, patch: StatePatch) => {
     fake.calls.push(`save ${id} ${patch.currentStep}`);
@@ -233,4 +253,49 @@ it('keeps all states when the essay language changes, and counts again (006 US3)
   unsubscribe();
   stop();
   editor.destroy();
+});
+
+it('lists the earlier drafts of the open essay, newest first (006 FR-028)', async () => {
+  current.set({ id: 1, trashed: false } as never);
+  await vi.waitFor(() => expect(get(rebuilds)?.map((r) => r.id)).toEqual([2, 1]));
+  current.set({ id: 2, trashed: false } as never);
+  await vi.waitFor(() => expect(get(rebuilds)).toEqual([]));
+});
+
+it('opens an earlier draft in place of the essay, until another essay opens', async () => {
+  current.set({ id: 1, trashed: true } as never);
+  await vi.waitFor(() => expect(get(guide)).not.toBeNull());
+  await openDraft(1);
+  expect(get(earlierDraft)?.id).toBe(1);
+  expect(get(editorMode)).toBe('draft');
+  current.set({ id: 2, trashed: false } as never);
+  expect(get(earlierDraft)).toBeNull();
+});
+
+it('opens no earlier draft while the new outline shows (006 FR-029)', async () => {
+  fake.phase = 'outline';
+  current.set({ id: 1, trashed: false } as never);
+  await vi.waitFor(() => expect(get(essayHidden)).toBe(true));
+  await openDraft(1);
+  expect(get(earlierDraft)).toBeNull();
+  expect(get(editorMode)).toBe('write');
+  fake.phase = null;
+});
+
+it('gives the outline of the newest copy (006 T053)', async () => {
+  current.set({ id: 1, trashed: false } as never);
+  expect(await newestCopyOutline()).toEqual([{ id: 'a' }]);
+  current.set({ id: 2, trashed: false } as never);
+  expect(await newestCopyOutline()).toEqual([]);
+});
+
+it('holds the essay column until the guide of the essay loads', async () => {
+  current.set(null);
+  expect(get(essayHeld)).toBe(false);
+  current.set({ id: 1, trashed: false } as never);
+  expect(get(essayHeld)).toBe(true);
+  await vi.waitFor(() => expect(get(essayHeld)).toBe(false));
+  // A trashed essay hides no text, so it has no wait.
+  current.set({ id: 2, trashed: true } as never);
+  expect(get(essayHeld)).toBe(false);
 });

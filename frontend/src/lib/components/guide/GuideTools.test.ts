@@ -21,6 +21,7 @@ vi.mock('../../api', () => ({
     ...patch,
   }),
   saveReadingList: async () => 0,
+  listRebuilds: async () => [],
 }));
 vi.mock('../../stores/settings', async () => {
   const { writable } = await import('svelte/store');
@@ -224,6 +225,11 @@ describe('placement list', () => {
     expect(rows()[0].textContent).toContain('First old paragraph.');
     expect(rowButton(0, 'Link to item')).toBeTruthy();
     expect(rowButton(0, 'Set aside')).toBeTruthy();
+  });
+
+  it('shows the rebuild part with the earlier drafts', async () => {
+    await place();
+    expect(document.body.textContent).toContain('No earlier drafts');
   });
 
   it('shows no list before the rebuild', async () => {

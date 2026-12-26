@@ -22,6 +22,7 @@ vi.mock('../../api', () => ({
     return { ...fake.state };
   },
   saveReadingList: async () => 0,
+  listRebuilds: async () => [],
 }));
 
 vi.mock('../../stores/settings', async () => {

@@ -32,7 +32,8 @@ export const methodPane = writable<{ open: boolean; tab: MethodTab }>({
   tab: 'outline',
 });
 
-export type EditorMode = 'write' | 'rewrite' | 'reorder';
+// `draft` shows a read-only copy from before a rebuild (006 FR-028).
+export type EditorMode = 'write' | 'rewrite' | 'reorder' | 'draft';
 
 /** What the editor pane shows in place of the essay column. It is not saved. */
 export const editorMode = writable<EditorMode>('write');

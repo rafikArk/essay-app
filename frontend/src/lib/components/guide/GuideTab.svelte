@@ -24,7 +24,14 @@
     turnOn,
   } from '../../guide/transitions';
   import type { StepState } from '../../guide/types';
-  import { changeGuide, guide, guideReadOnly, startRebuild } from '../../stores/guide';
+  import {
+    changeGuide,
+    guide,
+    guideReadOnly,
+    openDraft,
+    rebuilds,
+    startRebuild,
+  } from '../../stores/guide';
   import { report } from '../../stores/library';
   import { guideProgress } from '../../stores/guideProgress';
   import { settings, updateSettings } from '../../stores/settings';
@@ -38,6 +45,7 @@
   import PaneHeader from '../PaneHeader.svelte';
   import ProgressRows from './ProgressRows.svelte';
   import ReadingListField from './ReadingListField.svelte';
+  import RebuildPart from './RebuildPart.svelte';
   import StepList from './StepList.svelte';
   import StepView from './StepView.svelte';
 
@@ -122,7 +130,10 @@
     if (step?.id !== 'rebuild' || $guide?.rebuildPhase === 'outline') return undefined;
     const view = editor;
     return {
-      again: $guide!.rebuildPhase === 'place' || $guide!.stepStates[step.n - 1] === 'd',
+      again:
+        Boolean($rebuilds?.length) ||
+        $guide!.rebuildPhase === 'place' ||
+        $guide!.stepStates[step.n - 1] === 'd',
       disabled: $guideReadOnly || !view,
       onstart: () => void startRebuild(view!),
     };
@@ -150,6 +161,15 @@
     void changeGuide(move);
   }
 </script>
+
+<!-- A copy shows the old outline, so the part does not show during the new outline. -->
+{#snippet rebuildPart()}
+  <RebuildPart
+    rebuilds={$rebuilds}
+    step7DoneAt={$guide!.step7DoneAt ?? null}
+    onopen={(id) => void openDraft(id)}
+  />
+{/snippet}
 
 {#snippet readingField()}
   <ReadingListField
@@ -205,6 +225,7 @@
         {tools}
         {advice}
         {rebuild}
+        children={step.id === 'rebuild' && !$essayHidden ? rebuildPart : undefined}
         field={step.id === 'reading' ? readingField : undefined}
       />
     </div>

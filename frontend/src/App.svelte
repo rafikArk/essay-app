@@ -28,12 +28,14 @@
   import {
     changeGuide,
     dismissOffer,
+    earlierDraft,
     guideOffered,
     guideReadOnly,
     offerGuide,
   } from './lib/stores/guide';
   import { watchGuideProgress } from './lib/stores/guideProgress';
   import OfferBanner from './lib/components/guide/OfferBanner.svelte';
+  import EarlierDraftView from './lib/components/guide/EarlierDraftView.svelte';
   import RebuildOutlineView from './lib/components/guide/RebuildOutlineView.svelte';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
@@ -188,6 +190,8 @@
   /** True in the essay text. The footnote field is not a part of it. */
   const inEssayText = (target: EventTarget | null): boolean =>
     !$essayHidden &&
+    // The read-only copy of an earlier draft is not the essay.
+    $editorMode === 'write' &&
     target instanceof Element &&
     target.closest('.essay-editor > .ProseMirror') !== null &&
     target.closest('.footnote-popover') === null;
@@ -363,7 +367,7 @@
                  the handle and the link bars. Rewrite and Reorder keep the interface direction. -->
             <div
               class="scroll"
-              hidden={$essayHidden}
+              hidden={$essayHidden || $editorMode === 'draft'}
               dir={$editorMode !== 'write' ? undefined : $current.lang === 'ar' ? 'rtl' : 'ltr'}
               onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
             >
@@ -389,6 +393,14 @@
                 onupdate={changed}
               />
             </div>
+            {#if $editorMode === 'draft' && $earlierDraft?.sheetId === $current.id}
+              {#key $earlierDraft}
+                <EarlierDraftView
+                  draft={$earlierDraft}
+                  onclose={() => thenEditor(() => editorMode.set('write'))}
+                />
+              {/key}
+            {/if}
             {#if $essayHidden && editor && !editor.isDestroyed}
               {#key editor}
                 <RebuildOutlineView

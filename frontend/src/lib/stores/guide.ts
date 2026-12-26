@@ -1,13 +1,21 @@
 // The guide of the open essay and the saver of its reading list (006 contracts/guide-api.md).
 import { derived, get, writable } from 'svelte/store';
-import { getGuide, saveGuide, saveReadingList, startRebuild as copyDraft } from '../api';
-import type { GuideState, StatePatch } from '../api';
+import {
+  getGuide,
+  getRebuild,
+  listRebuilds,
+  saveGuide,
+  saveReadingList,
+  startRebuild as copyDraft,
+} from '../api';
+import type { GuideState, Rebuild, RebuildSummary, StatePatch } from '../api';
 import type { Editor } from '@tiptap/core';
 import { clearOutlineForRebuild, forgetHistory } from '../guide/actions';
 import { report } from './library';
 import { createSaver, type Saver, type SaverApi } from './saver';
 import { addFlusher, current, flush, locked } from './sheet';
-import { essayHidden, outlineFocus } from './ui';
+import { editorMode, essayHidden, outlineFocus } from './ui';
+import type { OutlineItem } from '../method/types';
 
 /** The guide of the open essay. Null during the load and with no essay. */
 export const guide = writable<GuideState | null>(null);
@@ -29,6 +37,25 @@ derived([guide, current], ([$guide, $current]) =>
       $guide.rebuildPhase === 'outline',
   ),
 ).subscribe((hidden) => essayHidden.set(hidden));
+
+/** The read-only copies of the open essay, newest first. Null during the load. */
+export const rebuilds = writable<RebuildSummary[] | null>(null);
+
+/** The copy that the essay column shows in the `draft` mode. */
+export const earlierDraft = writable<Rebuild | null>(null);
+
+// The essay whose guide did not load. Its text must still show.
+const failedId = writable<number | null>(null);
+
+/**
+ * True until the guide of the open essay loads. The essay column does not show then, because the
+ * guide can say that a rebuild hides the text (006 FR-029).
+ */
+export const essayHeld = derived([guide, current, failedId], ([$guide, $current, $failedId]) =>
+  Boolean(
+    $current && !$current.trashed && $guide?.sheetId !== $current.id && $failedId !== $current.id,
+  ),
+);
 
 // The new essay with an offer of the guide. The app does not store it (research R15).
 const offerId = writable<number | null>(null);
@@ -81,6 +108,41 @@ export function changeGuide(make: (state: GuideState) => StatePatch): Promise<vo
 
 let starting = false;
 
+/** Clears the outline of a rebuild. Undo cannot bring it back. */
+export function clearOutline(editor: Editor): void {
+  const { state } = editor;
+  editor.view.dispatch(forgetHistory(state, clearOutlineForRebuild(state) ?? state.tr));
+}
+
+/** The outline of the newest copy. Empty with no copy. */
+export async function newestCopyOutline(): Promise<OutlineItem[]> {
+  const id = sheetId;
+  if (id === null) return [];
+  try {
+    const [newest] = await listRebuilds(id);
+    if (!newest) return [];
+    const { docJson } = await getRebuild(newest.id);
+    return (JSON.parse(docJson) as { attrs?: { outline?: OutlineItem[] } }).attrs?.outline ?? [];
+  } catch (error) {
+    report(error);
+    return [];
+  }
+}
+
+/** Shows an earlier draft in place of the essay. A copy shows the old outline (FR-029). */
+export async function openDraft(rebuildId: number): Promise<void> {
+  const id = sheetId;
+  if (id === null || get(essayHidden)) return;
+  try {
+    const copy = await getRebuild(rebuildId);
+    if (sheetId !== id || get(essayHidden)) return;
+    earlierDraft.set(copy);
+    editorMode.set('draft');
+  } catch (error) {
+    report(error);
+  }
+}
+
 /**
  * Saves the essay, keeps a read-only copy, then clears the outline (006 FR-028, research R10).
  * When a save or the copy fails, the outline stays.
@@ -92,10 +154,10 @@ export async function startRebuild(editor: Editor): Promise<void> {
   try {
     // The copy takes the stored essay, so each typed key must be in the store first.
     await flush();
-    await copyDraft(id);
+    const copy = await copyDraft(id);
     if (sheetId !== id || editor.isDestroyed) return;
-    const { state } = editor;
-    editor.view.dispatch(forgetHistory(state, clearOutlineForRebuild(state) ?? state.tr));
+    rebuilds.update((list) => [copy, ...(list ?? [])]);
+    clearOutline(editor);
     // The old outline is gone before the outline view shows.
     guide.update((old) => (old?.sheetId === id ? { ...old, rebuildPhase: 'outline' } : old));
     // The writer starts in the new outline.
@@ -143,6 +205,18 @@ async function load(id: number): Promise<void> {
     const state = await getGuide(id);
     if (mine === turn) guide.set(state);
   } catch (error) {
+    if (mine !== turn) return;
+    failedId.set(id);
+    report(error);
+  }
+}
+
+async function loadRebuilds(id: number): Promise<void> {
+  const mine = turn;
+  try {
+    const list = await listRebuilds(id);
+    if (mine === turn) rebuilds.set(list);
+  } catch (error) {
     if (mine === turn) report(error);
   }
 }
@@ -161,6 +235,11 @@ current.subscribe((sheet) => {
   // Each switch flushes first, so the saver has no changes here.
   saver?.destroy();
   saver = null;
+  rebuilds.set(null);
+  earlierDraft.set(null);
+  failedId.set(null);
   guide.set(null);
-  if (next !== null) void load(next);
+  if (next === null) return;
+  void load(next);
+  void loadRebuilds(next);
 });
