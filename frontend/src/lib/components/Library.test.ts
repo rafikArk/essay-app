@@ -106,6 +106,8 @@ it('shows groups, trashes with Delete, and keeps a trashed essay view-only', asy
   await settle();
   expect(state.calls).toContain('Trash');
   expect(target.querySelector('.ProseMirror')).toBeNull();
+  // The toast shows after each move to the trash.
+  expect(find('[data-pane="toast"]').textContent).toContain('to the trash');
 
   await click('[data-view="trash"]');
   await click('.row');
@@ -113,7 +115,7 @@ it('shows groups, trashes with Delete, and keeps a trashed essay view-only', asy
   expect(find<HTMLTextAreaElement>('textarea.title').readOnly).toBe(true);
   expect(target.querySelector('[role="toolbar"]')).toBeNull();
 
-  await click('.notice .danger');
+  await click('.essay .banner .danger-quiet');
   expect(state.calls).not.toContain('DeleteForever 1');
   await click('dialog .danger');
   expect(state.calls).toContain('DeleteForever 1');

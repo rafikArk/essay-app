@@ -25,8 +25,10 @@ import {
   scope,
   selectedGroupId,
   setScope,
+  sheets,
   updateRow,
 } from './library';
+import { showNotice, type UndoNotice } from '../ui/undoNotice';
 import { createSaver, type ContentSnapshot, type Saver, type SaveState } from './saver';
 import { loadSettings, updateSettings } from './settings';
 
@@ -181,7 +183,27 @@ async function act(change: () => Promise<unknown>, lock = false): Promise<void> 
   }
 }
 
-export const trash = (id: number) => act(() => trashSheet(id), get(current)?.id === id);
+/** The notice after the last move to the trash, or null. */
+export const undoNotice = writable<UndoNotice | null>(null);
+
+export async function trash(id: number): Promise<void> {
+  const open = get(current);
+  const title = (open?.id === id ? open : get(sheets)?.find((row) => row.id === id))?.title ?? '';
+  let moved = false;
+  await act(async () => {
+    await trashSheet(id);
+    moved = true;
+  }, open?.id === id);
+  if (moved) undoNotice.set(showNotice(id, title));
+}
+
+/** Restores the essay of the undo notice. The notice closes, also if the restore fails. */
+export async function undoTrash(): Promise<void> {
+  const notice = get(undoNotice);
+  if (!notice) return;
+  undoNotice.set(null);
+  await restore(notice.sheetId);
+}
 
 export const restore = (id: number) => act(() => restoreSheet(id));
 

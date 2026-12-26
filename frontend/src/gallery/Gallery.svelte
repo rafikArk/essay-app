@@ -5,7 +5,11 @@
 -->
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { writable } from 'svelte/store';
+  import Banner from '../lib/components/Banner.svelte';
   import Button from '../lib/components/Button.svelte';
+  import Toast from '../lib/components/Toast.svelte';
+  import { showNotice } from '../lib/ui/undoNotice';
   import IconButton from '../lib/components/IconButton.svelte';
   import type { SheetSummary } from '../lib/api';
   import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
@@ -33,6 +37,8 @@
   ];
 
   const none = () => {};
+  // The sample does not time out.
+  const notice = writable({ ...showNotice(1, 'How cities keep their cool'), remainingMs: Infinity });
   const items = $derived<MenuItem[]>([
     {
       label: $t('library.top'),
@@ -164,6 +170,24 @@
       {#key $t}
         <div class="tooltip sample" {@attach sample}></div>
       {/key}
+    </section>
+
+    <section>
+      <h2 dir="ltr">Banner</h2>
+      <Banner kind="danger">{$t('banner.saveFailed')}</Banner>
+      <Banner kind="warning" onclose={none}>{$t('banner.saveFailed')}</Banner>
+      <Banner kind="info">
+        {$t('trash.notice')}
+        {#snippet actions()}
+          <Button variant="primary">{$t('trash.restore')}</Button>
+          <Button variant="danger-quiet">{$t('trash.delete')}</Button>
+        {/snippet}
+      </Banner>
+    </section>
+
+    <section>
+      <h2 dir="ltr">Toast</h2>
+      <Toast store={notice} onundo={none} inline />
     </section>
 
     <section>

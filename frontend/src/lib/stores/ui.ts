@@ -1,9 +1,10 @@
 // The panes and the theme of the window (FR-001 to FR-004).
 import { get, writable } from 'svelte/store';
 import { onEvent, type Panes, type Settings } from '../api';
-import { isModCode } from '../shortcuts';
+import { isModCode, isModKey } from '../shortcuts';
 import { report } from './library';
 import { settings, updateSettings } from './settings';
+import { undoNotice, undoTrash } from './sheet';
 
 type Scheme = 'light' | 'dark';
 
@@ -20,8 +21,11 @@ export function resolveTheme(
 /** The open side panes. */
 export const panes = writable<Panes>({ library: true, sheetList: true });
 
-/** The panes in their order from the start side. The editor is always open. */
-const paneNames = ['library', 'sheetList', 'editor'] as const;
+/**
+ * The panes in their order from the start side. The editor is always open.
+ * The toast is in the order only while it shows.
+ */
+const paneNames = ['library', 'sheetList', 'editor', 'toast'] as const;
 
 const paneNode = (name: string) => document.querySelector<HTMLElement>(`[data-pane="${name}"]`);
 
@@ -38,7 +42,7 @@ function focusInto(pane: HTMLElement): void {
 export function focusPane(step: 1 | -1): void {
   const open = get(panes);
   const nodes = paneNames
-    .filter((name) => name === 'editor' || open[name])
+    .filter((name) => name === 'editor' || name === 'toast' || open[name])
     .map(paneNode)
     .filter((node) => node !== null);
   if (!nodes.length) return;
@@ -74,7 +78,13 @@ export function showAllPanes(): void {
   setPanes({ library: true, sheetList: true });
 }
 
-/** Handles Mod-1, Mod-2, Mod-0, F6, and Shift-F6. A true result tells that it used the key. */
+// The library and the sheet list, but not their text fields: a field keeps its own undo.
+const inList = (target: EventTarget | null): boolean =>
+  target instanceof Element &&
+  target.closest('[data-pane="library"], [data-pane="sheetList"]') !== null &&
+  !target.matches('input, textarea, [contenteditable="true"]');
+
+/** Handles Mod-1, Mod-2, Mod-0, Mod-Z in the lists, F6, and Shift-F6. A true result tells that it used the key. */
 export function paneKey(event: KeyboardEvent): boolean {
   let run: () => void;
   if (event.key === 'F6' && !event.ctrlKey && !event.altKey && !event.metaKey) {
@@ -85,6 +95,8 @@ export function paneKey(event: KeyboardEvent): boolean {
     run = () => togglePane('sheetList');
   } else if (isModCode(event, 'Digit0', '0')) {
     run = showAllPanes;
+  } else if (isModKey(event, 'z') && inList(event.target) && get(undoNotice)) {
+    run = () => void undoTrash();
   } else {
     return false;
   }

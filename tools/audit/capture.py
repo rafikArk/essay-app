@@ -438,6 +438,16 @@ def act_focus(c):
            and c.state(n, 'FOCUSED'), 'focus on the first essay row')
 
 
+def act_undo_toast(c):
+    act_focus(c)
+    c.screen.key('Delete')
+    # The toolbar has an "Undo" button too, so the proof is the message of the toast.
+    start = c.text('toast.trashed').split('{title}')[0].strip()
+    title = 'How cities keep their cool'
+    c.find(lambda n: 'Text' in n.get_interfaces() and start in own_text(n) and title in own_text(n),
+           'undo toast')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -496,6 +506,7 @@ STATES = [
     ('26-no-filter-match', {}, act_filter),
     ('27-no-essay-open', {'open': 'none'}, None),
     ('28-sort-menu', {}, act_sort_menu),
+    ('28-undo-toast', {}, act_undo_toast),
 ]
 
 

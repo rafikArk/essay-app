@@ -4,6 +4,7 @@
   import { setWindowTitle, type Lang, type MetaPatch } from '../api';
   import { t } from '../i18n';
   import { quoteFor } from '../text/quotes';
+  import { isolate } from '../text/isolate';
   import { stripBidiControls } from '../text/sanitize';
   import UiIcon from './icons/UiIcon.svelte';
 
@@ -31,10 +32,6 @@
   let topicField = $state<HTMLTextAreaElement>();
 
   const dir = $derived(lang === 'ar' ? 'rtl' : 'ltr');
-
-  // A placeholder is interface text in a field with the essay direction.
-  // The isolate gives it its own direction, so its punctuation stays at its end.
-  const isolate = (text: string): string => `\u2068${text}\u2069`;
 
   $effect(() => {
     const shown = titleText.trim() || $t('app.name');

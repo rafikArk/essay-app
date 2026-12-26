@@ -14,6 +14,8 @@ import {
   restore,
   start,
   trash,
+  undoNotice,
+  undoTrash,
 } from './sheet';
 
 const state = vi.hoisted(() => ({
@@ -222,4 +224,20 @@ it('shows the missing-dictionary notice once per language', async () => {
   fresh.editMeta({ lang: 'ar' });
   await new Promise((resolve) => setTimeout(resolve));
   expect(get(fresh.spellNotice)).toBeNull();
+});
+
+it('gives one undo notice for the last move to the trash, and Undo restores it', async () => {
+  undoNotice.set(null);
+  await trash(1);
+  await trash(2);
+  expect(get(undoNotice)).toMatchObject({ sheetId: 2, remainingMs: 8000 });
+  state.calls.length = 0;
+  await undoTrash();
+  expect(get(undoNotice)).toBeNull();
+  expect(state.calls).toContain('restore 2');
+  // With no notice, Undo does nothing.
+  state.calls.length = 0;
+  await undoTrash();
+  expect(state.calls).toEqual([]);
+  state.trashed.clear();
 });

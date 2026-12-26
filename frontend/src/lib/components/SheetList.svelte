@@ -67,7 +67,9 @@
     const at = document.activeElement;
     if (at && at !== document.body && at.isConnected) return;
     const rows = list.querySelectorAll<HTMLButtonElement>('.row');
-    rows[Math.min(index, rows.length - 1)]?.focus();
+    // With no row left, the pane header keeps the focus, so Mod-Z still undoes.
+    const next = rows[Math.min(index, rows.length - 1)];
+    (next ?? list.closest('[data-pane]')?.querySelector('button'))?.focus();
   }
 
   async function rowKey(event: KeyboardEvent, sheet: SheetSummary): Promise<void> {

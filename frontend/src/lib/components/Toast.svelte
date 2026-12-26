@@ -1,0 +1,142 @@
+<!-- The undo notice after a move to the trash (contracts/components.md "Toast"). -->
+<script lang="ts">
+  import type { Writable } from 'svelte/store';
+  import { t } from '../i18n';
+  import { undoNotice, undoTrash } from '../stores/sheet';
+  import { isolate } from '../text/isolate';
+  import { setPaused, tick, type UndoNotice } from '../ui/undoNotice';
+  import Button from './Button.svelte';
+  import IconButton from './IconButton.svelte';
+
+  let {
+    store = undoNotice,
+    onundo = () => void undoTrash(),
+    inline = false,
+  }: {
+    store?: Writable<UndoNotice | null>;
+    onundo?: () => void;
+    /** For the gallery: the toast is in the page, not above the status bar. */
+    inline?: boolean;
+  } = $props();
+
+  const STEP = 200;
+
+  let box: HTMLElement;
+  let hovered = $state(false);
+  let focused = $state(false);
+  // The element that had the focus before the toast.
+  let from: HTMLElement | null = null;
+
+  const shown = $derived($store !== null);
+  // The last notice stays in the box while it fades out.
+  let last = $state.raw<UndoNotice | null>(null);
+  $effect(() => {
+    if ($store) last = $store;
+  });
+
+  $effect(() => {
+    if (!shown) {
+      hovered = focused = false;
+      return;
+    }
+    const timer = setInterval(() => store.update((n) => n && tick(n, STEP)), STEP);
+    return () => clearInterval(timer);
+  });
+
+  $effect(() => {
+    const paused = hovered || focused;
+    if ($store && $store.paused !== paused) store.set(setPaused($store, paused));
+  });
+
+  function focusin(event: FocusEvent): void {
+    focused = true;
+    const before = event.relatedTarget as HTMLElement | null;
+    if (before && !box.contains(before)) from = before;
+  }
+
+  function focusout(event: FocusEvent): void {
+    if (!box.contains(event.relatedTarget as Node | null)) focused = false;
+  }
+
+  // The toast goes away, so it must give the focus back.
+  function giveBack(): void {
+    if (!box.contains(document.activeElement)) return;
+    const editor = document.querySelector<HTMLElement>('[data-pane="editor"]');
+    (from?.isConnected ? from : editor)?.focus();
+  }
+
+  function undo(): void {
+    giveBack();
+    onundo();
+  }
+
+  function close(): void {
+    giveBack();
+    store.set(null);
+  }
+</script>
+
+<div
+  bind:this={box}
+  class={['toast', { shown, inline }]}
+  role="status"
+  data-pane={shown ? 'toast' : undefined}
+  onpointerenter={() => (hovered = true)}
+  onpointerleave={() => (hovered = false)}
+  onfocusin={focusin}
+  onfocusout={focusout}
+>
+  {#if last}
+    <p>{$t('toast.trashed', { title: isolate(last.title.trim() || $t('list.untitled')) })}</p>
+    <Button variant="link" onclick={undo}>{$t('toast.undo')}</Button>
+    <IconButton icon="close" label={$t('banner.dismiss')} onclick={close} />
+  {/if}
+</div>
+
+<style>
+  .toast {
+    position: fixed;
+    z-index: var(--layer-toast);
+    inset-block-end: calc(var(--size-status) + var(--space-4));
+    inset-inline: 0;
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 2 * var(--space-4));
+    margin-inline: auto;
+    padding-block: var(--space-2);
+    padding-inline: var(--space-4) var(--space-2);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-text);
+    font-size: var(--text-ui);
+    line-height: var(--line-ui);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--motion-base) var(--motion-ease),
+      visibility var(--motion-base);
+  }
+
+  .shown {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .inline {
+    position: static;
+  }
+
+  p {
+    display: -webkit-box;
+    min-inline-size: 0;
+    overflow: hidden;
+    margin: 0;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+</style>

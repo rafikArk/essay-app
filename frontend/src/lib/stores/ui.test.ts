@@ -1,6 +1,8 @@
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { showNotice } from '../ui/undoNotice';
 import { loadSettings } from './settings';
+import { undoNotice } from './sheet';
 import { focusPane, paneKey, panes, resolveTheme, watchUi } from './ui';
 
 const state = vi.hoisted(() => ({
@@ -122,5 +124,45 @@ it('moves the focus between the open panes with F6 and Shift-F6', () => {
   expect(focused()).toBe('text');
   focusPane(1);
   expect(focused()).toBe('c');
+  document.body.innerHTML = '';
+});
+
+it('gives Mod-Z to the undo notice in the library and the sheet list only', () => {
+  document.body.innerHTML = `
+    <div data-pane="library"><button id="a">a</button></div>
+    <div data-pane="sheetList"><input id="filter" /><button id="c">c</button></div>
+    <div data-pane="editor"><button id="bar">bar</button></div>`;
+  const press = (id: string) => {
+    let used = false;
+    const node = document.getElementById(id)!;
+    node.addEventListener('keydown', (event) => (used = paneKey(event)), { once: true });
+    node.dispatchEvent(key('z', 'KeyZ'));
+    return used;
+  };
+
+  expect(press('c')).toBe(false); // No notice.
+  for (const [id, used] of [
+    ['a', true],
+    ['c', true],
+    ['filter', false],
+    ['bar', false],
+  ] as const) {
+    undoNotice.set(showNotice(1, 'Rivers'));
+    expect(press(id)).toBe(used);
+    expect(get(undoNotice) === null).toBe(used);
+  }
+  undoNotice.set(null);
+  document.body.innerHTML = '';
+});
+
+it('reaches the toast with F6 while it shows', () => {
+  document.body.innerHTML = `
+    <div data-pane="editor"><button id="bar">bar</button></div>
+    <div data-pane="toast"><button id="undo">Undo</button></div>`;
+  focusPane(1);
+  focusPane(1);
+  expect(document.activeElement?.id).toBe('undo');
+  paneKey(key('F6', 'F6', {}));
+  expect(document.activeElement?.id).toBe('bar');
   document.body.innerHTML = '';
 });

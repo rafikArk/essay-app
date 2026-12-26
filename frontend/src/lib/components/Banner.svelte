@@ -1,57 +1,102 @@
-<!-- Errors and notices for the writer. A save failure stays until a save passes (FR-040). -->
+<!-- A lasting message under the top bar, in the text column (contracts/components.md "Banner"). -->
 <script lang="ts">
-  import type { SpellStatus } from '../api';
-  import type { AppError } from '../api/errors';
+  import type { Snippet } from 'svelte';
   import { t } from '../i18n';
-  import type { SaveState } from '../stores/saver';
+  import IconButton from './IconButton.svelte';
+  import UiIcon from './icons/UiIcon.svelte';
 
   let {
-    save,
-    failure,
-    spell,
-    ondismiss,
-    onspelldismiss,
+    kind,
+    children,
+    actions,
+    onclose,
   }: {
-    save: SaveState;
-    failure: AppError | null;
-    spell: SpellStatus | null;
-    ondismiss: () => void;
-    onspelldismiss: () => void;
+    /** The danger kind is an alert. It has no close button for a save failure (FR-027). */
+    kind: 'danger' | 'warning' | 'info';
+    children: Snippet;
+    actions?: Snippet;
+    onclose?: () => void;
   } = $props();
+
+  const icons = { danger: 'error', warning: 'warning', info: 'info' } as const;
 </script>
 
-{#if save.status === 'error' && save.error}
-  <div class="banner" role="alert">
-    <span>{$t('banner.saveFailed')} {$t(`error.${save.error.code}`, { detail: save.error.detail })}</span>
+<div class="column">
+  <div class={['banner', kind]} role={kind === 'danger' ? 'alert' : 'status'}>
+    <span class="kind"><UiIcon name={icons[kind]} /></span>
+    <p>{@render children()}</p>
+    {#if onclose}
+      <IconButton icon="close" label={$t('banner.dismiss')} onclick={onclose} />
+    {/if}
+    {#if actions}
+      <div class="actions">{@render actions()}</div>
+    {/if}
   </div>
-{/if}
-{#if failure}
-  <div class="banner" role="alert">
-    <span>{$t(`error.${failure.code}`, { detail: failure.detail })}</span>
-    <button type="button" onclick={ondismiss}>{$t('banner.dismiss')}</button>
-  </div>
-{/if}
-{#if spell}
-  <div class="banner info" role="status">
-    <span>{$t(`spell.missing.${spell.lang}`, { dictionary: spell.dictionary })}</span>
-    <button type="button" onclick={onspelldismiss}>{$t('banner.dismiss')}</button>
-  </div>
-{/if}
+</div>
 
 <style>
+  .column {
+    inline-size: 100%;
+    max-inline-size: var(--editor-measure);
+    margin-inline: auto;
+    padding-block-start: var(--space-2);
+    padding-inline: var(--column-padding);
+  }
+
   .banner {
     display: flex;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
     align-items: center;
-    justify-content: space-between;
-    padding-block: var(--space-2);
+    padding-block: var(--space-3);
     padding-inline: var(--space-4);
-    background: var(--color-danger);
-    color: var(--color-text-on-danger);
+    border: 1px solid transparent;
+    border-radius: var(--radius-medium);
+    color: var(--color-text);
+    font-size: var(--text-ui);
+    line-height: var(--line-ui);
+  }
+
+  .kind {
+    display: flex;
+  }
+
+  p {
+    /* In a narrow column, this width moves the actions under the message. */
+    flex: 1 1 calc(var(--space-12) * 4);
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  .danger {
+    background: var(--color-danger-subtle);
+  }
+
+  .danger .kind {
+    color: var(--color-danger);
+  }
+
+  .warning {
+    background: var(--color-warning-subtle);
+  }
+
+  .warning .kind {
+    color: var(--color-warning);
   }
 
   .info {
-    background: var(--color-accent);
-    color: var(--color-text-on-accent);
+    border-color: var(--color-separator);
+    background: var(--color-surface-pane);
+  }
+
+  .info .kind {
+    color: var(--color-text-muted);
   }
 </style>

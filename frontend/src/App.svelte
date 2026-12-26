@@ -4,13 +4,16 @@
   import { get } from 'svelte/store';
   import { cancelClose, closeNow, onEvent } from './lib/api';
   import Banner from './lib/components/Banner.svelte';
+  import Button from './lib/components/Button.svelte';
   import ConfirmDialog from './lib/components/ConfirmDialog.svelte';
   import EssayHeader from './lib/components/EssayHeader.svelte';
   import SheetList from './lib/components/SheetList.svelte';
   import Settings from './lib/components/Settings.svelte';
   import Sidebar from './lib/components/Sidebar.svelte';
   import StatusBar from './lib/components/StatusBar.svelte';
+  import Toast from './lib/components/Toast.svelte';
   import TopBar from './lib/components/TopBar.svelte';
+  import UiIcon from './lib/components/icons/UiIcon.svelte';
   import { blockNativeMenu } from './lib/editor/contextMenu';
   import Editor from './lib/editor/Editor.svelte';
   import { essayLangKey } from './lib/editor/essayLang';
@@ -120,13 +123,24 @@
 <svelte:window onkeydown={keydown} />
 
 <main>
-  <Banner
-    save={$saveState}
-    failure={$failure}
-    spell={$spellNotice}
-    ondismiss={() => failure.set(null)}
-    onspelldismiss={() => spellNotice.set(null)}
-  />
+  {#snippet messages()}
+    {#if $saveState.status === 'error' && $saveState.error}
+      <Banner kind="danger">
+        {$t('banner.saveFailed')}
+        {$t(`error.${$saveState.error.code}`, { detail: $saveState.error.detail })}
+      </Banner>
+    {/if}
+    {#if $failure}
+      <Banner kind="danger" onclose={() => failure.set(null)}>
+        {$t(`error.${$failure.code}`, { detail: $failure.detail })}
+      </Banner>
+    {/if}
+    {#if $spellNotice}
+      <Banner kind="info" onclose={() => spellNotice.set(null)}>
+        {$t(`spell.missing.${$spellNotice.lang}`, { dictionary: $spellNotice.dictionary })}
+      </Banner>
+    {/if}
+  {/snippet}
 
   {#if $sheets}
     <div class="panes">
@@ -149,17 +163,21 @@
           {scrolled}
           onsettings={() => (settingsOpen = true)}
         />
+        {@render messages()}
         {#if $current}
           {#if $current.trashed}
-            <div class="notice" role="status">
-              <p>{$t('trash.notice')}</p>
-              <button type="button" onclick={() => restore($current.id)}>
-                {$t('trash.restore')}
-              </button>
-              <button type="button" class="danger" onclick={() => (doomed = $current.id)}>
-                {$t('trash.delete')}
-              </button>
-            </div>
+            <Banner kind="info">
+              {$t('trash.notice')}
+              {#snippet actions()}
+                <Button variant="primary" onclick={() => restore($current.id)}>
+                  <UiIcon name="restore" />
+                  {$t('trash.restore')}
+                </Button>
+                <Button variant="danger-quiet" onclick={() => (doomed = $current.id)}>
+                  {$t('trash.delete')}
+                </Button>
+              {/snippet}
+            </Banner>
           {/if}
           {#key $current.id}
             <div class="scroll" onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}>
@@ -191,7 +209,12 @@
         {/if}
       </section>
     </div>
+  {:else}
+    <!-- The library did not load. -->
+    {@render messages()}
   {/if}
+
+  <Toast />
 
   {#if settingsOpen}
     <Settings onclose={() => (settingsOpen = false)} />
@@ -270,20 +293,6 @@
     flex: 1;
     overflow-y: auto;
     min-block-size: 0;
-  }
-
-  .notice {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    justify-content: center;
-    padding-inline: var(--space-4);
-    border-block-end: 1px solid var(--color-separator);
-    background: var(--color-surface-raised);
-  }
-
-  .danger {
-    color: var(--color-danger);
   }
 
   .empty {
