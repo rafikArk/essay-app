@@ -115,6 +115,8 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D103 | 002 | D101 follow-up | Bracket that never closes | "D101 names quote marks only, so an unclosed `(` or `[` still holds its span to the block end." | 002 contracts/sentence-rules.md | decision | T2 | 002 Part A close | decided |
 | D104 | 002 | D102 follow-up | First joined paragraph has no link | "if the first joined paragraph has no link but a later one has, does the new block get no link?" | 002 spec.md FR-008, TA034 test.todo | decision | T2 | 002 Part A close | decided (changed) |
 | D105 | 002 | TA040 open question | Link label in a narrow margin | "in a 24px margin (800x600, three panes) the link label breaks into parts of words" | 002 contracts/screens.md:47, state 36 | decision | T2 | 002 Part A close | decided |
+| D106 | 002 | D105 follow-up | Margin width that fits the label | "I set \"fits\" as a margin of 5rem or more." | 002 commit 3167d24, link-bars.ts | decision | T2 | 002 B1 close | decided |
+| D107 | 002 | D105 follow-up | When the link bar shows | "the bar is always visible, not only on hover or cursor" | 002 commit 3167d24, contracts/screens.md:47 | decision | T2 | 002 B1 close | decided (changed) |
 
 Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
 
@@ -504,3 +506,17 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - D105 (link label in a narrow margin): if the label does not fit in the inline-start margin (`--link-label-width`), a thin bar in the section color shows in the margin. The item text shows as a tooltip on hover or focus of the bar, and the outline highlights the item. Rejected: A label above the block (covers text); C cut label (two letters say nothing). Cascade: `contracts/screens.md:47`, the link label code (53095c1), state `36-block-link-label` at 800x600.
 - Undo: easy for all three (small rules with tests).
 - Conflicts: D104 changes D102 for one case only. Not applied yet: after TA043.
+
+### D106, D107 — decided 2026-12-26
+- Answer (user, verbatim): "A A". Both match Claude's lean.
+- D106: keep 5rem as the margin that fits the label. Below 5rem, the bar shows. Rejected: B lower limit plus a cut label. No code change.
+- D107: the bar shows only on hover, on focus, or when the cursor is in the block, the same as the label ("a linked block shows nothing at rest"). Rejected: B always visible (busy page). Cascade: `editor/extensions/link-bars.ts`, `stores/linkHover.ts`, their tests, `contracts/screens.md:47`, state 36. Not applied yet.
+
+## Next session (saved 2026-12-26, coordinator context at 122K)
+
+1. Phase B1 of 002 was running at the save. Read the B1 row and any checkpoint in `specs/002-method-tools/coordination.md` (worktree `002-method-tools`). If B1 is not Done, start a fresh implementer from its checkpoint.
+2. After B1: one implementer applies D107 (and records D106) in the 002 worktree. Tests first. Window check of state 36 at 800x600, en and ar, light and dark.
+3. Then B2, B3, B4, then C1 to C5 (C2 after B4). One implementer per phase.
+4. Done in this session: rebase of 002 onto main; A1 to A6; D100 to D105 applied (last commit c859c23).
+5. For the final review: the Arabic texts that A4 added to `ar.json`; 4 of the 8 gallery sets that nobody looked at after A6.
+6. Still open from before: remove the 005 worktree `agent-a1b77ea1938ae69b6` only when the user agrees.
