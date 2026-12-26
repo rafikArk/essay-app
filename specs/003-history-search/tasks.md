@@ -193,9 +193,9 @@
 
 ## Phase 9b: Polish, manual walk
 
-- [ ] T070 Do `quickstart.md` section 3 in `en` and `ar` essays, in both interface languages and both themes. Use keyboard only for one full pass (FR-034).
+- [x] T070 Do `quickstart.md` section 3 in `en` and `ar` essays, in both interface languages and both themes. Use keyboard only for one full pass (FR-034).
 - [x] T071 With 100 versions of a 20,000-word essay, measure in the window: list and preview under 2 s, typing under 100 ms (SC-005). Save a named version in under 10 s (SC-003).
-- [ ] T072 Record the results and the open defaults D1 to D13 in `specs/003-history-search/coordination.md`. Fix each defect or add a task for it.
+- [x] T072 Record the results and the open defaults D1 to D13 in `specs/003-history-search/coordination.md`. Fix each defect or add a task for it.
 
 ---
 

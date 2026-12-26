@@ -469,3 +469,16 @@ T070 is part done. No app code changed. T070 and T072 stay open.
 - Next: US2 in the `ar` interface and in the dark theme. US3 steps 1 to 8 in both interfaces. Look at the images of the `ar` interface. Then `make check` and T072.
 - Walk scripts: `/tmp/claude-1000/s/029897560752/scratchpad/003/t070/w/`. Run `python3 -u drive.py` in the background (display `:97`), then send code to `run.py` on stdin. Load `lib.py`, `us1.py`, `us2.py`, `us2b.py`, `us2s.py`. The `walk.go` seed overlay has the US3 words.
 - default (D113): The walk makes its essays with a seed overlay. Step 3 of US2 changes the database while the app is closed.
+
+### Checkpoint phase 9b, part 2 (2026-12-27)
+
+T070 and T072 are done. `make check` passes: svelte-check 0 errors, 104 test files, 1677 tests.
+
+- Walk results: US1 steps 1 to 8, US2 steps 1 to 8, and US3 steps 1 to 8 pass with `en` and `ar` essays. The walk used the `en` interface (light) and the `ar` interface (dark, 800x600), by keyboard. US3 step 6 also passes at 1280x780.
+- Defect fixed: in a preview, `F6` chose the hidden live editor. A view-only essay also had no `tabindex`, so it could not take the focus.
+- Defect fixed: view-only sentence versions and note text could not take the focus (FR-034).
+- Walk seed fix: the outline item id in `walk.go` was not valid, so the backend dropped the item. This was not an app defect.
+- Defaults: the plan defaults D1 to D13 stay open. See the table "Defaults for the user to check" above.
+- default (D113): In a window that is too narrow for both panes, the method pane covers the search results after a result opens. `Mod-0` shows the results again (005 behavior).
+- default (D113): The find bar of an earlier text result stays open when a note result opens.
+- For user review: the two defaults above. In the narrow `ar` interface, long essay names in the results are cut short next to the group name.
