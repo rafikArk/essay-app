@@ -14,7 +14,7 @@
 | 2 | T007-T012 | Foundation | done | 904076e | `make check` passes, 1441 frontend tests |
 | 3 | T013-T019 | US1a find logic | not started | | |
 | 4 | T020-T027 | US1b find screen | done | 6c7c706 and later | 1508 frontend tests, `make check` passes |
-| 5 | T028-T034 | US2a history service | not started | | |
+| 5 | T028-T034 | US2a history service | T028-T033 done, T034 open | 6631068 | `make check` passes, 1508 frontend tests |
 | 6a | T035-T042 | US2b History tab | not started | | |
 | 6b | T043-T049 | US2b preview and restore | not started | | |
 | 7 | T050-T056 | US3a search service | not started | | |
@@ -172,3 +172,21 @@ User review:
 
 - At 800x600 with all panes, the block type button shows "Para…".
 - The check did not cover a long footnote. Its popover can lie over the find bar, or can hide a match inside the popover.
+
+### Checkpoint phase 5, part 1 (2026-12-26)
+
+Result: T028-T033 are done. `make check` passes: 1508 frontend tests, all Go packages, `wails build`. No window check: phase 5 has no screen. Next: T034 (bind `history.Service` in `main.go`).
+
+Defaults:
+
+- default (D113): A line break in a version name becomes a space.
+- default (D113): Restored notes get ids above the highest note id, so a late save of an old note finds nothing.
+- default (D113): 006 is not in this branch. The restore test dumps each other table, so it covers `guides` and `rebuilds` after the merge.
+
+Notes for T034 and later:
+
+- T034: call `history.Attach(hist, lib.Store, sheets)` in `OnStartup`, and add `hist` to `Bind`.
+- `library` has three new functions for the restore: `ReadSheet`, `Derived`, and `Restored`.
+- `Restore` calls the `OnSave` listeners and sends `library:changed`. The frontend must reopen the sheet and drop its note savers.
+- `TestRestoreCrash` adds about 30 s to `go test`.
+- `doc.Sanitize` is not always stable: the cut of an outline item at 1,000 characters can leave a space. A second call removes it. This is old 002 behavior.
