@@ -802,6 +802,36 @@ def act_set_aside_delete(c):
     c.modal('set-aside delete dialog')
 
 
+def open_find(c, combo, query):
+    """Puts the cursor in the first line and opens find with a query."""
+    c.scroll_to(essay_word(c, 'A city street in August', 'يختزن شارع المدينة'))
+    click_box(c, lead(c))
+    c.editor_with_focus('focus in the editor')
+    c.screen.key(combo)
+    name = c.text('find.field')
+    c.find(lambda n: n.get_name() == name and c.state(n, 'FOCUSED'), 'focus in the find field')
+    paste(c, query)
+
+
+def act_find_open(c):
+    open_find(c, 'Ctrl+f', essay_word(c, 'street', 'الشارع'))
+    c.screen.key('Return')
+
+
+def act_find_replace(c):
+    open_find(c, 'Ctrl+h', essay_word(c, 'the', 'في'))
+    # Down, then up. A step up puts the current match nearest to the bar.
+    for combo, times in (('Return', 14), ('Shift+Return', 6)):
+        for _ in range(times):
+            c.screen.key(combo)
+
+
+def act_find_footnote(c):
+    open_find(c, 'Ctrl+h', essay_word(c, 'two years', 'السنتين'))
+    name = c.text('footnote.label')
+    c.find(lambda n: n.get_name() == name, name)
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -896,6 +926,9 @@ STATES = [
     ('49-sentence-note-marker', {'notes': 'true'}, act_sentence_note_marker),
     ('50-set-aside-list', {'notes': 'true'}, open_set_aside),
     ('51-set-aside-delete-dialog', {'notes': 'true'}, act_set_aside_delete),
+    ('70-find-open', {}, act_find_open),
+    ('71-find-replace', {}, act_find_replace),
+    ('72-find-footnote', {}, act_find_footnote),
 ]
 
 

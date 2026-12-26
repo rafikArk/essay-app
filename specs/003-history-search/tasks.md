@@ -83,7 +83,7 @@
 - [x] T024 [US1] (changes 002) `Ctrl+F` and `Ctrl+H` close Rewrite or Reorder first, then open the bar (research R9), in `frontend/src/lib/stores/ui.ts`. Test first.
 - [x] T025 [US1] (changes 005) Handle `Ctrl+F`, `Ctrl+H`, `F3`, and `Shift+F3` in `frontend/src/App.svelte`. `Ctrl+F` acts only with the focus in the editor pane or the method pane. A one-line selection becomes the query.
 - [x] T026 [US1] (changes 005) Add a find button on the editor top bar, with the `search` icon (FR-001). No editor menu entry (D112, D113).
-- [ ] T027 [US1] (changes 005) Add the states `find-open` and `find-replace` to `tools/audit/capture.py` and the needed text to `tools/audit/seed/content.go`. Then do the window check of both states.
+- [x] T027 [US1] (changes 005) Add the states `70-find-open`, `71-find-replace`, and `72-find-footnote` to `tools/audit/capture.py`. The seed needs no new text. Then do the window check of the states.
 
 **Checkpoint**: US1 works, without the automatic version before replace all.
 
