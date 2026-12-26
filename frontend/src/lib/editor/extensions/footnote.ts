@@ -8,7 +8,7 @@ import { NodeSelection, Plugin, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type NodeView } from '@tiptap/pm/view';
 import { translate } from '../../i18n';
 import { stripBidiControls } from '../../text/sanitize';
-import { popoverOffset } from '../../ui/place';
+import { place, type Box } from '../../ui/place';
 import { essayLangKey, essayLanguage } from '../essayLang';
 import { BidiIsolation } from './bidi-isolation';
 import { newId } from './block-ids';
@@ -121,6 +121,9 @@ function footnoteView(
   function close(): void {
     if (!popover) return;
     document.removeEventListener('focusin', onFocusIn, true);
+    document.removeEventListener('pointerdown', onPointerDown, true);
+    window.removeEventListener('resize', position);
+    window.removeEventListener('scroll', position, true);
     const closed = popover;
     const editor = inner!;
     popover = inner = undefined;
@@ -148,29 +151,75 @@ function footnoteView(
     if (tr.docChanged || closes) outer.view.dispatch(tr);
   }
 
-  /** Near the inline end of a line or of the window, the popover must stay visible. */
-  function place(element: HTMLElement): void {
+  /** The box of the line that holds the marker. The popover must not cover it. */
+  function markerLine(): Box {
+    const at = marker.getBoundingClientRect();
+    const line = parseFloat(getComputedStyle(dom).lineHeight) || at.height;
+    const middle = at.top + at.height / 2;
+    // A raised marker is not in the middle of its line, so take both boxes.
+    const top = Math.min(at.top, middle - line / 2);
+    const bottom = Math.max(at.bottom, middle + line / 2);
+    return { left: at.left, width: at.width, top, height: bottom - top };
+  }
+
+  /** Below the marker line, inside the text column. Above it when there is more room. */
+  function position(): void {
+    if (!popover) return;
+    const root = document.documentElement;
+    const view = outer.view.dom;
+    const column = view.getBoundingClientRect();
+    const style = getComputedStyle(view);
+    const token = (name: string) => parseFloat(getComputedStyle(root).getPropertyValue(name)) || 0;
+    const margin = token('--space-6');
+    // The text of the column, without its padding.
+    const from = column.left + (parseFloat(style.paddingLeft) || 0) + margin;
+    const to = column.right - (parseFloat(style.paddingRight) || 0) - margin;
+    if (to > from) popover.style.maxInlineSize = `${to - from}px`;
+
+    const line = markerLine();
+    // `place` keeps 4 px to the line and 8 px to the window edge.
+    const room = Math.max(root.clientHeight - line.top - line.height, line.top) - 12;
+    if (room > 0) popover.style.maxBlockSize = `${room}px`;
+
     const dir = getComputedStyle(dom).direction === 'rtl' ? 'rtl' : 'ltr';
-    const offset = popoverOffset(
+    const width = popover.offsetWidth;
+    const at = place(
+      line,
+      { width, height: popover.offsetHeight },
+      { width: root.clientWidth, height: root.clientHeight },
       dir,
-      element.getBoundingClientRect(),
-      outer.view.dom.getBoundingClientRect(),
     );
-    element.style.insetInlineStart = `${offset}px`;
-    // jsdom has no `scrollIntoView`.
-    element.scrollIntoView?.({ block: 'nearest' });
+    const left = to - from >= width ? Math.min(Math.max(at.left, from), to - width) : at.left;
+    popover.style.left = `${left}px`;
+    popover.style.top = `${at.top}px`;
+  }
+
+  // A click outside closes the popover.
+  function onPointerDown(event: PointerEvent): void {
+    const target = event.target as globalThis.Node;
+    if (!popover?.contains(target) && !dom.contains(target)) close();
   }
 
   function open(): void {
     if (!popover) {
       popover = dom.appendChild(document.createElement('span'));
       popover.className = 'footnote-popover';
+      // The top layer. jsdom hides an element with the attribute, so set the property.
+      popover.popover = 'manual';
       inner = popoverEditor(outer, popover, node.attrs.text, leave);
-      inner.on('transaction', ({ editor, transaction }) =>
-        store(clean(editor.state.doc.textContent), !!transaction.getMeta(CLOSE_HISTORY)),
-      );
+      inner.on('transaction', ({ editor, transaction }) => {
+        store(clean(editor.state.doc.textContent), !!transaction.getMeta(CLOSE_HISTORY));
+        // The text can change the height.
+        position();
+      });
       document.addEventListener('focusin', onFocusIn, true);
-      place(popover);
+      document.addEventListener('pointerdown', onPointerDown, true);
+      window.addEventListener('resize', position);
+      window.addEventListener('scroll', position, true);
+      // jsdom has no popover and no `scrollIntoView`.
+      popover.showPopover?.();
+      marker.scrollIntoView?.({ block: 'nearest' });
+      position();
     }
     const { state, view } = inner!;
     view.dispatch(state.tr.setSelection(TextSelection.atEnd(state.doc)));

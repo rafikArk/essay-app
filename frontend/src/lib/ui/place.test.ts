@@ -1,6 +1,6 @@
 // The position of menus and popovers (005 data-model.md "Placement").
 import { describe, expect, it } from 'vitest';
-import { place, popoverOffset, type Box } from './place';
+import { place, type Box } from './place';
 
 const viewport = { width: 800, height: 600 };
 const panel = { width: 200, height: 150 };
@@ -77,18 +77,5 @@ describe('a footnote', () => {
     const placed = place(line, panel, viewport, 'ltr');
     expect(placed.top).toBe(top);
     expect(placed.top >= lineTop + 26 || placed.top + panel.height <= lineTop).toBe(true);
-  });
-});
-
-describe('popoverOffset', () => {
-  const column = { left: 100, right: 700 };
-
-  it.each([
-    ['ltr', { left: 300, right: 590 }, 0],
-    ['ltr', { left: 610, right: 900 }, -200],
-    ['rtl', { left: 210, right: 500 }, 0],
-    ['rtl', { left: -90, right: 200 }, -190],
-  ] as const)('stays in the column (%s, %o)', (dir, rect, offset) => {
-    expect(popoverOffset(dir, rect, column)).toBe(offset);
   });
 });

@@ -7,6 +7,7 @@
   import { filter, flattenGroups, groups, scope, setFilter, setSort, sort } from '../stores/library';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
   import BidiText from './BidiText.svelte';
+  import Menu, { type MenuItem } from './Menu.svelte';
 
   let {
     sheets,
@@ -24,8 +25,6 @@
 
   const nameOf = (sheet: SheetSummary) => sheet.title.trim() || sheet.topic.trim();
 
-  // The essay with open actions.
-  let editing = $state<number | null>(null);
   let filterField: HTMLInputElement;
   let list: HTMLUListElement;
 
@@ -49,16 +48,60 @@
     void duplicate(sheet.id, Array.from(title).slice(0, 500).join(''));
   }
 
+  /** Runs an action that can remove the row. The keyboard stays in the list. */
+  async function keepFocus(sheet: SheetSummary, action: () => unknown): Promise<void> {
+    const index = sheets.findIndex((row) => row.id === sheet.id);
+    await action();
+    await tick();
+    const at = document.activeElement;
+    if (at && at !== document.body && at.isConnected) return;
+    const rows = list.querySelectorAll<HTMLButtonElement>('.row');
+    rows[Math.min(index, rows.length - 1)]?.focus();
+  }
+
   async function rowKey(event: KeyboardEvent, sheet: SheetSummary): Promise<void> {
     if (event.key !== 'Delete' || event.repeat || dialogOpen()) return;
     event.preventDefault();
     if (sheet.trashed) return ondeleteforever(sheet.id);
-    const index = sheets.findIndex((row) => row.id === sheet.id);
-    await trash(sheet.id);
-    await tick();
-    // The keyboard stays in the list.
-    const rows = list.querySelectorAll<HTMLButtonElement>('.row');
-    rows[Math.min(index, rows.length - 1)]?.focus();
+    // The row goes away, so its focus does too.
+    await keepFocus(sheet, async () => {
+      (event.target as HTMLElement).blur();
+      await trash(sheet.id);
+    });
+  }
+
+  const places = $derived([
+    { id: null, name: $t('library.top'), depth: 0 },
+    ...flattenGroups($groups).map(({ group, depth }) => ({ id: group.id, name: group.name, depth })),
+  ]);
+
+  function actionsOf(sheet: SheetSummary): MenuItem[] {
+    if (sheet.trashed) {
+      return [
+        { label: $t('trash.restore'), onselect: () => keepFocus(sheet, () => restore(sheet.id)) },
+        { label: $t('trash.delete'), onselect: () => ondeleteforever(sheet.id), danger: true },
+      ];
+    }
+    return [
+      { label: $t('list.duplicate'), onselect: () => copyTitle(sheet) },
+      ...places.map(
+        (place): MenuItem => ({
+          id: `move-${place.id}`,
+          label: place.name,
+          depth: place.depth,
+          section: $t('list.move'),
+          role: 'menuitemradio',
+          checked: (sheet.groupId ?? null) === place.id,
+          onselect: () => keepFocus(sheet, () => move(sheet.id, place.id)),
+        }),
+      ),
+      {
+        label: $t('list.trash'),
+        icon: 'trash',
+        danger: true,
+        onselect: () => keepFocus(sheet, () => trash(sheet.id)),
+      },
+    ];
   }
 
   function listKey(event: KeyboardEvent): void {
@@ -147,53 +190,9 @@
                 onclick={() => star(sheet.id, !sheet.starred)}>{sheet.starred ? '★' : '☆'}</button
               >
             {/if}
-            <button
-              type="button"
-              class="more"
-              aria-label={$t('list.actions')}
-              aria-expanded={editing === sheet.id}
-              onclick={() => (editing = editing === sheet.id ? null : sheet.id)}>⋯</button
-            >
+            <Menu label={$t('list.actions')} items={actionsOf(sheet)} />
           </div>
         </div>
-
-        {#if editing === sheet.id}
-          <div class="actions">
-            {#if sheet.trashed}
-              <button type="button" class="restore" onclick={() => restore(sheet.id)}>
-                {$t('trash.restore')}
-              </button>
-              <button type="button" class="delete danger" onclick={() => ondeleteforever(sheet.id)}>
-                {$t('trash.delete')}
-              </button>
-            {:else}
-              <label>
-                {$t('list.move')}
-                <select
-                  class="target"
-                  value={String(sheet.groupId ?? '')}
-                  onchange={(event) => {
-                    const { value } = event.currentTarget;
-                    void move(sheet.id, value ? Number(value) : null);
-                  }}
-                >
-                  <option value="">{$t('library.top')}</option>
-                  {#each flattenGroups($groups) as { group, depth } (group.id)}
-                    <option value={String(group.id)}>
-                      {'\u00a0\u00a0'.repeat(depth)}{group.name}
-                    </option>
-                  {/each}
-                </select>
-              </label>
-              <button type="button" class="duplicate" onclick={() => copyTitle(sheet)}>
-                {$t('list.duplicate')}
-              </button>
-              <button type="button" class="trash" onclick={() => trash(sheet.id)}>
-                {$t('list.trash')}
-              </button>
-            {/if}
-          </div>
-        {/if}
       </li>
     {/each}
   </ul>
@@ -239,8 +238,7 @@
   }
 
   .row,
-  .star,
-  .more {
+  .star {
     border: 0;
     border-radius: var(--radius-small);
     background: transparent;
@@ -279,23 +277,5 @@
     color: var(--color-text-muted);
     font-size: var(--text-caption);
     line-height: var(--line-caption);
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    padding: var(--space-2);
-  }
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    inline-size: 100%;
-  }
-
-  .danger {
-    color: var(--color-danger);
   }
 </style>

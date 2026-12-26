@@ -338,7 +338,8 @@ def act_link_dialog(c):
 
 def act_row_actions(c):
     c.activate(c.button('list.actions'))
-    c.button('list.duplicate')
+    name = c.text('list.duplicate')
+    c.find(lambda n: 'menu item' in n.get_role_name() and n.get_name() == name, name)
 
 
 def group_more(c):

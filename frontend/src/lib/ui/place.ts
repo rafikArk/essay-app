@@ -73,11 +73,3 @@ export function place(
     flipped,
   };
 }
-
-type Span = Pick<DOMRect, 'left' | 'right'>;
-
-/** The change of `inset-inline-start` that keeps the footnote popover in the column, in pixels. */
-export function popoverOffset(dir: 'ltr' | 'rtl', popover: Span, column: Span): number {
-  const overflow = dir === 'rtl' ? column.left - popover.left : popover.right - column.right;
-  return overflow > 0 ? -overflow : 0;
-}

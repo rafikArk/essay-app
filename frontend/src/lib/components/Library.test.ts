@@ -71,10 +71,23 @@ it('shows groups, trashes with Delete, and keeps a trashed essay view-only', asy
 
   find('[aria-label="Group actions: Outer"]').click();
   flushSync();
+  // The panel is not inside the list, so the list does not move (P23).
+  const panel = find('.sidebar [role="dialog"]');
+  expect(panel.closest('ul')).toBeNull();
+  expect(document.activeElement).toBe(panel.querySelector('input.rename'));
+  find('input.rename').dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+  );
+  flushSync();
+  expect(target.querySelector('.sidebar [role="dialog"]')).toBeNull();
+  expect(document.activeElement).toBe(find('[aria-label="Group actions: Outer"]'));
+  find('[aria-label="Group actions: Outer"]').click();
+  flushSync();
   await click('.sidebar .danger');
   expect(find('dialog').textContent).toContain('Subgroups to delete: 1.');
   expect(find('dialog').textContent).toContain('trash: 2.');
   await click('dialog button');
+  expect(document.activeElement).toBe(find('[aria-label="Group actions: Outer"]'));
 
   // Mod-F in the sheet list moves to the filter.
   find('.row').dispatchEvent(

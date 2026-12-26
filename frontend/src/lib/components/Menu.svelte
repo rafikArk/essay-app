@@ -12,6 +12,12 @@
     /** A destructive item. It goes last, after a separator. */
     danger?: boolean;
     disabled?: boolean;
+    /** The key of the item, when two items can have the same label. */
+    id?: string;
+    /** The heading of a set of items. The items of one set must be adjacent. */
+    section?: string;
+    /** The depth of the item in a tree. */
+    depth?: number;
   }
 </script>
 
@@ -39,6 +45,17 @@
   // A menu that is open at mount attaches before `root` has its value.
   const before = (menu: HTMLElement) => menu.previousElementSibling as HTMLElement;
   const sorted = $derived([...items].sort((a, b) => Number(!!a.danger) - Number(!!b.danger)));
+  // Adjacent items with the same section make one group.
+  const parts = $derived.by(() => {
+    const made: { section?: string; danger: boolean; items: MenuItem[] }[] = [];
+    for (const item of sorted) {
+      const last = made.at(-1);
+      if (last && last.section === item.section && last.danger === !!item.danger) {
+        last.items.push(item);
+      } else made.push({ section: item.section, danger: !!item.danger, items: [item] });
+    }
+    return made;
+  });
   const marks = $derived(items.some((item) => item.icon || item.role));
 
   const toggle = () => (open = !open);
@@ -103,15 +120,15 @@
       {@attach floating({ opener: before, close })}
       {@attach focusFirst}
     >
-      {#each sorted as item, index (item.label)}
-        {#if item.danger && index > 0 && !sorted[index - 1].danger}
-          <div role="separator"></div>
-        {/if}
+      {#snippet entry(item: MenuItem)}
         <button
           type="button"
           role={item.role ?? 'menuitem'}
           tabindex="-1"
           class={{ danger: item.danger }}
+          style:padding-inline-start={item.depth
+            ? `calc(var(--space-2) + ${item.depth} * var(--space-4))`
+            : undefined}
           aria-checked={item.role ? !!item.checked : undefined}
           aria-disabled={item.disabled || undefined}
           onclick={() => choose(item)}
@@ -123,8 +140,21 @@
                 />{/if}
             </span>
           {/if}
-          <span>{item.label}</span>
+          <bdi>{item.label}</bdi>
         </button>
+      {/snippet}
+      {#each parts as part, index (index)}
+        {#if index > 0}
+          <div role="separator"></div>
+        {/if}
+        {#if part.section}
+          <div role="group" aria-label={part.section}>
+            <div class="heading" aria-hidden="true">{part.section}</div>
+            {#each part.items as item (item.id ?? item.label)}{@render entry(item)}{/each}
+          </div>
+        {:else}
+          {#each part.items as item (item.id ?? item.label)}{@render entry(item)}{/each}
+        {/if}
       {/each}
     </div>
   {/if}
@@ -137,6 +167,7 @@
 
   .menu {
     min-inline-size: calc(var(--space-12) * 3);
+    max-inline-size: calc(var(--space-12) * 6);
     padding: var(--space-1);
   }
 
@@ -167,6 +198,19 @@
 
   [role^='menuitem'][aria-disabled='true'] {
     color: var(--color-text-muted);
+  }
+
+  [role^='menuitem'] bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .heading {
+    padding-block: var(--space-1);
+    padding-inline: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
+    line-height: var(--line-caption);
   }
 
   .mark {
