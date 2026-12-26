@@ -437,7 +437,7 @@
   "guide.offer.text": "هل تستخدم الدليل خطوة بخطوة لهذا المقال؟",
   "guide.restart.message": "هل تبدأ الدليل من جديد من الخطوة الأولى؟ يبقى المقال والمخطط والملاحظات والصيغ.",
   "guide.rebuild.again": "ابدأ إعادة بناء جديدة",
-  "guide.rebuild.daysSince": "الأيام منذ الخطوة 7: {n}. يفيد الانتظار {days} يومًا.",
+  "guide.rebuild.daysSince": "الأيام منذ الخطوة {step}: {n}. يفيد الانتظار {days} يومًا.",
   "guide.rebuild.clear.title": "هل تريد مسح المخطط القديم؟",
   "guide.rebuild.clear.action": "مسح المخطط",
   "guide.rebuild.drafts": "المسودات السابقة",

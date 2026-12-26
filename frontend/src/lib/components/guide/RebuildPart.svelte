@@ -23,6 +23,7 @@
   const days = $derived(daysSince(step7DoneAt, Date.now()));
   // The formats read the language, so the values change with `$language`.
   const waited = (n: number, _lang: string) => ({
+    step: formatNumber(7),
     n: formatNumber(n),
     days: formatNumber(NUMBERS.waitDays),
   });

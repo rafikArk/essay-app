@@ -31,6 +31,24 @@ const state = vi.hoisted(() => ({
   /** The text of the last content save, and the one at the time of the rebuild copy. */
   saved: '',
   copied: '',
+  /** True when the essay has an earlier draft. */
+  drafts: false,
+  /** The answer of `Guide.Get` waits for it. */
+  gate: Promise.resolve(),
+}));
+
+const copy = vi.hoisted(() => (sheetId: number) => ({
+  id: 1,
+  sheetId,
+  createdAt: 0,
+  wordCount: 2,
+  title: '',
+  topic: '',
+  lang: 'ar',
+  docJson: JSON.stringify({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Draft words.' }] }],
+  }),
 }));
 
 vi.mock('../wailsjs/runtime/runtime', () => ({
@@ -58,7 +76,12 @@ vi.mock('../wailsjs/go/spell/Service', () => ({
   SetLanguage: async (lang: string) => ({ lang, dictionary: 'en_US', available: true }),
 }));
 vi.mock('../wailsjs/go/guide/Service', () => ({
-  Get: async (id: number) => ({ ...Object.assign(state.guide, { sheetId: id }) }),
+  Get: async (id: number) => {
+    await state.gate;
+    return { ...Object.assign(state.guide, { sheetId: id }) };
+  },
+  ListRebuilds: async (sheetId: number) => (state.drafts ? [copy(sheetId)] : []),
+  GetRebuild: async () => copy(state.guide.sheetId),
   Save: async (_: number, patch: { rebuildPhase?: string; clearRebuild?: boolean }) => {
     Object.assign(state.guide, patch);
     if (patch.clearRebuild) state.guide.rebuildPhase = null;
@@ -68,7 +91,7 @@ vi.mock('../wailsjs/go/guide/Service', () => ({
   StartRebuild: async (sheetId: number) => {
     state.copied = state.saved;
     state.guide.rebuildPhase = 'outline';
-    return { id: 1, sheetId };
+    return copy(sheetId);
   },
 }));
 vi.mock('../wailsjs/go/notes/Service', () => ({
@@ -631,5 +654,47 @@ it('closes each way to the essay and the old material in the outline phase (FR-0
   const tool = (name: string) =>
     [...pane().querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
   expect(tool(ar['guide.step.edit.tool']).getAttribute('aria-disabled')).toBe('true');
+  end();
+});
+
+it('shows an earlier draft in place of the essay, and closes it (006 FR-028)', async () => {
+  state.drafts = true;
+  const { target, editor, press, click, end } = await atRebuild(43);
+  editor.commands.insertContent('New words.');
+  const scroll = () => target.querySelector<HTMLElement>('[data-pane="editor"] .scroll')!;
+  const view = () => target.querySelector<HTMLElement>('.draft-view');
+
+  target
+    .querySelector<HTMLButtonElement>(`[aria-label="${ar['guide.rebuild.drafts']}"] button`)!
+    .click();
+  await settle();
+  expect(view()!.textContent).toContain('Draft words.');
+  expect(scroll().hidden).toBe(true);
+  expect(target.querySelector('[data-pane="editor"] [role="toolbar"]')).toBeNull();
+  // The keys of the essay text do nothing in the copy.
+  const text = view()!.querySelector<HTMLElement>('.ProseMirror')!;
+  await press({ code: 'KeyS', key: 's', ctrlKey: true, altKey: true }, text);
+  expect(editor.state.doc.textContent).toBe('New words.');
+
+  await click(ar['guide.draft.close'], view()!);
+  expect(view()).toBeNull();
+  expect(scroll().hidden).toBe(false);
+  state.drafts = false;
+  end();
+});
+
+it('does not show the essay before its guide loads (006 FR-029)', async () => {
+  let release = () => {};
+  state.gate = new Promise((done) => (release = done));
+  const { target, end } = await atRebuild(44).catch((error) => {
+    release();
+    throw error;
+  });
+  const scroll = () => target.querySelector<HTMLElement>('[data-pane="editor"] .scroll')!;
+  expect(scroll().classList.contains('held')).toBe(true);
+  release();
+  await settle();
+  expect(scroll().classList.contains('held')).toBe(false);
+  state.gate = Promise.resolve();
   end();
 });

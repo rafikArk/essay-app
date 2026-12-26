@@ -437,7 +437,7 @@
   "guide.offer.text": "Use the step-by-step guide for this essay?",
   "guide.restart.message": "Start the guide again from the first step? Your essay, outline, notes, and versions stay.",
   "guide.rebuild.again": "Start a new rebuild",
-  "guide.rebuild.daysSince": "Days since step 7: {n}. A wait of {days} days helps.",
+  "guide.rebuild.daysSince": "Days since step {step}: {n}. A wait of {days} days helps.",
   "guide.rebuild.clear.title": "Clear the old outline?",
   "guide.rebuild.clear.action": "Clear outline",
   "guide.rebuild.drafts": "Earlier drafts",

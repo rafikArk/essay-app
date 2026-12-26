@@ -29,6 +29,7 @@
     changeGuide,
     dismissOffer,
     earlierDraft,
+    essayHeld,
     guideOffered,
     guideReadOnly,
     offerGuide,
@@ -365,8 +366,10 @@
           {#key $current.id}
             <!-- In Write, the scrollbar is at the end side of the essay. There it does not cover
                  the handle and the link bars. Rewrite and Reorder keep the interface direction. -->
+            <!-- Until the guide loads, the essay does not show: a rebuild can hide its text
+                 (006 FR-029). It keeps the focus, so it is not `hidden`. -->
             <div
-              class="scroll"
+              class={['scroll', { held: $essayHeld }]}
               hidden={$essayHidden || $editorMode === 'draft'}
               dir={$editorMode !== 'write' ? undefined : $current.lang === 'ar' ? 'rtl' : 'ltr'}
               onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
@@ -563,5 +566,9 @@
     flex: 1;
     overflow-y: auto;
     min-block-size: 0;
+  }
+
+  .scroll.held {
+    opacity: 0;
   }
 </style>
