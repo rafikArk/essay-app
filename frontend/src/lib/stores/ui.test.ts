@@ -2,9 +2,10 @@ import { get } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { showNotice } from '../ui/undoNotice';
 import { loadSettings } from './settings';
-import { undoNotice } from './sheet';
+import { current, undoNotice } from './sheet';
 import {
   closeMethodPane,
+  editorMode,
   focusPane,
   methodPane,
   openMethodPane,
@@ -242,5 +243,29 @@ describe('the method pane (plan D5, D17)', () => {
     paneKey(key('0', 'Digit0'));
     expect(get(methodPane).open).toBe(true);
     expect(get(panes).sheetList).toBe(true);
+  });
+});
+
+describe('the editor mode', () => {
+  const sheet = (id: number) => ({ id, wordTarget: null }) as never;
+
+  it('starts in write and is not saved', () => {
+    expect(get(editorMode)).toBe('write');
+    editorMode.set('rewrite');
+    expect(state.updates).toEqual([]);
+    editorMode.set('write');
+  });
+
+  it('goes back to write at a change of essay', () => {
+    current.set(sheet(1));
+    editorMode.set('rewrite');
+    // A change of the open essay, for example of its title, keeps the mode.
+    current.set(sheet(1));
+    expect(get(editorMode)).toBe('rewrite');
+    current.set(sheet(2));
+    expect(get(editorMode)).toBe('write');
+    editorMode.set('reorder');
+    current.set(null);
+    expect(get(editorMode)).toBe('write');
   });
 });

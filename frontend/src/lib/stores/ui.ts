@@ -5,7 +5,7 @@ import { isModCode, isModKey } from '../shortcuts';
 import { isNarrow } from '../ui/methodPlace';
 import { report } from './library';
 import { settings, updateSettings } from './settings';
-import { undoNotice, undoTrash } from './sheet';
+import { current, undoNotice, undoTrash } from './sheet';
 
 type Scheme = 'light' | 'dark';
 
@@ -28,6 +28,19 @@ export type MethodTab = 'outline' | 'notes' | 'setAside';
 export const methodPane = writable<{ open: boolean; tab: MethodTab }>({
   open: false,
   tab: 'outline',
+});
+
+export type EditorMode = 'write' | 'rewrite' | 'reorder';
+
+/** What the editor pane shows in place of the essay column. It is not saved. */
+export const editorMode = writable<EditorMode>('write');
+
+// A different essay starts in the essay text.
+let shownEssay: number | undefined;
+current.subscribe((sheet) => {
+  if (sheet?.id === shownEssay) return;
+  shownEssay = sheet?.id;
+  editorMode.set('write');
 });
 
 const windowWidth = writable(globalThis.innerWidth ?? 1280);
@@ -79,10 +92,13 @@ const paneNames = ['library', 'sheetList', 'editor', 'toast'] as const;
 const paneNode = (name: string) => document.querySelector<HTMLElement>(`[data-pane="${name}"]`);
 
 function focusInto(pane: HTMLElement): void {
+  // Rewrite hides the essay text. A hidden element cannot take the focus.
+  const essay = '.essay-editor:not([hidden]) > .ProseMirror';
   const target =
     pane.querySelector<HTMLElement>('[aria-current="true"]') ??
-    pane.querySelector<HTMLElement>('.essay-editor > .ProseMirror[contenteditable="true"]') ??
-    pane.querySelector<HTMLElement>('.essay-editor > .ProseMirror[tabindex]') ??
+    pane.querySelector<HTMLElement>(`${essay}[contenteditable="true"]`) ??
+    pane.querySelector<HTMLElement>(`${essay}[tabindex]`) ??
+    pane.querySelector<HTMLElement>('.version-card .ProseMirror') ??
     pane.querySelector<HTMLElement>('button, input, select, [tabindex="0"]');
   target?.focus();
 }

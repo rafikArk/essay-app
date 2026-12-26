@@ -57,7 +57,7 @@ The last task of each phase runs these commands. All MUST pass.
 
 **Depends on**: B1.
 
-- [ ] TB009 [US3] Add `editorMode: 'write' | 'rewrite' | 'reorder'` to `frontend/src/lib/stores/ui.ts`, with tests in `frontend/src/lib/stores/ui.test.ts`. The mode is not saved. A change of essay sets `write`.
+- [x] TB009 [US3] Add `editorMode: 'write' | 'rewrite' | 'reorder'` to `frontend/src/lib/stores/ui.ts`, with tests in `frontend/src/lib/stores/ui.test.ts`. The mode is not saved. A change of essay sets `write`.
 - [ ] TB010 [P] [US3] Build `frontend/src/lib/components/method/VersionCard.svelte`: inline TipTap editor (FR-026 marks, essay direction, bidi decorations, spell check, `« »` quotes), "In the essay" label, Choose button, `more` menu with Delete. Footnotes in the chosen card stay and are not editable. Mod-Z, Mod-Shift-Z, and Mod-Y call the essay history (research R14). Add all its states to `frontend/src/gallery/`.
 - [ ] TB011 [US3] Build `frontend/src/lib/components/method/RewriteMode.svelte` as in `contracts/screens.md` "Rewrite mode": topic, read-only paragraph with the sentence marked, version count, version cards, Add version, Close. Show it in place of the essay column from `frontend/src/lib/editor/Editor.svelte`. In a trashed essay, it is view-only.
 - [ ] TB012 [US3] Open Rewrite with `Ctrl+Enter` in the editor, the editor menu (`frontend/src/lib/editor/contextMenu.ts`), and the top bar button. Call `mergeSentenceIds` when the sentence has two ids. Do nothing when the cursor is in no sentence.
