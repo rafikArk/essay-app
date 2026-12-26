@@ -23,6 +23,7 @@
   import Editor from './lib/editor/Editor.svelte';
   import { essayLangKey } from './lib/editor/essayLang';
   import FindBar from './lib/find/FindBar.svelte';
+  import { findShortcut } from './lib/find/keys';
   import { guardDrops } from './lib/dropGuard';
   import { formatNumber, language, t, type MessageKey } from './lib/i18n';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
@@ -195,6 +196,7 @@
   function keydown(event: KeyboardEvent): void {
     if (stopsSelectAll(event)) event.preventDefault();
     if (answer || dialogOpen()) return;
+    if ($current && editor && !editor.isDestroyed && findShortcut(event, editor)) return;
     if (isModKey(event, 'n')) {
       event.preventDefault();
       if (!event.repeat) void create();
