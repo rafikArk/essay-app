@@ -61,6 +61,29 @@ var outlines = map[string]outline{
 	},
 }
 
+// The outline of the long essay: 10 items in 3 levels, with section colors (002 TA042).
+type item struct {
+	level       int
+	color, text string
+}
+
+var items = map[string][]item{
+	"en": {
+		{1, "red", "Shade lowers the heat first"}, {2, "", "Old trees beat young trees"},
+		{3, "", "Roots need open soil"}, {2, "", "Awnings work in one day"},
+		{1, "blue", "Water cools the edge"}, {2, "", "Fountains lose water fast"},
+		{1, "green", "Pale surfaces absorb less"}, {2, "", "Glare hurts the shops"},
+		{1, "", "Cost sets the order"}, {1, "gray", "What the records cannot show"},
+	},
+	"ar": {
+		{1, "red", "الظل يخفض الحرارة أولا"}, {2, "", "الأشجار القديمة أفضل من الصغيرة"},
+		{3, "", "الجذور تحتاج إلى تربة مكشوفة"}, {2, "", "المظلات تعمل في يوم واحد"},
+		{1, "blue", "الماء يبرد الحواف"}, {2, "", "النوافير تفقد الماء سريعا"},
+		{1, "green", "الأسطح الفاتحة تمتص أقل"}, {2, "", "الوهج يضر المتاجر"},
+		{1, "", "الكلفة تحدد الترتيب"}, {1, "gray", "ما لا تظهره السجلات"},
+	},
+}
+
 type group struct {
 	key, parent, name, color, icon string
 }

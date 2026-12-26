@@ -533,6 +533,55 @@ def act_selection_counts(c):
     status_text(c, 'status.selection')
 
 
+def item_text(c, en, ar):
+    """Proof: a field or a label shows this text."""
+    part = essay_word(c, en, ar)
+    return c.find(lambda n: 'Text' in n.get_interfaces() and part in own_text(n)
+                  and c.box(n).height > 0 and c.state(n, 'SHOWING'), part)
+
+
+def open_outline(c):
+    lead(c)
+    c.screen.key('Ctrl+Shift+o')
+    item_text(c, 'Old trees beat young trees', 'الأشجار القديمة أفضل')
+
+
+def act_outline_empty(c):
+    # A new essay has no outline.
+    lead(c)
+    c.screen.key('Ctrl+n')
+    time.sleep(1)
+    c.screen.key('Ctrl+Shift+o')
+    c.button('empty.outline.action')
+
+
+def act_outline_items(c):
+    open_outline(c)
+    item_text(c, 'What the records cannot show', 'ما لا تظهره السجلات')
+
+
+def act_outline_narrow(c):
+    open_outline(c)
+    # At 800x600 the method pane takes the place of the sheet list (plan D5).
+    name = c.text('list.filter')
+    try:
+        c.find(lambda n: n.get_role_name() == 'entry' and n.get_name() == name
+               and c.state(n, 'SHOWING'), name, wait=1)
+        shown = True
+    except LookupError:
+        shown = False
+    if shown != (c.width > 800):
+        raise LookupError(f'the sheet list shows: {shown}')
+
+
+def act_block_link_label(c):
+    # The method pane is closed, so only the label has the text of the item.
+    click_box(c, lead(c))
+    hover_box = lead(c)
+    c.screen.move(hover_box.x + 2, hover_box.y + hover_box.height // 2)
+    item_text(c, 'Shade lowers the heat first', 'الظل يخفض الحرارة أولا')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -608,6 +657,10 @@ STATES = [
     ('30-block-type-menu', {}, act_block_type_menu),
     ('31-primary-hover', {'variant': 'empty', 'open': 'none'}, act_primary_hover),
     ('32-danger-hover', {'scope': 'trash', 'open': 'none'}, act_danger_hover),
+    ('33-outline-empty', {}, act_outline_empty),
+    ('34-outline-items', {}, act_outline_items),
+    ('35-outline-narrow', {}, act_outline_narrow),
+    ('36-block-link-label', {}, act_block_link_label),
     ('37-status-counts', {}, act_status_counts),
     ('38-target-popover', {}, act_target_popover),
     ('39-status-selection-counts', {}, act_selection_counts),

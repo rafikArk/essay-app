@@ -110,7 +110,26 @@ func longDoc(lang string) node {
 		}
 		blocks = append(blocks, para(lang, body[i%len(body)]))
 	}
-	return node{Type: "doc", Content: blocks}
+	// The two lead paragraphs and one body paragraph have an item (002 FR-008).
+	for block, n := range map[int]int{0: 0, 1: 4, 3: 6} {
+		blocks[block].Attrs = map[string]any{"outlineItem": itemID(n)}
+	}
+	return node{Type: "doc", Attrs: map[string]any{"outline": outlineOf(lang)}, Content: blocks}
+}
+
+func itemID(n int) string { return fmt.Sprintf("audititem%03d", n) }
+
+func outlineOf(lang string) []map[string]any {
+	var out []map[string]any
+	for i, it := range items[lang] {
+		var color any
+		if it.color != "" {
+			color = it.color
+		}
+		out = append(out, map[string]any{
+			"id": itemID(i), "text": it.text, "level": it.level, "color": color, "collapsed": false})
+	}
+	return out
 }
 
 func count(n node) (words, chars int) {
