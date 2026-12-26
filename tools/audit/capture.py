@@ -14,6 +14,7 @@ private session bus, with a scratch XDG_DATA_HOME, and saves one PNG for each ca
 It needs: Xephyr, xinput, xclip, wails, nvm, python3-gi (Atspi), Pillow, libX11, and libXtst.
 """
 import argparse
+import contextlib
 import ctypes as C
 import json
 import os
@@ -825,10 +826,31 @@ def act_guide_off(c):
     c.button('empty.guide.action')
 
 
+def set_essay_language(c, lang):
+    """Selects the language of the open essay in its header. English is the first option."""
+    name = c.text('header.lang')
+    select = c.find(lambda n: n.get_role_name() == 'combo box' and n.get_name() == name, name)
+    click_box(c, c.box(select))
+    time.sleep(0.6)
+    c.screen.key('Down' if lang == 'ar' else 'Up')
+    c.screen.key('Return')
+    time.sleep(0.8)
+    # Proof: the library has the new language for the newest essay.
+    with contextlib.closing(sqlite3.connect(f'{c.data}/essayapp/library.db')) as db:
+        found = db.execute('SELECT lang FROM sheets ORDER BY id DESC LIMIT 1').fetchone()[0]
+    if found != lang:
+        raise LookupError(f'the essay language is {found}, not {lang}')
+
+
 def act_guide_offer(c):
     lead(c)
     c.screen.key('Ctrl+n')
     c.button('guide.action.turnOn')
+    # A new essay has the interface language. `--essay other` needs the other one.
+    if c.essay != c.lang:
+        time.sleep(0.8)
+        set_essay_language(c, c.essay)
+        c.button('guide.action.turnOn')
 
 
 def act_guide_intro(c):
