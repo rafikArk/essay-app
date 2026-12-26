@@ -4,7 +4,7 @@
   Hover, press, and focus need a person or the keyboard walk.
 -->
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, type ComponentProps } from 'svelte';
   import { writable } from 'svelte/store';
   import Banner from '../lib/components/Banner.svelte';
   import ConfirmDialog from '../lib/components/ConfirmDialog.svelte';
@@ -16,6 +16,8 @@
   import type { SheetSummary } from '../lib/api';
   import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
   import '../lib/components/listRow.css';
+  import OutlineRow from '../lib/components/method/OutlineRow.svelte';
+  import OutlineTab from '../lib/components/method/OutlineTab.svelte';
   import TabList, { type Tab } from '../lib/components/method/TabList.svelte';
   import TargetPopover from '../lib/components/method/TargetPopover.svelte';
   import Name from '../lib/components/Name.svelte';
@@ -77,6 +79,38 @@
   let focused: HTMLElement;
   const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
   let anchor = $state<HTMLElement>();
+  // The rows are: rest, colored, sub-item, collapsed, written, current, view-only, and Arabic.
+  const outlineRows: (Partial<ComponentProps<typeof OutlineRow>> & { text: string })[] = [
+    { text: 'Rest' },
+    { text: 'Section color', color: 'blue', section: 2 },
+    { text: 'Sub-item', level: 2, color: 'blue', section: 2 },
+    { text: 'Collapsed item', hasChildren: true, collapsed: true },
+    { text: 'Written item', written: true, hasChildren: true },
+    { text: 'The item of the block at the cursor', current: true },
+    { text: long, level: 3 },
+    { text: 'View-only', readOnly: true, hasChildren: true },
+    { text: 'المدن والحرارة: urban heat في الأحياء القديمة', lang: 'ar', color: 'green' },
+  ];
+  const emptyOutline = createEditor({ lang: 'en', content: '<p></p>' });
+  const readOnlyOutline = createEditor({
+    lang: 'en',
+    readOnly: true,
+    content: {
+      type: 'doc',
+      attrs: {
+        outline: [
+          {
+            id: 'galleryitem1',
+            text: 'View-only outline',
+            level: 1,
+            color: 'red',
+            collapsed: false,
+          },
+        ],
+      },
+      content: [{ type: 'paragraph', attrs: { id: 'galleryblock1' } }],
+    },
+  });
   let main: HTMLElement;
   let samples: HTMLElement;
 
@@ -341,6 +375,28 @@
           />
         {/each}
       {/if}
+    </section>
+
+    <section>
+      <h2 dir="ltr">OutlineRow</h2>
+      {#each outlineRows as row, index (row.text)}
+        <OutlineRow
+          id="row{index}"
+          number={index + 1}
+          level={1}
+          section={1}
+          color={null}
+          lang="en"
+          menu={items}
+          {...row}
+        />
+      {/each}
+    </section>
+
+    <section>
+      <h2 dir="ltr">OutlineTab: empty, view-only</h2>
+      <OutlineTab editor={emptyOutline} topic="" lang="en" />
+      <OutlineTab editor={readOnlyOutline} topic="Why do old streets stay cool?" lang="en" />
     </section>
   </div>
 </main>

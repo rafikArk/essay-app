@@ -10,11 +10,13 @@ Each command returns one `Transaction` or `null` when it does not apply. One com
 
 | Group | Command | Requirement |
 |---|---|---|
-| Outline | `addItem(state, afterId \| null, text, level)`, `editItem(state, id, text)`, `indentItem`, `outdentItem`, `moveItem(state, id, toIndex)`, `toggleCollapsed`, `setSectionColor(state, id, color \| null)`, `deleteItem(state, id)` | FR-002 to FR-007, FR-013 |
+| Outline | `addItem(state, afterId \| null, text, level)`, `editItem(state, id, text, join?)`, `indentItem`, `outdentItem`, `moveItem(state, id, toIndex)`, `toggleCollapsed`, `setSectionColor(state, id, color \| null)`, `deleteItem(state, id)` | FR-002 to FR-007, FR-013 |
 | Links | `linkBlock(state, blockId, itemId)`, `unlinkBlock(state, blockId)`, `writeFromItem(state, itemId)` (new linked paragraph after the last block of the item, else at the end) | FR-008 to FR-012 |
 | Versions | `ensureSentenceId(state, blockPos, sentence)`, `addVersion(state, id, afterSlot, content)`, `editVersion(state, id, slot, content)`, `deleteVersion(state, id, slot)`, `chooseVersion(state, id, slot)`, `mergeSentenceIds(state, ids)` | FR-023 to FR-028 |
 | Reorder | `moveSentence(state, blockPos, fromIndex, toIndex)`, `moveBlock(state, blockId, toIndex)`, `moveSection(state, itemId, toIndex)` | FR-029, FR-030 |
 | Set aside | `saveForLater(state)` (the selection), `putBack(state, entryId, where: 'origin' \| 'cursor')`, `deleteSetAside(state, entryId)` | FR-035 to FR-037 |
+
+`editItem` takes an optional 4th argument `join`: the first transaction of the same field edit. The change then goes into the undo step of that transaction. The outline field sends its text each 500 ms (FR-039), and one field edit stays one undo step.
 
 `chooseVersion` returns `{ tr, notice }`. `notice` is `null`, `'footnotesMoved'`, `'linkKept'`, or both (spec edge case "chosen version").
 `deleteItem` deletes the item and its sub-items. It does not touch the text (research R3).

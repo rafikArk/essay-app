@@ -92,6 +92,13 @@
 - D100 code: `carryLinks` in `outline-link.ts` does not run for undo, redo, paste, or drop.
 - Node 16 is the shell default. Run Vitest with Node 22 from nvm.
 
+## Notes from A6
+
+- Contract change: `editItem` has an optional 4th argument `join`. See `contracts/method-api.md`. The outline field sends text each 500 ms (FR-039), and one field edit stays one undo step.
+- Contract change: the `title` of `PaneHeader` is optional. The method pane puts its tabs in that place.
+- Contract change: `Toast` has a `message` property. See `docs/design/components.md`.
+- The Vitest, `svelte-check`, and npm commands need Node 22 from nvm. The default `node` of the shell is too old.
+
 ## Checkpoint A6 (2026-12-26)
 
 - Done: TA036 (f1bef2d). `svelte-check` and Vitest pass at the WIP commit of TA037 to TA039. `make check` did not run.

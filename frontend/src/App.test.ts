@@ -103,3 +103,38 @@ it('moves the focus to the essay after a banner closes (FR-029)', async () => {
   expect(document.activeElement?.closest('[data-pane="editor"]')).not.toBeNull();
   unmount(app);
 });
+
+it('opens the method pane with its keys, and F6 goes to it', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  const press = async (keys: KeyboardEventInit, from: EventTarget = window) => {
+    from.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys }));
+    await settle();
+  };
+  await press({ code: 'KeyN', ctrlKey: true });
+  const pane = () => target.querySelector('[data-pane="method"]');
+  const tab = () => pane()!.querySelector('[role="tab"][aria-selected="true"]')!.id;
+
+  await press({ key: '3', code: 'Digit3', ctrlKey: true });
+  expect(pane()).not.toBeNull();
+  await press({ key: '3', code: 'Digit3', ctrlKey: true });
+  expect(pane()).toBeNull();
+
+  await press({ key: 'O', code: 'KeyO', ctrlKey: true, shiftKey: true });
+  expect(pane()!.contains(document.activeElement)).toBe(true);
+  expect(tab()).toMatch(/-tab-outline$/);
+  await press({ key: 'PageDown', ctrlKey: true }, document.activeElement!);
+  expect(tab()).toMatch(/-tab-notes$/);
+  await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
+  expect(tab()).toMatch(/-tab-outline$/);
+  await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
+  expect(tab()).toMatch(/-tab-setAside$/);
+
+  await press({ key: 'F6', shiftKey: true });
+  expect(pane()!.contains(document.activeElement)).toBe(false);
+  await press({ key: 'F6' });
+  expect(pane()!.contains(document.activeElement)).toBe(true);
+  unmount(app);
+});

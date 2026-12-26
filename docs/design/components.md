@@ -117,7 +117,7 @@ Row padding: `--space-3` block, `--space-4` inline. Gap between rows: `--space-1
 
 ## Pane header
 
-- Height `--size-bar`. The pane name in `--text-ui`, bold, at the inline-start. Pane actions as icon buttons at the inline-end (FR-022).
+- Height `--size-bar`. The pane name in `--text-ui`, bold, at the inline-start. Pane actions as icon buttons at the inline-end (FR-022). The method pane has its tabs in the place of the name.
 - Library header: "Library" and `new-group`. Sheet list header: the scope name ("All essays", group name, "Starred", "Trash"), `sort`, and `new-essay`.
 - The filter field sits under the sheet list header.
 - `sort` opens a menu with two sets: the sort field and the sort order.
@@ -165,6 +165,7 @@ A lasting message at the top of the editor pane, under the top bar, inside the t
 - A region at the block-end center of the window, `--space-4` above the status bar, `--layer-toast`.
 - `--color-surface-raised`, `--shadow-raised`, `--radius-medium`, `--text-ui`. Message, then a link-style "Undo" button, then `close`.
 - Shows for 8 seconds. The timer stops while the toast has the pointer or focus (FR-025). `role="status"`.
+- The default message is for a move to the trash. A caller can give its own message key (the `message` property).
 - Show and hide with `--motion-base` opacity. No motion under reduced motion.
 
 ## Dialog
