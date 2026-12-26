@@ -18,7 +18,7 @@ Do not start a phase until its results exist.
 | `doc.Sanitize` rules 7 to 12 and `ReassignIDs` for slices | A1 | B1 |
 | `Document` attributes `outline`, `versions`, `setAside`. Block attribute `outlineItem`. Mark `sentenceRef` (schema only). | A2 | B1, B3 |
 | Tab list component, icons `rewrite`, `reorder`, `grip`, `note`, registry areas `rewrite` and `reorder`, i18n key groups | A2 | B2, B4 |
-| `splitSentences`, `sentencesOfBlock`, `methodCounts` in `frontend/src/lib/text/sentences.ts` and its cache | A3 | B1, B3 |
+| `splitSentences`, `sentencesOfBlock` and its cache in `frontend/src/lib/text/sentences.ts`. `methodCounts`, `paragraphs`, `sentenceAt` in `frontend/src/lib/method/query.ts`. | A3 | B1 to B4 |
 | Outline commands, link commands, queries `outlineItems`, `sectionOf`, `linkedBlocks`, `itemOfBlock` in `frontend/src/lib/method/` | A5 | B3, B4 |
 
 Part B does not need Part C. Part C adds the note marker data to the Reorder rows (phase C2).
@@ -38,11 +38,11 @@ The last task of each phase runs these commands. All MUST pass.
 **Independent test**: Vitest runs the version commands, queries, paste rule, and cleanup with no DOM.
 
 - [ ] TB001 [P] [US3] Write failing tests in `frontend/src/lib/method/versions.test.ts` for `ensureSentenceId`, `addVersion`, `editVersion`, `deleteVersion`, `chooseVersion`, and `mergeSentenceIds`. Cover `en` and `ar`. Cover: one undo per command; `null` when not editable; `editVersion` on the chosen slot changes the body sentence and adds no version; `deleteVersion` refuses the chosen slot; `footnotesMoved` and `linkKept` notices; join keeps all versions and `aliases`; split keeps the id on the first part; block move keeps the versions; bidi controls are removed from version content (FR-045).
-- [ ] TB002 [P] [US3] Write failing tests in `frontend/src/lib/method/query-versions.test.ts` for `sentenceAt`, `versionCount`, and `sentenceVersionStats` of `contracts/method-api.md`. Cover empty and identical versions (D9), a sentence with no id (count 1), and two ids in one sentence.
+- [ ] TB002 [P] [US3] Write failing tests in `frontend/src/lib/method/query-versions.test.ts` for `versionCount` and `sentenceVersionStats` of `contracts/method-api.md`. `sentenceAt` and its tests exist from TA018 and TA019. Cover empty and identical versions (D9), a sentence with no id (count 1), and two ids in one sentence.
 - [ ] TB003 [P] [US3] Write failing tests in `frontend/src/lib/editor/extensions/sentence-ref.test.ts` for the paste rule and the open-time cleanup (research R4). Cover: copy and paste drops the mark; cut and paste and drag move keep it; paste from another essay drops it (D4); an id in `setAside` is dropped on paste; cleanup removes only unused entries and adds no undo step.
 - [ ] TB004 [US3] Add `ensureSentenceId`, `addVersion`, `editVersion`, and `deleteVersion` to `frontend/src/lib/method/commands.ts`. Version content has no `footnote` and no `sentenceRef`. An edit of the chosen slot keeps the footnotes of the body sentence.
 - [ ] TB005 [US3] Add `chooseVersion` (returns `{ tr, notice }`, research R5) and `mergeSentenceIds` to `frontend/src/lib/method/commands.ts`.
-- [ ] TB006 [P] [US3] Add `sentenceAt`, `versionCount`, and `sentenceVersionStats` to `frontend/src/lib/method/query.ts`.
+- [ ] TB006 [P] [US3] Add `versionCount` and `sentenceVersionStats` to `frontend/src/lib/method/query.ts`. Use `sentenceAt` from TA019. Do not add it again.
 - [ ] TB007 [P] [US3] Add the paste rule and the open-time cleanup to `frontend/src/lib/editor/extensions/sentence-ref.ts`. Register it in `frontend/src/lib/editor/createEditor.ts`. Keep the present `transformPasted` work.
 - [ ] TB008 [US3] Run the common gate. TB001 to TB003 MUST pass.
 

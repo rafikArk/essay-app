@@ -24,6 +24,8 @@
 
 ## Notes for later phases
 
+- Implementation starts only after 005 merges into `main`. This wait is expected. It is not a defect.
+- C2 starts after B4, because C2 feeds the note marker of the Reorder rows.
 - Part A creates these shared parts. Parts B and C must use them, not make them again.
   - A1: migration `0002` (with the `notes` table), `doc.Refs`, `library.OnDuplicate`.
   - A2: `lib/method/types.ts`, the document attributes, `outlineItem`, the `sentenceRef` mark (schema only), `TabList.svelte`, all 8 icons, `--pane-method-width`, the three registry areas.

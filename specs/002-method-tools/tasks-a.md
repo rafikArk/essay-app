@@ -53,11 +53,11 @@
 
 **Goal**: one splitter and one count function for all tools (FR-019 to FR-022, SC-002).
 
-- [ ] TA015 [P] Create `testdata/text/sentences.json` with at least 50 sentences for each language. Each case has `lang`, `text`, and the expected sentence strings. Include each example and each rule of contracts/sentence-rules.md and each sentence edge case of spec.md.
-- [ ] TA016 Write failing tests in `frontend/src/lib/text/sentences.test.ts`. They read the vectors and check boundaries, U+FFFC for `footnote` and `hardBreak`, ProseMirror offsets, and the per-node cache.
+- [ ] TA015 [P] Create `testdata/text/sentences.json` with at least 50 sentences for each language. Each case has `lang`, `text`, and the expected sentence strings. Include each example and each rule of contracts/sentence-rules.md and each sentence edge case of spec.md. In both languages, include a footnote (U+FFFC) directly after an end mark and after a closing quote. Include a `hardBreak` (`\n`).
+- [ ] TA016 Write failing tests in `frontend/src/lib/text/sentences.test.ts`. They read the vectors and check boundaries, U+FFFC for `footnote`, `\n` for `hardBreak`, a footnote that stays with the sentence before it, ProseMirror offsets, and the per-node cache.
 - [ ] TA017 Implement `splitSentences` and `sentencesOfBlock` in `frontend/src/lib/text/sentences.ts` with a `WeakMap` for each language. TA016 must match 100% of the vectors.
-- [ ] TA018 Write failing tests in `frontend/src/lib/method/query.test.ts` for `methodCounts`, `paragraphs`, and `sentenceAt`. One test walks a full document with a title level heading, lists, a quote, a task list, and footnotes. Its sentence count must equal the vector numbers. Versions, set-aside material, and the outline must not count (FR-038).
-- [ ] TA019 Implement `methodCounts`, `paragraphs`, and `sentenceAt` in `frontend/src/lib/method/query.ts`. Words and characters come from `countDoc` in `stores/stats.ts`, so the 001 rules stay. Return `characters`, as contracts/method-api.md says.
+- [ ] TA018 Write failing tests in `frontend/src/lib/method/query.test.ts` for `methodCounts`, `paragraphs`, and `sentenceAt`. One test walks a full document with a title level heading, lists, a quote, a task list, and footnotes. Its sentence count must equal the vector numbers. Versions, set-aside material, and the outline must not count (FR-038). Test the `id` of `sentenceAt`: no mark, one mark, and one id in two sentences (the first sentence owns it, research R4).
+- [ ] TA019 Implement `methodCounts`, `paragraphs`, and `sentenceAt` in `frontend/src/lib/method/query.ts`. Words and characters come from `countDoc` in `stores/stats.ts`, so the 001 rules stay. Return `characters`, as contracts/method-api.md says. `sentenceAt` returns the `id` by the ownership rule of research R4.
 - [ ] TA020 Add a test in `query.test.ts` with a generated 20,000-word essay in each language. The first count must take under 1 s. A count after a one-block edit must split that block only (SC-005).
 - [ ] TA021 Gate.
 
@@ -101,7 +101,7 @@
 
 - [ ] TA036 [US1] Add `methodPane: { open, tab }` to `frontend/src/lib/stores/ui.ts` (not saved), tests first. Add the narrow-window rule of contracts/screens.md as a pure function in `frontend/src/lib/ui/methodPlace.ts` with a test. The sheet list button and `Mod-0` close the pane in a narrow window. The saved `ui.panes` must not change (plan D5, D17).
 - [ ] TA037 [US1] Create `frontend/src/lib/components/method/MethodPane.svelte` with `PaneHeader` and `TabList` (Outline, Notes, Set aside). Notes and Set aside panels stay empty for Part C. Mount it in `App.svelte`, mirrored in Arabic. Add the `method-pane` button in `TopBar.svelte`, `Mod-3`, `Mod-Shift-O`, `Ctrl+PageUp`, `Ctrl+PageDown`, and the `F6` ring.
-- [ ] TA038 [US1] Create `method/OutlineTab.svelte` and `OutlineRow.svelte`: topic on top, rows with color bar, disclosure, text field in the essay language and a bidi isolate, written mark with the name "Written", count line "N items (10 to 15 advised)" where N counts top-level items only (FR-006; follow the spec, not the "10 items" text of quickstart.md US1 step 2), and the `empty.outline` state. Add gallery sections for each state, with view-only.
+- [ ] TA038 [US1] Create `method/OutlineTab.svelte` and `OutlineRow.svelte`: topic on top, rows with color bar, disclosure, text field in the essay language and a bidi isolate, written mark with the name "Written", count line "N items (10 to 15 advised)" where N counts top-level items only (FR-006), and the `empty.outline` state. Add gallery sections for each state, with view-only.
 - [ ] TA039 [US1] Add the item field keys of contracts/ui-shortcuts.md and the `more` menu in `OutlineRow.svelte` (no "Add note"; Part C adds it). Input calls `editItem` at once, so the saver stores it within 2 s (FR-039). `Mod-Z`, `Mod-Shift-Z`, and `Mod-Y` call the editor history (research R14). Delete shows the 005 toast with Undo. Test in `method/OutlineTab.test.ts`, with a 10-item keyboard-only entry (SC-001).
 - [ ] TA040 [US1] Add the link label decoration to `editor/extensions/outline-link.ts` and `lib/styles/editor.css`: it shows on hover, focus, or cursor in the block, in the inline-start margin. The essay column must not move. Test the decoration.
 - [ ] TA041 [US1] Add the block item menu (items by level and "No item") on `Mod-Alt-K` and on the block drag handle, and `Mod-Alt-J` to the item of the block (FR-009, FR-012). Put the menu in `method/ItemMenu.svelte` on the 005 `Menu`, with a gallery section.
@@ -115,7 +115,7 @@
 - 005 merge, then A1, A2, A3, A4, A5, A6 in this order.
 - A4 (US2, P2) runs before US1 (P1): US2 is small and needs only A3. A5 does not depend on A4.
 - Part C phase C1 (notes service) can run at the same time as A2 to A6, after A1.
-- Part B needs A2 and A3.
+- Part B phases B1 and B2 need A2 and A3. Phases B3 and B4 also need A5.
 - 006 can start its plan after A6.
 
 **User story order**: US2 needs A1 to A3. US1 needs A1, A2, A5, and A6. US1 does not need US2.

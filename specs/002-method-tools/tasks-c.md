@@ -21,8 +21,8 @@
 | Phase | Needs | Can run in parallel with |
 |---|---|---|
 | C1 | A1 | A2 to A6, B1 to B4 |
-| C2 | C1, A2, A3, A5, A6, B1 | B2 to B4 |
-| C3 | C2, B1 | B2 to B4 |
+| C2 | C1, A2, A3, A5, A6, B1, B4 | none of Part B |
+| C3 | C2, B1 | none of Part B |
 | C4 | A1 to A6, B1 to B4, C1 to C3 | none |
 | C5 | C4 | none |
 
@@ -58,6 +58,8 @@
 
 **Needs from B1**: `ensureSentenceId`, merge on join with `aliases`, ownership on split, and the paste rule.
 
+**Needs from B4**: `ReorderRow.svelte` with its note marker prop (TB023) and `ReorderMode.svelte` (TB024).
+
 **Independent test**: [quickstart.md](quickstart.md) US5 steps 1 and 4.
 
 **Runs**: run 1 is TC008 to TC014. Run 2 is TC015.
@@ -66,7 +68,7 @@
 - [ ] TC009 [US5] Write failing tests, then implement `frontend/src/lib/stores/notes.ts`. Cover load after the essay saver flushes, effective target of a missing target, and one saver for each changed note (400 ms idle, 1,200 ms maximum). Cover flush on essay switch and app close, and view-only.
 - [ ] TC010 [P] [US5] Write failing tests, then implement the marker decoration in `frontend/src/lib/editor/extensions/note-marker.ts`. It shows at the end of the sentence, has the name "Has notes", and a click opens the notes. It covers aliases.
 - [ ] TC011 [US5] Build `NotesTab.svelte` and `NoteEditor.svelte` in `frontend/src/lib/components/method/`. Include the groups of contracts/screens.md, the note row, the empty state `empty.notes`, `Enter`, `Delete`, and the confirmation dialog for a note with text.
-- [ ] TC012 [US5] Add the add-note paths: `Mod-Alt-N` on a sentence and on an item, the editor menu, the outline item `more` menu, and the essay note action. Show the `note` icon in `OutlineRow.svelte`. Update `frontend/src/lib/shortcuts.ts`.
+- [ ] TC012 [US5] Add the add-note paths: `Mod-Alt-N` on a sentence and on an item, the editor menu, the outline item `more` menu, and the essay note action. Show the `note` icon in `OutlineRow.svelte`. In `ReorderMode.svelte`, set the note marker prop of each sentence row in `ReorderRow.svelte` from the notes store, with aliases (contracts/screens.md, "Reorder mode"). Test it in `ReorderMode.test.ts`. Update `frontend/src/lib/shortcuts.ts`.
 - [ ] TC013 [P] [US5] Add the note strings to `frontend/src/lib/i18n/en.json` and `ar.json`. Add the note row and note editor, all states, to `frontend/src/gallery/`.
 - [ ] TC014 [US5] Add component tests in `frontend/src/lib/components/method/NotesTab.test.ts`. Cover item delete then undo, sentence delete then undo, split, join, copy, and unchanged essay counts (FR-034, FR-038). Run the common gate.
 - [ ] TC015 [US5] Add states `44-notes-list`, `45-note-editor`, and `46-sentence-note-marker` to `tools/audit/capture.py`, with note seed data in `tools/audit/seed/`. Run the window check in both essay languages and both themes. Fix each defect.
@@ -79,7 +81,7 @@
 
 **Goal**: the writer moves material out of the essay and puts it back (FR-035 to FR-038).
 
-**Needs from A**: the `setAside` attribute (A2), `sentenceAt` and the splitter (A3, A5), the method pane (A6), the `set-aside` icon (A2), and `doc.Sanitize` rule 10 (A1).
+**Needs from A**: the `setAside` attribute (A2), `sentenceAt` and the splitter (A3), the method pane (A6), the `set-aside` icon (A2), and `doc.Sanitize` rule 10 (A1).
 
 **Needs from B1**: version commands, `versionCount`, the paste rule, and the open-time cleanup that keeps ids in `setAside`.
 

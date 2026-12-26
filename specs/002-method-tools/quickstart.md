@@ -32,7 +32,7 @@ Use a sample library with one English essay and one Arabic essay (`make sample-l
 ### US1: Outline
 
 1. Open an essay with a topic. Press `Mod-Shift-O`. Expected: the topic shows above an empty outline with the empty state.
-2. Type 10 items with `Ctrl+Enter` after each, by keyboard only. Use `Tab` for 4 sub-items. Expected: under 5 minutes (SC-001). The count says "10 items (10 to 15 advised)".
+2. Type 10 items with `Ctrl+Enter` after each, by keyboard only. Use `Tab` for 4 sub-items. Expected: under 5 minutes (SC-001). The count says "6 items (10 to 15 advised)", because only top-level items count (FR-006).
 3. Give section 1 the color blue in the `more` menu. Expected: its sub-items show the blue bar. The accessible name says "blue".
 4. On item 3, press `Alt-Enter`. Expected: a new paragraph opens in the editor, linked to item 3. Type text. Item 3 shows the written mark.
 5. Put the cursor in an unlinked paragraph. Press `Mod-Alt-K` and choose item 5. Expected: item 5 shows as written.

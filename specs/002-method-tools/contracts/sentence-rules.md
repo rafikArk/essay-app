@@ -8,13 +8,13 @@ Code: `frontend/src/lib/text/sentences.ts`. Vectors: `testdata/text/sentences.js
 ```ts
 export interface Sentence {
   from: number;   // offset in the block text, first character of the sentence
-  to: number;     // offset after the last character (end mark and closing quotes included)
+  to: number;     // offset after the last character (end mark, closing quotes, and footnotes included)
 }
 export function splitSentences(text: string, lang: 'en' | 'ar'): Sentence[];
 export function sentencesOfBlock(block: ProseNode, lang: 'en' | 'ar'): Sentence[]; // cached per node
 ```
 
-- `text` is the text of one textblock. Each inline atom (`footnote`) is U+FFFC. A `hardBreak` is U+FFFC too, and counts as white space. Offsets then equal ProseMirror offsets inside the block.
+- `text` is the text of one textblock. A `footnote` is U+FFFC. A `hardBreak` is `\n`, and counts as white space. Each one is one character, so offsets then equal ProseMirror offsets inside the block.
 - A sentence range excludes white space before and after it. A range with no letter or digit is not a sentence.
 - Blocks with sentences: paragraphs, and the paragraphs inside list items, task items, and quotes. Titles, topics, headings, and footnote text have no sentences (FR-019).
 
@@ -31,10 +31,11 @@ export function sentencesOfBlock(block: ProseNode, lang: 'en' | 'ar'): Sentence[
 
 A run of end marks (`?!`, `!!`, `؟!`) is one end.
 After the end marks, closing quotes and brackets stay with the sentence: `"` `”` `’` `»` `›` `)` `]` `}` (edge case `؟»`).
+A footnote (U+FFFC) directly after the end marks, or after those closing quotes and brackets, also stays with the sentence. It is not white space.
 
 ## A mark ends a sentence only when all these are true
 
-1. White space or the end of the block follows the end marks and the closing quotes and brackets.
+1. White space or the end of the block follows the end marks, the closing quotes and brackets, and the footnotes. So `end.[footnote] Next` gives two sentences, and the footnote belongs to the first.
 2. For `.`: the word before it is not an abbreviation of the essay language (table below), and it is not one Latin capital letter (an initial, `J. K.`).
 3. For `.`: it is not between two digits (`3.5`, `٣٫٥` does not use `.`). Latin digits and Arabic-Indic digits count.
 4. The mark is not inside an inner quoted span (next section).
@@ -75,6 +76,10 @@ The check is on the word before the `.`, case-sensitive, after removing an openi
 | ar | `قال: «هل نكتب؟» ثم سكت.` | 1 |
 | ar | `«هل نكتب؟» سأل الكاتب.` | 2 |
 | ar | `استخدم مصطلح “working memory.” في النص.` | 1 |
+| en | `It is the end.\uFFFC Next one.` (footnote) | 2: the first is `It is the end.\uFFFC` |
+| en | `He said “no.”\uFFFC She left.` (footnote after a quote) | 2 |
+| ar | `هذه النهاية.\uFFFC ثم نبدأ.` (footnote) | 2: the first ends with U+FFFC |
+| en | `First line.\nSecond line.` (`hardBreak`) | 2 |
 | both | A block with no end mark | 1 |
 
 ## Counts (FR-017, FR-018)

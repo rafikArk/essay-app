@@ -101,7 +101,7 @@ An item delete does not touch the text. Its blocks show as unlinked. One undo br
 
 ## R6. Sentence splitter
 
-**Decision**: an own rule-based splitter in `frontend/src/lib/text/sentences.ts`. It takes the text of one block, with each inline atom as U+FFFC, so string offsets equal ProseMirror offsets. The rules are in [contracts/sentence-rules.md](contracts/sentence-rules.md). Test vectors are in `testdata/text/sentences.json`, with at least 50 sentences for each language (SC-002).
+**Decision**: an own rule-based splitter in `frontend/src/lib/text/sentences.ts`. It takes the text of one block, with a `footnote` as U+FFFC and a `hardBreak` as `\n`, so string offsets equal ProseMirror offsets. The rules are in [contracts/sentence-rules.md](contracts/sentence-rules.md). Test vectors are in `testdata/text/sentences.json`, with at least 50 sentences for each language (SC-002).
 
 **Why**: the spec rules (`؛` ends an Arabic sentence, abbreviation lists, inner quoted spans) are not UAX #29 rules. The same code runs in Vitest on Node and in WebKit, so the results are the same (001 R4 shows ICU differences between the two). Go needs no splitter: counts come from the frontend, as in 001.
 
