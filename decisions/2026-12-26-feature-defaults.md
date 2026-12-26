@@ -712,3 +712,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - New coordinator session (after /clear, 22:55). 003 Phase 6a is done (T041, T042, last e97c06b, 1547 frontend tests, `make check` passes). Capture states 73-75 (next free 76). Five-tab fit at 800x600 in Arabic: check again after 006 merges.
 - Add to the user review list (003): a version with no name shows its date on both lines (as `contracts/screens.md` asks).
 - The coordinator started a 003 agent for T043-T047 (Phase 6b part 1). T048-T049 (window) go to their own agent. Running: 006 T032 window agent (:99) and 003.
+- 003 Phase 6b part 1a: T043-T045 done (last 863510f, 1557 frontend tests, `make check` passes). Defaults (D113): a preview hides the status bar, text toolbar, and Reorder. Mod-Alt-N and Mod-Alt-S do nothing in a preview. Focus goes to "Close preview", then back to the version row. Set aside shows whole selectable text with no buttons.
+- The coordinator started a 003 agent for T046-T047. Running: 006 T032 window agent (:99) and 003. Next for 003: T048-T049 window agent.
