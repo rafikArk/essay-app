@@ -26,6 +26,7 @@
     versionCount,
     versionsOf,
   } from '../../method/query';
+  import { dialogOpen } from '../../shortcuts';
   import { editorMode } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import Button from '../Button.svelte';
@@ -145,7 +146,7 @@
   }
 
   function add(): void {
-    if (!view) return;
+    if (!view || readOnly) return;
     const after = Math.min(focused ?? view.chosen, view.versions.length - 1);
     const content = view.versions[after];
     const made = ensureId();
@@ -187,6 +188,36 @@
     essay.commands.scrollIntoView();
   }
 
+  /** The keys of the mode. They run before the keys of the version fields. */
+  function keydown(event: KeyboardEvent): void {
+    const target = event.target as Element;
+    // A menu and a dialog have their own keys.
+    if (event.isComposing || event.metaKey || target.closest('[role="menu"], dialog')) return;
+    const { key, ctrlKey: ctrl, shiftKey: shift, altKey: alt } = event;
+    const card = target.closest('.version-card');
+    const slot = cards.findIndex((_, i) => card?.parentElement?.children[i] === card);
+    const plain = !ctrl && !shift && !alt;
+    if (key === 'Escape' && plain) close();
+    else if (key === 'Enter' && ctrl && !shift && !alt) add();
+    else if (key === 'Enter' && ctrl && shift && !alt) {
+      if (slot >= 0) choose(slot);
+    } else if (key === 'Backspace' && ctrl && shift && !alt) {
+      if (slot >= 0) remove(slot);
+    } else if ((key === 'ArrowUp' || key === 'ArrowDown') && plain) {
+      const way = key === 'ArrowUp' ? 'up' : 'down';
+      const next = cards[slot + (way === 'up' ? -1 : 1)];
+      if (slot < 0 || !next || !target.closest('.ProseMirror') || !cards[slot].atEdge(way)) return;
+      next.focus(way === 'up' ? 'end' : 'start');
+    } else return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  /** Escape also closes Rewrite when no part of the window has the focus. */
+  function bodyKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && event.target === document.body && !dialogOpen()) close();
+  }
+
   onMount(() => {
     if (!view) {
       editorMode.set('write');
@@ -224,7 +255,11 @@
   });
 </script>
 
-<section class="rewrite" aria-label={$t('rewrite.label')}>
+<svelte:window onkeydown={bodyKeydown} />
+
+<!-- The keys come from the fields and the buttons inside. -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<section class="rewrite" aria-label={$t('rewrite.label')} onkeydowncapture={keydown}>
   {#if topic}
     <p class="topic" dir={essayLang === 'ar' ? 'rtl' : 'ltr'} lang={essayLang}>{topic}</p>
   {/if}

@@ -29,7 +29,7 @@ describe('ShortcutList', () => {
     setLanguage(lang);
     const { list } = open();
     expect(texts('h3')).toEqual(
-      (['app', 'library', 'editor-text', 'editor-blocks', 'method-pane'] as const).map(
+      (['app', 'library', 'editor-text', 'editor-blocks', 'method-pane', 'rewrite'] as const).map(
         (area) => messages[`shortcuts.area.${area}`],
       ),
     );

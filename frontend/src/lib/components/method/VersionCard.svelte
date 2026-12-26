@@ -7,11 +7,14 @@
   import { onMount, untrack } from 'svelte';
   import { contentOf, createVersionEditor, setVersionContent } from '../../editor/createVersionEditor';
   import { setEditable } from '../../editor/createEditor';
+  import { applyLink, LINK_REQUEST } from '../../editor/linkPolicy';
   import { t } from '../../i18n';
+  import { keysOf } from '../../shortcuts';
   import '../../styles/editor.css';
   import type { EssayLang } from '../../text/bidi';
   import Button from '../Button.svelte';
   import UiIcon from '../icons/UiIcon.svelte';
+  import LinkDialog from '../LinkDialog.svelte';
   import Menu from '../Menu.svelte';
 
   interface Props {
@@ -53,9 +56,16 @@
 
   const empty = $derived(!content.some((node) => node.text?.trim()));
 
-  export function focus(): void {
-    editor?.commands.focus('end');
+  /** The target that the link dialog shows. Null while the dialog is closed. */
+  let linkHref = $state<string | null>(null);
+
+  export function focus(at: 'start' | 'end' = 'end'): void {
+    editor?.commands.focus(at);
   }
+
+  /** True when the cursor is on the first line (`up`) or on the last line (`down`). */
+  export const atEdge = (way: 'up' | 'down'): boolean =>
+    editor?.view.endOfTextblock(way) ?? false;
 
   onMount(() => {
     const created = createVersionEditor({
@@ -69,6 +79,10 @@
       onHistory: (redo) => onhistory?.(redo),
     });
     editor = created;
+    // Mod-K asks for the dialog. The toolbar is not there in Rewrite.
+    created.view.dom.addEventListener(LINK_REQUEST, () => {
+      if (created.isEditable) linkHref = created.getAttributes('link').href ?? '';
+    });
     return () => created.destroy();
   });
 
@@ -99,13 +113,23 @@
       items={[
         {
           label: $t('rewrite.delete'),
-          keys: 'Ctrl+Shift+Backspace',
+          keys: keysOf('rewrite.delete'),
           onselect: () => ondelete?.(),
           disabled: readOnly || chosen,
         },
       ]}
     />
   </div>
+  {#if linkHref !== null && editor}
+    <LinkDialog
+      href={linkHref}
+      onsave={(address) => applyLink(editor!, address)}
+      onclose={() => {
+        linkHref = null;
+        editor?.commands.focus();
+      }}
+    />
+  {/if}
 </div>
 
 <style>

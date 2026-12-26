@@ -145,6 +145,12 @@ export const shortcuts = [
   { id: 'outline.delete', keys: 'Control+Shift+Backspace', area: 'method-pane', label: 'shortcuts.deleteItem' },
   { id: 'outline.goToText', keys: 'Alt+Enter', area: 'method-pane', label: 'shortcuts.goToText' },
   { id: 'outline.leave', keys: 'Escape', area: 'method-pane', label: 'shortcuts.leaveItem' },
+  { id: 'rewrite.add', keys: 'Control+Enter', area: 'rewrite', label: 'rewrite.add' },
+  { id: 'rewrite.choose', keys: 'Control+Shift+Enter', area: 'rewrite', label: 'shortcuts.chooseVersion' },
+  { id: 'rewrite.previous', keys: 'ArrowUp', area: 'rewrite', label: 'shortcuts.previousVersion' },
+  { id: 'rewrite.next', keys: 'ArrowDown', area: 'rewrite', label: 'shortcuts.nextVersion' },
+  { id: 'rewrite.delete', keys: 'Control+Shift+Backspace', area: 'rewrite', label: 'shortcuts.deleteVersion' },
+  { id: 'rewrite.close', keys: 'Escape', area: 'rewrite', label: 'shortcuts.closeRewrite' },
 ] as const satisfies readonly Shortcut[];
 
 export type ShortcutId = (typeof shortcuts)[number]['id'];
