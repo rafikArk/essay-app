@@ -647,3 +647,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 002 TC035 is open (checkpoint 3d6ca90). All 800x600 images of states 33-51 are checked, no code fix yet. Left: 1280x800 sample, gallery, reruns of capture failures (41, 40, 43 "application no longer exists"; 34 `_other` in Arabic), link bar tooltip probe, `make check`. At save, `/tmp/claude-1000/s/321242687304/scratchpad/p031/matrix.sh` still runs on `:99` (check `pgrep -f matrix.sh`). Start the TC035 finisher only after it ends. Then TC036, TC037, merge 002.
 - Add to the user review list: check that the Arabic target "2,000 / 1,295" reads as 1,295 of 2,000.
 - The capture script ended. The coordinator started the 002 TC035 finisher. Check the TC035 tick before you start another. Then TC036, TC037, merge 002.
+- 002 TC035 is done (c6e4a1f, 1319 frontend tests). Fixed a capture defect only. Capture crashes of states 40, 41, 43 passed on a new run (likely NVIDIA driver segfaults in Xephyr).
+- Add to the user review list: on the real desktop, check that the app does not close during Rewrite and Reorder.
+- The coordinator started a 002 agent for TC036 and TC037, with two layout gaps (scrollbar over the link bar at 800x600; Set aside clamp cuts one letter). After it: merge 002 into main (local), then rebase 006, 003, 004 and go on.
