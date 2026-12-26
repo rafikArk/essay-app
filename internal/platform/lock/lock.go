@@ -1,3 +1,5 @@
+//go:build !windows
+
 // Package lock keeps a second process away from the library file.
 package lock
 

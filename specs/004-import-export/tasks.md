@@ -30,7 +30,7 @@
 
 ### Phase 0a: code fixes and tests
 
-- [ ] T073 [P] [US5] Add `//go:build !windows` to `internal/platform/lock/lock.go`. Write `lock_windows.go` (plan "Code"). Make `golang.org/x/sys` a direct dependency. In `lock_test.go`, skip `TestLockFileIsPrivate` on Windows.
+- [X] T073 [P] [US5] Add `//go:build !windows` to `internal/platform/lock/lock.go`. Write `lock_windows.go` (plan "Code"). Make `golang.org/x/sys` a direct dependency. In `lock_test.go`, skip `TestLockFileIsPrivate` on Windows.
 - [ ] T074 [P] [US5] Split `DataDir` into `internal/app/datadir.go` (`!windows`) and `datadir_windows.go` (`%LOCALAPPDATA%\essayapp`), each with its own test file. Use `filepath.Join` in `TestInfo`.
 - [ ] T075 [P] [US5] Move only the opener of `internal/app/openlink.go` into `openlink_unix.go` and `openlink_windows.go` (`windows.ShellExecute`). Keep the link checks. Split `openlink_test.go` so that the fake `xdg-open` tests have the tag `!windows`.
 - [ ] T076 [P] [US5] Add `//go:build !windows` to `internal/platform/theme/portal.go` and `portal_test.go`. Write `theme_windows.go` (scheme "unknown", so the WebView query sets the theme).

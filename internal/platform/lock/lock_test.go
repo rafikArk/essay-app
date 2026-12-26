@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -29,6 +30,9 @@ func TestSecondLockFails(t *testing.T) {
 }
 
 func TestLockFileIsPrivate(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no Unix permission bits")
+	}
 	dir := filepath.Join(t.TempDir(), "data")
 	l, err := Acquire(filepath.Join(dir, "library.db.lock"))
 	if err != nil {
