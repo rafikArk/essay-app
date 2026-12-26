@@ -296,3 +296,32 @@ TC001 to TC005 are done. `make check` passes: 1220 frontend tests, all Go packag
 - `SanitizeNote` keeps only `start` of an ordered list and `checked` of a task item as node attributes.
 - `Retarget` and the move in `List` do not change `revision` or `updated_at`. An open note saver therefore gets no conflict.
 - `doc.validID` is now the exported `doc.ValidID`.
+
+## Checkpoint C2 part 1 (2026-12-26)
+
+TC006 to TC009 are done. `make check` passes: 1241 frontend tests, all Go packages, 0 `svelte-check` errors. TC010 has no work yet.
+
+### What exists now
+
+- `lib/editor/noteSchema.ts`: `createNoteEditor({ element, content, lang, readOnly, label, onUpdate })`. `setEssayLang` and `setEditable` of `createEditor` work on it.
+- `lib/stores/notes.ts`: `notes`, `notesReadOnly`, `createNote(target)`, `editNote(id, docJson, text)`, `retargetNote`, `deleteNote`, `noteRefs(doc)`, `effectiveTarget(target, refs)`.
+- `lib/stores/sheet.ts`: `addFlusher`. `flush()` also saves the notes, so essay switch, duplicate, trash, and app close save them.
+
+### For TC010 to TC015
+
+- TC010: `noteRefs(doc).sentences` maps a sentence id or an alias to the live id. `effectiveTarget` gives the live id for an alias.
+- TC011: a component must import `stores/notes`. The import loads the notes and registers the flusher.
+- TC011: give `JSON.parse(note.docJson)` to the editor one time. Do not set the content again from the store.
+- TC011: call `editNote(id, JSON.stringify(editor.getJSON()), editor.getText())` in `onUpdate`.
+- TC011: make the note editors view-only from `$notesReadOnly`. A note has text when `excerpt.trim()` is not empty.
+- TC011: `createNoteEditor` has no component styles. The list and task list rules of `styles/editor.css` apply through `.ProseMirror`.
+- TC012: skip the editor menu path (D112). Keep `Mod-Alt-N`, the item `more` menu, and the essay note action.
+- TC012: for a sentence with no id, call `ensureSentenceId` first, then `createNote`.
+
+### default (D113)
+
+- A failed note save shows the error banner one time for each failure run. The saver tries again after 5 s.
+- A note save with a `conflict` reads the revision with `List`, and sends the text again.
+- An alias counts in the frontend only when its entry id is in the body or in set-aside material. Go counts all aliases.
+- `createNoteEditor` is in `noteSchema.ts`, with `spellcheck="true"`.
+- TC006 to TC009 named no editor menu entry.
