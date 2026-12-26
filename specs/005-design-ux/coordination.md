@@ -80,7 +80,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 6b: the footer name is now "Status" (`status.label`), not "Counts".
 - 6b: a view-only essay shows no toolbar. `11-panes-closed` at 1280x800 shows the disabled undo, redo, and move up buttons. They look lighter than the others, but the difference is small. The user review (10c) can check it.
 - 7a: the tasks name chevrons, but 001 has no collapse. A group with subgroups now has a chevron that closes and opens it. The app does not store this state. The user review (10c) can remove it.
-- 7a: `ui/listRow.css` does not exist. The row states are in `components/listRow.css` (`.list-row`, `.row-main`, `.row-action`, `.list-pane`). The text field style is in `components/field.css`. T061 to T063 use them.
+- 7a: the row states are in `components/listRow.css` (`.list-row`, `.row-main`, `.row-action`, `.list-pane`). The text field style is in `components/field.css`. T061 to T063 use them.
 - 7a: a hidden `.row-action` has no width, so a name has more room. It stays in the focus order.
 - 7a: `Name.svelte` cuts a name at its logical end. The direction comes from the first letter. The tooltip option `onlyIfCut` shows the full name.
 - 7a: the capture has a new state `28-sort-menu`.
