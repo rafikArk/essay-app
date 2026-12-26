@@ -45,6 +45,17 @@ export function clearOutlineForRebuild(state: EditorState): Transaction | null {
   );
 }
 
+/**
+ * The transaction also empties the undo history. So undo cannot bring back the outline that the
+ * rebuild hides (006 FR-029, research R10). Later changes have their own undo steps.
+ */
+export function forgetHistory(state: EditorState, tr: Transaction): Transaction {
+  // The history plugin takes a new history from its own meta key.
+  const plugin = state.plugins.find((p) => (p as unknown as { key: string }).key === 'history$')!;
+  const historyState = plugin.spec.state!.init.call(plugin, {}, state);
+  return tr.setMeta(plugin, { historyState });
+}
+
 /** The top-level block with the id, and its position. */
 function findBlock(doc: ProseNode, blockId: string): { node: ProseNode; pos: number } | null {
   let found: { node: ProseNode; pos: number } | null = null;

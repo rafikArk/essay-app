@@ -1,7 +1,9 @@
 // The guide of the open essay and the saver of its reading list (006 contracts/guide-api.md).
 import { derived, get, writable } from 'svelte/store';
-import { getGuide, saveGuide, saveReadingList } from '../api';
+import { getGuide, saveGuide, saveReadingList, startRebuild as copyDraft } from '../api';
 import type { GuideState, StatePatch } from '../api';
+import type { Editor } from '@tiptap/core';
+import { clearOutlineForRebuild, forgetHistory } from '../guide/actions';
 import { report } from './library';
 import { createSaver, type Saver, type SaverApi } from './saver';
 import { addFlusher, current, flush, locked } from './sheet';
@@ -62,6 +64,32 @@ export function changeGuide(make: (state: GuideState) => StatePatch): Promise<vo
     })
     .catch(report);
   return patches;
+}
+
+let starting = false;
+
+/**
+ * Saves the essay, keeps a read-only copy, then clears the outline (006 FR-028, research R10).
+ * When a save or the copy fails, the outline stays.
+ */
+export async function startRebuild(editor: Editor): Promise<void> {
+  const id = sheetId;
+  if (id === null || starting || get(guideReadOnly) || get(guide)?.sheetId !== id) return;
+  starting = true;
+  try {
+    // The copy takes the stored essay, so each typed key must be in the store first.
+    await flush();
+    await copyDraft(id);
+    if (sheetId !== id || editor.isDestroyed) return;
+    const { state } = editor;
+    editor.view.dispatch(forgetHistory(state, clearOutlineForRebuild(state) ?? state.tr));
+    // The old outline is gone before the outline view shows.
+    guide.update((old) => (old?.sheetId === id ? { ...old, rebuildPhase: 'outline' } : old));
+  } catch (error) {
+    report(error);
+  } finally {
+    starting = false;
+  }
 }
 
 // The reading list saver is a sheet saver with the call of the reading list.

@@ -127,3 +127,38 @@ describe('step view', () => {
     }
   });
 });
+
+describe('step view, rebuild (step 8)', () => {
+  const onstart = vi.fn();
+  const rebuild = (props: object = {}) =>
+    show({ n: 8, id: 'rebuild', rebuild: { again: false, disabled: false, onstart, ...props } });
+  const dialog = () => document.querySelector('dialog');
+  const inDialog = (name: string) =>
+    [...dialog()!.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
+
+  it('starts the rebuild only after the confirmation', () => {
+    rebuild();
+    press('Start the rebuild');
+    flushSync();
+    expect(dialog()!.textContent).toContain('read-only copy');
+    expect(document.activeElement).toBe(inDialog('Cancel'));
+    inDialog('Cancel').click();
+    flushSync();
+    expect(dialog()).toBeNull();
+    expect(onstart).not.toHaveBeenCalled();
+
+    press('Start the rebuild');
+    flushSync();
+    inDialog('Start rebuild').click();
+    flushSync();
+    expect(dialog()).toBeNull();
+    expect(onstart).toHaveBeenCalledOnce();
+  });
+
+  it('names a later rebuild, and does nothing when it cannot start', () => {
+    rebuild({ again: true, disabled: true });
+    press('Start a new rebuild');
+    flushSync();
+    expect(dialog()).toBeNull();
+  });
+});

@@ -104,6 +104,8 @@ export function chain(state: EditorState, cmds: Array<(s: EditorState) => Transa
                                               // applies the steps of each command in order; null if one returns null
 export function clearOutlineForRebuild(state: EditorState): Transaction | null;
                                               // chain of 002 deleteItem for each level-1 item (research R10)
+export function forgetHistory(state: EditorState, tr: Transaction): Transaction;
+                                              // tr also empties the undo history (FR-029, research R10)
 export function startParagraphTrial(state: EditorState, blockId: string): { tr: Transaction; trialBlockId: string } | null;
                                               // copy of the block after it, same outlineItem (research R12)
 export function keepParagraph(state: EditorState, trial: ParagraphTrial, keep: 'original' | 'trial'): Transaction | null;

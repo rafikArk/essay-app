@@ -7,6 +7,7 @@ import { blocks, id, open, para, run, shape } from '../method/test-helpers';
 import {
   chain,
   clearOutlineForRebuild,
+  forgetHistory,
   keepParagraph,
   setAsideBlock,
   startParagraphTrial,
@@ -60,6 +61,21 @@ describe('clearOutlineForRebuild', () => {
   it('gives null with no outline', () => {
     editor = open([para('a')]);
     expect(clearOutlineForRebuild(editor.state)).toBeNull();
+  });
+});
+
+describe('forgetHistory', () => {
+  it('stops undo at the clear, and keeps undo for later changes (FR-029)', () => {
+    editor = essay();
+    run(editor, deleteItem(editor.state, id('c')));
+    run(editor, forgetHistory(editor.state, clearOutlineForRebuild(editor.state)!));
+    undoOnce();
+    expect(shape(editor)).toBe('');
+    editor.commands.insertContentAt(1, 'New ');
+    undoOnce();
+    undoOnce();
+    expect(shape(editor)).toBe('');
+    expect(texts()).toEqual(['One. Two.', 'Three.']);
   });
 });
 

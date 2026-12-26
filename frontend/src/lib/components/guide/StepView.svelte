@@ -7,6 +7,7 @@
   import type { AdviceId, StepId, StepProgress, StepState } from '../../guide/types';
   import UiIcon from '../icons/UiIcon.svelte';
   import Button from '../Button.svelte';
+  import ConfirmDialog from '../ConfirmDialog.svelte';
   import ProgressList from './ProgressList.svelte';
 
   interface Props {
@@ -31,12 +32,14 @@
     field?: Snippet;
     /** The parts of the step, between the texts and the actions. */
     children?: Snippet;
+    /** The start of a rebuild on step 8. A dialog asks first. */
+    rebuild?: { again: boolean; disabled: boolean; onstart: () => void };
   }
 
   let {
     n,
     id,
-    state,
+    state: stepState,
     readOnly = false,
     wordTarget,
     onmarkdone,
@@ -49,9 +52,11 @@
     advice = [],
     field,
     children,
+    rebuild,
   }: Props = $props();
 
   const heading = $props.id();
+  let asking = $state(false);
 
   const text = $derived(stepText(id, wordTarget));
   // `formatNumber` reads the language, so the values change with `$language`.
@@ -98,6 +103,13 @@
       {/each}
     </div>
   {/if}
+  {#if rebuild}
+    <div class="actions">
+      <Button aria-disabled={rebuild.disabled} onclick={() => (asking = !rebuild.disabled)}>
+        {$t(rebuild.again ? 'guide.rebuild.again' : 'guide.step.rebuild.tool')}
+      </Button>
+    </div>
+  {/if}
   {#if advice.length}
     <div class="advice">
       <UiIcon name="info" />
@@ -109,7 +121,7 @@
     </div>
   {/if}
   <div class="actions">
-    {#if state === 'n'}
+    {#if stepState === 'n'}
       <Button variant="primary" aria-disabled={readOnly} onclick={onmarkdone}>
         {$t('guide.action.markDone')}
       </Button>
@@ -121,6 +133,20 @@
     <Button aria-disabled={readOnly} onclick={onskip}>{$t('guide.action.skip')}</Button>
     <Button aria-disabled={readOnly || n === 1} onclick={onback}>{$t('guide.action.back')}</Button>
   </div>
+  {#if asking && rebuild}
+    <ConfirmDialog
+      title={$t('guide.rebuild.start.title')}
+      message={$t('guide.rebuild.start.message')}
+      confirmLabel={$t('guide.rebuild.start.title')}
+      cancelLabel={$t('dialog.cancel')}
+      variant="primary"
+      oncancel={() => (asking = false)}
+      onconfirm={() => {
+        asking = false;
+        rebuild.onstart();
+      }}
+    />
+  {/if}
 </section>
 
 <style>

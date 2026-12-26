@@ -435,6 +435,7 @@
   "guide.advice.smallTarget": "For a short essay, the outline numbers are a guide only.",
   "guide.offer.text": "Use the step-by-step guide for this essay?",
   "guide.restart.message": "Start the guide again from the first step? Your essay, outline, notes, and versions stay.",
+  "guide.rebuild.again": "Start a new rebuild",
   "guide.rebuild.showEssay.title": "Show essay",
   "guide.rebuild.showEssay.message": "Show the essay and the old material? The guide then moves to placing the material.",
   "guide.rebuild.start.title": "Start rebuild",

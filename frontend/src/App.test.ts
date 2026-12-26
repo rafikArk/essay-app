@@ -4,10 +4,11 @@ import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import App from './App.svelte';
 import ar from './lib/i18n/ar.json';
+import { addItem } from './lib/method/commands';
 import { sentenceAt } from './lib/method/query';
 import { guideProgress } from './lib/stores/guideProgress';
 import { failure } from './lib/stores/library';
-import { editorMode, targetPopover } from './lib/stores/ui';
+import { editorMode, methodPane, targetPopover } from './lib/stores/ui';
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
@@ -16,6 +17,17 @@ const state = vi.hoisted(() => ({
   /** The id of the next new essay. */
   nextId: 1,
   guideIntroSeen: false,
+  guide: {
+    sheetId: 1,
+    enabled: false,
+    currentStep: 1,
+    stepStates: 'nnnnnnnnn',
+    readingList: '',
+    rebuildPhase: null as string | null,
+  },
+  /** The text of the last content save, and the one at the time of the rebuild copy. */
+  saved: '',
+  copied: '',
 }));
 
 vi.mock('../wailsjs/runtime/runtime', () => ({
@@ -42,21 +54,20 @@ vi.mock('../wailsjs/go/app/App', () => ({
 vi.mock('../wailsjs/go/spell/Service', () => ({
   SetLanguage: async (lang: string) => ({ lang, dictionary: 'en_US', available: true }),
 }));
-vi.mock('../wailsjs/go/guide/Service', () => {
-  const guide = {
-    sheetId: 1,
-    enabled: false,
-    currentStep: 1,
-    stepStates: 'nnnnnnnnn',
-    readingList: '',
-    rebuildPhase: null,
-  };
-  return {
-    Get: async (id: number) => ({ ...Object.assign(guide, { sheetId: id }) }),
-    Save: async (_: number, patch: object) => ({ ...Object.assign(guide, patch) }),
-    SaveReadingList: async () => 0,
-  };
-});
+vi.mock('../wailsjs/go/guide/Service', () => ({
+  Get: async (id: number) => ({ ...Object.assign(state.guide, { sheetId: id }) }),
+  Save: async (_: number, patch: { rebuildPhase?: string; clearRebuild?: boolean }) => {
+    Object.assign(state.guide, patch);
+    if (patch.clearRebuild) state.guide.rebuildPhase = null;
+    return { ...state.guide };
+  },
+  SaveReadingList: async () => 0,
+  StartRebuild: async (sheetId: number) => {
+    state.copied = state.saved;
+    state.guide.rebuildPhase = 'outline';
+    return { id: 1, sheetId };
+  },
+}));
 vi.mock('../wailsjs/go/notes/Service', () => ({
   List: async () => [],
   Create: async (sheetId: number, target: { kind: string; ref: string }) => {
@@ -74,7 +85,10 @@ vi.mock('../wailsjs/go/library/Sheets', () => ({
     return { id: state.nextId, lang, title: '', topic: '', excerpt: '', revision: 0, updatedAt: 1, docJson };
   },
   // An earlier test leaves a changed essay. The next switch saves it.
-  SaveContent: async () => ({ revision: 1, updatedAt: 2 }),
+  SaveContent: async (request: { docJson: string }) => {
+    state.saved = request.docJson;
+    return { revision: 1, updatedAt: 2 };
+  },
   UpdateMeta: async () => {
     state.calls.push('UpdateMeta');
     if (state.fail) throw 'ESSAY:storage_full:disk';
@@ -455,4 +469,56 @@ it('opens the word target popover from the store (006 step 2)', async () => {
   await settle();
   expect(field()).toBeNull();
   unmount(app);
+});
+
+/** Makes a new essay with the guide at step 8 and one outline item, and opens the Guide tab. */
+async function atRebuild(sheetId: number) {
+  Object.assign(state.guide, { enabled: true, currentStep: 8, rebuildPhase: null });
+  state.nextId = sheetId;
+  state.fail = false;
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  const press = async (keys: KeyboardEventInit, from: EventTarget = window) => {
+    from.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys }));
+    await settle();
+  };
+  // The essay of the test before shows the "Before you start" note.
+  target.querySelector<HTMLButtonElement>('dialog button')?.click();
+  await settle();
+  await press({ code: 'KeyN', ctrlKey: true });
+  const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  const editor = field.editor;
+  editor.view.dispatch(addItem(editor.state, null, 'Old item', 1)!);
+  methodPane.set({ open: true, tab: 'guide' });
+  await settle();
+  const button = (name: string, within: ParentNode = target) =>
+    [...within.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
+  const click = async (name: string, within?: ParentNode) => {
+    button(name, within).click();
+    await settle();
+  };
+  const startRebuild = async () => {
+    await click(ar['guide.step.rebuild.tool']);
+    await click(ar['guide.rebuild.start.title'], target.querySelector('dialog')!);
+  };
+  const end = () => {
+    unmount(app);
+    target.remove();
+    Object.assign(state.guide, { enabled: false, currentStep: 1, rebuildPhase: null });
+  };
+  return { target, editor, press, button, click, startRebuild, end };
+}
+
+it('copies the last typed keys before the rebuild clears the outline (FR-028)', async () => {
+  const { editor, startRebuild, end } = await atRebuild(40);
+  editor.commands.insertContent('Just typed.');
+  state.copied = '';
+  await startRebuild();
+  expect(state.copied).toContain('Just typed.');
+  expect(state.copied).toContain('Old item');
+  expect(editor.state.doc.attrs.outline).toBeNull();
+  expect(editor.state.doc.textContent).toBe('Just typed.');
+  end();
 });

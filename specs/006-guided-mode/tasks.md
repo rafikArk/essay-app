@@ -127,7 +127,7 @@
 
 **Independent test**: start at step 8 with a complete draft. Write a new outline and place all material. No text is gone.
 
-- [ ] T047 [US4] Add the start rebuild flow with its dialog in `guide/StepView.svelte` and `stores/guide.ts`: flush the saver, then `StartRebuild`, then `clearOutlineForRebuild`. Test that keys typed just before the start are in the copy (FR-028).
+- [x] T047 [US4] Add the start rebuild flow with its dialog in `guide/StepView.svelte` and `stores/guide.ts`: flush the saver, then `StartRebuild`, then `clearOutlineForRebuild`. Test that keys typed just before the start are in the copy (FR-028).
 - [ ] T048 [US4] (changes 002) Add a prop to `frontend/src/lib/components/method/OutlineTab.svelte` for the essay column place: width `--editor-measure`, and no action or mark that shows essay text. Test it (plan D6).
 - [ ] T049 [US4] Create `guide/RebuildOutlineView.svelte` in place of the essay column in phase `outline`: topic, outline rows, "Outline done", "Show essay" with its dialog. The same view returns after reopen. `Mod-Z` in this view must not bring back the old outline. Test it (FR-029).
 - [ ] T050 [US4] (changes 002) Disable the other method pane tabs, Rewrite, and Reorder in phase `outline`, in `frontend/src/lib/components/method/MethodPane.svelte`, `frontend/src/lib/shortcuts.ts`, and `stores/ui.ts`. Test each entry point.

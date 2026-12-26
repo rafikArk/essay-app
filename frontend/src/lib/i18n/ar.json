@@ -435,6 +435,7 @@
   "guide.advice.smallTarget": "في المقال القصير، أعداد المخطط للاسترشاد فقط.",
   "guide.offer.text": "هل تستخدم الدليل خطوة بخطوة لهذا المقال؟",
   "guide.restart.message": "هل تبدأ الدليل من جديد من الخطوة الأولى؟ يبقى المقال والمخطط والملاحظات والصيغ.",
+  "guide.rebuild.again": "ابدأ إعادة بناء جديدة",
   "guide.rebuild.showEssay.title": "عرض المقال",
   "guide.rebuild.showEssay.message": "هل تعرض المقال والمادة القديمة؟ ينتقل الدليل بعد ذلك إلى وضع المادة في أماكنها.",
   "guide.rebuild.start.title": "بدء إعادة البناء",

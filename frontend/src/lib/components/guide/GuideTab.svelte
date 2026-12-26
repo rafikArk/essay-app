@@ -22,7 +22,7 @@
     turnOn,
   } from '../../guide/transitions';
   import type { StepState } from '../../guide/types';
-  import { changeGuide, guide, guideReadOnly } from '../../stores/guide';
+  import { changeGuide, guide, guideReadOnly, startRebuild } from '../../stores/guide';
   import { report } from '../../stores/library';
   import { guideProgress } from '../../stores/guideProgress';
   import { settings, updateSettings } from '../../stores/settings';
@@ -113,6 +113,16 @@
         return [];
     }
   });
+  /** Step 8 can start a rebuild, and a later one. In the outline phase it has no start. */
+  const rebuild = $derived.by(() => {
+    if (step?.id !== 'rebuild' || $guide?.rebuildPhase === 'outline') return undefined;
+    const view = editor;
+    return {
+      again: $guide!.rebuildPhase === 'place' || $guide!.stepStates[step.n - 1] === 'd',
+      disabled: $guideReadOnly || !view,
+      onstart: () => void startRebuild(view!),
+    };
+  });
   const advice = $derived(
     step ? [...step.advice, ...($guideProgress?.[step.id].advice ?? [])] : [],
   );
@@ -179,6 +189,7 @@
         list={rows}
         {tools}
         {advice}
+        {rebuild}
         field={step.id === 'reading' ? readingField : undefined}
       />
     </div>
