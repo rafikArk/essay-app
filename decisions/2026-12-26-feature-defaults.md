@@ -553,3 +553,20 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - Effect 3: the run goes on through 002, then 006 and 003, then 004, in build order. Merges into `main` are local. Nothing is pushed.
 - Effect 4: at the end, the user gets a clear user guide and a demo. The coordinator plans these after the last feature.
 - Limit: a question that cannot be undone, or that has no default, stops that feature. Work goes on in other features.
+
+## Next session (saved 2026-12-26, autonomous run under D113, coordinator context at 123K)
+
+Resume rule: read D113 first. The user is away. Take defaults, record them as "default (D113)", and go on.
+
+1. 002 (worktree `002-method-tools`): D106-D112 applied. B2 TB009-TB015 done (last 595dada). TB016 agent #2 running when saved: `make check`, recapture top bar 800x600 and state 41, US3 steps 6-7 en and 1-7 ar, tick TB016, B2 row. Read "Checkpoint TB016" in 002 coordination.md if it is not ticked. Next: B3, B4, C1-C5 (C2 after B4). Then merge 002 into main (local), rebase 003 and 006.
+2. 004 (worktree `004-import-export`, rebased on main at a574a1c): Phase 0-2 done (last e6c633a, 824 frontend tests). Next: Phase 3 (HTML, PDF). Phase 4 needs 002 on main.
+3. 003 and 006: start after 002 merges. 006 has no coordination.md yet. Open items D27-D59 take defaults (D113).
+4. Agents per phase run out of context often. Give each one a narrow scope (4-6 tasks) and tell it to grep before it reads.
+5. At the end (D113): a user guide and a demo. Nothing exists yet (README has only build and test).
+6. User review list (collect, show on return):
+   - 004: LibreOffice draws two quote marks over letters in one `ref-ar` paragraph (`U+2067` kept, default). See 004 walk-log.md.
+   - 004: no window check of the export dialog. No second DOCX viewer check. Person checks are in 004 walk-log.md.
+   - 004 Phase 1: the ٠-٩ list markers are not checked in a window.
+   - 002 US3 step 8 needs a person. B2 images: /tmp/claude-1000/s/352405712530/scratchpad/b2full.
+   - 002: `sentenceVersionStats` counts the second sentence of a version as its own sentence. Lean: give it the version count (D109). Settle at 006 start.
+   - 002 B2 agent choices: Rewrite button only in write mode. Toast "Version N is now in the essay". Arabic zero, one, two forms have no digit.
