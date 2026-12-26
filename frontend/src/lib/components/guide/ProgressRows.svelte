@@ -15,9 +15,10 @@
     onopen: (id: string) => void;
     /** The buttons under each row. */
     actions?: { label: MessageKey; disabled: boolean; onclick: (id: string) => void }[];
+    readOnly?: boolean;
   }
 
-  let { label, items, lang, onopen, actions = [] }: Props = $props();
+  let { label, items, lang, onopen, actions = [], readOnly = false }: Props = $props();
 
   const MAX_ROWS = 50;
   const shown = $derived(items.slice(0, MAX_ROWS));
@@ -31,7 +32,12 @@
       {#each shown as item (item.id)}
         <li>
           <div class="list-row">
-            <button type="button" class="row-main" onclick={() => onopen(item.id)}>
+            <button
+              type="button"
+              class="row-main"
+              aria-disabled={readOnly || undefined}
+              onclick={() => !readOnly && onopen(item.id)}
+            >
               {#if item.text.trim()}
                 <span class="excerpt" dir={lang === 'ar' ? 'rtl' : 'ltr'} {lang}>
                   <BidiText text={item.text} {lang} clamped />

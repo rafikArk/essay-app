@@ -97,9 +97,10 @@
     { label: $t('guide.action.hide'), onselect: closeMethodPane },
   ]);
 
+  // A view-only guide has no action, also not one that only moves to a tool.
   const tool = (label: MessageKey, disabled: boolean, onclick: () => void) => ({
     label,
-    disabled,
+    disabled: disabled || $guideReadOnly,
     onclick,
   });
   /** The buttons of the step. The rebuild of step 8 has its own button. */
@@ -260,6 +261,7 @@
     <ProgressRows
       label="guide.list.{step!.id as 'draft' | 'edit' | 'rebuild'}"
       actions={placing ? placeActions : undefined}
+      readOnly={$guideReadOnly}
       items={$guideProgress?.[step!.id].items ?? []}
       lang={$current!.lang}
       onopen={(id) => {
