@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,4 @@
 
 ## Notes
 
-- 3 markers remain: FR-005 (chrome while typing), FR-006 (density), FR-011 (accent color). The user decides these by taste.
-- The Assumptions section gives a default for each marker.
+- No markers remain. The user decided FR-005, FR-006, and FR-011 on 2026-12-26.

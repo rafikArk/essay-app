@@ -140,8 +140,8 @@ A writer does each task without a pointer. The writer finds the shortcuts inside
 - **FR-002**: The library, sheet list, and editor MUST be easy to tell apart by surface and spacing, not by heavy lines.
 - **FR-003**: The essay text MUST sit in a centered column of 60 to 80 characters per line at the default text size.
 - **FR-004**: The sheet list MUST show each essay with a clear title, a short preview, and its date, with three different levels of emphasis.
-- **FR-005**: The toolbar and status bar MUST stay visually quiet until the writer uses them. [NEEDS CLARIFICATION: Must the panes, toolbar, and status bar stay on screen while the writer types, or fade until the pointer moves?]
-- **FR-006**: The layout MUST use one density for all screens. [NEEDS CLARIFICATION: Which density does the writer want, airy (more space, larger rows) or compact (more essays and text on screen)?]
+- **FR-005**: The toolbar and status bar MUST stay visually quiet until the writer uses them. While the writer types, the panes, toolbar, and status bar MUST stay visible and quiet. They MUST NOT hide.
+- **FR-006**: The layout MUST use one density for all screens. The density MUST be airy (more space, larger rows).
 
 **Design tokens**
 
@@ -149,7 +149,7 @@ A writer does each task without a pointer. The writer finds the shortcuts inside
 - **FR-008**: The type scale MUST have at most 6 sizes, each with a named use, line height, and weight, for Latin and Arabic text. Arabic MUST look as large and as clear as Latin next to it.
 - **FR-009**: Spacing MUST follow a grid of 4 units, with a fixed set of steps.
 - **FR-010**: Colors MUST have roles (surfaces, text, muted text, border, accent, selection, highlight, focus, danger, warning, success, group colors). Each role MUST have a light value and a dark value.
-- **FR-011**: The accent color MUST mark only actions, selection, links, and focus. [NEEDS CLARIFICATION: Which accent color does the writer want: keep the current teal, ink blue, or a warm color such as terracotta?]
+- **FR-011**: The accent color MUST mark only actions, selection, links, and focus. The accent color MUST stay teal.
 - **FR-012**: Corner radius MUST have at most 3 steps. Elevation MUST have at most 3 levels: flat, raised, and dialog.
 - **FR-013**: Motion MUST use at most 2 durations, none longer than 200 ms. It MUST only explain a change. It MUST NOT delay input or move the essay text while the writer types.
 - **FR-014**: When the system asks for reduced motion, the app MUST remove all non-essential animation.
@@ -219,5 +219,5 @@ A writer does each task without a pointer. The writer finds the shortcuts inside
 - The bundled Noto fonts stay. The writer cannot choose a font or a text size in this feature.
 - The native title bar and native context menus stay as the system draws them.
 - A screen reader mode for long lists stays deferred (001 review). Names on controls (FR-024) are in scope.
-- Until the user answers the open points, planning uses these defaults: keep the teal accent, use an airy density, and keep all parts on screen but quiet.
+- The user decided these points on 2026-12-26: a teal accent, an airy density, and screen parts that stay visible but quiet.
 - A full focus mode, onboarding tour, and command palette are out of scope.
