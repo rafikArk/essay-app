@@ -4,6 +4,17 @@ Status: the TypeScript interface of guided mode.
 Code: `frontend/src/lib/guide/`. Pure functions take a ProseMirror `Node` or `EditorState` and plain values. They have no DOM and no Svelte, so Vitest tests them directly.
 All counts come from the 002 method API (`frontend/src/lib/method/query.ts`). This module must not split sentences, count words, or change method data on its own (research R5).
 
+## Check against the merged 002 code (T001)
+
+The queries and commands that this contract names are in `main` with the signatures of the 002 method API. These points differ from the text of this contract or add to it.
+
+- `draftTarget` is in `method/goals.ts`. `query.ts` exports it again.
+- `EssayLang` is in `text/bidi.ts`. `Sentence` is in `text/sentences.ts`.
+- `query.ts` also exports `sentenceAtPos(doc, pos, lang)`. It returns the same shape as `sentenceAt`. `sentenceById` returns that shape without `id`.
+- `paragraphs` returns only the top-level blocks that have one sentence or more.
+- Each 002 command returns `null` for a view-only editor, so the actions below do the same.
+- `MethodTab` is in `stores/ui.ts`. It has the values `outline`, `notes`, and `setAside`.
+
 ## Step table (`steps.ts`)
 
 ```ts

@@ -17,6 +17,37 @@
 | 9 Robustness (T063 to T069) | Not started | | |
 | 10 Polish (T070 to T077) | Not started | | |
 
+## Decisions of the autonomous run (D113)
+
+D25 and D26 are decided. Each other open item of 006 takes the default of its source.
+
+| Item | Question | Answer |
+|---|---|---|
+| D42 | Same numbers for Arabic (OQ2) | No. default (D113) |
+| D43 | Original sentence is one version (OQ3) | Yes. The writer adds two versions. default (D113) |
+| D44 | Mod-Z in the rebuild outline view (R10) | It does not bring back the old outline (FR-029). default (D113) |
+| D45 | Guide off by default (OQ1) | No. The app offers the guide at essay creation. default (D113) |
+| D46 | Plain-line reading list (OQ4) | Yes. default (D113) |
+| D47 | No forced wait (OQ5) | No forced wait. The guide suggests 2 days. default (D113) |
+| D48 | Step 6 paragraph rule | 10 sentences or 100 words. default (D113) |
+| D49 | Mark done confirms (plan D3) | The "Mark done" action is the confirmation. default (D113) |
+| D50 | Step 5 base (plan D4) | Top-level items, with the 002 written rule. default (D113) |
+| D51 | Intro note once (plan D5) | Once for the app. The settings store it. default (D113) |
+| D52 | Duplicate drops a trial (plan D7) | The copy drops a paragraph trial. default (D113) |
+| D53 | Excerpt in the hidden rebuild (plan D8) | It stays visible (research R11). default (D113) |
+| D54 | No arrange and no draft delete (plan D9, D10) | Not added. No delete in v1. default (D113) |
+| D55 | No revision check (plan D11) | None. The 001 instance lock allows one window. default (D113) |
+| D56 | 006 keys (plan D12) | `Mod-Shift-G`, `Mod-4`, `Alt-PageUp`, `Alt-PageDown`. default (D113) |
+| D57 | No question storage (plan D13) | No storage. default (D113) |
+| D58 | Finished mark place (plan D14) | Only in the guide and the status bar step button. default (D113) |
+| D59 | Paragraph trial is a copy (plan D15) | A copy of the paragraph (research R12). default (D113) |
+
+Also in force: D112 (no editor menu entry) and D98 (the Western digit rule covers the interface only).
+
+## Migration number
+
+The 006 migration is `0003_guide.sql`. If another branch merges with a `0003` file first, give the 006 file the next free number.
+
 ## Notes for later phases
 
 ### User to check
