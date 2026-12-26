@@ -20,6 +20,8 @@ Each screen follows the 005 "Checklist for a new screen".
 
 **Typing**: nothing in the essay column moves while the writer types (FR-036). The guide never opens, closes, or changes size because of a count. Counts update at most every 250 ms (research R17).
 
+**View-only** (trashed essay): each step row, tool button, progress row, and action is disabled. The earlier draft rows, "Before you start", and "Hide guide" work.
+
 **Direction**: the Guide tab follows the interface direction and mirrors in Arabic (FR-034). Each quoted essay text (topic, item, paragraph excerpt, reading list) is in a `BidiText` isolate with the essay direction (FR-035). The reading list field uses the essay direction and the essay spell check.
 
 ## Guide tab content

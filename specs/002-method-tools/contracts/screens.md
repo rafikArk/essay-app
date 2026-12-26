@@ -13,6 +13,10 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 | Reorder mode | The editor pane, in place of the essay column | `--color-surface-page` | Topic at the top (FR-001). A tab list for the level: Sentences, Paragraphs, Sections. Then the row list. |
 | Word target | Status bar, inline-end, after the counts | status bar | A quiet text button "1,250 / 1,000" or "Set target". It opens the target popover. |
 
+**Guide strip** (006): when the guide is on, the Outline, Notes, and Set aside tabs show one strip at the top of the pane. It has the step name, the main count, and a link button "Guide". The Guide tab has no strip. Rules: `specs/006-guided-mode/contracts/screens.md`.
+
+**Disabled tabs** (006): during the outline phase of a rebuild, the essay is hidden. Then the Outline, Notes, and Set aside tabs are disabled, and only the Guide tab opens. A disabled tab follows the 005 disabled rule. `Ctrl+PageUp` and `Ctrl+PageDown` skip it. If the open tab becomes disabled, the pane shows the Guide tab.
+
 **Narrow windows** (spec edge case "small window", 005 FR-003 and plan Q1): 002 does not hide or close a pane on its own.
 
 - The window is narrow when a method pane at the inline-end makes the editor pane narrower than at 800x600 with three panes.
@@ -41,6 +45,8 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 - Under the list: "12 items (10 to 15 advised)" in `--text-caption`. Outside the range, the text says the count and the advice. It never blocks (FR-006).
 - `more` menu: Write paragraph or Go to text, Link current block here, Section color (level 1), Add note, Delete.
 - Item text is in the essay language and direction, in a bidi isolate. The row frame follows the interface direction.
+
+**Outline in the essay column** (006): the outline component has the prop `place`, with the values `pane` (default) and `essay`. With `essay`, the outline takes the place of the essay column, with the essay column width. It shows no essay text. The rebuild outline view of 006 uses it.
 
 ### Links in the essay (US1)
 

@@ -173,8 +173,8 @@
 - [ ] T071 Compare each English step text with `docs/research/essay-guide-steps.md`. Ask the user to compare it with the source page. Record the result in `coordination.md` (SC-008).
 - [ ] T072 Run all US1 to US4 checks with the network disconnected for the app only, and record the result in `coordination.md` (SC-007, FR-018). If you cannot isolate the app, ask the user.
 - [x] T073 [P] Test in `frontend/src/lib/shortcuts.test.ts` that the shortcut list shows the `guide` area after the 002 areas, with no key used twice. Add the rows to `specs/005-design-ux/contracts/ui-shortcuts.md`.
-- [ ] T074 [P] Add the six new components to `specs/005-design-ux/contracts/components.md`.
-- [ ] T075 [P] (changes 002) Add the guide strip, the outline column prop, and the disabled tabs to `specs/002-method-tools/contracts/screens.md`.
+- [x] T074 [P] Add the six new components to `specs/005-design-ux/contracts/components.md`.
+- [x] T075 [P] (changes 002) Add the guide strip, the outline column prop, and the disabled tabs to `specs/002-method-tools/contracts/screens.md`.
 - [ ] T076 Ask the user to check the Arabic guide text in `frontend/src/lib/i18n/ar.json`. Record the open points and the SC-001 and SC-002 tests with a person in `coordination.md`.
 - [ ] T077 Run the full window check: states `52` to `69` and `90` to `93` and `gallery`, both essay languages, both themes, both sizes. Then run the gate.
 
