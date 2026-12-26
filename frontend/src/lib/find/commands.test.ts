@@ -10,7 +10,10 @@ import { findMatches } from "./matches";
 const schema = getSchema(essayExtensions);
 const options = { matchCase: false, ignoreDiacritics: true };
 
-const text = (value: string, ...marks: (string | object)[]) => ({
+const text = (
+  value: string,
+  ...marks: (string | { type: string; attrs: Record<string, unknown> })[]
+) => ({
   type: "text",
   text: value,
   marks: marks.map((m) => (typeof m === "string" ? { type: m } : m)),

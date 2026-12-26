@@ -37,7 +37,7 @@ function replace(
     const node = tr.doc.nodeAt(pos)!;
     const old: string = node.attrs.text;
     let next = old;
-    for (const { from, to } of ranges.toReversed()) {
+    for (const { from, to } of [...ranges].reverse()) {
       next = next.slice(0, from) + text + next.slice(to);
     }
     // The footnote must not grow above its limit.
@@ -48,7 +48,7 @@ function replace(
     after = [pos, ranges.at(-1)!.from + text.length];
   }
 
-  for (const { from, to } of texts.toReversed()) {
+  for (const { from, to } of [...texts].reverse()) {
     const { marks } = tr.doc.resolve(from).nodeAfter!;
     const atoms: ProseNode[] = [];
     tr.doc.nodesBetween(from, to, (node) => {
