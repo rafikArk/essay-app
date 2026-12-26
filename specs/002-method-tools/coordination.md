@@ -370,3 +370,31 @@ TC010 to TC014 are done. `make check` passes: 1268 frontend tests, all Go packag
 TC015 is done. `make check` passes (1269 frontend tests, all Go packages). States 47 to 49 pass the window check in both interface languages, both essay languages, both themes, and both sizes. US5 steps 1 and 4 pass (DB checked). Fixes: `c40e17f` and `f6493c2` (crash of the web process in a note with a task list and Arabic text with an accessibility client, so the note editor has `role="group"`; circle bullets; check box place; long group name). Also: the check box margin uses `var(--line-ui)`, and note text aligns by its own direction. default (D113): the CSS fixes have no test.
 
 For the user: check a note with a screen reader, also view-only. Check the same crash in the essay editor. The gallery note rows had no window check.
+
+## Checkpoint C3 part 1 (2026-12-26)
+
+TC016 to TC019 are done. `make check` passes: 1302 frontend tests, all Go packages, 0 `svelte-check` errors. TC020 to TC023 have no work yet. No window check ran.
+
+### What exists now
+
+- `method/commands.ts`: `saveForLater`, `putBack`, `deleteSetAside`. `method/query.ts`: `setAsideEntries`, `setAsideText(entry)`.
+- `components/method/SetAsideRow.svelte` and `SetAsideTab.svelte`. `MethodPane` shows the tab.
+- Shortcut area `set-aside` for the row keys. `editor.saveForLater` is `Control+Alt+S`.
+
+### For TC020 to TC023
+
+- TC020: `NotesTab` already makes the `setAside` group. A deleted entry takes its ids out of the document, so `effectiveTarget` can need only a test.
+- TC021: the strings are in `en.json` and `ar.json`. Only the gallery and the Arabic review are left. Use `SetAsideRow`.
+- TC022: the paste rule is there since B1 (`idsInDocument`), so the new test can pass at its first run.
+- TC023: the row actions are in a `more` menu. An entry needs `id`, `savedAt`, `slice`, and `origin` (data-model.md). The row excerpt has two lines.
+- TC023 risks: the two-line excerpt and the hidden menu button in RTL text.
+
+### default (D113)
+
+- `saveForLater` itself takes the sentence at the cursor with no selection. It takes one space next to the sentence too.
+- A selection that covers all the text of its blocks takes the whole blocks. Other selections take the text only, as Cut does.
+- Put back at the cursor keeps the selected text.
+- Save for Later shows no toast and does not open the pane.
+- The set-aside row keys have their own shortcut list area, because `Enter` and `Delete` are note keys in `method-pane`.
+- The delete dialog shows the first 80 characters of the material.
+- D112: there is no editor menu path for Save for Later, so it has no pointer path.
