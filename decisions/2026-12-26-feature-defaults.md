@@ -307,6 +307,12 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 4. D90 (text size): specify a small new feature after 005 merges.
 5. Not committed: this ledger change. Pre-existing and not ours: `specs/001-writing-core/coordination.md`.
 
+### D108 Chosen version with two sentences — decided 2026-12-26
+- Answer (user, verbatim): "B". Matches Claude's lean and the B1 agent's.
+- Effect: the next choice replaces all marked text of the version. The mark does not extend to text typed at its end.
+- Rejected: A keep research R4 (the second sentence stays).
+- Cascade: 002 data-model.md, research R4, version code and tests from e6d0f98. Not applied yet.
+
 ## Next session (saved 2026-12-26, coordinator context at 122K)
 
 1. 005: the amender added T100 (D89 hover text), T101 (D91 menu labels), and T102 (recapture of 8 new images only). Commit `d558b4e` on `005-design-ux`. T097 is marked done.
@@ -512,10 +518,16 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 - D106: keep 5rem as the margin that fits the label. Below 5rem, the bar shows. Rejected: B lower limit plus a cut label. No code change.
 - D107: the bar shows only on hover, on focus, or when the cursor is in the block, the same as the label ("a linked block shows nothing at rest"). Rejected: B always visible (busy page). Cascade: `editor/extensions/link-bars.ts`, `stores/linkHover.ts`, their tests, `contracts/screens.md:47`, state 36. Not applied yet.
 
+### D108 Chosen version with two sentences — decided 2026-12-26
+- Answer (user, verbatim): "B". Matches Claude's lean and the B1 agent's.
+- Effect: the next choice replaces all marked text of the version. The mark does not extend to text typed at its end.
+- Rejected: A keep research R4 (the second sentence stays).
+- Cascade: 002 data-model.md, research R4, version code and tests from e6d0f98. Not applied yet.
+
 ## Next session (saved 2026-12-26, coordinator context at 122K)
 
-1. Phase B1 of 002 is Done (e6d0f98, b221c4d): 1118 frontend tests pass. Open before B2 (D108): a chosen version with two sentences. A keep research R4 (the next choice replaces only the first sentence). B replace all marked text, and the mark does not extend to text typed at its end (changes data-model.md). The B1 agent and Claude lean B. Ask the user if no answer is in the chat.
-2. After B1: one implementer applies D107 (and records D106) in the 002 worktree. Tests first. Window check of state 36 at 800x600, en and ar, light and dark.
+1. Phase B1 of 002 is Done (e6d0f98, b221c4d): 1118 frontend tests pass. Open before B2 (D108): a chosen version with two sentences. A keep research R4 (the next choice replaces only the first sentence). B replace all marked text, and the mark does not extend to text typed at its end (changes data-model.md). Answer (user, verbatim): "B". Not applied yet: apply with D107 before B2 (data-model.md, research R4, version code and tests).
+2. Next: one implementer applies D107 and D108 (and records D106) in the 002 worktree. Tests first. Window check of state 36 at 800x600, en and ar, light and dark.
 3. Then B2, B3, B4, then C1 to C5 (C2 after B4). One implementer per phase.
 4. Done in this session: rebase of 002 onto main; A1 to A6; D100 to D105 applied (last commit c859c23).
 5. For the final review: the Arabic texts that A4 added to `ar.json`; 4 of the 8 gallery sets that nobody looked at after A6.
