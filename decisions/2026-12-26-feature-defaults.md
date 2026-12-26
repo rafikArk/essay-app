@@ -596,3 +596,6 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - The coordinator started a 004 Phase 6a part 2 agent (T052-T053).
 - 004 Phase 6a is done (T052-T053, last c2969bd, Go 285 pass, 824 frontend). An imported `ref-en` or `ref-ar` exports to a DOCX that is byte-identical to the first export. Defaults (D113): LibreOffice re-saves are in `testdata/import/resaved/`. T053 compares in a Go test, not in the app.
 - 004 Phase 6b (import UI) waits until 002 merges, because it changes the same i18n and shortcut files. The coordinator started a Phase 7 agent (package, T059-T065). Install tests run only in Docker. Nothing is published.
+- 002 B4 is done (TB029, 530e781, 1220 frontend tests). Fixed: grips did not show after Restore with Reorder open.
+- Add to the user review list (TB029): step 3 "paragraphs apart are now together" has only unit tests. `Alt+Shift` can switch the keyboard layout on a real desktop. Check drag and drag scroll once by hand. No image shows the `ar` counts for 2 sub-items or 2 blocks.
+- The coordinator started a 002 C1 part 1 agent (TC001-TC005). Next: TC006-TC007, then C2 to C5.
