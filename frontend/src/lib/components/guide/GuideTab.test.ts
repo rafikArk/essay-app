@@ -118,11 +118,26 @@ describe('guide tab', () => {
     expect(heading()).toBe('Step 2: Length');
   });
 
+  it('opens the previous and the next step with Alt and the page keys', async () => {
+    await show();
+    const key = async (name: string) => {
+      const from = document.querySelector('h3')!;
+      from.dispatchEvent(new KeyboardEvent('keydown', { key: name, altKey: true, bubbles: true }));
+      await settle();
+    };
+    await key('PageDown');
+    await key('PageUp');
+    await key('PageUp');
+    expect(fake.patches).toEqual([{ currentStep: 5 }, { currentStep: 4 }, { currentStep: 3 }]);
+    expect(fake.state.stepStates).toBe('dddnnnnnn');
+  });
+
   it('turns the guide off and on', async () => {
     await show();
     await choose('Turn off guide');
     expect(document.querySelector('ol')).toBeNull();
     expect(document.body.textContent).toContain('The guide is off');
+    expect(button('Turn on guide')!.getAttribute('aria-keyshortcuts')).toBe('Control+Shift+G');
     await press('Turn on guide');
     expect(heading()).toBe('Step 4: Outline');
   });

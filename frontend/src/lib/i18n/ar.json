@@ -336,5 +336,13 @@
   "empty.guide.title": "الدليل متوقف",
   "empty.guide.reason": "يقودك الدليل في طريقة كتابة المقال خطوة بعد خطوة.",
   "empty.guide.action": "تشغيل الدليل",
-  "guide.menu": "إجراءات الدليل"
+  "guide.menu": "إجراءات الدليل",
+  "shortcuts.area.guide": "الدليل",
+  "shortcuts.guide": "تشغيل الدليل أو إيقافه",
+  "shortcuts.guideTab": "إظهار تبويب الدليل أو إخفاؤه",
+  "shortcuts.previousStep": "الخطوة السابقة",
+  "shortcuts.nextStep": "الخطوة التالية",
+  "shortcuts.previousStepRow": "الخطوة السابقة في القائمة",
+  "shortcuts.nextStepRow": "الخطوة التالية في القائمة",
+  "shortcuts.openStep": "فتح الخطوة"
 }

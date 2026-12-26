@@ -336,5 +336,13 @@
   "empty.guide.title": "The guide is off",
   "empty.guide.reason": "The guide leads you through the essay method one step at a time.",
   "empty.guide.action": "Turn on guide",
-  "guide.menu": "Guide actions"
+  "guide.menu": "Guide actions",
+  "shortcuts.area.guide": "Guide",
+  "shortcuts.guide": "Turn the guide on or off",
+  "shortcuts.guideTab": "Show or hide the Guide tab",
+  "shortcuts.previousStep": "Previous step",
+  "shortcuts.nextStep": "Next step",
+  "shortcuts.previousStepRow": "Previous step in the list",
+  "shortcuts.nextStepRow": "Next step in the list",
+  "shortcuts.openStep": "Open the step"
 }

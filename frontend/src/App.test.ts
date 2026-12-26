@@ -35,6 +35,14 @@ vi.mock('../wailsjs/go/app/App', () => ({
 vi.mock('../wailsjs/go/spell/Service', () => ({
   SetLanguage: async (lang: string) => ({ lang, dictionary: 'en_US', available: true }),
 }));
+vi.mock('../wailsjs/go/guide/Service', () => {
+  const guide = { sheetId: 1, enabled: false, currentStep: 1, stepStates: 'nnnnnnnnn' };
+  return {
+    Get: async () => ({ ...guide }),
+    Save: async (_: number, patch: object) => ({ ...Object.assign(guide, patch) }),
+    SaveReadingList: async () => 0,
+  };
+});
 vi.mock('../wailsjs/go/notes/Service', () => ({
   List: async () => [],
   Create: async (sheetId: number, target: { kind: string; ref: string }) => {
@@ -364,5 +372,31 @@ it('moves the sentence at the cursor out with Mod-Alt-S (FR-035, D13)', async ()
   await settle();
   expect(field.editor.state.doc.textContent).toBe('Two.');
   expect(field.editor.state.doc.attrs.setAside).toHaveLength(1);
+  unmount(app);
+});
+
+it('turns the guide on with Mod-Shift-G, and shows its tab with Mod-4 (006 FR-001, FR-010)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  const press = async (keys: KeyboardEventInit) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys }));
+    await settle();
+  };
+  await press({ code: 'KeyN', ctrlKey: true });
+  const step = () => target.querySelector('button.guide-step');
+  expect(step()).toBeNull();
+
+  await press({ key: 'G', code: 'KeyG', ctrlKey: true, shiftKey: true });
+  expect(step()).not.toBeNull();
+  await press({ key: '4', code: 'Digit4', ctrlKey: true });
+  const tab = () => target.querySelector('[data-pane="method"] [role="tab"][aria-selected="true"]');
+  expect(tab()!.id).toMatch(/-tab-guide$/);
+  await press({ key: '4', code: 'Digit4', ctrlKey: true });
+  expect(target.querySelector('[data-pane="method"]')).toBeNull();
+
+  await press({ key: 'G', code: 'KeyG', ctrlKey: true, shiftKey: true });
+  expect(step()).toBeNull();
   unmount(app);
 });

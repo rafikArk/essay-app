@@ -2,7 +2,16 @@
 <script lang="ts">
   import { t } from '../../i18n';
   import { STEPS } from '../../guide/steps';
-  import { back, markDone, markNotDone, open, skip, turnOff, turnOn } from '../../guide/transitions';
+  import {
+    back,
+    forward,
+    markDone,
+    markNotDone,
+    open,
+    skip,
+    turnOff,
+    turnOn,
+  } from '../../guide/transitions';
   import type { StepState } from '../../guide/types';
   import { changeGuide, guide, guideReadOnly } from '../../stores/guide';
   import { guideProgress } from '../../stores/guideProgress';
@@ -24,9 +33,20 @@
     // Hiding the pane changes no essay data (FR-010).
     { label: $t('guide.action.hide'), onselect: closeMethodPane },
   ]);
+
+  // `Alt+PageUp` and `Alt+PageDown` open the step before and after, with no state change.
+  function keydown(event: KeyboardEvent): void {
+    if (!event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+    const move = { PageUp: back, PageDown: forward }[event.key];
+    if (!move || !$guide?.enabled) return;
+    event.preventDefault();
+    void changeGuide(move);
+  }
 </script>
 
-<div class="guide-tab">
+<!-- The keys come from the controls inside. -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="guide-tab" onkeydown={keydown}>
   <PaneHeader title={$t('guide.title')}>
     <Menu label={$t('guide.menu')} items={menu} />
   </PaneHeader>
@@ -57,7 +77,11 @@
       reason={$t('empty.guide.reason')}
       action={$guideReadOnly
         ? undefined
-        : { label: $t('empty.guide.action'), onclick: () => void changeGuide(turnOn) }}
+        : {
+            label: $t('empty.guide.action'),
+            shortcut: 'app.guide',
+            onclick: () => void changeGuide(turnOn),
+          }}
     />
   {/if}
 </div>

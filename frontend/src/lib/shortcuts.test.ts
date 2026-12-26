@@ -33,6 +33,7 @@ describe('the shortcut registry', () => {
       'set-aside',
       'rewrite',
       'reorder',
+      'guide',
     ]);
     for (const area of areas) {
       expect(en[`shortcuts.area.${area}`], area).toBeTruthy();

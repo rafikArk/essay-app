@@ -24,6 +24,8 @@
   import { essayLangKey } from './lib/editor/essayLang';
   import { guardDrops } from './lib/dropGuard';
   import { language, t } from './lib/i18n';
+  import { turnOff, turnOn } from './lib/guide/transitions';
+  import { changeGuide } from './lib/stores/guide';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
@@ -61,6 +63,7 @@
     paneKey,
     panes,
     restoreFocus,
+    toggleGuideTab,
     toggleMethodPane,
     watchUi,
   } from './lib/stores/ui';
@@ -204,6 +207,12 @@
     } else if (isModCode(event, 'Digit3', '3')) {
       event.preventDefault();
       if ($current) toggleMethodPane();
+    } else if (isModCode(event, 'Digit4', '4')) {
+      event.preventDefault();
+      if ($current) toggleGuideTab();
+    } else if (isModKey(event, 'g', true)) {
+      event.preventDefault();
+      if (!event.repeat) void changeGuide((state) => (state.enabled ? turnOff : turnOn)(state));
     } else if (isModCode(event, 'Enter', 'Enter')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();

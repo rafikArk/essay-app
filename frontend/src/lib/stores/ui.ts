@@ -86,6 +86,13 @@ export function toggleMethodPane(): void {
   else openMethodPane();
 }
 
+/** Shows the Guide tab, or closes the pane when the tab already shows (006 FR-010). */
+export function toggleGuideTab(): void {
+  const { open, tab } = get(methodPane);
+  if (open && tab === 'guide') closeMethodPane();
+  else openMethodPane('guide');
+}
+
 /** Opens the outline tab and focuses the item. A null id asks for the current item. */
 export function openOutline(id: string | null = null): void {
   openMethodPane('outline');
