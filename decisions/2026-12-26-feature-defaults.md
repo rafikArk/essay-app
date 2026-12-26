@@ -92,6 +92,15 @@ Build order: 005 → 002 → 006 and 003 → 004. "Blocks" names the first build
 | D81 | 005 | conflict | Disabled icons vs FR-016 | FR-016: 3:1 for meaningful icons, no exemption for disabled | 005 spec.md FR-016, contracts/components.md | conflict | T3 | 005 merge | decided |
 | D82 | 002 | amender rule | Outline move with no text | "if no other item has linked blocks, an outline move changes only the outline" (claude-proposed) | 002 commit 479dd71, research R11 | decision | T2 | 002 start | decided |
 | D83 | 002 | amender rule | Link survives cut only in session | "a paste keeps a link only for a block cut in this app session" (claude-proposed) | 002 commit 479dd71 | decision | T2 | 002 start | decided |
+| D84 | all | Windows session | Windows build scope | Add a Windows build (local cross-compile plus GitHub Actions). Out of scope now: brief:31, constitution:44, 004 spec.md:223 | Windows session message, 2026-12-26 | decision | T0 | constitution amend | decided |
+| D85 | 004 | Windows session | Windows phase: where and when | A: 004 US5 "Windows build", depends on 001 only, runs now from main, merges before 005 | Windows session message | decision | T3 | Windows work | decided |
+| D86 | 004 | Windows session | Windows parity for v1 | A: core writing, WebView2 speller, Windows theme, %LOCALAPPDATA%\essayapp, no PDF export on Windows | Windows session message; 004 risk K2 | decision | T3 | Windows work | decided |
+| D87 | 004 | Windows session | GitHub repo and workflow | User creates the repo and pushes. `windows-latest` runner on `v*` tag (Release) and `workflow_dispatch` (artifact) | Windows session message; touches D78 | decision | T3 | Windows CI | decided |
+| D88 | 004 | Windows session | Windows code signing | Unsigned in v1 (004 spec.md:235 "Package signing is not part of v1") | 004 spec.md:235 | default | T2 | Windows release | decided |
+| D89 | 005 | T097 review | Hover text color | Pressed-state check failed: hover gives gray text on primary controls | T097 review 2026-12-26; themes.css:13-19, 59-65 | decision | T2 | 005 merge | decided |
+| D90 | new | T097 review | Text size control | "The writer cannot choose a font or a text size in this feature." | 005 spec.md:225 | decision | T2 | none | decided |
+| D91 | 005 | T097 review | Block type menu labels | Menu items show only the shortcut | docs/design/components.md:44 | decision | T2 | 005 merge | decided |
+| D92 | release | T097 review | Library footer, app info | New request: app info, GitHub link, credits | T097 review 01-main note | decision | T2 | public release | deferred |
 | D79 | 004 | D15 | Maintainer and license | "essayApp <essayapp@localhost>... License: see the project owner." | plan.md:133 | decision | T3 | public release | open |
 
 Verified (T1): the keys of 002, 003, 004, and 006 do not clash. `003 contracts/ui-shortcuts.md:16-18` lists the keys of the other features. Command: `grep -n -E 'Mod-4|Mod-Shift-G|Mod-3|Mod-5'` over the four contracts.
@@ -203,6 +212,62 @@ Not decisions (doc fixes for an amender): 006 plan D6 phase wording (coordinatio
 - Evidence: no 002 code and no done 002 task [measured: `ls frontend/src/lib/method`, `grep -c '\[x\]' tasks-*.md`]. Undo: easy (spec text only).
 - Conflicts: none with D11, D13, or FR-010. Cascade: none. No source edit needed; commit 479dd71 already holds both rules.
 
+### D89-D92 005 review findings (T097) — decided 2026-12-26
+- Ratings (user): all 30 screens "Good". Checks: pressed states Fail; latency, offline, SC-006, SC-007 Pass.
+- D89 (user, verbatim): "The change should be in the text color on hover, now it gives like a gray, maybe white can do, but I don't want a full screen capture cycle, because they tak a long time." Effect: in 005, change the text color of primary (accent) controls on hover, for example to white, in both themes. Measured before: accent to accent-hover step 1.31 light, 1.19 dark. Recapture only the images that show the change. No full 240-image cycle.
+- D90 (user): "B to just increase or decrease font size and not font family". Effect: a small new feature after 005 merges: increase and decrease the essay text size. No font family choice. Can run beside 002.
+- D91 (user): "Add the \"Paragraph|Title 1|Title 2\" text to the dropdown menu without an icon". Effect: in 005, each block type menu item shows its name ("Paragraph", "Heading 1", "Heading 2") and its shortcut. No icons.
+- D92 (user): "B". Effect: the library footer (app info, GitHub link, credits) waits for the release decisions D78, D79, and D87.
+- Conflicts: none. Cascade: D92 depends on D87 (GitHub repo) and D79.
+
+### D84-D88 Windows build — added 2026-12-26
+- Source: a message from the Claude session "Compiling for Windows binary distribution". That session owns the 004 amend, the constitution and brief change, the code, and the workflow file. This ledger owns the decisions.
+- D84 is reported as decided by the user. Ask the user to confirm it.
+- Walk D85, D86, D87, D88 with the user, then send the answers to that session. It does not amend specs before the answers arrive.
+
+### D84 Windows build scope — confirmed 2026-12-26
+- Answer (user, verbatim): "Windows build is now in scope"
+- Effect: the Windows build is in v1 scope. The Windows session must amend the brief line 31, constitution line 44 ("Target: Linux..."), and 004 spec.md:223.
+- Evidence: the spike worktree of the Windows session changes 2 files and adds `lock_windows.go` (38 lines) and `build/windows/` [measured: `git diff --stat`, `wc -l`]. Linux-only code: `spell/bridge_webkit.go`, the XDG data path in `internal/app`.
+- Conflicts: brief:31, constitution:44, and 004 spec.md:223 say "out of scope". Expected: the Windows session owns these amends. Cascade: D85-D88 now need answers.
+
+### D85 Windows phase: where and when — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: a new 004 user story "Windows build" (US5). It depends on 001 only. It runs now from `main` and merges before 005.
+- Rejected: B a new feature 007 after 005 merges; C defer. Matches Claude's recommendation.
+- Evidence: the spike changes 2 files and adds `lock_windows.go` (38 lines) and `build/windows/`. 005 changes 3 Go files, all in `tools/audit/seed`, so no file is in common [measured: `git diff --stat main...005-design-ux -- '*.go'`].
+- Reversibility: easy.
+- Conflicts: the build order line of this ledger (005 → 002 → 006 and 003 → 004). Accepted as an exception: only US5 of 004 runs early. Cascade: none.
+
+### D86 Windows parity for v1 — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: Windows v1 has core writing, the WebView2 spell checker, the Windows light and dark theme, and data in `%LOCALAPPDATA%\essayapp`. No PDF export on Windows. DOCX, HTML, MD, and TXT export work.
+- Rejected: B full parity with a WebView2 PDF engine (two engines to test, risk K2); C core writing only; D defer. Matches Claude's recommendation.
+- Evidence: on `main`, one Go file has a Linux-only build tag (`spell/bridge_webkit.go`) [measured: `grep -rl '^//go:build .*linux'`]. Theme reads the Linux portal; data path uses XDG. Arabic spell check on Windows needs the Windows Arabic language pack [estimated, not tested].
+- Reversibility: easy (PDF can come later).
+- Conflicts: 004 FR-001 and FR-016 promise PDF in all builds. Accepted as an exception: the 004 spec gets a "Linux only" note for PDF. The option table showed this before the answer. Cascade: none.
+
+### D87 GitHub repo and workflow — decided 2026-12-26
+- Answer (user, verbatim): "B"
+- Effect: the user creates the GitHub repository and pushes. One workflow on `windows-latest` has three triggers: a `v*` tag makes a GitHub Release, `workflow_dispatch` makes a build artifact, and each push to `main` builds and runs `go test` on Windows.
+- Rejected: A tag and manual builds only (Windows errors found late); C local build only; D defer. Matches Claude's recommendation.
+- Evidence: no git remote and no `.github` folder [measured: `git remote -v`, `ls .github`]. The Go code builds without C: `modernc.org/sqlite`, `go-webview2` [measured: `go.mod`]. Windows runner minutes cost 2x on a private repository [estimated].
+- Reversibility: the workflow is easy to undo. The first push is one-way: 111 commits become visible if the repository is public.
+- Open sub-question (owner: user, at repository creation): public or private. Not answered. Before the first push, scan the history for secrets. With D79 open, a public repository has no license.
+- Conflicts: none. Cascade: D92 (library footer GitHub link) can use the repository URL when it exists.
+
+### D88 Windows code signing — decided 2026-12-26
+- Answer (user, verbatim): "A"
+- Effect: the Windows `.exe` is unsigned in v1, as `004 spec.md:235` states. SmartScreen warns at the first run [estimated, not tested].
+- Rejected: B sign the `.exe` (yearly certificate or cloud signing, needs a publisher name from D79); C defer. Matches Claude's recommendation.
+- Reversibility: easy (one workflow step later).
+- Conflicts: none. Cascade: none.
+
+### Windows walk closed — 2026-12-26
+- D84 confirmed. D85-D88 decided. No implied or moot items.
+- Next: send D84-D88 to the session "Compiling for Windows binary distribution". It owns the 004 US5 amend, the brief and constitution change, the code, and the workflow file.
+- Sent 2026-12-26 (user: "yes, send them to the Windows session"). The message is in that session's inbox. It also says: do not create the repository and do not push.
+
 ## Queue (saved 2026-12-26, coordinator context at 120K)
 
 Mode (user): "Blockers only". Decided: D01-D05. Remaining prompts, in this order:
@@ -213,8 +278,16 @@ Mode (user): "Blockers only". Decided: D01-D05. Remaining prompts, in this order
 5. DONE: D10, D07 (+D80), D09, D08.
 6. DONE: D25, D26, D24. All blockers are decided.
 7. DONE: D82 and D83 kept (2026-12-26).
-8. OPEN: ask the user to commit `docs/essayapp-brief.md` (D80) and this ledger to main. Not committed yet.
+8. DONE: brief and ledger committed to main, `5900de3`.
 9. DONE: D81 applied in 005, commit `edcf87a` (FR-016, components.md, T099, token `--color-icon-disabled`).
 After the blockers: D27-D79 wait as deferred until 003, 004, and 006 start.
 Open follow-up: D04 needs a 005 task (lighter disabled icons) before 005 merges. D01 needs a "known limit" line in `audit.md`.
 Prompt rule (user feedback): the dialog hides the chat text. Put each option table in a plain chat reply, and let the user answer in chat, or keep the facts visible in the dialog itself.
+
+## Next session (saved 2026-12-26, coordinator context at 121K)
+
+1. 005: spawn `speckit-lean:amender` to add tasks for D89 (hover text color) and D91 (block type menu labels) to Phase 10c of `specs/005-design-ux/tasks.md`, before T098. Rule: recapture only the affected images. Then one implementer for those tasks. Then show the user only the changed images.
+2. DONE 2026-12-26: D84 confirmed, D85-D88 decided (send status: see the log). Was: confirm D84 with the user. Walk D85-D88 one at a time, in a plain chat reply (no dialog). Send the answers to the session "Compiling for Windows binary distribution". That session holds all Windows spec amends until then. Fact for D85 (from that session, not measured here): a test cross-compile built `essayapp.exe` in 10 s with one new file, `lock_windows.go`. Option A runs from main and does not wait on 005.
+3. After the user accepts the 005 fixes: T098, merge 005 into main, rebase 002, start 002 Phase A1.
+4. D90 (text size): specify a small new feature after 005 merges.
+5. Not committed: this ledger change. Pre-existing and not ours: `specs/001-writing-core/coordination.md`.
