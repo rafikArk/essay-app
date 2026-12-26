@@ -44,6 +44,7 @@ vi.mock('../wailsjs/go/notes/Service', () => ({
     return { id: 7, sheetId, target, docJson, excerpt: '', revision: 0, createdAt: 1, updatedAt: 1 };
   },
 }));
+vi.mock('../wailsjs/go/history/Service', () => ({ List: async () => [] }));
 vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
 vi.mock('../wailsjs/go/library/Sheets', () => ({
   List: async () => [],
@@ -153,7 +154,7 @@ it('opens the method pane with its keys, and F6 goes to it', async () => {
   await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
   expect(tab()).toMatch(/-tab-outline$/);
   await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
-  expect(tab()).toMatch(/-tab-setAside$/);
+  expect(tab()).toMatch(/-tab-history$/);
 
   await press({ key: 'F6', shiftKey: true });
   expect(pane()!.contains(document.activeElement)).toBe(false);
