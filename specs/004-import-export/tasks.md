@@ -124,7 +124,7 @@
 - [x] T028 [US1] Add the PDF path to `internal/export/service.go` (print to a temporary file in the target folder, stamp, rename, remove on any error), `Defaults()`, and the PDF format with the paper select in `ExportDialog.svelte` and its test.
 - [x] T029 [US1] Add `pdf` to `tools/exportref` with a GTK main loop. Add `internal/export/pdf/print_pdfit_test.go` (tags `webkit2_41 pdfit`): real WebKit output of `ref-en` and `ref-ar`, page numbers stamped. Run it with `DISPLAY=:1`.
 - [x] T030 [US1] Start the built app with a scratch library. Export one PDF through the dialog (use the AT-SPI helpers of `tools/audit/capture.py`). Check that the window keeps focus and draws correctly. If the hidden view conflicts, use the helper process fallback of research R1.
-- [ ] T031 [US1] Run the gate. Run quickstart "US1: PDF" steps 1 to 4 for `ref-en.pdf` and `ref-ar.pdf`: paper size per locale, embedded Noto fonts, search words, shaping, quote order, page numbers, black on white.
+- [x] T031 [US1] Run the gate. Run quickstart "US1: PDF" steps 1 to 4 for `ref-en.pdf` and `ref-ar.pdf`: paper size per locale, embedded Noto fonts, search words, shaping, quote order, page numbers, black on white.
 
 ---
 

@@ -79,11 +79,12 @@ func writePDF(d model.Document, paper, fonts, out string) error {
 	if err != nil {
 		return err
 	}
-	if paper == "" {
-		paper = printer.DefaultPaper()
-	}
 	var data []byte
 	if err := printer.Run(func() error {
+		// GTK reads the locale at its start. Before that, the default is always A4.
+		if paper == "" {
+			paper = printer.DefaultPaper()
+		}
 		data, err = exporter.PDF(d, paper, os.DirFS(fonts), filepath.Dir(path), printer.Print)
 		return err
 	}); err != nil {
