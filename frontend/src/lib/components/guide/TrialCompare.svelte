@@ -72,4 +72,13 @@
     flex-wrap: wrap;
     gap: var(--space-2);
   }
+
+  /* The pane is narrow: a long label takes two lines. */
+  .actions :global(button) {
+    block-size: auto;
+    min-block-size: var(--size-control);
+    max-inline-size: 100%;
+    padding-block: var(--space-1);
+    white-space: normal;
+  }
 </style>

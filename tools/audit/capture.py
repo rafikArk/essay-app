@@ -1031,6 +1031,28 @@ def act_rebuild_draft(c):
     c.button('guide.draft.close')
 
 
+def act_trial_paragraph(c):
+    open_guide(c)
+    guide_heading(c, 9, 'finished')
+    c.activate(c.button('guide.step.finished.toolParagraph'))
+    # Proof: the compare view shows. The button can be under the fold of the pane.
+    bring_up(c, c.button('guide.trial.keepOriginal'))
+
+
+def act_finish_question(c):
+    act_trial_paragraph(c)
+    c.activate(c.button('guide.trial.keepTrial'))
+    bring_up(c, c.button('guide.trial.notBetter'))
+
+
+def act_finished(c):
+    act_finish_question(c)
+    c.activate(c.button('guide.trial.notBetter'))
+    # Proof: the mark has its remove button, and the status bar button says "Finished".
+    bring_up(c, c.button('guide.finished.remove'))
+    c.button('guide.finished.mark')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -1145,6 +1167,9 @@ STATES = [
     ('68-rebuild-show-dialog', {'guide': 'step8'}, act_rebuild_show),
     ('69-rebuild-place', {'guide': 'step8'}, act_rebuild_place),
     ('90-rebuild-earlier-draft', {'guide': 'step8'}, act_rebuild_draft),
+    ('91-trial-paragraph', {'guide': 'step9'}, act_trial_paragraph),
+    ('92-finish-question', {'guide': 'step9'}, act_finish_question),
+    ('93-finished', {'guide': 'step9'}, act_finished),
 ]
 
 

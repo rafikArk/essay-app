@@ -500,3 +500,27 @@ Defaults:
 User to check:
 
 - The new Arabic string `guide.finished.remove`.
+
+## Checkpoint T062 (2026-12-27)
+
+T061 and T062 are done, and Phase 8 is complete. The next task is in Phase 10. `make check` passes: 1606 frontend tests and all Go packages.
+
+Results:
+
+- The gallery has the trial compare block (`en`, `ar`, view-only) and the step 9 views after a kept trial.
+- States `91` to `93`: 24 images, 0 failed. They cover `en` and `ar`, both themes, and both sizes.
+- `gallery`: 0 failed, with both interface languages, both themes, and both sizes.
+- The "Trial" label, the compare view, and the "Finished" line with "Remove finished mark" show correctly in WebKit.
+- One defect fixed: at 800x600, the Arabic "Keep trial" button was wider than the pane. Its label now wraps.
+- The seed `-guide=step9` is new.
+
+Images: `/tmp/claude-1000/s/029897560752/scratchpad/006/t062` (`img/`, `gal/`, `s_<lang>_<width>.png`, `g_<lang>_<theme>.png`).
+
+Defaults:
+
+- The compare block has no "kept" look of its own. In the gallery, the "kept" state is the step 9 view with the question. default (D113)
+- The check uses the essay in the interface language only. default (D113)
+
+User to check:
+
+- The look of the trial compare view and of the "Trial" label.

@@ -18,6 +18,7 @@
   import StepList from '../lib/components/guide/StepList.svelte';
   import StepRow from '../lib/components/guide/StepRow.svelte';
   import StepView from '../lib/components/guide/StepView.svelte';
+  import TrialCompare from '../lib/components/guide/TrialCompare.svelte';
   import { showNotice } from '../lib/ui/undoNotice';
   import IconButton from '../lib/components/IconButton.svelte';
   import type { GuideState, SheetSummary } from '../lib/api';
@@ -249,6 +250,23 @@
     en: 'Jane Jacobs, The Death and Life of Great American Cities\nالعمارة والبيئة, 1986',
     ar: 'حسن فتحي، عمارة الفقراء\nJane Jacobs, 1961',
   };
+  const trials = {
+    en: {
+      original: 'A city street in August holds the heat of the whole day.',
+      trial: 'In August, a city street keeps the heat of الظهيرة until night.',
+    },
+    ar: {
+      original: 'يختزن شارع المدينة في أغسطس حرارة النهار كله.',
+      trial: 'في أغسطس، يحتفظ الشارع بحرارة النهار حتى الليل (urban heat).',
+    },
+  };
+  // After a "Keep" button, the question takes the place of the compare block. Then the answer
+  // gives the two step buttons, or the finished mark.
+  const finishViews = [
+    { question: true, better: false, done: false },
+    { question: false, better: true, done: false },
+    { question: false, better: false, done: true },
+  ].map((view) => ({ ...view, disabled: false, onanswer: none, onstep: none, onremove: none }));
   // The buttons are: rest and finished. Hover and focus-visible show on the rest button.
   const stepButtons = [null, 1].map(
     (finishedAt) => ({ enabled: true, currentStep: 4, finishedAt }) as GuideState,
@@ -607,6 +625,21 @@
       <h2 dir="ltr">StepView</h2>
       {#each stepViews as view, index (index)}
         <StepView {...view} wordTarget={null} onmarkdone={none} onmarknotdone={none} onskip={none} onback={none} />
+      {/each}
+    </section>
+
+    <section>
+      <h2 dir="ltr">TrialCompare: en, ar, view-only</h2>
+      {#each essayLangs as lang (lang)}
+        <TrialCompare {...trials[lang]} {lang} onkeep={none} />
+      {/each}
+      <TrialCompare {...trials.en} lang="en" readOnly onkeep={none} />
+    </section>
+
+    <section>
+      <h2 dir="ltr">StepView: a kept trial, clearly better, finished</h2>
+      {#each finishViews as finish, index (index)}
+        <StepView n={9} id="finished" state="n" {finish} wordTarget={null} onmarkdone={none} onmarknotdone={none} onskip={none} onback={none} />
       {/each}
     </section>
 

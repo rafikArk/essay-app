@@ -2,6 +2,8 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import TrialCompare from './TrialCompare.svelte';
+import source from './TrialCompare.svelte?raw';
+import { cssOf } from '../../styles/cssOf';
 
 let component: Record<string, unknown> | undefined;
 const onkeep = vi.fn();
@@ -54,4 +56,13 @@ it('keeps nothing on a view-only essay', () => {
   for (const button of buttons()) button.click();
   expect(buttons().map((b) => b.getAttribute('aria-disabled'))).toEqual(['true', 'true']);
   expect(onkeep).not.toHaveBeenCalled();
+});
+
+// The pane is narrow at 800x600: the Arabic "Keep trial" label was wider than the pane.
+it('wraps a long button label inside the pane', () => {
+  const [css] = cssOf('TrialCompare.svelte', source);
+  const rule = css.match(/\.actions :global\(button\) \{([^}]*)\}/)?.[1];
+  expect(rule).toContain('white-space: normal');
+  expect(rule).toContain('max-inline-size: 100%');
+  expect(rule).toContain('block-size: auto');
 });
