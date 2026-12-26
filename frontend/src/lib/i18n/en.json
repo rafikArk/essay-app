@@ -340,6 +340,7 @@
   "empty.guide.title": "The guide is off",
   "empty.guide.reason": "The guide leads you through the essay method one step at a time.",
   "empty.guide.action": "Turn on guide",
+  "guide.reading.label": "Reading list, one entry on each line",
   "guide.menu": "Guide actions",
   "guide.step.topic.goal": "Pick a question that you want to answer.",
   "guide.step.topic.do.1": "Write down the questions that interest you. You can use an essay note.",

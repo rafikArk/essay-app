@@ -24,6 +24,7 @@
   import EmptyState from '../EmptyState.svelte';
   import Menu, { type MenuItem } from '../Menu.svelte';
   import PaneHeader from '../PaneHeader.svelte';
+  import ReadingListField from './ReadingListField.svelte';
   import StepList from './StepList.svelte';
   import StepView from './StepView.svelte';
 
@@ -61,6 +62,14 @@
   }
 </script>
 
+{#snippet readingField()}
+  <ReadingListField
+    value={$guide!.readingList}
+    lang={$current!.lang}
+    readOnly={$guideReadOnly}
+  />
+{/snippet}
+
 <!-- The keys come from the controls inside. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="guide-tab" onkeydown={keydown}>
@@ -86,6 +95,7 @@
         onmarknotdone={() => void changeGuide((state) => markNotDone(state, state.currentStep))}
         onskip={() => void changeGuide(skip)}
         onback={() => void changeGuide(back)}
+        field={step.id === 'reading' ? readingField : undefined}
       />
     </div>
   {:else if $guide}

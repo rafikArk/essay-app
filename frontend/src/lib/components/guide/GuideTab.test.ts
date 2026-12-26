@@ -226,3 +226,13 @@ describe('the "Before you start" note', () => {
     expect(fake.settingsPatches).toEqual([]);
   });
 });
+
+it('shows the reading list field in step 3 only (006 FR-022)', async () => {
+  await show({ currentStep: 3, readingList: 'A book' });
+  expect(document.querySelector('textarea')!.value).toBe('A book');
+  void unmount(component!);
+  document.body.innerHTML = '';
+  current.set(null);
+  await show({ currentStep: 4 });
+  expect(document.querySelector('textarea')).toBeNull();
+});

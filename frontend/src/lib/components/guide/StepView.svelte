@@ -16,7 +16,9 @@
     onmarknotdone: () => void;
     onskip: () => void;
     onback: () => void;
-    /** The parts of the step, between the heading and the actions. */
+    /** The field of the step, under "What to do". */
+    field?: Snippet;
+    /** The parts of the step, between the texts and the actions. */
     children?: Snippet;
   }
 
@@ -30,6 +32,7 @@
     onmarknotdone,
     onskip,
     onback,
+    field,
     children,
   }: Props = $props();
 
@@ -55,6 +58,7 @@
         <li>{$t(action, values)}</li>
       {/each}
     </ul>
+    {@render field?.()}
   </div>
   <div>
     <h4>{$t('guide.label.numbers')}</h4>
