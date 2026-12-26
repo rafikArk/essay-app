@@ -640,3 +640,6 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - 002 C4 is done (TC029, 4f19fb7, 1318 frontend tests). C5: TC030 done (74547f9). Counts max 144 ms. Typing with the pane closed max 88-110 ms. With the pane open, some keys take 100-136 ms (likely WebKit paint). Defaults (D113): each of 1,000 sentences has 2 versions; no code change for the pane-open delay. TC032 fixes in (b4aff3d): Shift+Tab outdent, double Escape in the note editor.
 - Add to the user review list: type in the long essay with the pane open on the real desktop.
 - The coordinator started a 002 agent for TC032 (finish), TC033, TC034. Left after it: TC031, TC035-TC037, then merge 002.
+- 002 TC032-TC034 done (last 2b34199, 1319 frontend tests). One Escape closes the note editor and focuses the note row. Default (D113): the "Where" column of `docs/design/icons.md` agrees with the code. Arabic mirror states 33-51 show no defect.
+- Add to the user review list: the 002 Arabic strings in `specs/002-method-tools/coordination.md`, section "TC034".
+- The coordinator started a 002 agent for TC031 and TC035 (window runs). Left after it: TC036, TC037, then merge 002 into main (local).
