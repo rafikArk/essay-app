@@ -186,3 +186,16 @@ Standard implementer prompt: feature dir, worktree path, phase and task IDs, env
 - 005 Phase 9b partial (234e2a2, 9a14f76): agent hit its ceiling. A second agent finishes T088, T089, and the open keyboard items.
 - 005 Phase 9b done (cdca833, 18e7cd4). For 10c review: new "Open link" button string in Arabic. Phase 10a running.
 - 005 Phase 10a done (0ad00ff, 49f246d): 240 "after" images, 0 contrast failures, English review clean. Phase 10b running. Then STOP: 10c waits for the user.
+
+## Autonomous run result (2026-12-26/27): stopped before 005 Phase 10c
+
+005: Phases 1a-10b done (head f378224 on `005-design-ux`). 10c waits for the user review (SC-010), then T098 README images.
+USER review list for 10c:
+- "After" set: `specs/005-design-ux/audit/after/` (240 images); before/after table in `specs/005-design-ux/audit/audit.md`.
+- Mixed-direction names are cut at the wrong visual place ("مسودات Drafts 2026", "Spring seminar ندوة…"). A CSS clamp failed and was reverted; a real fix needs a measured cut in script.
+- P22: the footnote popover still covers 2-4 lines. P30: no capture with focus on `⋯`.
+- Disabled toolbar icons are only a little lighter. New group collapse chevron (can be dropped). A starred essay always shows its star.
+- New Arabic strings: dialogs, empty states, "Open link". Gallery hover, press, and focus need a person.
+Other features (spec, plan, tasks done; implement after 005 merges):
+- 002 (e76ef8d), 006 (6bef0c6, user to check D6, D7, D9/D10, R10 undo rule), 003 (318f131, user to confirm the `more` menu commands), 004 (157e03a, user must set D14 version and D15 license and maintainer; D13 heading rule to check).
+- Order: 005 → 002 → 006 and 003 (either order) → 004 phase 4 needs 002.
