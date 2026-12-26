@@ -802,6 +802,63 @@ def act_set_aside_delete(c):
     c.modal('set-aside delete dialog')
 
 
+def open_guide(c):
+    lead(c)
+    c.screen.key('Ctrl+4')
+
+
+def guide_heading(c, n, step):
+    """Proof: the step view shows this step."""
+    name = c.text('guide.stepHeading').format(n=n, name=c.text(f'guide.step.{step}.name'))
+    c.find(lambda x: x.get_role_name() == 'heading' and x.get_name() == name, name)
+
+
+def step_row(c, n, step, *marks):
+    """Proof: the step list has a row with this number, name, and marks."""
+    label = ', '.join([f'{n}. {c.text(f"guide.step.{step}.name")}',
+                       *[c.text(f'guide.state.{mark}') for mark in marks]])
+    c.button(name=label)
+
+
+def act_guide_off(c):
+    open_guide(c)
+    c.button('empty.guide.action')
+
+
+def act_guide_step1(c):
+    open_guide(c)
+    guide_heading(c, 1, 'topic')
+    c.button('guide.action.markDone')
+
+
+def act_guide_step_states(c):
+    # The "Met" marks need the progress of the essay (T034).
+    open_guide(c)
+    step_row(c, 1, 'topic', 'd')
+    step_row(c, 3, 'reading', 's')
+    step_row(c, 4, 'outline', 'n')
+    guide_heading(c, 4, 'outline')
+
+
+def act_status_step_button(c):
+    lead(c)
+    c.button(name=c.text('guide.stepOf').format(n=4, total=9, name=c.text('guide.step.outline.name')))
+
+
+def act_guide_narrow(c):
+    act_guide_step1(c)
+    # As for the outline: at 800x600 the method pane takes the place of the sheet list (plan D5).
+    name = c.text('list.filter')
+    try:
+        c.find(lambda n: n.get_role_name() == 'entry' and n.get_name() == name
+               and c.state(n, 'SHOWING'), name, wait=1)
+        shown = True
+    except LookupError:
+        shown = False
+    if shown != (c.width > 800):
+        raise LookupError(f'the sheet list shows: {shown}')
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -896,6 +953,12 @@ STATES = [
     ('49-sentence-note-marker', {'notes': 'true'}, act_sentence_note_marker),
     ('50-set-aside-list', {'notes': 'true'}, open_set_aside),
     ('51-set-aside-delete-dialog', {'notes': 'true'}, act_set_aside_delete),
+    # The 006 states. The numbers come from the 006 tasks.
+    ('50-guide-off', {}, act_guide_off),
+    ('51-guide-step1', {'guide': 'on'}, act_guide_step1),
+    ('53-guide-step-list-states', {'guide': 'steps'}, act_guide_step_states),
+    ('54-status-step-button', {'guide': 'steps'}, act_status_step_button),
+    ('56-guide-narrow', {'guide': 'on'}, act_guide_narrow),
 ]
 
 

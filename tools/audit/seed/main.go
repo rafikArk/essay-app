@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"essayapp/internal/app"
+	"essayapp/internal/guide"
 	"essayapp/internal/library"
 	"essayapp/internal/settings"
 )
@@ -147,7 +148,9 @@ type seeder struct {
 	groups *library.Groups
 	ids    map[string]int64
 	clock  time.Time
-	noted  bool // the long essays get notes
+	noted  bool   // the long essays get notes
+	guide  string // the guide of the long essays: "", "on", or "steps"
+	guides *guide.Service
 }
 
 func (s *seeder) add(e essay, topic string, doc node) (int64, error) {
@@ -238,9 +241,26 @@ func (s *seeder) content(variant string) error {
 				return err
 			}
 		}
+		if s.guide != "" {
+			if err := s.turnGuideOn(id); err != nil {
+				return err
+			}
+		}
 		s.ids["long-"+long.lang] = id
 	}
 	return nil
+}
+
+// turnGuideOn gives an essay a guide. "steps" has done and skipped steps, and step 4 is current.
+func (s *seeder) turnGuideOn(sheetID int64) error {
+	on := true
+	patch := guide.StatePatch{Enabled: &on}
+	if s.guide == "steps" {
+		current, states := 4, "ddsnnnnnn"
+		patch.CurrentStep, patch.StepStates = &current, &states
+	}
+	_, err := s.guides.Save(sheetID, patch)
+	return err
 }
 
 // target gives the data folder. It refuses the real library of the user.
@@ -262,6 +282,7 @@ func target() (string, error) {
 
 type options struct {
 	ui, theme, variant, open, scope, panes string
+	guide                                  string
 	notes                                  bool
 }
 
@@ -276,9 +297,10 @@ func run(o options) error {
 	}
 	defer lib.Close()
 	s := &seeder{lib: lib, sheets: library.NewSheets(), groups: library.NewGroups(),
-		noted: o.notes, ids: map[string]int64{}, clock: time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
+		noted: o.notes, guide: o.guide, guides: guide.New(), ids: map[string]int64{}, clock: time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
 	library.AttachSheets(s.sheets, lib.Store)
 	library.AttachGroups(s.groups, lib.Store)
+	guide.Attach(s.guides, lib.Store)
 
 	old, err := s.sheets.List(library.SheetQuery{Scope: "all", Sort: "created", Order: "asc"})
 	if err != nil {
@@ -322,6 +344,7 @@ func main() {
 	flag.StringVar(&o.scope, "scope", "all", "all, starred, trash, or group (the empty group)")
 	flag.StringVar(&o.panes, "panes", "both", "both or none")
 	flag.BoolVar(&o.notes, "notes", false, "give the long essays sentence ids, set-aside material, and notes")
+	flag.StringVar(&o.guide, "guide", "", "guide of the long essays: empty (off), on, or steps")
 	flag.Parse()
 	if err := run(o); err != nil {
 		log.Fatal(err)
