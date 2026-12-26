@@ -46,6 +46,24 @@ func OnSave(s *Sheets, l SaveListener) { s.listeners = append(s.listeners, l) }
 // OnDuplicate adds a hook. Call it before the app starts.
 func OnDuplicate(s *Sheets, h DuplicateHook) { s.copyHooks = append(s.copyHooks, h) }
 
+// ReadSheet reads one sheet in the transaction of another package.
+func ReadSheet(tx *sql.Tx, id int64) (Sheet, error) { return scanSheet(tx, id) }
+
+// Derived gives the excerpt and the folded name that the sheet columns keep for a text.
+func Derived(title, topic, plain string) (excerpt, folded string) {
+	excerpt = excerptOf(plain)
+	return excerpt, nameFold(title, topic, excerpt)
+}
+
+// Restored runs after another package committed a new content of a sheet.
+// It calls the save listeners and sends library:changed.
+func Restored(s *Sheets, id int64) {
+	for _, l := range s.listeners {
+		l(id)
+	}
+	s.changed(kindSheet, id)
+}
+
 // The columns of scanSheet, in order.
 const sheetColumns = `id, group_id, title, topic, excerpt, lang, starred, trashed_at IS NOT NULL,
 	word_count, created_at, updated_at, word_target, doc_json, revision, char_count`
