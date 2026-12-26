@@ -26,7 +26,13 @@
 
   const none = () => {};
   const items = $derived<MenuItem[]>([
-    { label: $t('list.move'), onselect: none },
+    {
+      label: $t('library.top'),
+      onselect: none,
+      section: $t('list.move'),
+      role: 'menuitemradio',
+      checked: true,
+    },
     { label: $t('list.star'), onselect: none, role: 'menuitemcheckbox', checked: true },
     { label: $t('list.duplicate'), onselect: none, disabled: true },
     { label: $t('trash.delete'), onselect: none, danger: true },
@@ -63,6 +69,8 @@
       return false;
     } finally {
       auto.hidePopover?.();
+      // The sample in the corner covers the other samples. `.tooltip` sets its own `display`.
+      manual.style.display = 'none';
     }
   }
 

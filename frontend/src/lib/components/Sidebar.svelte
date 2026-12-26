@@ -360,7 +360,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    inline-size: calc(var(--space-12) * 5);
+    inline-size: calc(var(--space-12) * 6);
   }
 
   label {

@@ -106,10 +106,10 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 4b: Use the menus and popovers (plan Phase 4)
 
-- [ ] T034 [US2] In `frontend/src/lib/components/SheetList.svelte`, move the row actions (move, duplicate, trash, restore, delete forever) into `Menu`. Keep each 001 action. Update `SheetList.test.ts` (P29).
-- [ ] T035 [US2] In `frontend/src/lib/components/Sidebar.svelte`, move the group actions (rename, move, color, icon, delete) into `Popover` next to the row, so the list does not move (P23). Update `Library.test.ts`.
-- [ ] T036 [US1] In `frontend/src/lib/editor/extensions/footnote.ts` and `frontend/src/lib/styles/editor.css`, open the footnote popover below the marker line with `place()`. Its width is at most the text column minus `--space-6` on each side. It is raised (P22).
-- [ ] T037 [US3] Window check: `06-footnote,12-row-actions,13-group-actions,19-confirm-group-delete`. Check that each menu and popover mirrors in `ar`.
+- [X] T034 [US2] In `frontend/src/lib/components/SheetList.svelte`, move the row actions (move, duplicate, trash, restore, delete forever) into `Menu`. Keep each 001 action. Update `SheetList.test.ts` (P29).
+- [X] T035 [US2] In `frontend/src/lib/components/Sidebar.svelte`, move the group actions (rename, move, color, icon, delete) into `Popover` next to the row, so the list does not move (P23). Update `Library.test.ts`.
+- [X] T036 [US1] In `frontend/src/lib/editor/extensions/footnote.ts` and `frontend/src/lib/styles/editor.css`, open the footnote popover below the marker line with `place()`. Its width is at most the text column minus `--space-6` on each side. It is raised (P22).
+- [X] T037 [US3] Window check: `06-footnote,12-row-actions,13-group-actions,19-confirm-group-delete`. Check that each menu and popover mirrors in `ar`.
 
 **Gate**: `make check` passes. Menus and popovers open, close with `Escape`, return focus, and mirror. Commit.
 

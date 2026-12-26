@@ -100,6 +100,15 @@ describe('popover', () => {
     expect(popover()).toBeNull();
   });
 
+  it('closes on a click outside', () => {
+    start([paragraph(note('a', 'A'))]);
+    markers()[0].click();
+    popover()!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(popover()).not.toBeNull();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(popover()).toBeNull();
+  });
+
   it('opens a selected footnote with Enter', () => {
     start([paragraph(note('a', 'A'))]);
     editor.commands.setNodeSelection(1);
