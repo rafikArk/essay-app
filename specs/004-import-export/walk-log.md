@@ -170,3 +170,28 @@ Coordinator answer: keep `U+2067`. This is a default (D113), user to look at lat
 - [ ] Person: open `ref-ar.pdf` and search for "ملاحظات" in a PDF with notes, and for one vocalized word.
 - [ ] Person: export from a trashed essay on your desktop. The window must draw all of it after the save dialog closes.
 - [ ] Person: export to MD from a real essay with outline and notes. Read the two sections.
+
+## Phase 6b: import in the app (US3, T058)
+
+The app ran on Xephyr `:97` with a scratch library for each interface language. The files came from `testdata/import/` and from `ref-en` and `ref-ar` exports.
+
+### Checks that ran
+
+- English interface: quickstart "US3" steps 1 to 5, step 7, and the imports of step 9.
+- FR-025: the writer changed the language of an imported essay from Arabic to English.
+- Arabic interface, step 6: `digits-only.txt` gives an Arabic essay. The status line names the file in Arabic.
+- Arabic interface: the report mirrors. It shows the five files of step 4 with one reason for each failed file. The library gets one essay.
+- Arabic interface: `tables-images-comments.docx` and `tracked.docx` show their report rows. `en-letter.docx`, `essayapp-ar.docx`, and `ar-article.md` import.
+- Arabic interface, step 9: the DOCX and MD exports of `ref-en` and `ref-ar` import. Each essay gets the correct language and direction.
+- Arabic interface, step 7: an import from trash opens the essay in "all essays".
+- Step 8: the query ran with Python `sqlite3` on both scratch libraries. It gives 0 rows with a bidirectional control. `bidi-controls.md` has 17 of these characters.
+
+### Gaps
+
+- Step 10 did not run. `unshare -rn` is not permitted on this computer.
+- The GTK file dialog stays in English with `LANG=ar_EG.UTF-8` on this computer.
+- The MD imports lose the foreign-term underline that the DOCX imports keep. Markdown has no mark for it.
+- The `tracked.docx` row says "not imported: tracked changes (accepted)" in Arabic. The words "not imported" do not fit this row well.
+
+- [ ] Person: disconnect the network, then import a DOCX file and an MD file. The essays must be the same as with the network on (step 10, FR-043).
+- [ ] Person: read the Arabic report of `tracked.docx` and accept or change its words.
