@@ -154,6 +154,11 @@ static gboolean job_start(gpointer data) {
 	// Without this, a view with no screen surface cannot make a GL context.
 	webkit_settings_set_hardware_acceleration_policy(settings, WEBKIT_HARDWARE_ACCELERATION_POLICY_NEVER);
 	webkit_settings_set_enable_javascript(settings, FALSE);
+	// The desktop text scale raises the screen DPI, and WebKit then makes all text larger.
+	// The PDF must not change with it (US1 scenario 5), so the zoom cancels it.
+	double dpi = gdk_screen_get_resolution(gdk_screen_get_default());
+	if (dpi > 0)
+		webkit_web_view_set_zoom_level(job->view, 96 / dpi);
 	g_signal_connect(job->view, "load-changed", G_CALLBACK(on_load), job);
 	g_signal_connect(job->view, "load-failed", G_CALLBACK(on_load_failed), job);
 	g_signal_connect(job->view, "web-process-terminated", G_CALLBACK(on_terminated), job);

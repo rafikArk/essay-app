@@ -34,5 +34,15 @@ sys.exit(0 if all(w in text for w in sys.argv[1:]) else 1)' "${words[@]}"; then
 	fi
 	pdftoppm -r 80 -png "$pdf" "$out/ref-$lang-page"
 done
+# The desktop text scale must not change the PDF (US1 scenario 5).
+for scale in 1 1.5; do
+	GDK_DPI_SCALE=$scale go run -tags webkit2_41 ./tools/exportref \
+		-in testdata/export/input/ref-en.json -format pdf -out "$out/scale-$scale.pdf"
+	pdftotext -bbox "$out/scale-$scale.pdf" - | grep '<word' >"$out/scale-$scale.words"
+done
+if ! cmp -s "$out/scale-1.words" "$out/scale-1.5.words"; then
+	echo "FAIL: the desktop text scale changes the PDF" >&2
+	failed=1
+fi
 echo "PDF files and page images: $out"
 exit "$failed"
