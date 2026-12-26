@@ -165,3 +165,4 @@ Standard implementer prompt: feature dir, worktree path, phase and task IDs, env
 - 002 cross-part amend done (e76ef8d). 002 is ready; implement after 005 merges into main. Order notes are in `specs/002-method-tools/coordination.md`.
 - 006 planner running (Opus) in the 006 worktree. Next: tasker for 006. 006 is implemented after 005 and 002.
 - Coordinator context passed 160K. It keeps turns short. If this session ends, a new coordinator resumes from this section and from `specs/005-design-ux/coordination.md`.
+- 005 Phase 2b done (174d975, 2efc232). Phase 3a done (aa6bb37, 5026752). Phase 3b running. Implementer rules file: /tmp/claude-1000/s/018472476128/scratchpad/impl-rules-005.md (if it is gone, use the "Standard implementer prompt" above).
