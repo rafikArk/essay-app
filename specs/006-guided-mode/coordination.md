@@ -404,3 +404,30 @@ Defaults:
 User to check:
 
 - On reopen of an essay in the outline phase, the essay text can show for a moment, until the guide loads.
+
+## Checkpoint T053 (2026-12-27)
+
+T051 to T053 are done. The reopen defect of checkpoint T050 is fixed. `make check` passes: 1561 frontend tests and all Go packages. There was no window check. The next task is T054.
+
+Notes for T054:
+
+- An earlier draft uses the editor mode `draft` (`stores/ui.ts`). `openDraft` is in `stores/guide.ts`.
+- The stale outline question needs a copy whose outline equals the live outline. Seed data must give the same item ids.
+- The state `.scroll.held` in `App.svelte` shows nothing while the guide loads. A capture must wait for the guide.
+
+Defaults:
+
+- The essay column is held for each essay that is not in the trash, because the app cannot know the phase before the load. A failed load shows the essay. default (D113)
+- The held column uses `opacity: 0`, not `hidden`, so it keeps the focus. default (D113)
+- "Link to item" moves the cursor to the block, then opens the 002 item menu next to it. default (D113)
+- The placement actions are in `ProgressRows.svelte`. `StepView.svelte` did not change. default (D113)
+- The rebuild part (days and drafts) does not show in the outline phase. default (D113)
+- The days line reads "Days since step 7: {n}." so that it needs no plural forms. default (D113)
+- Each draft row shows the date, the time, and the words. default (D113)
+- While the app asks "Clear the old outline?", the view hides the outline and "Outline done". "Show essay" stays. default (D113)
+
+User to check:
+
+- The new Arabic strings (`guide.rebuild.*`, `guide.draft.*`, `guide.list.rebuild`, `empty.rebuilds.*`).
+- The look of the earlier draft view and of the placement rows. T054 gives the captures.
+- The method pane tabs can still show the old outline for a moment on reopen, before the guide loads.
