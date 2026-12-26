@@ -11,6 +11,28 @@ const sources = import.meta.glob<string>('/src/**/*.svelte', {
 
 const listed: string[] = shortcuts.flatMap((entry) => entry.keys.split(' '));
 
+/** Two controls of one area that never have the focus together. */
+const apart = ['find.next find.replaceOne', 'history.confirmSave history.preview'];
+
+/** The pairs of commands that claim one key in one place of the focus. */
+function clashes(entries: readonly { id: string; keys: string; area: string }[]): string[] {
+  const found: string[] = [];
+  entries.forEach((one, at) => {
+    for (const other of entries.slice(at + 1)) {
+      // An app key works in all places, so no other command has it.
+      if (one.area !== other.area && one.area !== 'app' && other.area !== 'app') continue;
+      const shared = one.keys
+        .split(' ')
+        .filter((keys) => other.keys.split(' ').includes(keys))
+        // In the library and in the text, one area has one command for each of these.
+        .filter((keys) => keys !== 'Escape' && keys !== 'Control+Z');
+      if (shared.length > 0 && !apart.includes(`${one.id} ${other.id}`))
+        found.push(`${one.id} ${other.id}`);
+    }
+  });
+  return found;
+}
+
 describe('the shortcut registry', () => {
   it('holds each literal aria-keyshortcuts value of the components', () => {
     const used = Object.values(sources).flatMap((source) =>
@@ -43,20 +65,25 @@ describe('the shortcut registry', () => {
   it('gives each id and each key to one command', () => {
     const ids = shortcuts.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
-    // A key can have one command for each place of the focus.
-    for (const area of areas) {
-      const inArea = shortcuts
-        .filter((entry) => entry.area === area)
-        .flatMap((entry) => entry.keys.split(' '))
-        // In the library and in the text, one area has one command for each of these.
-        .filter((keys) => keys !== 'Escape' && keys !== 'Control+Z');
-      expect(new Set(inArea).size, area).toBe(inArea.length);
-    }
-    // An app key works in all places, so no other command has it.
-    for (const app of shortcuts.filter((entry) => entry.area === 'app')) {
-      if (app.keys === 'Escape') continue;
-      expect(listed.filter((keys) => keys === app.keys), app.id).toHaveLength(1);
-    }
+    expect(clashes(shortcuts)).toEqual([]);
+  });
+
+  // `Mod-F` is in the library and in find, because these places never have the focus together.
+  it('lets one key be in two places of the focus, and no other duplicate', () => {
+    const entry = (id: string, keys: string, area: string) => ({ id, keys, area });
+    const filter = entry('library.filter', 'Control+F', 'library');
+    expect(clashes([filter, entry('find.open', 'Control+F', 'find')])).toEqual([]);
+    expect(clashes([filter, entry('library.other', 'Control+F', 'library')])).toEqual([
+      'library.filter library.other',
+    ]);
+    const app = entry('app.search', 'Control+Shift+F', 'app');
+    expect(clashes([app, entry('find.open', 'Control+Shift+F', 'find')])).toEqual([
+      'app.search find.open',
+    ]);
+    // Two fields of one area can share a key only when the list below names the two ids.
+    const next = entry('find.next', 'F3 Enter', 'find');
+    expect(clashes([next, entry('find.replaceOne', 'Enter', 'find')])).toEqual([]);
+    expect(clashes([next, entry('find.other', 'Enter', 'find')])).toEqual(['find.next find.other']);
   });
 
   it('gives the keys of an id, and their display form', () => {

@@ -30,7 +30,7 @@
 - [x] T002 [P] (changes 001) Add the `find.*`, `history.*`, `search.*`, `empty.history`, `empty.search`, and `empty.searchNone` keys of `contracts/screens.md` to `frontend/src/lib/i18n/en.json` and `ar.json`. The parity test must pass.
 - [x] T003 [P] (changes 005) Add `--color-find-match` and `--color-find-current`, light and dark, to `frontend/src/lib/styles/tokens.css` and `themes.css`. Add the 4.5:1 and 3:1 cases to `contrast.test.ts` first.
 - [x] T004 [P] (changes 005) Add the icons `history`, `match-case`, `ignore-diacritics`, `chevron-up`, and `replace` (mirrored) to `frontend/src/lib/components/icons/UiIcon.svelte`. Extend `icons.test.ts` first.
-- [ ] T005 (changes 005) Change the registry test in `frontend/src/lib/shortcuts.test.ts`: one key can be in two areas that never have the focus at the same time (`Mod-F` in `library`, `Ctrl+F` in `find`). Any other duplicate still fails.
+- [x] T005 (changes 005) Change the registry test in `frontend/src/lib/shortcuts.test.ts`: one key can be in two areas that never have the focus at the same time (`Mod-F` in `library`, `Ctrl+F` in `find`). Any other duplicate still fails.
 - [ ] T006 (changes 005) Add the areas `find` and `history`, and all entries of `contracts/ui-shortcuts.md`, to `frontend/src/lib/shortcuts.ts`. Show the two areas after the 002 and 006 areas in the shortcut list. Handlers come in later phases.
 
 **Checkpoint**: The build passes. No behavior changes.
