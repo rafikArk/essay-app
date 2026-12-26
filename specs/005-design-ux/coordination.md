@@ -17,7 +17,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 5 Top bar and toolbar | Done | 290b88b | Gate pass. `make check` passes, with 751 frontend tests. Window check: the 5 states of T043, en and ar, light and dark, both sizes, and `gallery` (en, light). The bar is one row, and each hidden item is in "More". |
 | 6a Essay page | Done | 003fc58 | Gate pass. `make check` passes. Window check: `01-main`, `02`, `03`, `04`, `07`, `16`, en and ar, light and dark, both sizes. |
 | 6b Status bar | Done | 146ff3c | Gate pass. `make check` passes, with 762 frontend tests. Window check: `01-main`, `16`, `20`, en and ar, light and dark, both sizes, and `11` at 1280x800. Latency check in Notes. |
-| 7a Pane headers and library | Not started | | |
+| 7a Pane headers and library | Done | ec63816 | Gate pass. `make check` passes, with 766 frontend tests. Window check: `01-main`, `13`, `14`, `15`, `23`, `28-sort-menu`, and `gallery`, en and ar, light and dark, both sizes. |
 | 7b Sheet rows and filter | Not started | | |
 | 8a Banners and undo | Not started | | |
 | 8b Dialogs | Not started | | |
@@ -79,4 +79,9 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 6b: `--size-save-label` (104 px) holds the counts in place. With a selection in a narrow pane, the status bar wraps to a second line and grows by a few pixels.
 - 6b: the footer name is now "Status" (`status.label`), not "Counts".
 - 6b: a view-only essay shows no toolbar. `11-panes-closed` at 1280x800 shows the disabled undo, redo, and move up buttons. They look lighter than the others, but the difference is small. The user review (10c) can check it.
-
+- 7a: the tasks name chevrons, but 001 has no collapse. A group with subgroups now has a chevron that closes and opens it. The app does not store this state. The user review (10c) can remove it.
+- 7a: `ui/listRow.css` does not exist. The row states are in `components/listRow.css` (`.list-row`, `.row-main`, `.row-action`, `.list-pane`). The text field style is in `components/field.css`. T061 to T063 use them.
+- 7a: a hidden `.row-action` has no width, so a name has more room. It stays in the focus order.
+- 7a: `Name.svelte` cuts a name at its logical end. The direction comes from the first letter. The tooltip option `onlyIfCut` shows the full name.
+- 7a: the capture has a new state `28-sort-menu`.
+- 7a: at 800x600 the library pane is 176 px. A long group name is still cut there, and the tooltip gives the full name.
