@@ -108,8 +108,8 @@ Review: `review.md`. Phase 24 fixes findings 1 to 9. Finding 10 waits.
 ## Coordinator handoff (2026-12-26, during Phase 25)
 
 State when the coordinator stopped at 120K:
-- Phase 25 walk failed (see walk-log.md). An implementer was fixing T144 (`Left` hang next to a footnote in an English quote, `ar` essay) and T145 (`Right` cannot pass a footnote in an Arabic quote, `en` essay). Check `git log` and the T144/T145 ticks. If they are not ticked, start a fresh implementer for them.
-- Next: one implementer walks the rest of T142 (`ar` bold and link, drop guard, block drag, IPv6 `App.OpenLink`), then T143. Use a fake `xdg-open`.
+- Phase 25: T144 and T145 are fixed and checked in the window (e0af207). The cause of the hang was `unicode-bidi: isolate` on `sup[data-footnote]`. That rule is removed, so the footnote number now joins the bidi order of the nearby text.
+- Next: one implementer walks the rest of T142 (`ar` bold and link, drop guard, block drag, IPv6 `App.OpenLink`), then T143. Also check the place of the footnote number in mixed text. Use a fake `xdg-open`.
 - Feature 005 design and UX runs after 001 and before 002 (user decision). Spec: branch `005-design-ux`, commit 08e6610, worktree `.claude/worktrees/agent-a1b77ea1938ae69b6`. Merge it after 001 is done.
 - User answers for the 005 open points: FR-005 parts stay visible but quiet while typing. FR-006 density is airy. FR-011 accent stays teal. An amender must write these into spec.md and remove the markers.
 - The 005 spec puts the `Mod-A` fix in scope (FR-033). The screen reader list item stays deferred.
