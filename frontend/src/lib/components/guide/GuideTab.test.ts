@@ -1,8 +1,9 @@
 // The Guide tab (006 contracts/screens.md "Guide tab content", FR-001, FR-004 to FR-012).
 import { flushSync, mount, tick, unmount } from 'svelte';
-import { get } from 'svelte/store';
+import { get, type Writable } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GuideState, StatePatch } from '../../api';
+import { settings } from '../../stores/settings';
 import { current } from '../../stores/sheet';
 import { methodPane } from '../../stores/ui';
 import GuideTab from './GuideTab.svelte';
@@ -10,6 +11,7 @@ import GuideTab from './GuideTab.svelte';
 const fake = vi.hoisted(() => ({
   state: {} as Record<string, unknown>,
   patches: [] as unknown[],
+  settingsPatches: [] as unknown[],
 }));
 
 vi.mock('../../api', () => ({
@@ -21,6 +23,18 @@ vi.mock('../../api', () => ({
   },
   saveReadingList: async () => 0,
 }));
+
+vi.mock('../../stores/settings', async () => {
+  const { writable } = await import('svelte/store');
+  const settings = writable({ guideIntroSeen: true });
+  return {
+    settings,
+    updateSettings: async (patch: object) => {
+      fake.settingsPatches.push(patch);
+      settings.update((old) => ({ ...old, ...patch }));
+    },
+  };
+});
 
 vi.mock('../../stores/library', () => ({ report: () => {} }));
 
@@ -64,6 +78,8 @@ afterEach(() => {
   component = undefined;
   current.set(null);
   fake.patches = [];
+  fake.settingsPatches = [];
+  (settings as Writable<object>).set({ guideIntroSeen: true });
   document.body.innerHTML = '';
 });
 
@@ -164,5 +180,49 @@ describe('guide tab', () => {
     await show({ enabled: false }, true);
     expect(document.body.textContent).toContain('The guide is off');
     expect(button('Turn on guide')).toBeUndefined();
+  });
+});
+
+describe('the "Before you start" note', () => {
+  const note = () => document.querySelector('dialog');
+  const notSeen = () => (settings as Writable<object>).set({ guideIntroSeen: false });
+
+  it('shows with the guide on, until the writer closes it', async () => {
+    notSeen();
+    await show();
+    expect(note()!.querySelector('h2')!.textContent).toBe('Before you start');
+    expect(note()!.querySelectorAll('li')).toHaveLength(5);
+    await press('Close');
+    expect(note()).toBeNull();
+    expect(fake.settingsPatches).toEqual([{ guideIntroSeen: true }]);
+  });
+
+  it('closes with Escape, and the flag is set', async () => {
+    notSeen();
+    await show();
+    note()!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await settle();
+    expect(note()).toBeNull();
+    expect(fake.settingsPatches).toEqual([{ guideIntroSeen: true }]);
+  });
+
+  it('does not show again after the writer saw it', async () => {
+    await show();
+    expect(note()).toBeNull();
+  });
+
+  it('does not show with the guide off', async () => {
+    notSeen();
+    await show({ enabled: false });
+    expect(note()).toBeNull();
+  });
+
+  it('opens again from the menu, also for a view-only essay', async () => {
+    await show({}, true);
+    await choose('Before you start');
+    expect(note()).not.toBeNull();
+    await press('Close');
+    expect(note()).toBeNull();
+    expect(fake.settingsPatches).toEqual([]);
   });
 });

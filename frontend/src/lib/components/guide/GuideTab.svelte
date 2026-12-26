@@ -14,9 +14,13 @@
   } from '../../guide/transitions';
   import type { StepState } from '../../guide/types';
   import { changeGuide, guide, guideReadOnly } from '../../stores/guide';
+  import { report } from '../../stores/library';
   import { guideProgress } from '../../stores/guideProgress';
+  import { settings, updateSettings } from '../../stores/settings';
   import { current } from '../../stores/sheet';
   import { closeMethodPane } from '../../stores/ui';
+  import Button from '../Button.svelte';
+  import Dialog from '../Dialog.svelte';
   import EmptyState from '../EmptyState.svelte';
   import Menu, { type MenuItem } from '../Menu.svelte';
   import PaneHeader from '../PaneHeader.svelte';
@@ -25,12 +29,24 @@
 
   const met = $derived(STEPS.map((step) => $guideProgress?.[step.id].met ?? null));
   const step = $derived($guide ? STEPS[$guide.currentStep - 1] : undefined);
+  // The note shows once for the app (FR-013, plan D5). The menu opens it again.
+  let introAsked = $state(false);
+  const introOpen = $derived(
+    introAsked || Boolean($guide?.enabled && $settings && !$settings.guideIntroSeen),
+  );
+  const introId = $props.id();
+  function closeIntro(): void {
+    introAsked = false;
+    if (!$settings?.guideIntroSeen) void updateSettings({ guideIntroSeen: true }).catch(report);
+  }
+
   const menu = $derived<MenuItem[]>([
     {
       label: $t('guide.action.turnOff'),
       disabled: $guideReadOnly || !$guide?.enabled,
       onselect: () => void changeGuide(turnOff),
     },
+    { label: $t('guide.intro.title'), onselect: () => (introAsked = true) },
     // Hiding the pane changes no essay data (FR-010).
     { label: $t('guide.action.hide'), onselect: closeMethodPane },
   ]);
@@ -86,6 +102,21 @@
           }}
     />
   {/if}
+  {#if introOpen}
+    <Dialog width="confirm" aria-labelledby={introId} oncancel={closeIntro}>
+      <h2 id={introId}>{$t('guide.intro.title')}</h2>
+      <ul>
+        {#each ['1', '2', '3', '4', '5'] as const as n (n)}
+          <li>{$t(`guide.intro.${n}`)}</li>
+        {/each}
+      </ul>
+      <div class="actions">
+        <Button variant="primary" data-autofocus onclick={closeIntro}>
+          {$t('guide.intro.close')}
+        </Button>
+      </div>
+    </Dialog>
+  {/if}
 </div>
 
 <style>
@@ -104,5 +135,9 @@
     overflow-y: auto;
     min-block-size: 0;
     padding-block-start: var(--space-1);
+  }
+
+  ul {
+    padding-inline-start: var(--space-4);
   }
 </style>

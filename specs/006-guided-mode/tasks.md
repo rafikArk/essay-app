@@ -80,7 +80,7 @@
 
 - [x] T025 [US1] Add the English text of each step, the intro note, the advice, the offer, and the dialogs to `en.json` ([contracts/guide-content.md](contracts/guide-content.md) writing rules). Add the same keys to `ar.json` with the Arabic text, same placeholders and terms (FR-011, FR-016, FR-034).
 - [x] T026 [US1] Show goal, actions, numbers, and done condition with filled placeholders in `guide/StepView.svelte`, with tests (FR-011, FR-020, FR-021).
-- [ ] T027 [US1] Show the "Before you start" note once in `guide/GuideTab.svelte`, set `guideIntroSeen` on close, and open it again from the `more` menu, tests first (FR-013, plan D5).
+- [x] T027 [US1] Show the "Before you start" note once in `guide/GuideTab.svelte`, set `guideIntroSeen` on close, and open it again from the `more` menu, tests first (FR-013, plan D5).
 - [ ] T028 [P] [US1] Create `guide/OfferBanner.svelte` on the 005 `Banner.svelte`, with the offer flag in `stores/guide.ts`: shown for a new essay until the writer acts or opens another essay (FR-002, research R15). Test it.
 - [ ] T029 [US1] (changes 002) Let a store value open `frontend/src/lib/components/method/TargetPopover.svelte`, so that step 2 can open it. Test it.
 - [ ] T030 [US1] Add the tool button and the advice to `guide/StepView.svelte`: topic field, target popover, reading list field, Outline tab, `writeFromItem`, first short paragraph, Rewrite or Reorder (FR-014, FR-015). Steps 8 and 9 get their actions in Phases 7 and 8. Test each link.
