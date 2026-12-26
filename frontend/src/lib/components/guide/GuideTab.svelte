@@ -31,6 +31,8 @@
     openDraft,
     rebuilds,
     startRebuild,
+    tryParagraph,
+    trySentence,
   } from '../../stores/guide';
   import { report } from '../../stores/library';
   import { guideProgress } from '../../stores/guideProgress';
@@ -89,7 +91,7 @@
     disabled,
     onclick,
   });
-  /** The buttons of the step. Steps 8 and 9 get theirs with their views. */
+  /** The buttons of the step. The rebuild of step 8 has its own button. */
   const tools = $derived.by(() => {
     if (!step) return [];
     const label = `guide.step.${step.id}.tool` as MessageKey;
@@ -121,6 +123,14 @@
           tool(label, readOnly || hidden || !view, () => rewriteSentence(view!)),
           tool('guide.step.rewrite.toolReorder', readOnly || hidden || !view, () => reorderSentences(view!)),
         ];
+      case 'trial': {
+        // One trial at a time (FR-032).
+        const off = readOnly || hidden || !view || Boolean($guide!.trial);
+        return [
+          tool(label, off, () => void trySentence(view!)),
+          tool('guide.step.finished.toolParagraph', off, () => void tryParagraph(view!)),
+        ];
+      }
       default:
         return [];
     }

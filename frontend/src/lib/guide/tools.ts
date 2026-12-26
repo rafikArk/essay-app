@@ -7,10 +7,10 @@ import { writeFromItem } from '../method/commands';
 import { openReorder, openRewrite } from '../method/modes';
 import { sentenceAt } from '../method/query';
 import { editorMode } from '../stores/ui';
-import { setAsideBlock } from './actions';
+import { keepParagraph, setAsideBlock, type ParagraphTrial } from './actions';
 
 /** Shows the essay column again. Rewrite and Reorder hide the topic and the essay text. */
-function showEssay(): void {
+export function showEssay(): void {
   editorMode.set('write');
   flushSync();
 }
@@ -20,7 +20,7 @@ export function focusTopic(): void {
   document.querySelector<HTMLTextAreaElement>('[data-pane="editor"] textarea.topic')?.focus();
 }
 
-function moveTo(editor: Editor, pos: number): void {
+export function moveTo(editor: Editor, pos: number): void {
   const at = TextSelection.near(editor.state.doc.resolve(pos));
   editor.view.dispatch(editor.state.tr.setSelection(at).scrollIntoView());
 }
@@ -47,6 +47,17 @@ export function setAside(editor: Editor, blockId: string): void {
   if (tr) editor.view.dispatch(tr);
 }
 
+/** Keeps one paragraph of a trial. The other one goes to the set-aside material. */
+export function keepTrial(
+  editor: Editor,
+  trial: ParagraphTrial,
+  keep: 'original' | 'trial',
+): void {
+  showEssay();
+  const tr = keepParagraph(editor.state, trial, keep);
+  if (tr) editor.view.dispatch(tr);
+}
+
 /** Writes the paragraph of an outline item. */
 export function writeItem(editor: Editor, itemId: string): void {
   showEssay();
@@ -57,7 +68,7 @@ export function writeItem(editor: Editor, itemId: string): void {
 }
 
 /** Keeps the cursor in its sentence. With no sentence there, moves it to the first one. */
-function toSentence(editor: Editor): void {
+export function toSentence(editor: Editor): void {
   if (editor.state.selection.$from.parent.isTextblock && sentenceAt(editor.state)) return;
   let first: number | undefined;
   editor.state.doc.descendants((node, pos) => {

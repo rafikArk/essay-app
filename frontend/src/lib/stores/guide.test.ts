@@ -1,10 +1,10 @@
 import { get } from 'svelte/store';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GuideState, StatePatch } from '../api';
 import { createEditor } from '../editor/createEditor';
 import { essayLangKey } from '../editor/essayLang';
 import { markDone } from '../guide/transitions';
-import { para } from '../method/test-helpers';
+import { heading, id as itemId, open as openEditor, para } from '../method/test-helpers';
 import type { EssayLang } from '../text/bidi';
 import {
   changeGuide,
@@ -19,10 +19,15 @@ import {
   openDraft,
   rebuilds,
   earlierDraft,
+  answerTrial,
+  resumeTrial,
+  trialBetter,
+  tryParagraph,
+  trySentence,
 } from './guide';
 import { guideProgress, watchGuideProgress } from './guideProgress';
 import { current, flush, locked } from './sheet';
-import { editorMode, essayHidden } from './ui';
+import { editorMode, essayHidden, methodPane } from './ui';
 
 const fake = vi.hoisted(() => ({
   calls: [] as string[],
@@ -33,6 +38,8 @@ const fake = vi.hoisted(() => ({
   /** The stored step of each sheet. */
   steps: new Map<number, number>(),
   phase: null as 'outline' | 'place' | null,
+  trial: null as GuideState['trial'],
+  patches: [] as StatePatch[],
 }));
 
 const copy = vi.hoisted(() => (id: number) => ({
@@ -54,7 +61,7 @@ const stateOf = vi.hoisted(() => (sheetId: number): GuideState => ({
   step7DoneAt: null,
   finishedAt: null,
   rebuildPhase: fake.phase,
-  trial: null,
+  trial: fake.trial,
   readingList: `list ${sheetId}`,
   updatedAt: 0,
 }));
@@ -66,7 +73,10 @@ vi.mock('../api', () => ({
   saveGuide: async (id: number, patch: StatePatch) => {
     fake.calls.push(`save ${id} ${patch.currentStep}`);
     if (fake.fail) throw 'ESSAY:storage:x';
-    fake.steps.set(id, patch.currentStep!);
+    fake.patches.push(patch);
+    if (patch.trial) fake.trial = patch.trial;
+    if (patch.clearTrial) fake.trial = null;
+    if (patch.currentStep) fake.steps.set(id, patch.currentStep);
     return stateOf(id);
   },
   saveReadingList: async (id: number, text: string) => {
@@ -105,6 +115,10 @@ beforeEach(async () => {
   fake.fail = false;
   fake.steps.clear();
   fake.off.clear();
+  fake.trial = null;
+  fake.patches = [];
+  editorMode.set('write');
+  methodPane.set({ open: false, tab: 'outline' });
   dismissOffer();
 });
 
@@ -298,4 +312,154 @@ it('holds the essay column until the guide of the essay loads', async () => {
   // A trashed essay hides no text, so it has no wait.
   current.set({ id: 2, trashed: true } as never);
   expect(get(essayHeld)).toBe(false);
+});
+
+describe('the finished test', () => {
+  const marked = {
+    type: 'paragraph',
+    attrs: { id: 'block0000000a' },
+    content: [
+      { type: 'text', text: 'One stays. ' },
+      { type: 'text', text: 'Two goes.', marks: [{ type: 'sentenceRef', attrs: { id: itemId('s') } }] },
+    ],
+  };
+  const versions = { [itemId('s')]: { list: [null], aliases: [] } };
+  const withId = () => {
+    const editor = openEditor([marked]);
+    editor.view.dispatch(editor.state.tr.setDocAttribute('versions', versions));
+    return editor;
+  };
+  const markedIds = (editor: ReturnType<typeof openEditor>) => {
+    const found: [string, string][] = [];
+    editor.state.doc.descendants((node) => {
+      for (const mark of node.marks) {
+        if (mark.type.name === 'sentenceRef') found.push([node.text!, mark.attrs.id]);
+      }
+    });
+    return found;
+  };
+  const texts = (editor: ReturnType<typeof openEditor>) => {
+    const found: string[] = [];
+    editor.state.doc.forEach((node) => found.push(node.textContent));
+    return found;
+  };
+
+  beforeEach(() => void fake.steps.set(1, 9));
+
+  it('gives the sentence an id, stores the trial, and opens Rewrite', async () => {
+    await open(1);
+    const editor = openEditor([para('a', undefined, 'One stays. Two goes.')]);
+    editor.commands.setTextSelection(14);
+    await trySentence(editor);
+    const [[text, ref]] = markedIds(editor);
+    expect(text).toBe('Two goes.');
+    expect(get(guide)?.trial).toEqual({ kind: 'sentence', ref, startedAt: Date.now() });
+    expect(fake.trial).toEqual(get(guide)?.trial);
+    expect(get(editorMode)).toBe('rewrite');
+    editor.destroy();
+  });
+
+  it('keeps the id that the sentence has', async () => {
+    await open(1);
+    const editor = withId();
+    editor.commands.setTextSelection(14);
+    await trySentence(editor);
+    expect(fake.trial?.ref).toBe(itemId('s'));
+    expect(markedIds(editor)).toEqual([['Two goes.', itemId('s')]]);
+    editor.destroy();
+  });
+
+  it('starts no trial on a view-only essay', async () => {
+    await open(1, true);
+    const editor = openEditor([para('a')]);
+    await trySentence(editor);
+    await tryParagraph(editor);
+    expect(fake.patches).toEqual([]);
+    expect(texts(editor)).toEqual(['Text a.']);
+    expect(get(editorMode)).toBe('write');
+    editor.destroy();
+  });
+
+  it('copies the paragraph at the cursor, and stores both ids', async () => {
+    await open(1);
+    const editor = openEditor([para('a'), para('b')]);
+    editor.commands.setTextSelection(editor.state.doc.child(0).nodeSize + 1);
+    await tryParagraph(editor);
+    expect(texts(editor)).toEqual(['Text a.', 'Text b.', 'Text b.']);
+    expect(fake.trial).toEqual({
+      kind: 'paragraph',
+      originalBlockId: 'block0000000b',
+      trialBlockId: editor.state.doc.child(2).attrs.id,
+      startedAt: Date.now(),
+    });
+    editor.destroy();
+  });
+
+  it('takes the first paragraph with text when the cursor is in no paragraph', async () => {
+    await open(1);
+    const editor = openEditor([heading('h'), para('e', undefined, ''), para('a')]);
+    editor.commands.setTextSelection(1);
+    await tryParagraph(editor);
+    expect(fake.trial?.originalBlockId).toBe('block0000000a');
+    editor.destroy();
+  });
+
+  it('starts one trial for two fast clicks', async () => {
+    await open(1);
+    const editor = openEditor([para('a')]);
+    await Promise.all([tryParagraph(editor), tryParagraph(editor)]);
+    expect(texts(editor)).toEqual(['Text a.', 'Text a.']);
+    editor.destroy();
+  });
+
+  const stored = { kind: 'sentence' as const, ref: itemId('s'), startedAt: 1 };
+
+  it('opens Rewrite again after a restart', async () => {
+    fake.trial = stored;
+    await open(1);
+    const editor = withId();
+    resumeTrial(editor);
+    expect(get(editorMode)).toBe('rewrite');
+    expect(editor.state.selection.from).toBe(12);
+    expect(get(methodPane)).toEqual({ open: true, tab: 'guide' });
+    editorMode.set('write');
+    resumeTrial(editor);
+    expect(get(editorMode)).toBe('write');
+    editor.destroy();
+  });
+
+  it('does not open Rewrite again for a trial of this run, or for a lost sentence', async () => {
+    await open(1);
+    const editor = withId();
+    await trySentence(editor);
+    editorMode.set('write');
+    resumeTrial(editor);
+    expect(get(editorMode)).toBe('write');
+    await open(2);
+    fake.trial = { ...stored, ref: itemId('z') };
+    await open(1);
+    resumeTrial(editor);
+    expect(get(editorMode)).toBe('write');
+    editor.destroy();
+  });
+
+  it('marks the essay as finished after the answer "Not clearly better"', async () => {
+    fake.trial = stored;
+    await open(1);
+    await answerTrial(false);
+    expect(fake.patches).toEqual([
+      { clearTrial: true, finishedAt: Date.now(), stepStates: 'nnnnnnnnd' },
+    ]);
+    expect(get(trialBetter)).toBe(false);
+  });
+
+  it('offers steps 6 and 7 after the answer "Clearly better"', async () => {
+    fake.trial = stored;
+    await open(1);
+    await answerTrial(true);
+    expect(fake.patches).toEqual([{ clearTrial: true }]);
+    expect(get(trialBetter)).toBe(true);
+    await open(2);
+    expect(get(trialBetter)).toBe(false);
+  });
 });

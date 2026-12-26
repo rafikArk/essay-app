@@ -144,8 +144,8 @@
 
 **Independent test**: run the test with a sentence and with a paragraph, once with each answer.
 
-- [ ] T055 [US4] Add "Try a sentence" to step 9: `ensureSentenceId`, store the trial, open 002 Rewrite. If the writer leaves Rewrite, show the question. After a restart, reopen with `sentenceById`. Test in `stores/guide.test.ts` (FR-032).
-- [ ] T056 [US4] Add "Try a paragraph" with `startParagraphTrial`, and the "Trial" label as a decoration in `frontend/src/lib/editor/extensions/trial-label.ts`, tests first. The label is not stored in the document.
+- [x] T055 [US4] Add "Try a sentence" to step 9: `ensureSentenceId`, store the trial, open 002 Rewrite. If the writer leaves Rewrite, show the question. After a restart, reopen with `sentenceById`. Test in `stores/guide.test.ts` (FR-032).
+- [x] T056 [US4] Add "Try a paragraph" with `startParagraphTrial`, and the "Trial" label as a decoration in `frontend/src/lib/editor/extensions/trial-label.ts`, tests first. The label is not stored in the document.
 - [ ] T057 [US4] Create `guide/TrialCompare.svelte`: "Original" and "Trial" read-only blocks in the essay direction, "Keep original", "Keep trial" with `keepParagraph`. Test it.
 - [ ] T058 [US4] Add the question, "Clearly better", "Not clearly better", and the two buttons for step 6 and step 7 to `guide/StepView.svelte`. Test US4 scenarios 4 and 5 (FR-033).
 - [ ] T059 [US4] Show "Finished" in the guide and in `guide/StatusStepButton.svelte`, and add "Remove finished mark". Test that a later edit keeps the mark.

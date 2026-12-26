@@ -8,13 +8,19 @@ import {
   saveReadingList,
   startRebuild as copyDraft,
 } from '../api';
-import type { GuideState, Rebuild, RebuildSummary, StatePatch } from '../api';
+import type { GuideState, Rebuild, RebuildSummary, StatePatch, Trial } from '../api';
 import type { Editor } from '@tiptap/core';
-import { clearOutlineForRebuild, forgetHistory } from '../guide/actions';
+import { clearOutlineForRebuild, forgetHistory, startParagraphTrial } from '../guide/actions';
+import { moveTo, showEssay, toSentence } from '../guide/tools';
+import { answerFinished, startTrial } from '../guide/transitions';
+import { essayLangKey } from '../editor/essayLang';
+import { ensureSentenceId } from '../method/commands';
+import { openRewrite } from '../method/modes';
+import { sentenceAt, sentenceById } from '../method/query';
 import { report } from './library';
 import { createSaver, type Saver, type SaverApi } from './saver';
 import { addFlusher, current, flush, locked } from './sheet';
-import { editorMode, essayHidden, outlineFocus } from './ui';
+import { editorMode, essayHidden, openMethodPane, outlineFocus } from './ui';
 import type { OutlineItem } from '../method/types';
 
 /** The guide of the open essay. Null during the load and with no essay. */
@@ -169,6 +175,109 @@ export async function startRebuild(editor: Editor): Promise<void> {
   }
 }
 
+/** True after the answer "Clearly better": the guide offers steps 6 and 7 (006 FR-033). */
+export const trialBetter = writable(false);
+
+// The essay whose loaded guide had a trial. That trial is from before this load.
+let resumeId: number | null = null;
+
+/** The guide state when the writer can start a trial. */
+function trialState(): GuideState | null {
+  const state = get(guide);
+  const free = state && state.sheetId === sheetId && !state.trial;
+  return free && !get(guideReadOnly) && !get(essayHidden) ? state : null;
+}
+
+/**
+ * Stores a new trial. The guide shows it at once, so a second click starts no second trial.
+ * The essay saves first. Thus a stored trial never names text that is not stored.
+ */
+async function keepNewTrial(id: number, trial: Trial): Promise<void> {
+  const put = (value: Trial | null) =>
+    guide.update((old) => (old?.sheetId === id ? { ...old, trial: value } : old));
+  put(trial);
+  trialBetter.set(false);
+  try {
+    await flush();
+    await changeGuide(() => startTrial(trial));
+  } catch (error) {
+    put(null);
+    report(error);
+  }
+}
+
+/** Starts the finished test with the sentence at the cursor, in 002 Rewrite (006 FR-032). */
+export async function trySentence(editor: Editor): Promise<void> {
+  const state = trialState();
+  if (!state || !editor.isEditable) return;
+  showEssay();
+  toSentence(editor);
+  const found = sentenceAt(editor.state);
+  if (!found) return;
+  const made = ensureSentenceId(editor.state, found.blockPos, found.range);
+  if (made) editor.view.dispatch(made);
+  openRewrite(editor);
+  // Rewrite can join the ids of one sentence, so the id comes after it.
+  const ref = sentenceAt(editor.state)?.id;
+  if (ref) await keepNewTrial(state.sheetId, { kind: 'sentence', ref, startedAt: Date.now() });
+}
+
+/** The id of the paragraph at the cursor, or of the first paragraph with text. */
+function trialParagraph(editor: Editor): string | undefined {
+  const { doc, selection } = editor.state;
+  const usable = (node: typeof doc | null) =>
+    node?.type.name === 'paragraph' && node.content.size > 0;
+  const at = doc.maybeChild(selection.$from.index(0));
+  if (usable(at)) return at!.attrs.id;
+  return doc.children.find(usable)?.attrs.id;
+}
+
+/** Starts the finished test with a copy of the paragraph at the cursor (006 FR-032). */
+export async function tryParagraph(editor: Editor): Promise<void> {
+  const state = trialState();
+  if (!state) return;
+  showEssay();
+  const originalBlockId = trialParagraph(editor);
+  const made = originalBlockId ? startParagraphTrial(editor.state, originalBlockId) : null;
+  if (!originalBlockId || !made) return;
+  editor.view.dispatch(made.tr);
+  const { trialBlockId } = made;
+  await keepNewTrial(state.sheetId, {
+    kind: 'paragraph',
+    originalBlockId,
+    trialBlockId,
+    startedAt: Date.now(),
+  });
+}
+
+/**
+ * Shows the view of a stored trial again, one time after each load (006 spec edge case). A
+ * sentence trial opens Rewrite on its sentence.
+ */
+export function resumeTrial(editor: Editor): void {
+  const state = get(guide);
+  if (!state || state.sheetId !== resumeId || editor.isDestroyed) return;
+  resumeId = null;
+  const { trial } = state;
+  if (!trial || !state.enabled || state.currentStep !== 9 || get(guideReadOnly)) return;
+  if (get(essayHidden)) return;
+  if (trial.kind === 'sentence') {
+    const lang = essayLangKey.getState(editor.state)!;
+    const found = sentenceById(editor.state.doc, lang, trial.ref!);
+    if (!found) return;
+    openMethodPane('guide');
+    showEssay();
+    moveTo(editor, found.blockPos + 1 + found.range.from);
+    openRewrite(editor);
+  } else openMethodPane('guide');
+}
+
+/** Saves the answer to "Is the new version clearly better?" (006 FR-033). */
+export async function answerTrial(clearlyBetter: boolean): Promise<void> {
+  await changeGuide((state) => answerFinished(state, clearlyBetter, Date.now()));
+  if (get(guide)?.trial === null) trialBetter.set(clearlyBetter);
+}
+
 // The reading list saver is a sheet saver with the call of the reading list.
 function createListSaver(id: number): Saver {
   const api: SaverApi = {
@@ -203,7 +312,9 @@ async function load(id: number): Promise<void> {
   try {
     await flush();
     const state = await getGuide(id);
-    if (mine === turn) guide.set(state);
+    if (mine !== turn) return;
+    resumeId = state.trial ? id : null;
+    guide.set(state);
   } catch (error) {
     if (mine !== turn) return;
     failedId.set(id);
@@ -238,6 +349,8 @@ current.subscribe((sheet) => {
   rebuilds.set(null);
   earlierDraft.set(null);
   failedId.set(null);
+  trialBetter.set(false);
+  resumeId = null;
   guide.set(null);
   if (next === null) return;
   void load(next);

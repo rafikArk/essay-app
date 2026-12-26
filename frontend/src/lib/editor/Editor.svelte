@@ -10,6 +10,8 @@
   import type { EssayLang } from '../text/bidi';
   import { createEditor, setEditable, setEssayLang } from './createEditor';
   import { setNoteMarkers } from './extensions/note-marker';
+  import { setTrialLabel } from './extensions/trial-label';
+  import { guide } from '../stores/guide';
 
   // To show another essay, create a new component. Then the undo history starts empty.
   let {
@@ -73,6 +75,13 @@
       note.target.kind === 'sentence' ? [note.target.ref!] : [],
     );
     setNoteMarkers(editor, refs, $t('note.has'));
+  });
+
+  // The copy of a paragraph trial has the label "Trial" (006 FR-032).
+  $effect(() => {
+    if (!editor) return;
+    const trial = $guide?.enabled && $guide.trial?.kind === 'paragraph' ? $guide.trial : null;
+    setTrialLabel(editor, trial, $t('guide.trial.label'));
   });
 </script>
 
