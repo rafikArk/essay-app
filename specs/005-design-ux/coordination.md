@@ -16,7 +16,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 4b Menus and popovers in use | Done | e6a0446, 0941864 | Gate pass. `make check` passes, with 751 frontend tests. Window check: `06-footnote`, `12-row-actions`, `13-group-actions`, `19-confirm-group-delete`, and `gallery`, en and ar, light and dark, both sizes, 0 failed. |
 | 5 Top bar and toolbar | Done | 290b88b | Gate pass. `make check` passes, with 751 frontend tests. Window check: the 5 states of T043, en and ar, light and dark, both sizes, and `gallery` (en, light). The bar is one row, and each hidden item is in "More". |
 | 6a Essay page | Done | 003fc58 | Gate pass. `make check` passes. Window check: `01-main`, `02`, `03`, `04`, `07`, `16`, en and ar, light and dark, both sizes. |
-| 6b Status bar | Not started | | |
+| 6b Status bar | Done | 146ff3c | Gate pass. `make check` passes, with 762 frontend tests. Window check: `01-main`, `16`, `20`, en and ar, light and dark, both sizes, and `11` at 1280x800. Latency check in Notes. |
 | 7a Pane headers and library | Not started | | |
 | 7b Sheet rows and filter | Not started | | |
 | 8a Banners and undo | Not started | | |
