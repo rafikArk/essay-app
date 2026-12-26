@@ -48,7 +48,15 @@ function merge(older: MetaPatch, newer: MetaPatch): MetaPatch {
   return joined;
 }
 
-/** One saver for one open essay. */
+// The flush of each saver that has changes with no save.
+const unsaved = new Set<() => Promise<void>>();
+
+/** Saves all changes of each saver: the essay and the notes. Rejects when a save fails. */
+export async function flushAll(): Promise<void> {
+  await Promise.all([...unsaved].map((flush) => flush()));
+}
+
+/** One saver for one open essay or one note. */
 export function createSaver(options: SaverOptions) {
   const { id } = options;
   const api = options.api ?? { saveContent, updateMeta, getSheet };
@@ -78,7 +86,15 @@ export function createSaver(options: SaverOptions) {
     idleTimer = maxTimer = retryTimer = undefined;
   }
 
+  /** Resolves when all changes are saved. Rejects with the AppError of a failed save. */
+  async function flush(): Promise<void> {
+    while (running || dirty()) {
+      if (!(await (running ?? run()))) throw failed;
+    }
+  }
+
   function changed(): void {
+    unsaved.add(flush);
     // After a failure, the retry timer saves all changes.
     if (failed) return;
     clearTimeout(idleTimer);
@@ -142,6 +158,8 @@ export function createSaver(options: SaverOptions) {
       } else if (dirty()) {
         // No timer exists for a change that arrives during a retry.
         void run();
+      } else {
+        unsaved.delete(flush);
       }
       publish();
       return passed;
@@ -164,14 +182,15 @@ export function createSaver(options: SaverOptions) {
       changed();
     },
 
-    /** Resolves when all changes are saved. Rejects with the AppError of a failed save. */
-    async flush(): Promise<void> {
-      while (running || dirty()) {
-        if (!(await (running ?? run()))) throw failed;
-      }
-    },
+    flush,
 
-    destroy: clearTimers,
+    /** The revision of the last save. */
+    revision: () => revision,
+
+    destroy(): void {
+      clearTimers();
+      unsaved.delete(flush);
+    },
   };
 }
 
