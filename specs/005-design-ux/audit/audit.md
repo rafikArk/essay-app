@@ -89,7 +89,7 @@ Inventory (SC-002): each file name of `before/` is also in `after/`. The states 
 
 WebKitGTK cuts a name at the visual edge. In a name with Arabic and Latin letters, that edge can be the start of the second run. Examples in the `ar` interface: "مسودات Drafts 2026" at both sizes, and "Spring seminar ندوة الربيع: reading" at 1280x800. The tooltip gives the full name.
 
-A one-line clamp (`-webkit-line-clamp`) was tried and reverted (commits `660faff`, `c454e4c`). It still cut at the visual edge when the ellipsis did not fit, and one name got shorter. A correct fix must measure the name in script and cut the text in reading order. The user review (10c) must decide if this is necessary.
+A one-line clamp (`-webkit-line-clamp`) was tried and reverted (commits `660faff`, `c454e4c`). It still cut at the visual edge when the ellipsis did not fit, and one name got shorter. A correct fix must measure the name in script and cut the text in reading order. User decision (2026-12-26): accept the CSS cut with the tooltip. This is a known limit. No script cut.
 
 ## Problems
 
@@ -129,7 +129,7 @@ A file name in the table is in `before/`. The file of the same name in `after/` 
 | P30 | Focus ring of the row `⋯` button | FR-029, SC-003 | `12-row-actions_en_light_800x600.png`, `12-row-actions_ar_light_800x600.png` | The list edge cuts one side of the ring. |The list draws the focus ring inside its edge. No capture state puts the focus on `⋯`. |
 | P31 | Checklist checkbox | FR-017 | `04-blocks-quote_en_light_1280x800.png` | The box is 12 by 12 px. The minimum target is 24 by 24. |The target is 24 by 24 px (`--size-target-min`). |
 | P32 | Checklist checkbox, unchecked | FR-016, FR-018 | `04-blocks-quote_en_light_1280x800.png`, `04-blocks-quote_en_dark_1280x800.png` | Light: the border is 1.59 to the page. Dark: the box has a solid white fill (17.21), so it looks filled. The border is 1.88. |The border is `border-control`: 3.68 (light) and 4.21 (dark) to the page. The dark box has no white fill. |
-| P33 | Library, long group names | SC-003, Edge Cases | `14-new-group_en_light_800x600.png`, `14-new-group_ar_light_800x600.png` | 2 group names are cut. No control shows the full name. |At 800x600, names are still cut, and a tooltip gives the full name. A mixed-direction name is cut at the wrong place. See "Open item". |
+| P33 | Library, long group names | SC-003, Edge Cases | `14-new-group_en_light_800x600.png`, `14-new-group_ar_light_800x600.png` | 2 group names are cut. No control shows the full name. |At 800x600, names are still cut, and a tooltip gives the full name. A mixed-direction name is cut at the wrong place. See "Open item". User decision (2026-12-26): accept the CSS cut with the tooltip. This is a known limit. No script cut. |
 
 ### Checked and passed
 

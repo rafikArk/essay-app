@@ -78,15 +78,15 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 6b, T053: latency check, 20,000-word essay, 1280x800, typing in the middle for 30 s. `en` essay: median 45 ms, p95 56 ms, max 70 ms. `ar` essay: median 53 ms, p95 72 ms, max 88 ms. The times include the screen grab. The status bar showed "Saving…", then "Saved" 0.4 s after the last key (`IDLE_MS`). The top bar, side panes, counts position, and text above the caret line did not change. quickstart.md said 1.5 s and now says 0.4 s.
 - 6b: `--size-save-label` (104 px) holds the counts in place. With a selection in a narrow pane, the status bar wraps to a second line and grows by a few pixels.
 - 6b: the footer name is now "Status" (`status.label`), not "Counts".
-- 6b: a view-only essay shows no toolbar. `11-panes-closed` at 1280x800 shows the disabled undo, redo, and move up buttons. They look lighter than the others, but the difference is small. The user review (10c) can check it.
-- 7a: the tasks name chevrons, but 001 has no collapse. A group with subgroups now has a chevron that closes and opens it. The app does not store this state. The user review (10c) can remove it.
+- 6b: a view-only essay shows no toolbar. `11-panes-closed` at 1280x800 shows the disabled undo, redo, and move up buttons. They look lighter than the others, but the difference is small. The user decided to make them clearly lighter (2026-12-26): T099.
+- 7a: the tasks name chevrons, but 001 has no collapse. A group with subgroups now has a chevron that closes and opens it. The app does not store this state. The chevron is kept by the user (2026-12-26).
 - 7a: the row states are in `components/listRow.css` (`.list-row`, `.row-main`, `.row-action`, `.list-pane`). The text field style is in `components/field.css`. T061 to T063 use them.
 - 7a: a hidden `.row-action` has no width, so a name has more room. It stays in the focus order.
 - 7a: `Name.svelte` cuts a name at its logical end. The direction comes from the first letter. The tooltip option `onlyIfCut` shows the full name.
 - 7a: the capture has a new state `28-sort-menu`.
 - 7a: at 800x600 the library pane is 176 px. A long group name is still cut there, and the tooltip gives the full name.
 - 7b: `SheetRow.svelte` holds one sheet row. Its actions are above the end of the date line. So a hover moves no text. It does not use `.row-action`.
-- 7b: a starred essay shows its star at all times. The contract names hover, focus, and selection only. The user review (10c) can change this.
+- 7b: a starred essay shows its star at all times. The contract names hover, focus, and selection only. This is kept by the user (2026-12-26).
 - 7b: `ui/rowDate.ts` uses the app locale, so `en` shows `Mar 12`, not `12 Mar`. The list reads the clock again at each load, not at midnight.
 - 7b: the filter has the same padding at both sides, because the text can have the other direction.
 - 7b: the capture skips the sheet list when it looks for essay text, because a preview has the same words. `10-keyboard-focus` needs one `Tab` since 7a.
@@ -107,10 +107,11 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 9b: fixed from the walk: focus after `Mod-N` (title), after group create or cancel, after a confirmed delete; `Shift+Tab` in a dialog. A new token `--size-dialog-list` limits the shortcut list.
 - 9b, walk passed in `en` (light, 1280x800) and `ar` (dark, 800x600): Tab order with a visible ring, `F6`, dialog `Escape`, focus return and Tab loop, `Mod-Z` and `F6` to the toast, `Mod-A` on a row, menus, group popover, filter.
 - 9b: "Restore" and the banner close buttons now move the focus to the editor. jsdom tests the banner close; no window check ran for it.
-- 9b, decision: the link dialog has an "Open link" button (`link.open`) for a link that exists. It opens the saved address, not the typed one. The user review (10c) must check the Arabic string.
+- 9b, decision: the link dialog has an "Open link" button (`link.open`) for a link that exists. It opens the saved address, not the typed one. The user review (10c) must check the Arabic string. The button is kept by the user (2026-12-26).
 - 9b, walk passed by keyboard: checklist box (`Tab`, then `Space`), footnote reopen (`Enter` on the selected marker), spelling menu (`Shift+F10` and the Menu key), link in a view-only essay (`Tab`, then `Enter`). The checklist, footnote, and spelling checks ran in `en` only.
 - 9b: in a list item, `Tab` indents. So a checklist box is reachable by `Tab` from text outside a list.
 - 10a: `capture.py` now scrolls the gallery to the top before page 1. A sample had scrolled it, so page 1 missed the buttons.
 - 10a: at 800x600 the group name "مسودات Drafts 2026" shows as "مسودات …26". The ellipsis cuts the start of the Latin run. The tooltip gives the full name. 10b and the user review (10c) must check it.
-- 10b: the mixed-direction name cut is not fixed. A line clamp did not work in WebKitGTK (reverted). `audit.md` "Open item" has the details. The user review (10c) must decide.
+- 10b: the mixed-direction name cut is not fixed. A line clamp did not work in WebKitGTK (reverted). `audit.md` "Open item" has the details. The user accepted the CSS cut with the tooltip as a known limit (2026-12-26). No script cut.
 - 10b: the dark gallery passed at 1280x800 in `en` and `ar`. The `after/` set is unchanged from 10a, because the app did not change.
+- User decisions (2026-12-26): D02 group collapse chevron (state not stored), D03 star always visible on starred essays, D05 footnote popover as built (P22), and D06 "Open link" button in the link dialog are each kept by the user (2026-12-26).
