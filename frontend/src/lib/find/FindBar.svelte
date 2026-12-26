@@ -2,10 +2,12 @@
 <script lang="ts">
   import type { Editor } from '@tiptap/core';
   import { tick, untrack } from 'svelte';
+  import Banner from '../components/Banner.svelte';
   import Button from '../components/Button.svelte';
   import IconButton from '../components/IconButton.svelte';
   import '../components/field.css';
   import { formatNumber, t } from '../i18n';
+  import { historyBusy, saveVersion } from '../stores/history';
   import { report } from '../stores/library';
   import { settings, updateSettings } from '../stores/settings';
   import { findRequest, replaceNotice } from '../stores/ui';
@@ -29,6 +31,10 @@
   let find = $state.raw<FindState>();
   let queryField = $state<HTMLInputElement>();
   let replaceField = $state<HTMLInputElement>();
+  /** True during the version save of "Replace all". */
+  let replacingAll = $state(false);
+  /** True after a "Replace all" that had no version. */
+  let notSaved = $state(false);
 
   $effect(() => {
     const current = editor;
@@ -114,10 +120,29 @@
     replaceField?.focus();
   }
 
-  function replaceEvery(): void {
-    // The list can be 100 ms old, and the count must be the true count (FR-008).
+  /** The matches of the current text. The list of the plugin can be 100 ms old. */
+  function allMatches(): FindState {
     set({ matches: [] });
-    const { matches, replacement } = now();
+    return now();
+  }
+
+  // The version comes first, so the writer can go back after the undo history is gone (FR-020).
+  async function replaceEvery(): Promise<void> {
+    const before = allMatches();
+    if (replacingAll || $historyBusy || !before.matches.length) return;
+    notSaved = false;
+    replacingAll = true;
+    const saved = await saveVersion('', 'before_replace_all');
+    replacingAll = false;
+    // A different essay gives a new editor.
+    if (editor.isDestroyed) return;
+    if (!saved) {
+      notSaved = true;
+      return;
+    }
+    const { matches, query, replacement } = allMatches();
+    // The writer asked for the texts of the click.
+    if (query !== before.query || replacement !== before.replacement) return;
     const tr = replaceAll(editor.state, matches, replacement, editor.isEditable);
     if (!tr) return;
     editor.view.dispatch(tr);
@@ -147,7 +172,7 @@
   function replaceKeys(event: KeyboardEvent): void {
     if (event.key !== 'Enter' || event.isComposing || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (event.ctrlKey) replaceEvery();
+    if (event.ctrlKey) void replaceEvery();
     else replaceCurrent();
   }
 </script>
@@ -221,10 +246,23 @@
           onkeydown={replaceKeys}
         />
         <Button disabled={!total} onclick={replaceCurrent}>{$t('find.replace')}</Button>
-        <Button disabled={!total} onclick={replaceEvery}>
+        <Button disabled={!total || replacingAll || $historyBusy} onclick={replaceEvery}>
           {$t('find.replaceAll', { count: formatNumber(total) })}
         </Button>
       </div>
+      {#if notSaved}
+        <div class="failed">
+          <Banner
+            kind="danger"
+            onclose={() => {
+              notSaved = false;
+              replaceField?.focus();
+            }}
+          >
+            {$t('find.replaceNotSaved')}
+          </Banner>
+        </div>
+      {/if}
     {/if}
   </div>
 {/if}
@@ -250,6 +288,12 @@
     gap: var(--space-1);
     align-items: center;
     block-size: var(--size-bar);
+  }
+
+  /* The bar is the text column already. */
+  .failed :global(.column) {
+    padding-block: 0 var(--space-2);
+    padding-inline: 0;
   }
 
   .field {

@@ -316,6 +316,7 @@
   "find.toggleReplace": "Show or hide replace",
   "find.replace": "Replace",
   "find.replaceAll": "Replace all ({count})",
+  "find.replaceNotSaved": "The app did not save a version, so it did not replace the text.",
   "find.close": "Close find",
   "find.viewOnly": "This essay is view-only",
   "find.saveFailed": "The app did not save a version, so it did not replace the text.",

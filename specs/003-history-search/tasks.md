@@ -136,7 +136,7 @@
 - [x] T044 [US2] (changes 002) Add a source parameter to the view-only method tools in `frontend/src/lib/components/method/`: outline, sentence versions, notes, and set-aside material of the version, with copy. Test first. Plan fallback: read-only lists in the History tab.
 - [x] T045 [US2] Build `frontend/src/lib/history/PreviewBanner.svelte`: name and date, "Restore this version", "Close preview", `Escape`. `Ctrl+F` finds in the preview with replace disabled.
 - [x] T046 [US2] Build the restore dialog and flow in `frontend/src/lib/stores/history.ts` and `HistoryTab.svelte`: focus on Cancel, close Rewrite or Reorder, `flushAll`, restore, reopen the sheet with an empty undo history, reload notes, toast. Test first.
-- [ ] T047 [US2] "Replace all" calls `flushAll` and `History.Save(before_replace_all)` before it replaces, in `frontend/src/lib/find/FindBar.svelte`. A failed save replaces nothing and shows the danger banner (FR-020). Test first.
+- [x] T047 [US2] "Replace all" calls `flushAll` and `History.Save(before_replace_all)` before it replaces, in `frontend/src/lib/find/FindBar.svelte`. A failed save replaces nothing and shows the danger banner (FR-020). Test first.
 - [ ] T048 [US2] (changes 005) Add the states `history-preview` (an `ar` version in an `en` interface and the reverse) and `history-restore-dialog` to `tools/audit/capture.py`.
 - [ ] T049 [US2] Do the window check of `history-preview`, `history-restore-dialog`, `history-list`, and `find-replace`.
 

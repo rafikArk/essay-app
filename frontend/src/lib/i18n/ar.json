@@ -316,6 +316,7 @@
   "find.toggleReplace": "إظهار الاستبدال أو إخفاؤه",
   "find.replace": "استبدال",
   "find.replaceAll": "استبدال الكل ({count})",
+  "find.replaceNotSaved": "لم يحفظ التطبيق نسخة، ولذلك لم يستبدل النص.",
   "find.close": "إغلاق البحث",
   "find.viewOnly": "هذا المقال للعرض فقط",
   "find.saveFailed": "لم يحفظ التطبيق نسخة، لذلك لم يستبدل النص.",

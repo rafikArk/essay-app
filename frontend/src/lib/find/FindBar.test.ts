@@ -11,6 +11,26 @@ import { findKey, setFind, type FindState } from './plugin';
 
 const saved = vi.hoisted(() => ({ settings: {} as Record<string, unknown> }));
 
+const versions = vi.hoisted(() => ({
+  /** The text at each version save. */
+  texts: [] as string[],
+  fail: false,
+  /** Runs during the save. */
+  during: () => {},
+  text: () => '',
+}));
+
+vi.mock('../stores/history', async () => {
+  const { writable } = await import('svelte/store');
+  return {
+    historyBusy: writable(false),
+    saveVersion: async (name: string, origin: string) => {
+      versions.texts.push(`${origin} ${name}${versions.text()}`);
+      versions.during();
+      return versions.fail ? null : { id: 1 };
+    },
+  };
+});
 vi.mock('../../../wailsjs/runtime/runtime', () => ({ EventsOn: () => () => {} }));
 vi.mock('../../../wailsjs/go/settings/Service', () => ({
   Get: async () => saved.settings,
@@ -26,6 +46,7 @@ const DEFAULTS = { matchCase: false, ignoreDiacritics: true };
 
 beforeEach(async () => {
   replaceNotice.set(null);
+  Object.assign(versions, { texts: [], fail: false, during: () => {}, text: () => editor.getText() });
   saved.settings = { resolvedLanguage: 'en', find: DEFAULTS };
   await loadSettings();
 });
@@ -62,6 +83,11 @@ function type(input: HTMLInputElement, value: string): void {
   input.dispatchEvent(new Event('input', { bubbles: true }));
   flushSync();
 }
+
+const settle = async () => {
+  await new Promise((resolve) => setTimeout(resolve));
+  flushSync();
+};
 
 function press(from: Element, key: string, init: KeyboardEventInit = {}): KeyboardEvent {
   const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
@@ -213,23 +239,69 @@ describe('replace row', () => {
     expect(get(replaceNotice)).toBeNull();
   });
 
-  it('replaces all with Ctrl+Enter and gives the notice', () => {
+  it('replaces all with Ctrl+Enter and gives the notice', async () => {
     start('<p>a a a</p>', { replace: true, query: 'a' });
     expect(textButton('Replace all').textContent!.trim()).toBe('Replace all (3)');
     type(field('Replace with')!, 'b');
     press(field('Replace with')!, 'Enter', { ctrlKey: true });
+    await settle();
     expect(editor.getText()).toBe('b b b');
     expect(get(replaceNotice)!.count).toBe(3);
   });
 
-  it('updates an old match list before it replaces all', () => {
+  it('updates an old match list before it replaces all', async () => {
     start('<p>a a</p>', { replace: true, query: 'a', replacement: 'b' });
     // The list is up to 100 ms old. It does not hold the new match.
     editor.view.dispatch(editor.state.tr.insertText('a ', 1));
     flushSync();
     textButton('Replace all').click();
-    flushSync();
+    await settle();
     expect(editor.getText()).toBe('b b b');
     expect(get(replaceNotice)!.count).toBe(3);
+  });
+
+  it('saves a version of the text before it replaces all (003 FR-020)', async () => {
+    start('<p>a a</p>', { replace: true, query: 'a', replacement: 'b' });
+    textButton('Replace all').click();
+    flushSync();
+    // A second click during the save must not replace two times.
+    expect(textButton('Replace all').disabled).toBe(true);
+    await settle();
+    expect(versions.texts).toEqual(['before_replace_all a a']);
+    expect(editor.getText()).toBe('b b');
+  });
+
+  it('replaces nothing and shows the danger banner when the version save fails', async () => {
+    start('<p>a a</p>', { replace: true, query: 'a', replacement: 'b' });
+    versions.fail = true;
+    textButton('Replace all').click();
+    await settle();
+    expect(editor.getText()).toBe('a a');
+    expect(get(replaceNotice)).toBeNull();
+    expect(target.querySelector('[role="alert"]')!.textContent).toContain(
+      'The app did not save a version, so it did not replace the text.',
+    );
+    // The next try removes the banner.
+    versions.fail = false;
+    textButton('Replace all').click();
+    await settle();
+    expect(target.querySelector('[role="alert"]')).toBeNull();
+    expect(editor.getText()).toBe('b b');
+  });
+
+  it('replaces nothing when the writer changes the replacement during the save', async () => {
+    start('<p>a a</p>', { replace: true, query: 'a', replacement: 'b' });
+    versions.during = () => set({ replacement: 'bc' });
+    textButton('Replace all').click();
+    await settle();
+    expect(editor.getText()).toBe('a a');
+  });
+
+  it('saves no version when no match is left', async () => {
+    start('<p>a</p>', { replace: true, query: 'a', replacement: 'b' });
+    editor.view.dispatch(editor.state.tr.delete(1, 2));
+    textButton('Replace all').click();
+    await settle();
+    expect(versions.texts).toEqual([]);
   });
 });
