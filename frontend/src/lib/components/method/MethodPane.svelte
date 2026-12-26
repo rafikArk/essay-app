@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { Editor } from '@tiptap/core';
   import { tick } from 'svelte';
+  import HistoryTab from '../../history/HistoryTab.svelte';
   import { t } from '../../i18n';
   import { closeMethodPane, methodPane, type MethodTab } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
@@ -19,6 +20,7 @@
     { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
     { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
     { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
+    { id: 'history', name: $t('history.tab'), icon: 'history' },
   ]);
   const select = (tab: string) => methodPane.set({ open: true, tab: tab as MethodTab });
 
@@ -64,6 +66,8 @@
         <NotesTab {editor} {lang} />
       {:else if tab.id === 'setAside' && $methodPane.tab === 'setAside'}
         <SetAsideTab {editor} {lang} />
+      {:else if tab.id === 'history' && $methodPane.tab === 'history'}
+        <HistoryTab {lang} />
       {/if}
     </div>
   {/each}

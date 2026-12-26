@@ -117,7 +117,7 @@
 - [x] T036 [US2] (changes 001) Add `flushAll()` to `frontend/src/lib/stores/saver.ts`: the sheet saver and each 002 note saver. Test first in `saver.test.ts`. The history store calls it before save.
 - [x] T037 [P] [US2] Build `frontend/src/lib/history/HistoryTab.svelte` and `VersionRow.svelte`: list, date and time by `Intl.DateTimeFormat`, origin labels, `empty.history`, busy state, save-failed banner, trash rules, `more` menu, arrows, `Enter`, `F2`, `Delete`, rename and delete dialogs. Version names and dates are in `BidiText` isolates (FR-033).
 - [x] T038 [P] [US2] Build `frontend/src/lib/history/SaveVersionPopover.svelte`: optional name, `Enter`, `Escape`, toast "Version saved."
-- [ ] T039 [US2] (changes 002) Add the `history` tab, last in the list, to `frontend/src/lib/components/method/MethodPane.svelte` and the tab value in `frontend/src/lib/stores/ui.ts`.
+- [x] T039 [US2] (changes 002) Add the `history` tab, last in the list, to `frontend/src/lib/components/method/MethodPane.svelte` and the tab value in `frontend/src/lib/stores/ui.ts`.
 - [ ] T040 [US2] (changes 002) Show the method pane tabs as icon only, with tooltip and `aria-label`, when the names do not fit, in `frontend/src/lib/components/method/TabList.svelte` (plan D3). Test first.
 - [ ] T041 [US2] (changes 005) Handle `Ctrl+S` and `Mod-5` in `frontend/src/App.svelte`. Add the menu command "Save version" to the editor `more` menu in `frontend/src/lib/components/Toolbar.svelte` (FR-012). Add its keys to `en.json` and `ar.json`.
 - [ ] T042 [US2] (changes 005) Add the state `history-list` to `tools/audit/capture.py` and versions of all three origins to `tools/audit/seed/main.go`. Then do the window check. At 800x600 in Arabic, all five tabs must fit.
