@@ -26,6 +26,8 @@
   --color-selected-bar-inactive: #7a756b;
   --color-text-selection: #c9e3dd;
   --color-highlight: #fae7a5;
+  --color-find-match: #ffd9b0;
+  --color-find-current: #8a4300;
   --color-separator: #e3dfd6;
   --color-border-control: #8a8479;
   --color-danger: #a3352a;
@@ -72,6 +74,8 @@
   --color-selected-bar-inactive: #9a948a;
   --color-text-selection: #25423e;
   --color-highlight: #4a3d0f;
+  --color-find-match: #5a3410;
+  --color-find-current: #f0a35e;
   --color-separator: #3a3733;
   --color-border-control: #827d74;
   --color-danger: #f08a7d;

@@ -33,6 +33,8 @@ Status: design reference for 005, and for 002 to 004 (FR-037). Decisions: [resea
 | `--color-selected-bar-inactive` | 3 px bar, pane has no focus | `#7a756b` | `#9a948a` |
 | `--color-text-selection` | `::selection` in the editor and fields | `#c9e3dd` | `#25423e` |
 | `--color-highlight` | Highlight mark in the essay | `#fae7a5` | `#4a3d0f` |
+| `--color-find-match` | Fill of each find match, and of the match in a search snippet (003) | `#ffd9b0` | `#5a3410` |
+| `--color-find-current` | Fill of the current match. Its text is `--color-surface-page` (003) | `#8a4300` | `#f0a35e` |
 | `--color-separator` | Lines between panes and sections (decorative) | `#e3dfd6` | `#3a3733` |
 | `--color-border-control` | Boundary of fields and secondary buttons | `#8a8479` | `#827d74` |
 | `--color-danger` | Danger text, icons, and danger button fill | `#a3352a` | `#f08a7d` |
