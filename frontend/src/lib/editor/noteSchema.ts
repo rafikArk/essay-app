@@ -70,10 +70,9 @@ export function createNoteEditor(options: NoteEditorOptions): Editor {
     editorProps: {
       ...essayPasteProps,
       attributes: {
-        role: 'textbox',
+        // Not a text box: see the test "is a group, not a text box".
+        role: 'group',
         'aria-label': options.label,
-        'aria-multiline': 'true',
-        'aria-readonly': String(!!options.readOnly),
         spellcheck: 'true',
       },
     },

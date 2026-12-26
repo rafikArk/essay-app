@@ -740,6 +740,41 @@ def act_reorder_dragging(c):
         time.sleep(0.3)
 
 
+def open_notes(c):
+    """Opens the Notes tab. Proof: the last group of the notes seed shows."""
+    open_outline(c)  # The focus is in the pane, so the tab key works.
+    time.sleep(0.5)
+    c.screen.key('Ctrl+PageDown')
+    name = c.text('method.tab.notes')
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and c.state(n, 'SELECTED'), 'the Notes tab')
+    group = c.text('note.group.setAside')
+    c.find(lambda n: n.get_name() == group or ('Text' in n.get_interfaces() and group in own_text(n)), group)
+
+
+def note_row(c, en, ar):
+    """The row button of the note with this text."""
+    part = essay_word(c, en, ar)
+    return c.find(lambda n: 'button' in n.get_role_name() and part in (n.get_name() or ''), part)
+
+
+def act_note_editor(c):
+    open_notes(c)
+    # The note with the lists is the oldest note of the essay.
+    note_row(c, 'Before the second draft', 'قبل المسودة الثانية').get_component_iface().grab_focus()
+    time.sleep(0.3)
+    c.screen.key('Return')
+    name = c.text('note.field')
+    c.find(lambda n: n.get_name() == name and c.state(n, 'FOCUSED'), 'focus in the note')
+
+
+def act_sentence_note_marker(c):
+    """The markers in the essay text, and the note marks of the outline items."""
+    open_outline(c)
+    name = c.text('note.has')
+    c.find(lambda n: n.get_name() == name and c.box(n).height > 0, name)
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -829,6 +864,9 @@ STATES = [
     ('44-reorder-paragraphs', {}, act_reorder_paragraphs),
     ('45-reorder-sections', {}, act_reorder_sections),
     ('46-reorder-dragging', {}, act_reorder_dragging),
+    ('47-notes-list', {'notes': 'true'}, open_notes),
+    ('48-note-editor', {'notes': 'true'}, act_note_editor),
+    ('49-sentence-note-marker', {'notes': 'true'}, act_sentence_note_marker),
 ]
 
 

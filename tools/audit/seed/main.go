@@ -147,6 +147,7 @@ type seeder struct {
 	groups *library.Groups
 	ids    map[string]int64
 	clock  time.Time
+	noted  bool // the long essays get notes
 }
 
 func (s *seeder) add(e essay, topic string, doc node) (int64, error) {
@@ -223,10 +224,19 @@ func (s *seeder) content(variant string) error {
 		}
 	}
 	for _, long := range []struct{ lang, title, topic string }{{"ar", arTitle, arTopic}, {"en", enTitle, enTopic}} {
+		doc := longDoc(long.lang)
+		if s.noted {
+			doc = withNotes(long.lang, doc)
+		}
 		id, err := s.add(essay{lang: long.lang, title: long.title, group: "heat", starred: variant != "bare", target: 2000},
-			long.topic, longDoc(long.lang))
+			long.topic, doc)
 		if err != nil {
 			return err
+		}
+		if s.noted {
+			if err := s.notes(long.lang, id); err != nil {
+				return err
+			}
 		}
 		s.ids["long-"+long.lang] = id
 	}
@@ -252,6 +262,7 @@ func target() (string, error) {
 
 type options struct {
 	ui, theme, variant, open, scope, panes string
+	notes                                  bool
 }
 
 func run(o options) error {
@@ -265,7 +276,7 @@ func run(o options) error {
 	}
 	defer lib.Close()
 	s := &seeder{lib: lib, sheets: library.NewSheets(), groups: library.NewGroups(),
-		ids: map[string]int64{}, clock: time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
+		noted: o.notes, ids: map[string]int64{}, clock: time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
 	library.AttachSheets(s.sheets, lib.Store)
 	library.AttachGroups(s.groups, lib.Store)
 
@@ -310,6 +321,7 @@ func main() {
 	flag.StringVar(&o.open, "open", "long", "open essay: long, other (the other language), or none")
 	flag.StringVar(&o.scope, "scope", "all", "all, starred, trash, or group (the empty group)")
 	flag.StringVar(&o.panes, "panes", "both", "both or none")
+	flag.BoolVar(&o.notes, "notes", false, "give the long essays sentence ids, set-aside material, and notes")
 	flag.Parse()
 	if err := run(o); err != nil {
 		log.Fatal(err)

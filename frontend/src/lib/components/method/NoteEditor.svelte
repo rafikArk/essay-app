@@ -80,6 +80,16 @@
     white-space: pre-wrap;
   }
 
+  /* The editor is inside the list of the pane, which would give a circle. */
+  .note-editor :global(.ProseMirror > ul:not([data-type])) {
+    list-style-type: disc;
+  }
+
+  /* The note has a smaller line than the essay, so the box centers on its own line. */
+  .note-editor :global(ul[data-type='taskList'] li > label) {
+    margin-block-start: calc((1lh - var(--size-target-min)) / 2);
+  }
+
   .note-editor > :global(.ProseMirror > :first-child) {
     margin-block-start: 0;
   }

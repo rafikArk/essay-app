@@ -75,9 +75,13 @@ describe('note editor', () => {
   it('checks spelling and has a name', () => {
     const { dom } = open().view;
     expect(dom.getAttribute('spellcheck')).toBe('true');
-    expect(dom.getAttribute('role')).toBe('textbox');
     expect(dom.getAttribute('aria-label')).toBe('Note');
-    expect(dom.getAttribute('aria-multiline')).toBe('true');
+  });
+
+  // As a text box (`role="textbox"` or no role), the caret in a task item stops the web process
+  // of WebKitGTK when an accessibility client listens and the note has Arabic text.
+  it('is a group, not a text box', () => {
+    expect(open().view.dom.getAttribute('role')).toBe('group');
   });
 
   it('has its own history', () => {
@@ -91,7 +95,6 @@ describe('note editor', () => {
     const onUpdate = vi.fn();
     open({ onUpdate, content: doc(paragraph('a')), readOnly: true });
     expect(editor.isEditable).toBe(false);
-    expect(editor.view.dom.getAttribute('aria-readonly')).toBe('true');
     expect(onUpdate).not.toHaveBeenCalled();
     editor.commands.insertContentAt(2, 'b');
     expect(onUpdate).toHaveBeenCalledWith(editor);
