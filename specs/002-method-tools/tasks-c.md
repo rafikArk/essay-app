@@ -131,8 +131,8 @@
 - [x] TC033 [P] Add the 002 rows to `docs/design/`: eight icons in `icons.md`, `--pane-method-width` and "Group and section color" in `tokens.md`.
 - [x] TC034 [P] List each new Arabic string with its English text for the user review, in the phase report. Check i18n parity and the mirrored screens (FR-041). The user does the review. Do not mark it as done for the user.
 - [x] TC035 Run the full window check: states `33` to `51` and `gallery`, both essay languages, both themes, both sizes. Check that no pane closes on its own and that the column keeps about 40 characters at 800x600 (FR-043, D5). Fix each defect.
-- [ ] TC036 Check each of FR-001 to FR-045 against the code, a test, or a window image. Report one result for each FR. Fix each gap, or report it with its reason.
-- [ ] TC037 Check each of SC-001 to SC-007 with the results of TC024, TC025, TC030 to TC032, and `testdata/text/sentences.json` (SC-002). Run `make check` and the common gate. Report the items that only the user can check: Arabic text, and SC-001 and SC-003 with a person.
+- [x] TC036 Check each of FR-001 to FR-045 against the code, a test, or a window image. Report one result for each FR. Fix each gap, or report it with its reason.
+- [x] TC037 Check each of SC-001 to SC-007 with the results of TC024, TC025, TC030 to TC032, and `testdata/text/sentences.json` (SC-002). Run `make check` and the common gate. Report the items that only the user can check: Arabic text, and SC-001 and SC-003 with a person.
 
 ---
 

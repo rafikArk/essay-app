@@ -695,3 +695,84 @@ Open, for TC036 (large fix, not done):
 Notes for TC037:
 - For the user: the Arabic interface shows the target as "2,000 / 1,295". It reads right to left as 1,295 of 2,000. Check that this is correct.
 - For the user: check on the real desktop that the app does not close during Rewrite and Reorder (see the capture crashes).
+
+## Checkpoint C5 done (2026-12-26)
+
+Result: 002 is ready to merge. The user checks below stay open. `make check` passes: 1320 frontend tests, all Go packages. It includes the `wails build`. `git merge-tree` with `main` shows no conflict.
+
+### Gaps from TC035, now fixed
+
+- Link bar under the scrollbar: in Write, the scroll area takes the essay direction. The scrollbar is at the end side of the essay. No padding and no token changed. The header keeps the interface direction.
+- default (D113): in an essay with the other direction, the scrollbar is on the other side of the column. The suggestion of more padding is not used.
+- Set aside line clamp: WebKitGTK cut the first letter of a foreign run. Each word of a run in this excerpt is now an `inline-block`.
+- New in TC036: the essay text box has the accessible name "Essay" (`essay.label`, no new string).
+- The "application no longer exists" failures of state 40 were a stale accessibility node in `capture.py`. The app stayed alive. The walk now skips the node. State 40 then passed 11 times of 11.
+- The NVIDIA segfaults in the kernel log are real, but they do not explain all the TC035 failures.
+
+Window check after the fixes: states 01, 33 to 37, 40, 43, 45, 48, and 49 at 800x600, light, both interface languages, the essay in the other language. State 36 again after the header change. The full matrix did not run again.
+
+### FR results (TC036): 45 pass, 0 fail
+
+| FR | Result | Evidence |
+|---|---|---|
+| 001 | pass | Topic in `OutlineTab`, `RewriteMode`, `ReorderMode`; images 34, 40, 43 |
+| 002, 003 | pass | `outline-commands.test.ts` (tree, levels, add, move, indent, collapse, delete) |
+| 004 | pass | `OutlineTab.test.ts` (10 items by keyboard) |
+| 005 | pass | `outline-commands.test.ts` (color of level 1 and sub-items) |
+| 006 | pass | `outline.count` string, "10 to 15 advised"; no block in the code |
+| 007 | pass | `OutlineTab.test.ts`, `outline-undo.test.ts` (delete, one undo) |
+| 008, 009 | pass | `outline-link.test.ts`, `link-commands.test.ts` |
+| 010 | pass | `outline-link.test.ts`, `random.test.ts` |
+| 011 | pass | `OutlineTab.test.ts` (written mark) |
+| 012 | pass | `App.test.ts` (`Mod-Alt-J`); go to text is in the code (`OutlineTab.goToText`), no unit test |
+| 013 | pass | `reorder-section.test.ts`, `OutlineTab.test.ts` |
+| 014, 015 | pass | `goals.test.ts`, `TargetPopover.test.ts` |
+| 016 | pass | `TargetPopover.test.ts`; images 37, 38 |
+| 017, 018 | pass | `counts.test.ts`, `wordcount.json`; image 39 |
+| 019 to 022 | pass | `sentences.test.ts` with `sentences.json`; one splitter for all tools |
+| 023 | pass | `App.test.ts` (`Ctrl+Enter`, top bar button) |
+| 024, 025 | pass | `versions.test.ts`, `RewriteMode.test.ts` |
+| 026 | pass | `RewriteMode.test.ts`; state 42 |
+| 027 | pass | `versions.test.ts`, `sentence-ref.test.ts`, `setAside.test.ts`, `random.test.ts` |
+| 028 | pass | `query-versions.test.ts` (D9) |
+| 029, 030 | pass | `ReorderMode.test.ts`, `reorder-*.test.ts` |
+| 031, 032 | pass | `NotesTab.test.ts`, `addNote.test.ts`; `noteSchema.ts` has lists, marks, links, foreign terms |
+| 033, 034 | pass | `NotesTab.test.ts`; image 49 |
+| 035, 036 | pass | `setAside.test.ts` |
+| 037 | pass | `SetAsideTab.test.ts` |
+| 038 | pass | `query.test.ts`, `setAside.test.ts`, `NotesTab.test.ts` |
+| 039 | pass | `saver.ts` limits (400 ms idle, 1200 ms maximum); `crash_test.go` |
+| 040 | pass | `internal/library` and `internal/notes` trash, duplicate, delete tests |
+| 041 | pass | `i18n.test.ts` (key parity); mirrored images (TC034) |
+| 042 | pass | TC032; essay box name added now |
+| 043 | pass | TC035 window check |
+| 044 | pass | TC031 (no network, CSP log) |
+| 045 | pass | `sanitize.test.ts`, `doc_test.go`, `note_test.go`, `method_test.go` |
+
+### SC results (TC037): 4 pass, 3 pass in part, 0 fail
+
+| SC | Result | Evidence |
+|---|---|---|
+| 001 | pass in part | 10 items by keyboard (TC032, `OutlineTab.test.ts`). The time with a person is for the user. |
+| 002 | pass | `sentences.json`: 96 English and 76 Arabic sentences; the tests pass |
+| 003 | pass in part | Versions and choice by keyboard (TC032). The time without help is for the user. |
+| 004 | pass | `random.test.ts`: 100 steps with 5 seeds (TC024); 600 seeds in TC029 |
+| 005 | pass in part | See the note |
+| 006 | pass | `crash_test.go`: 50 forced stops (TC025) |
+| 007 | pass | TC031: 94 runs. default (D113): a seccomp filter, not a network namespace |
+
+SC-005 note: counts update within 1 s. Typing with the pane closed is under 100 ms. With the pane open, some keys take 100 to 136 ms in Xephyr with software rendering (TC030).
+
+### Gaps left
+
+- SC-005: the slow keys with the pane open. default (D113): no code change. The cause is probably WebKit paint without a GPU.
+- The clamp cut can also occur in the sheet list excerpt (`SheetRow.svelte`, from 001) and in toasts. It is not changed, because it is not a 002 screen.
+- The note editor, the Rewrite paragraph, and Reorder keep their scrollbar side.
+
+### For the user
+
+- Check the Arabic strings in the TC034 list.
+- Check that "2,000 / 1,295" reads correctly in the Arabic interface.
+- Do SC-001 (10 items in under 5 minutes) and SC-003 (two versions and a choice in under 1 minute).
+- Type in the long essay with the pane open on the real desktop.
+- Check that the app does not close during Rewrite and Reorder on the real desktop.
