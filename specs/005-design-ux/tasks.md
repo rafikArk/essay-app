@@ -170,13 +170,13 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 8a: Banners and undo (plan Phase 8)
 
-- [ ] T066 [US4] In `frontend/src/lib/components/Banner.svelte`, add the danger, warning, and info kinds with icons and roles. The info kind has a close button. The danger kind stays until a save passes (P24, P25).
-- [ ] T067 [US4] In `frontend/src/App.svelte`, build the view-only notice as an info banner with "Restore" (primary) and "Delete forever" (danger quiet). Labels do not wrap; actions move under the message in a narrow column (P27).
-- [ ] T068 [US4] Write `frontend/src/lib/ui/undoNotice.test.ts` (data-model.md "UndoNotice", all transitions), then `undoNotice.ts`.
-- [ ] T069 [US4] Create `frontend/src/lib/components/Toast.svelte` (components.md "Toast") and use it in `App.svelte`. Show it after each move to the trash. Undo calls `Restore`. Add a gallery section.
-- [ ] T070 [US5] Add `Mod-Z` in the library and sheet list only, and let `F6` reach the toast, in `frontend/src/lib/stores/ui.ts` and `ui.test.ts`. The editor keeps its own `Mod-Z`.
-- [ ] T071 [US4] Add the state `28-undo-toast` with its proof to `tools/audit/capture.py`.
-- [ ] T072 [US3] Window check: `16-view-only,20-banner-save-failure,21-banner-no-dictionary,28-undo-toast`.
+- [x] T066 [US4] In `frontend/src/lib/components/Banner.svelte`, add the danger, warning, and info kinds with icons and roles. The info kind has a close button. The danger kind stays until a save passes (P24, P25).
+- [x] T067 [US4] In `frontend/src/App.svelte`, build the view-only notice as an info banner with "Restore" (primary) and "Delete forever" (danger quiet). Labels do not wrap; actions move under the message in a narrow column (P27).
+- [x] T068 [US4] Write `frontend/src/lib/ui/undoNotice.test.ts` (data-model.md "UndoNotice", all transitions), then `undoNotice.ts`.
+- [x] T069 [US4] Create `frontend/src/lib/components/Toast.svelte` (components.md "Toast") and use it in `App.svelte`. Show it after each move to the trash. Undo calls `Restore`. Add a gallery section.
+- [x] T070 [US5] Add `Mod-Z` in the library and sheet list only, and let `F6` reach the toast, in `frontend/src/lib/stores/ui.ts` and `ui.test.ts`. The editor keeps its own `Mod-Z`.
+- [x] T071 [US4] Add the state `28-undo-toast` with its proof to `tools/audit/capture.py`.
+- [x] T072 [US3] Window check: `16-view-only,20-banner-save-failure,21-banner-no-dictionary,28-undo-toast`.
 
 **Gate**: `make check` passes. Commit.
 

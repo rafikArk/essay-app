@@ -19,7 +19,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 6b Status bar | Done | 146ff3c | Gate pass. `make check` passes, with 762 frontend tests. Window check: `01-main`, `16`, `20`, en and ar, light and dark, both sizes, and `11` at 1280x800. Latency check in Notes. |
 | 7a Pane headers and library | Done | ec63816 | Gate pass. `make check` passes, with 766 frontend tests. Window check: `01-main`, `13`, `14`, `15`, `23`, `28-sort-menu`, and `gallery`, en and ar, light and dark, both sizes. |
 | 7b Sheet rows and filter | Done | 7c9b9b8 | Gate pass. `make check` passes, with 771 frontend tests. Window check: `01-main`, `05`, `10`, `12`, `15`, `26`, and `gallery`, en and ar, light and dark, both sizes, 0 failed. |
-| 8a Banners and undo | Not started | | |
+| 8a Banners and undo | Done | 079ac75, 0e84165 | Gate pass. `make check` passes, with 779 frontend tests and 0 svelte-check warnings. Window check: `16`, `20`, `21`, `28-undo-toast`, en and ar, light and dark, both sizes, 0 failed. |
 | 8b Dialogs | Not started | | |
 | 9a Empty states | Not started | | |
 | 9b Shortcut list and keyboard | Not started | | |
@@ -90,3 +90,9 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 7b: `ui/rowDate.ts` uses the app locale, so `en` shows `Mar 12`, not `12 Mar`. The list reads the clock again at each load, not at midnight.
 - 7b: the filter has the same padding at both sides, because the text can have the other direction.
 - 7b: the capture skips the sheet list when it looks for essay text, because a preview has the same words. `10-keyboard-focus` needs one `Tab` since 7a.
+- 8a: `Banner.svelte` is now one banner (`kind`, `actions`, `onclose`). `App.svelte` composes the messages. The general error banner is the danger kind and keeps its close button. Only the save failure has none.
+- 8a: the undo timer logic is in `ui/undoNotice.ts`. The store `undoNotice` and `undoTrash` are in `stores/sheet.ts`. A group delete gives no toast.
+- 8a: `Mod-Z` in a text field of the library or the sheet list stays the text undo of that field. With no row left after a move to the trash, the focus goes to the first button of the sheet list header.
+- 8a: the toast message has at most 2 lines. A new bidi isolate uses `text/isolate.ts`.
+- 8a: `Mod-Z` and `F6` to the toast are tested in jsdom only, not in the real window.
+- 8a: at 1280x800 and 800x600 the editor pane is blank after the writer moves the open essay to the trash. T081 adds the empty state.
