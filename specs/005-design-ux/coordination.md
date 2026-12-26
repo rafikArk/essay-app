@@ -6,7 +6,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
-| 1a Capture gaps | Not started | | |
+| 1a Capture gaps | Done | e50cc2e | Gate pass. 24 "before" images captured again (G1 to G5 in audit.md). `20-banner-save-failure_en_light_800x600` failed its proof in 2 of 4 scratch runs: run it again if it fails. |
 | 1b Audit unopened states | Not started | | |
 | 2a Tokens | Not started | | |
 | 2b Global rules and window check | Not started | | |
