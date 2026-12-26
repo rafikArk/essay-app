@@ -12,6 +12,7 @@
 |---|---|---|---|---|---|
 | 0a | T073-T080 | Windows code and tests (US5, runs first) | done | 6879b63 | Gate passed on Linux. No Windows test ran yet. See walk-log.md. |
 | 0b | T081-T086 | Windows build, workflow, docs (US5) | done | 76200c4 | Gate passed. No `actionlint`. US5 is ready to merge into `main`. Person checks are open in walk-log.md. |
+| US5 review fixes | review findings 1-6 | Second start, IPv6 links, COM, WebView2 folder, exe info, Go version | done | faebaa0 | No Windows test ran yet. |
 | 1 | T001-T008 | Foundation | not started | | |
 | 2a | T009-T012 | DOCX writer | not started | | |
 | 2b | T013-T019 | Export service and dialog | not started | | |
