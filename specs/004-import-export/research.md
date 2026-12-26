@@ -112,7 +112,7 @@ Constitution references: I (offline), II (Arabic and English equal), IV (test-fi
    - A `foreignTerm` range wins. A run that crosses it is cut at its edge. A quote contains its runs.
    - The result is a set of nested intervals with no crossing. Marks and links split at isolate edges.
 3. Every writer reads this model. No writer calls the bidi code itself.
-4. In an Arabic essay, generated numbers (list markers, footnote numbers, page numbers) use the digits ٠ to ٩. In an English essay, they use 0 to 9. The editor shows the same digits. The model has one function for these digits, and the text writers call it. MD keeps 0 to 9 (plan D9). DOCX sets a number format, and Word or LibreOffice makes the digits.
+4. In an Arabic essay, generated numbers (list markers, footnote numbers, page numbers) use the digits ٠ to ٩. In an English essay, they use 0 to 9. The editor shows the same digits. The model has one function for these digits, and the text writers call it. MD and DOCX are the exceptions and keep 0 to 9 (plan D9). DOCX sets `decimal` in both languages (D99), and Word or LibreOffice makes the digits. The reason: OOXML has no Arabic-Indic value, and LibreOffice 24.2.7 shows `hindiNumbers`, a rejected option, as 0 to 9.
 
 **Reason**: One model gives the same isolation in all five formats (SC-002). The shared vectors keep Go and the editor in step (IV).
 

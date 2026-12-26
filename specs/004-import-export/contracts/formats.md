@@ -19,11 +19,11 @@ Generated numbers are list numbers, footnote numbers, and PDF page numbers. In a
 |---|---|
 | HTML | ٠ to ٩. Ordered lists and the footnote list use `list-style-type: arabic-indic`. The footnote marker text is `١`. The `id` and `href` values keep 0 to 9. |
 | PDF | ٠ to ٩. Lists and footnotes as HTML. Page numbers as outlines (research R2). |
-| DOCX | `<w:numFmt w:val="hindiNumbers"/>` in each ordered level of `numbering.xml` and in `w:footnotePr` of `w:sectPr`. Not verified in Word. See the note under this table. |
+| DOCX | 0 to 9, with real Word numbering (D99). `<w:numFmt w:val="decimal"/>` in each ordered level of `numbering.xml` and in `w:footnotePr` of `w:sectPr`. See the note under this table. |
 | TXT | ٠ to ٩ for list numbers, footnote markers, and footnote list labels. |
 | MD | 0 to 9. CommonMark accepts only these digits in an ordered list marker. Footnote labels `[^1]` are syntax and stay 0 to 9. |
 
-Note for DOCX: OOXML has no value with the name "Arabic-Indic". LibreOffice 24.2.7 reads `hindiNumbers` and shows 0 to 9 (measured 2026-12-26 with a small test file). No person checked Word. Record the result of each viewer in `walk-log.md`.
+Note for DOCX: DOCX and MD are the two exceptions to the Arabic digit rule (D63, D99). OOXML has no Arabic-Indic value. LibreOffice 24.2.7 shows `hindiNumbers`, a rejected option, as 0 to 9 (measured 2026-12-26 with a small test file). In Word, that value can mean Devanagari.
 
 ## MD
 
@@ -142,6 +142,6 @@ All importers remove U+061C, U+200E, U+200F, U+202A to U+202E, and U+2066 to U+2
 | `testdata/export/golden/` | `<input>.md`, `.txt`, `.html`, and `<input>.docx.d/` with the four XML parts |
 | `testdata/import/` | Source files: MD, TXT (UTF-8, UTF-8 BOM, UTF-16 LE, UTF-16 BE, Windows-1256), DOCX from LibreOffice and from essayApp, a DOCX with tracked changes, tables, images, comments, a protected DOCX, a renamed PNG, an empty file, and the expected JSON for each |
 
-The `ref-ar` golden files must show the Arabic number digits of "Number digits": ٠ to ٩ in `.txt` and `.html`, `hindiNumbers` in the DOCX parts, and 0 to 9 in `.md`. `ref-en` uses 0 to 9 and `decimal`.
+The `ref-ar` golden files must show the Arabic number digits of "Number digits": ٠ to ٩ in `.txt` and `.html`, `decimal` in the DOCX parts (D99), and 0 to 9 in `.md`. `ref-en` uses 0 to 9 and `decimal`.
 
 `go test ./internal/export/... -update` rewrites the golden files. A reviewer reads the diff.

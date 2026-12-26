@@ -47,7 +47,7 @@
 | D6 | DOCX checklist | `w14:checkbox` content control. |
 | D7 | TXT details | Quote lines indented by 4 spaces. Import takes the title from the file name. |
 | D8 | Keys | `Control+Shift+E` export, `Control+O` import. 003 and 006 must not use them. |
-| D9 | Generated digits | Arabic essay: ٠ to ٩ for generated numbers. English essay: 0 to 9. MD markers and footnote labels: 0 to 9 (plan D9, D63). |
+| D9 | Generated digits | Arabic essay: ٠ to ٩ for generated numbers. English essay: 0 to 9. MD markers and footnote labels: 0 to 9. DOCX list and footnote numbers: 0 to 9 (plan D9, D63, D99). |
 | D10 | DOCX language marks on import | Only from the run's own `w:lang` of `en` or `ar` that differs from the essay language. |
 | D11 | Menu entry texts | `Name=essayApp`; Arabic generic name and comment as in contracts/package.md. |
 | D12 | Export result messages | Status bar text on success, error dialog on failure. |

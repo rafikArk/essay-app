@@ -18,6 +18,7 @@ A writer must get a finished essay out of essayApp and bring existing text into 
 
 - D60: a DOCX export holds Unicode isolate characters in the text, plus `w:bidi`, `w:rtl`, and `w:lang`. D62: PDF footnotes are at the end of the essay (open question 3 is decided).
 - D63, D98: in an Arabic essay, generated numbers in essay content use ٠ to ٩. The interface keeps 0 to 9 (plan D9).
+- D99: DOCX is an exception to the D63 digit rule, the same as MD. A DOCX export keeps 0 to 9 for list and footnote numbers, with real Word numbering.
 
 ## User Scenarios & Testing *(mandatory)*
 
