@@ -92,6 +92,18 @@ def glyph_text(name, code_points):
     return unicodedata.normalize("NFKC", text)
 
 
+def substitutions(font):
+    """Give the source glyphs of each glyph that replaces one glyph."""
+    sources = {}
+    for lookup in font["GSUB"].table.LookupList.Lookup if "GSUB" in font else []:
+        for table in lookup.SubTable:
+            table = getattr(table, "ExtSubTable", table)
+            for old, new in getattr(table, "mapping", {}).items():
+                if isinstance(new, str):  # A list is one glyph to many glyphs.
+                    sources.setdefault(new, []).append(old)
+    return sources
+
+
 def write_glyphs():
     names, tables = {}, {}
     for face in FACES:
@@ -99,9 +111,21 @@ def write_glyphs():
         code_points = {}
         for code_point, name in sorted(font.getBestCmap().items()):
             code_points.setdefault(name, code_point)
+        sources = substitutions(font)
         lines = []
         for number, name in enumerate(font.getGlyphOrder()):
             text = "" if name in code_points else glyph_text(name, code_points)
+            # A name such as _1008 has no text. The glyphs that it replaces have one.
+            if not text and name not in code_points and re.fullmatch(r"_\d+", name):
+                texts = {
+                    unicodedata.normalize("NFKC", chr(code_points[old]))
+                    if old in code_points
+                    else glyph_text(old, code_points)
+                    for old in sources.get(name, [])
+                }
+                texts.discard("")
+                if len(texts) == 1:
+                    text = texts.pop()
             if text:
                 lines.append(f"<{number:04X}> <{text.encode('utf-16-be').hex().upper()}>")
         names[face] = tables.setdefault("\n".join(lines), f"glyphTable{len(tables)}")

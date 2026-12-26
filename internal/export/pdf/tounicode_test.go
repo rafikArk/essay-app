@@ -70,3 +70,11 @@ func TestStampKeepsOtherFonts(t *testing.T) {
 		t.Error("the stream of the other font changed")
 	}
 }
+
+// Noto Naskh Arabic Bold makes the alef of a lam-alef from a glyph with a number as its name.
+// Only the substitution table of the font tells that it is an alef.
+func TestGlyphTextOfSubstitutedAlef(t *testing.T) {
+	if !strings.Contains(glyphText["NotoNaskhArabic-Bold"], "<061D> <0627>") {
+		t.Error("the bold alef of a lam-alef has no text")
+	}
+}
