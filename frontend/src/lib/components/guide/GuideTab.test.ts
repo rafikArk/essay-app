@@ -236,3 +236,44 @@ it('shows the reading list field in step 3 only (006 FR-022)', async () => {
   await show({ currentStep: 4 });
   expect(document.querySelector('textarea')).toBeNull();
 });
+
+// Start again (FR-009).
+const chooseRestart = async () => {
+  button('Guide actions')!.click();
+  await settle();
+  menuItems()
+    .find((item) => item.textContent!.trim() === 'Start again')!
+    .click();
+  await settle();
+};
+const dialog = () => document.querySelector('[role="alertdialog"]');
+
+it('asks before it starts the guide again, with the focus on Cancel', async () => {
+  await show();
+  await chooseRestart();
+  expect(dialog()!.textContent).toContain('essay, outline, notes, and versions stay');
+  expect(document.activeElement?.textContent!.trim()).toBe('Cancel');
+  button('Cancel')!.click();
+  await settle();
+  expect(dialog()).toBeNull();
+  expect(fake.patches).toEqual([]);
+});
+
+it('starts the guide again with one change of the guide only', async () => {
+  await show();
+  await chooseRestart();
+  const confirm = dialog()!.querySelectorAll('button')[1];
+  expect(confirm.className).toContain('primary');
+  confirm.click();
+  await settle();
+  expect(dialog()).toBeNull();
+  expect(fake.patches).toEqual([{ restart: true }]);
+});
+
+it('cannot start again in the trash', async () => {
+  await show({}, true);
+  button('Guide actions')!.click();
+  await settle();
+  const item = menuItems().find((found) => found.textContent!.trim() === 'Start again')!;
+  expect(item.getAttribute('aria-disabled')).toBe('true');
+});

@@ -16,6 +16,7 @@
     markDone,
     markNotDone,
     open,
+    restart,
     skip,
     turnOff,
     turnOn,
@@ -28,6 +29,7 @@
   import { current } from '../../stores/sheet';
   import { closeMethodPane, openOutline, targetPopover } from '../../stores/ui';
   import Button from '../Button.svelte';
+  import ConfirmDialog from '../ConfirmDialog.svelte';
   import Dialog from '../Dialog.svelte';
   import EmptyState from '../EmptyState.svelte';
   import Menu, { type MenuItem } from '../Menu.svelte';
@@ -53,11 +55,18 @@
     if (!$settings?.guideIntroSeen) void updateSettings({ guideIntroSeen: true }).catch(report);
   }
 
+  let restarting = $state(false);
+
   const menu = $derived<MenuItem[]>([
     {
       label: $t('guide.action.turnOff'),
       disabled: $guideReadOnly || !$guide?.enabled,
       onselect: () => void changeGuide(turnOff),
+    },
+    {
+      label: $t('guide.action.restart'),
+      disabled: $guideReadOnly || !$guide?.enabled,
+      onselect: () => (restarting = true),
     },
     { label: $t('guide.intro.title'), onselect: () => (introAsked = true) },
     // Hiding the pane changes no essay data (FR-010).
@@ -167,6 +176,20 @@
             shortcut: 'app.guide',
             onclick: () => void changeGuide(turnOn),
           }}
+    />
+  {/if}
+  {#if restarting}
+    <ConfirmDialog
+      title={$t('guide.action.restart')}
+      message={$t('guide.restart.message')}
+      confirmLabel={$t('guide.action.restart')}
+      cancelLabel={$t('dialog.cancel')}
+      variant="primary"
+      oncancel={() => (restarting = false)}
+      onconfirm={() => {
+        restarting = false;
+        void changeGuide(restart);
+      }}
     />
   {/if}
   {#if introOpen}

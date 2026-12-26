@@ -84,7 +84,7 @@
 - [x] T028 [P] [US1] Create `guide/OfferBanner.svelte` on the 005 `Banner.svelte`, with the offer flag in `stores/guide.ts`: shown for a new essay until the writer acts or opens another essay (FR-002, research R15). Test it.
 - [x] T029 [US1] (changes 002) Let a store value open `frontend/src/lib/components/method/TargetPopover.svelte`, so that step 2 can open it. Test it.
 - [x] T030 [US1] Add the tool button and the advice to `guide/StepView.svelte`: topic field, target popover, reading list field, Outline tab, `writeFromItem`, first short paragraph, Rewrite or Reorder (FR-014, FR-015). Steps 8 and 9 get their actions in Phases 7 and 8. Test each link.
-- [ ] T031 [US1] Add "Start again" with its dialog on `ConfirmDialog.svelte` to the `more` menu in `guide/GuideTab.svelte`, tests first. Essay text, outline, notes, and versions must not change (FR-009).
+- [x] T031 [US1] Add "Start again" with its dialog on `ConfirmDialog.svelte` to the `more` menu in `guide/GuideTab.svelte`, tests first. Essay text, outline, notes, and versions must not change (FR-009).
 - [ ] T032 [US1] Add the states `52-guide-offer`, `55-guide-intro`, `58-guide-restart-dialog` to `tools/audit/capture.py`. Window check `52` to `59`. Run the US1 steps of [quickstart.md](quickstart.md). Then run the gate.
 
 ---
