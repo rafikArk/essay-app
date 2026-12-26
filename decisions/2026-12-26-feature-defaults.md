@@ -605,3 +605,7 @@ Resume rule: read D113 first. The user is away. Take defaults, record them as "d
 - The coordinator started a 002 agent for TC010-TC014. TC015 (window check) goes to its own agent.
 - 002 C2 part 2 is done (TC010-TC014, last d13d763, 1268 frontend tests). Defaults (D113): the note editor opens under its row, one at a time. A marker click focuses the row and opens no editor. The pointer gets a row delete button. "Add essay note" also shows above the list. No editor menu entry (D112).
 - The coordinator started a 002 TC015 agent (window check, Xephyr :99). Next: C3 (TC016-TC023).
+- 004 Phase 7 is done (T059-T065, last a60574a). Docker install, update, remove, and purge pass, and the library sum stays the same. `pdf-check` passes with `--network none`. Defaults (D113): `StartupWMClass=Essayapp`. Update test version `0.1.0+test1`. Note: run `DOCKER_NETWORK=host tools/package/docker-test.sh` (the default Docker network has no DNS here).
+- Add to the user review list (004 Phase 7): no desktop check of the menu, icon, or Arabic locale (walk-log.md "Phase 7"). Export ran in the English interface only. Open before public release: maintainer, app license, version (D14, D15, with D78 and D79).
+- 004 now waits for 002 on `main` (Phase 4, Phase 6b, Phase 8, rest of T047). 003 also waits (start condition in its coordination.md).
+- The coordinator made worktree `.claude/worktrees/007-app-tour` (branch `007-app-tour`, from main at 7b5112e) and started a specifier for 007 (D114 tour and `make demo`). Planner and tasks come next. Build 007 after the last feature.
