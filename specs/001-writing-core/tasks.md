@@ -270,6 +270,8 @@ Source: `review.md` and the "Review decisions" section of `coordination.md`. The
 
 ## Phase 25: Review walk and check
 
+- [x] T144 Walk failure 1: in an `ar` essay, `Left` next to a footnote in an English quote hangs the app. Regression from T133 (e84853a or cdf2521): build 1847e7a did not hang. Test in `footnote.test.ts`, then fix `editor.css`.
+- [x] T145 Walk failure 2: in an `en` essay, `Right` cannot pass a footnote in an Arabic quote. Test in `logical-arrows.test.ts`, then fix `logical-arrows.ts`.
 - [ ] T142 Walk in the real window, in an `en` essay and in an `ar` essay. Finding 2: add bold and a link inside a phrase of the other script. Finding 4: put a footnote, bold, and a link inside a quote of the other script. In both cases, check the word order, the caret keys, and spell check. Finding 9: drop a file and a link on the panes, the header, and the editor. The app page must stay. Then drag a block. Record results in `walk-log.md`.
 - [ ] T143 Check: run `make check`. Commit.
 

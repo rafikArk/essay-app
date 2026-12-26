@@ -154,3 +154,46 @@ describe('word arrows (research R2)', () => {
     expect(head()).toBe(1);
   });
 });
+
+// WebKitGTK turns the caret back at a footnote in text against the essay direction (T145).
+describe('arrows next to a footnote', () => {
+  function footnoted(lang: EssayLang, before: string, after: string) {
+    editor = createEditor({
+      lang,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: before },
+              { type: 'footnote', attrs: { id: 'a', text: 'n' } },
+              { type: 'text', text: after },
+            ],
+          },
+        ],
+      },
+    });
+    return before.length + 1;
+  }
+  const at = () => {
+    const { selection } = editor.state;
+    return selection.empty ? selection.head : [selection.from, selection.to];
+  };
+  const walk = (key: 'ArrowLeft' | 'ArrowRight', count: number) =>
+    Array.from({ length: count }, () => {
+      press(editor, key);
+      return at();
+    });
+
+  it.each([
+    ['en', 'He said «قال الكاتب', ' العربي» then.', 'ArrowRight', 'ArrowLeft'],
+    ['ar', 'قال «the writer', ' said» ثم.', 'ArrowLeft', 'ArrowRight'],
+  ] as const)('passes it in both directions, %s essay', (lang, before, after, back, ahead) => {
+    const note = footnoted(lang, before, after);
+    caret(note + 1);
+    expect(walk(back, 3)).toEqual([[note, note + 1], note, note - 1]);
+    caret(note);
+    expect(walk(ahead, 3)).toEqual([[note, note + 1], note + 1, note + 2]);
+  });
+});

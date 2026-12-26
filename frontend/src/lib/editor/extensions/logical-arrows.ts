@@ -1,10 +1,12 @@
 // Moves the head of a selection in logical order in right-to-left blocks (research R2,
 // rule 8). WebKitGTK reverses `Shift` with arrows and `Ctrl` with arrows there.
-// The plain arrow keys are correct, so the browser keeps them.
+// The plain arrow keys are correct, so the browser keeps them. One exception: next to a
+// footnote in text against the essay direction, the caret turns back and cannot pass.
 import { Extension } from '@tiptap/core';
-import type { ResolvedPos } from '@tiptap/pm/model';
-import { Selection, TextSelection } from '@tiptap/pm/state';
+import type { Node as ProseNode, ResolvedPos } from '@tiptap/pm/model';
+import { NodeSelection, Selection, TextSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
+import { findBidiSpans } from '../../text/bidi';
 import { essayLangKey } from '../essayLang';
 
 const graphemes = new Intl.Segmenter();
@@ -69,11 +71,50 @@ function move(view: EditorView, left: boolean, byWord: boolean, extend: boolean)
   return true;
 }
 
+const isFootnote = (node: ProseNode | null) => node?.type.name === 'footnote';
+
+/**
+ * A plain arrow next to a footnote in text against the essay direction. The first press
+ * selects the footnote and the second press passes it, in the direction of that text.
+ */
+function passFootnote(view: EditorView, left: boolean): boolean {
+  const { doc, selection, tr } = view.state;
+  const { $from, $to, empty } = selection;
+  const selected = selection instanceof NodeSelection && isFootnote(selection.node);
+  if (!selected && !empty) return false;
+  let at: number;
+  if (selected || isFootnote($from.nodeAfter)) at = $from.parentOffset;
+  else if (isFootnote($from.nodeBefore)) at = $from.parentOffset - 1;
+  else return false;
+
+  const lang = essayLangKey.getState(view.state)!;
+  const essayDir = lang === 'ar' ? 'rtl' : 'ltr';
+  // The direction of the smallest span that holds the footnote.
+  const span = findBidiSpans(textOf($from), lang)
+    .filter((s) => s.from <= at && at < s.to)
+    .sort((a, b) => a.to - a.from - (b.to - b.from))[0];
+  if (!span || span.dir === essayDir) return false;
+
+  const forward = left === (span.dir === 'rtl');
+  let next: Selection;
+  if (!selected && isFootnote(forward ? $from.nodeAfter : $from.nodeBefore)) {
+    next = NodeSelection.create(doc, forward ? $from.pos : $from.pos - 1);
+  } else {
+    const pos = selected ? (forward ? $to.pos : $from.pos) : within($from, false, forward);
+    if (pos === null) return false;
+    next = TextSelection.create(doc, pos);
+  }
+  view.dispatch(tr.setSelection(next).scrollIntoView());
+  return true;
+}
+
 export const LogicalArrows = Extension.create({
   name: 'logicalArrows',
 
   addKeyboardShortcuts() {
     return {
+      ArrowLeft: () => passFootnote(this.editor.view, true),
+      ArrowRight: () => passFootnote(this.editor.view, false),
       'Shift-ArrowLeft': () => move(this.editor.view, true, false, true),
       'Shift-ArrowRight': () => move(this.editor.view, false, false, true),
       'Ctrl-ArrowLeft': () => move(this.editor.view, true, true, false),

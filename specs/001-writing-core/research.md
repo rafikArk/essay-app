@@ -81,6 +81,11 @@ Spike scripts ran on this machine: Ubuntu 24.04.5, Go 1.22.2, WebKitGTK 4.1 2.52
 9. Title and topic stay native inputs. They take `dir` from the essay language and use `unicode-bidi: isolate`. Quoted-term isolation inside them is not required (FR-031 scope). With `plaintext`, the first strong character can set the direction of a field.
 10. Footnote content is body text. The footnote popover is a ProseMirror editor with the same `bidiIsolation` decorations and spell-check exclusion as the main editor. It stores plain text in the `text` attribute.
 
+**WebKitGTK limits (Phase 25)**:
+
+- The footnote marker has no `unicode-bidi: isolate`. With it, a caret movement next to the footnote does not end, and the app hangs. Trade-off: the marker number takes part in the bidi order of the text around it.
+- In text against the essay direction, a plain arrow next to a footnote turns back. `logical-arrows.ts` moves the caret there. The first press selects the footnote and the second press passes it.
+
 **Reason**: Decorations meet FR-033 by design, because the stored JSON never holds control characters or extra nodes. Isolation per run gives correct order for punctuation next to terms (spec edge cases).
 
 **Rejected options**

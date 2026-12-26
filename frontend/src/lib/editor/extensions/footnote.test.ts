@@ -1,6 +1,7 @@
 // Footnotes: numbers, the popover editor, and the stored text (FR-024, research R2).
 import { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
+import editorCss from '../../styles/editor.css?raw';
 import { createEditor } from '../createEditor';
 import { popoverOffset } from './footnote';
 import { press, type } from './test-helpers';
@@ -188,5 +189,15 @@ describe('a pasted footnote', () => {
     const text = char.repeat(2001);
     editor.view.pasteHTML(`<p>x<sup data-footnote data-id="p" data-text="${text}"></sup></p>`);
     expect(footnotes().map((f) => f.text)).toEqual([char.repeat(2000)]);
+  });
+});
+
+describe('footnote styles', () => {
+  // jsdom has no caret movement, so this checks the rule that made WebKitGTK hang (T144).
+  it('does not isolate the footnote marker', () => {
+    const rules = [...editorCss.replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*)\}/g)];
+    const marker = rules.filter(([, selector]) => /footnote\]|\.footnote\b/.test(selector));
+    expect(marker.length).toBeGreaterThan(0);
+    for (const [, , body] of marker) expect(body).not.toContain('unicode-bidi');
   });
 });
