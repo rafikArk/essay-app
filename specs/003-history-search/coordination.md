@@ -200,3 +200,25 @@ Notes for phase 6a:
 - The bindings are in `frontend/wailsjs/go/history/Service`. Git ignores them, so `wails build` must run first.
 - T036 before T035 is easier, because the history store calls `flushAll()`.
 - `flush()` in `stores/sheet.ts` already saves the sheet saver and the note savers (`addFlusher`). Check it before you write `flushAll()` in `saver.ts`.
+
+### Checkpoint phase 6a, part 1 (2026-12-26)
+
+Result: T035-T040 are done. `make check` passes: 1546 frontend tests, all Go packages, `wails build`. Next: T041 (`Ctrl+S`, `Mod-5`), then T042 (window check, own agent).
+
+Defaults:
+
+- default (D113): `flushAll()` saves each saver that has changes. A saver joins the list on a change and leaves it on a full save or on `destroy`.
+- default (D113): A conflict on a version save reads the revision from `getSheet`, then tries one more time.
+- default (D113): If a save from the popover fails, the popover closes and the History tab opens with the banner.
+- default (D113): The busy state of "Save version" is `aria-busy` and `aria-disabled`. 005 defines no busy look.
+- default (D113): The rename dialog uses the `history.rename` button label. An empty name removes the name.
+- default (D113): New key `history.more` ("Version actions") names the row menu.
+
+Notes for T041 and later:
+
+- T041: D112 and D113 forbid the editor menu entry. Do `Ctrl+S` and `Mod-5` only. Mount `history/SaveVersionPopover.svelte` with an `opener` under the top bar. `Mod-5` uses `openMethodPane('history')` or `closeMethodPane`.
+- T041: do not open the popover in a trashed essay or with no essay.
+- T043: give `onpreview` to `HistoryTab` in `MethodPane.svelte`. With no `onpreview`, a row has no "Preview" item, and `Enter` does nothing.
+- T046: `stores/sheet.ts` has `openRevision()`. The restore toast can use `Toast` with `onundo={null}`.
+- T040: `TabList` already had the icon-only mode from 002. T040 added its tests only.
+- T042: check five tabs at 800x600 in Arabic, and the version row menu and the popover.
