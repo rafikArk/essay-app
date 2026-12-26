@@ -173,7 +173,7 @@
 
 ### Phase 6a: DOCX reader (Go)
 
-- [ ] T048 [P] [US3] Make the DOCX files and expected JSON in `testdata/import/`: `en-letter.docx` (LibreOffice), `essayapp-ar.docx`, `tables-images-comments.docx`, `tracked.docx`, `protected.docx`, `png-renamed.docx`. Build the zip-limit cases in the test code.
+- [X] T048 [P] [US3] Make the DOCX files and expected JSON in `testdata/import/`: `en-letter.docx` (LibreOffice), `essayapp-ar.docx`, `tables-images-comments.docx`, `tracked.docx`, `protected.docx`, `png-renamed.docx`. Build the zip-limit cases in the test code.
 - [ ] T049 [US3] Write `internal/importer/docx/docx.go` with tests: `PK` and OLE checks, zip limits, `damaged`, styles with `w:basedOn`, title rule, headings, quotes, paragraphs (research R8).
 - [ ] T050 [US3] Add `internal/importer/docx/inline.go` and `lists.go` with tests: lists and nesting, checklists, run formats, links, footnotes and endnotes (cut to 2,000), `foreignTerm` from the run `w:lang` (FR-031).
 - [ ] T051 [US3] Add `internal/importer/docx/dropped.go` with tests: tracked changes, fields, tables, images, comments, text boxes, charts, equations, remote relationships ignored (FR-029, FR-034).
