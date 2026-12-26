@@ -89,6 +89,8 @@ export function forward(s: GuideState): StatePatch;
 export function restart(): StatePatch;                    // FR-009
 export function answerFinished(s: GuideState, clearlyBetter: boolean, nowMs: number): StatePatch;
 export function removeFinished(s: GuideState): StatePatch;
+export function endRebuildOutline(): StatePatch;          // rebuild_phase 'place'
+export function startTrial(trial: Trial): StatePatch;
 ```
 
 No function moves the current step unless the writer calls it (FR-007).
