@@ -29,6 +29,12 @@ The feature covers these screens and parts. "All screens" in this document means
 9. Empty states: empty library, empty group, empty starred view, empty trash, no filter match, no essay open
 10. Menus and lists that the app draws itself
 
+## Clarifications
+
+### Session 2026-12-26
+
+- Q: Must disabled icons meet the 3:1 minimum? → A: No. Disabled controls are exempt; target about 2:1.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Write on a calm page with a clear hierarchy (Priority: P1)
@@ -154,7 +160,7 @@ A writer does each task without a pointer. The writer finds the shortcuts inside
 - **FR-013**: Motion MUST use at most 2 durations, none longer than 200 ms. It MUST only explain a change. It MUST NOT delay input or move the essay text while the writer types.
 - **FR-014**: When the system asks for reduced motion, the app MUST remove all non-essential animation.
 - **FR-015**: Text MUST meet WCAG 2.2 level AA contrast in both themes: 4.5:1 for normal text and 3:1 for large text. This includes muted text, placeholders, and text on selection and highlight.
-- **FR-016**: Control boundaries, meaningful icons, and focus indicators MUST have at least 3:1 contrast. Color MUST NOT be the only sign of a state.
+- **FR-016**: Control boundaries, meaningful icons, and focus indicators MUST have at least 3:1 contrast. Color MUST NOT be the only sign of a state. Disabled controls are exempt from the 3:1 minimum: a disabled icon has about 2:1 contrast against its background and is clearly lighter than the enabled icon.
 - **FR-017**: Each pointer target MUST be at least 24 by 24 units.
 
 **Component states and empty states**

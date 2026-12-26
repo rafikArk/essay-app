@@ -12,7 +12,7 @@ Each interactive component has these states. A component type looks and acts the
 | Hover | Adds `--color-fill-hover`, or for filled buttons uses the `-hover` color. Change time: `--motion-fast`. The pointer is `default`, as in a desktop app. |
 | Active (pressed) | Adds `--color-fill-pressed`, or for filled buttons keeps the `-hover` color. |
 | Focus-visible | A `--focus-ring-width` outline in `--color-focus`, `--focus-ring-offset` outside. Rows and list items use an inside offset. Only `:focus-visible` shows the ring, never `:focus` alone. |
-| Disabled | The `disabled` attribute or `aria-disabled="true"`. Text uses `--color-text-muted`. An icon button uses `--color-border-control`, because it is muted at rest. No hover or pressed change. A disabled control does nothing (US2 scenario 2). It keeps 3:1 to its surface, so the writer can still see it. |
+| Disabled | The `disabled` attribute or `aria-disabled="true"`. Text uses `--color-text-muted`. An icon button uses `--color-icon-disabled`, because it is muted at rest. No hover or pressed change. A disabled control does nothing (US2 scenario 2). It is exempt from the 3:1 minimum (FR-016). A disabled icon has about 2:1 to its surface and is clearly lighter than the enabled icon. |
 | Selected | For rows and options only. See "List row". |
 | Error | For fields only. A `--color-danger` boundary and a message with the `error` icon under the field. |
 

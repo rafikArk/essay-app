@@ -115,3 +115,4 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 10b: the mixed-direction name cut is not fixed. A line clamp did not work in WebKitGTK (reverted). `audit.md` "Open item" has the details. The user accepted the CSS cut with the tooltip as a known limit (2026-12-26). No script cut.
 - 10b: the dark gallery passed at 1280x800 in `en` and `ar`. The `after/` set is unchanged from 10a, because the app did not change.
 - User decisions (2026-12-26): D02 group collapse chevron (state not stored), D03 star always visible on starred essays, D05 footnote popover as built (P22), and D06 "Open link" button in the link dialog are each kept by the user (2026-12-26).
+- User decision D81 (2026-12-26): disabled controls are exempt from the FR-016 3:1 minimum. A disabled icon targets about 2:1. T099 builds it with `--color-icon-disabled`.
