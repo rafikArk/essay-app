@@ -168,7 +168,7 @@
 
 **Independent test**: Quickstart US3.
 
-- [ ] T057 [US3] Test first, then write `frontend/src/lib/api/search.ts` and `frontend/src/lib/stores/search.ts`: query, ignore old responses, keep results while essays open (FR-030). Flush with `flushAll` before a query (FR-031).
+- [x] T057 [US3] Test first, then write `frontend/src/lib/api/search.ts` and `frontend/src/lib/stores/search.ts`: query, ignore old responses, keep results while essays open (FR-030). Flush with `flushAll` before a query (FR-031).
 - [ ] T058 [P] [US3] Build `frontend/src/lib/search/LibrarySearch.svelte` and `ResultRow.svelte`: status lines, both empty states, place rows, match fill, `BidiText` isolates, ellipsis, arrows, `Enter`, both `Escape` steps.
 - [ ] T059 [US3] (changes 001) Add the `search` button to the sheet list pane header in `frontend/src/lib/components/SheetList.svelte`, and show `LibrarySearch` in place of the filter and list.
 - [ ] T060 [US3] (changes 005) Handle `Ctrl+Shift+F` in `frontend/src/App.svelte`: show the sheet list pane, and close the method pane cover first in a narrow window.

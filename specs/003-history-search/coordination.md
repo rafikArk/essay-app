@@ -323,3 +323,24 @@ Defaults:
 - default (D113): `ParseQuery` removes direction controls from the query.
 - default (D113): A title match is a match of any term in the title.
 - default (D113): The 40 characters of a snippet do not count the combining marks.
+
+### Checkpoint phase 7, part 2 (2026-12-26)
+
+T054 to T057 are done. Phase 7 is complete. `make check` passes, with 1577 frontend tests. Next: T058.
+
+Speed (SC-006), 1,000 essays of 1,000 words: each query takes less than 100 ms. The first index takes 6.5 s. The plan fallback is not necessary.
+
+Notes for T058 and later:
+
+- `stores/search.ts` has `query`, `response`, `searching`, and `searchLibrary(text)`. A blank text clears the results.
+- `searching` is true during the start-up index job too. `Query` waits for that job.
+- `response` keeps the old results while a new query runs.
+- A text of diacritics only gives an answer with total 0.
+- The speed test has the build tag `!race`.
+
+Defaults:
+
+- default (D113): The speed test uses essays of 1,000 words. `tools/samplelib` uses 200 words.
+- default (D113): If a save fails before a query, the query runs on the saved text.
+- default (D113): A failed query removes the old results and shows the error.
+- default (D113): The idle delay starts again at each save of the same sheet.
