@@ -342,8 +342,9 @@
               dir={$editorMode !== 'write' ? undefined : $current.lang === 'ar' ? 'rtl' : 'ltr'}
               onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
             >
-              <!-- Rewrite and Reorder show the topic. The header stays for the window title. -->
-              <div hidden={$editorMode !== 'write'}>
+              <!-- Rewrite and Reorder show the topic. The header stays for the window title.
+                   It keeps the interface direction. -->
+              <div hidden={$editorMode !== 'write'} dir={$language === 'ar' ? 'rtl' : 'ltr'}>
                 <EssayHeader
                   title={$current.title}
                   topic={$current.topic}
