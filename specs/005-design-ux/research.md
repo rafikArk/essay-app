@@ -23,7 +23,7 @@ Problem IDs (P01 to P27) come from [audit/audit.md](audit/audit.md).
 
 ## R2. Two token layers in plain CSS custom properties
 
-**Decision**: keep `tokens.css` (scales: space, type, radius, elevation, motion, sizes, layers) and `themes.css` (color roles, one value for each theme). Components use only role tokens. No component token layer. The full list is in [contracts/tokens.md](contracts/tokens.md).
+**Decision**: keep `tokens.css` (scales: space, type, radius, elevation, motion, sizes, layers) and `themes.css` (color roles, one value for each theme). Components use only role tokens. No component token layer. The full list is in [docs/design/tokens.md](../../docs/design/tokens.md).
 
 **Why**: two layers cover FR-007 to FR-014. 001 already uses this split, and `themes.test.ts` already checks that each light variable has a dark value. Features 002 to 004 use the same files.
 
@@ -42,7 +42,7 @@ Problem IDs (P01 to P27) come from [audit/audit.md](audit/audit.md).
 
 ## R4. Color values: teal accent, warm paper neutrals, checked pairs
 
-**Decision**: the values in [contracts/tokens.md](contracts/tokens.md). A script checked every pair of the contract on 2026-12-26 with the WCAG 2.2 formula. All pairs pass. Main changes from 001:
+**Decision**: the values in [docs/design/tokens.md](../../docs/design/tokens.md). A script checked every pair of the contract on 2026-12-26 with the WCAG 2.2 formula. All pairs pass. Main changes from 001:
 
 - Muted text is darker in light (`#625d54`) and lighter in dark (`#b4aea2`). It passes 4.5:1 on each surface, on selection, and on highlight (P13).
 - The placeholder uses muted text (P14). No separate faint text role exists, because it would fail 4.5:1.
@@ -145,7 +145,7 @@ Each bar passes 3:1 on its fill and on the pane. Text on each fill passes 4.5:1.
 
 ## R13. Original SVG icons on a 16 px grid, with a mirror flag
 
-**Decision**: draw about 34 original icons on a 16 px grid with a 1.5 px stroke and round ends. `UiIcon` holds one registry: name, path, and `mirror` (true or false). The rule `:root[dir='rtl'] .icon-mirror { transform: scaleX(-1) }` keys on the interface direction only. An icon inside an Arabic essay in the English interface does not flip (FR-036). The list is in [contracts/icons.md](contracts/icons.md).
+**Decision**: draw about 34 original icons on a 16 px grid with a 1.5 px stroke and round ends. `UiIcon` holds one registry: name, path, and `mirror` (true or false). The rule `:root[dir='rtl'] .icon-mirror { transform: scaleX(-1) }` keys on the interface direction only. An icon inside an Arabic essay in the English interface does not flip (FR-036). The list is in [docs/design/icons.md](../../docs/design/icons.md).
 
 **Rejected**:
 - An open icon set (for example Lucide, ISC). The license is allowed, but 001 chose original icons (Principle VI). Mixed styles look worse than one small set.

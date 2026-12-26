@@ -1,4 +1,4 @@
-/* A text field (contracts/components.md "Text field"). */
+/* A text field (docs/design/components.md "Text field"). */
 .field {
   box-sizing: border-box;
   inline-size: 100%;
@@ -25,7 +25,7 @@
   border-color: var(--color-danger);
 }
 
-/* A native select (contracts/components.md "Select"). The open list keeps the system look. */
+/* A native select (docs/design/components.md "Select"). The open list keeps the system look. */
 .select {
   position: relative;
   display: inline-flex;

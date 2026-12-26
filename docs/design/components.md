@@ -170,6 +170,7 @@ A lasting message at the top of the editor pane, under the top bar, inside the t
 
 - A modal `<dialog>`, `--color-surface-page`, `--shadow-dialog`, `--radius-large`, `--space-6` padding, `--color-backdrop`.
 - Width: 400 px for a confirmation, 480 px for a form, and at most the window width minus `--space-8`.
+- The link dialog has an "Open link" button (`link.open`) for a link that exists. It opens the saved address.
 - Title: `--text-body`, bold. Message: `--text-ui`. The message names the item and the result (US4 scenario 2).
 - Buttons at the block-end, aligned to the inline-end. Order in the inline direction: Cancel, then the confirm button (FR-023). The Arabic interface mirrors the order.
 - Focus starts on Cancel for a destructive dialog (FR-026), and on the first field for a form. Focus stays inside. `Escape` closes with no change. Focus returns to the opener (FR-030).

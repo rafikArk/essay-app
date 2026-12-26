@@ -1,6 +1,6 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { describe, expect, it } from 'vitest';
-import contract from '../../../../../specs/005-design-ux/contracts/icons.md?raw';
+import contract from '../../../../../docs/design/icons.md?raw';
 import styles from '../../../../../internal/library/styles.go?raw';
 import { groupIcons } from './groupIcons';
 import UiIcon, { icons, type IconName } from './UiIcon.svelte';
@@ -18,7 +18,7 @@ it('has one icon and one color for each name that Go accepts', () => {
 });
 
 describe('UI icons', () => {
-  // The table of contracts/icons.md: name, meaning, mirror, where.
+  // The table of docs/design/icons.md: name, meaning, mirror, where.
   const rows = [...contract.matchAll(/^\| `([a-z-]+)` \|[^|]*\| (yes|no) \|/gm)].map(
     ([, name, mirror]) => [name, mirror === 'yes'],
   );

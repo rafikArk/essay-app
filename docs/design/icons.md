@@ -1,6 +1,6 @@
 # Contract: icons and mirroring
 
-Status: design reference for 005, and for 002 to 004 (FR-035, FR-040). Decision: [research.md](../research.md) R13.
+Status: design reference for 005, and for 002 to 004 (FR-035, FR-040). Decision: [research.md](../../specs/005-design-ux/research.md) R13.
 
 ## Drawing rules
 

@@ -192,7 +192,7 @@
     background: var(--color-fill-hover);
   }
 
-  /* The caret marks the focus (contracts/components.md "Essay title and topic"). */
+  /* The caret marks the focus (docs/design/components.md "Essay title and topic"). */
   textarea:focus-visible {
     outline: none;
   }

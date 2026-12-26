@@ -4,7 +4,7 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 # Tasks: essayApp Design and UX (005)
 
-**Input**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md), [audit/audit.md](audit/audit.md)
+**Input**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [docs/design/](../../docs/design/), [quickstart.md](quickstart.md), [audit/audit.md](audit/audit.md)
 
 **Tests**: test-first for pure logic and source scans (constitution Principle IV). Write each test, then see it fail, then write the code.
 
@@ -52,7 +52,7 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 2a: Tokens, tests first (plan Phase 2; foundational)
 
-**Goal**: one token layer with checked contrast ([contracts/tokens.md](contracts/tokens.md)). Fixes P11 (token), P12 (token), P13, P14, P15.
+**Goal**: one token layer with checked contrast ([docs/design/tokens.md](../../docs/design/tokens.md)). Fixes P11 (token), P12 (token), P13, P14, P15.
 
 - [x] T011 [P] Write `frontend/src/lib/styles/contrast.test.ts`: read both theme blocks of `themes.css`, blend alpha fills, and check each pair of "Required contrast pairs". See it fail.
 - [x] T012 [P] Write `frontend/src/lib/styles/tokens.test.ts`: scan `.svelte` and `.css` files for raw colors, lengths, durations, and shadows. Allow only the values of tokens.md "Rules". Hold a baseline list of files that still have raw values. The test fails if a clean file stays in the list.
@@ -75,8 +75,8 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 **Goal**: icons, shortcut registry, tooltip, and buttons exist. Screens change only in Phases 4 to 9.
 
-- [X] T020 [P] Extend `frontend/src/lib/components/icons/icons.test.ts`, then `UiIcon.svelte`: one registry of name, path, and `mirror` for each icon of [contracts/icons.md](contracts/icons.md). Draw original 16x16 icons with a 1.5 stroke. Use `:root[dir='rtl'] .icon-mirror`. Update the current callers in `frontend/src/App.svelte` to the new names.
-- [X] T021 [P] Write `frontend/src/lib/shortcuts.test.ts`, then add the typed registry to `frontend/src/lib/shortcuts.ts` with all 001 and 005 keys ([contracts/ui-shortcuts.md](contracts/ui-shortcuts.md)). The test checks each `aria-keyshortcuts` value in the components, and each `label` in `en.json` and `ar.json`. Keep `Ctrl+Enter` free.
+- [X] T020 [P] Extend `frontend/src/lib/components/icons/icons.test.ts`, then `UiIcon.svelte`: one registry of name, path, and `mirror` for each icon of [docs/design/icons.md](../../docs/design/icons.md). Draw original 16x16 icons with a 1.5 stroke. Use `:root[dir='rtl'] .icon-mirror`. Update the current callers in `frontend/src/App.svelte` to the new names.
+- [X] T021 [P] Write `frontend/src/lib/shortcuts.test.ts`, then add the typed registry to `frontend/src/lib/shortcuts.ts` with all 001 and 005 keys ([docs/design/ui-shortcuts.md](../../docs/design/ui-shortcuts.md)). The test checks each `aria-keyshortcuts` value in the components, and each `label` in `en.json` and `ar.json`. Keep `Ctrl+Enter` free.
 - [X] T022 Write `frontend/src/lib/components/Tooltip.test.ts`, then `Tooltip.ts`: a `use:tooltip` action as in components.md "Tooltip" and research R11 (after T021).
 - [X] T023 [P] Create `frontend/src/lib/components/Button.svelte` with the variants primary, secondary, danger, danger quiet, and link, and all common states (components.md) (P19).
 - [X] T024 Create `frontend/src/lib/components/IconButton.svelte` with `aria-label`, `aria-pressed`, `aria-keyshortcuts`, and the tooltip action (after T020, T022).
@@ -134,7 +134,7 @@ description: "Task list for feature 005: essayApp Design and UX"
 - [x] T047 [US1] In `frontend/src/App.svelte`, move the header into the scroll area, inside the text column. The drag handle must not show over the top bar (P03, P28).
 - [x] T048 [US1] Set pane widths, `--editor-measure`, and `--column-padding` as in research R8, in `App.svelte` and `tokens.css`. Update `frontend/src/lib/styles/column.test.ts`. At 800x600 with three panes, the text column holds about 40 characters (FR-003 exception; user answer to Q1, 2026-12-26). At 1100 px and wider, it holds 60 to 80. Do not close the library pane on its own (P06).
 - [x] T049 [US1] In `frontend/src/lib/styles/editor.css`, apply the type scale and tokens to headings, lists, checklist box, quote, link, highlight, foreign term, text selection, and the drag handle (24 by 24 target). A handle of a block that scrolled out of view must not show (P28, P31, P32).
-- [x] T050 [US3] Window check: `01-main,02-essay-other-language,03-blocks-lists,04-blocks-quote,16-view-only`. Check the height budget and line lengths of [contracts/patterns.md](contracts/patterns.md), and the Arabic type sizes by eye. Record size changes in `contracts/tokens.md`.
+- [x] T050 [US3] Window check: `01-main,02-essay-other-language,03-blocks-lists,04-blocks-quote,16-view-only`. Check the height budget and line lengths of [docs/design/patterns.md](../../docs/design/patterns.md), and the Arabic type sizes by eye. Record size changes in `contracts/tokens.md`.
 
 **Gate**: `make check` passes. The height budget holds at 800x600. Commit.
 
@@ -229,9 +229,9 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 10c: Final checks, design reference, user review (plan Phase 10)
 
-- [ ] T099 Make disabled icon buttons look clearly lighter than enabled ones (user decisions D04 and D81, 2026-12-26). FR-016 exempts disabled controls from the 3:1 minimum. Target: about 2:1 for a disabled icon on each surface in both themes, clearly lighter than the enabled icon (enabled 5.59 to 7.8, disabled before this task 3.17 to 4.21). Add the color token `--color-icon-disabled` in `themes.css` for both themes (no raw value outside the token files, `tokens.test.ts` scans them) and use it in `frontend/src/lib/components/IconButton.svelte`. Add it to `contracts/tokens.md`. In `tools/audit/contrast.py` and `frontend/src/lib/styles/contrast.test.ts`, add `icon-disabled` on each surface as an exempt pair: no 3:1 minimum, but record the value. Recapture the affected images (`11-panes-closed`, `gallery`, and each other state with a disabled icon button) and check them by eye in both themes.
+- [x] T099 Make disabled icon buttons look clearly lighter than enabled ones (user decisions D04 and D81, 2026-12-26). FR-016 exempts disabled controls from the 3:1 minimum. Target: about 2:1 for a disabled icon on each surface in both themes, clearly lighter than the enabled icon (enabled 5.59 to 7.8, disabled before this task 3.17 to 4.21). Add the color token `--color-icon-disabled` in `themes.css` for both themes (no raw value outside the token files, `tokens.test.ts` scans them) and use it in `frontend/src/lib/components/IconButton.svelte`. Add it to `contracts/tokens.md`. In `tools/audit/contrast.py` and `frontend/src/lib/styles/contrast.test.ts`, add `icon-disabled` on each surface as an exempt pair: no 3:1 minimum, but record the value. Recapture the affected images (`11-panes-closed`, `gallery`, and each other state with a disabled icon button) and check them by eye in both themes.
 - [ ] T095 Do the manual checks of quickstart.md: states, reduced motion (as in T018), display scale 200% (`GDK_SCALE=2`), typing latency, and offline (SC-004, SC-005, SC-009, FR-041). Record each result of SC-001 to SC-009 in `audit/audit.md`. Check that the raw-value baseline in `frontend/src/lib/styles/tokens.test.ts` (from T012) is empty (FR-007).
-- [ ] T096 [P] Move `specs/005-design-ux/contracts/` to `docs/design/` with the values as built. Leave a pointer file in `contracts/`. Add one line to `docs/essayapp-brief.md` (FR-037, research R20). Update each link to the contracts.
+- [x] T096 [P] Move `specs/005-design-ux/contracts/` to `docs/design/` with the values as built. Leave a pointer file in `contracts/`. Add one line to `docs/essayapp-brief.md` (FR-037, research R20). Update each link to the contracts.
 - [ ] T097 Stop for the user's review (SC-010). Give the user the before and after pairs of each screen, in both languages and themes, and ask for a rating of each. Ask the SC-006 first-essay test too. The feature is done only when the user accepts each screen and rates none "bland".
 - [ ] T098 After the user accepts the "after" set (SC-010), capture two 1280x800 README images with `tools/audit/capture.py` and the audit fixture (user request, 2026-12-26). Image 1: an `en` essay with Arabic phrases, light theme. Image 2: an `ar` essay, dark theme. Save them in `docs/assets/screenshots/`. Link them near the top of `README.md`, under the icon.
 

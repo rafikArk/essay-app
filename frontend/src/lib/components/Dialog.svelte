@@ -1,5 +1,5 @@
 <!--
-  A modal dialog (contracts/components.md "Dialog"). It puts the focus on the `data-autofocus` part,
+  A modal dialog (docs/design/components.md "Dialog"). It puts the focus on the `data-autofocus` part,
   keeps it inside, and returns it to the opener (FR-030).
 -->
 <script lang="ts">

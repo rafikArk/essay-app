@@ -1,4 +1,4 @@
-<!-- Original icons on a 16 px grid (contracts/icons.md). A mirrored icon shows a direction. -->
+<!-- Original icons on a 16 px grid (docs/design/icons.md). A mirrored icon shows a direction. -->
 <script lang="ts" module>
   interface Icon {
     path: string;

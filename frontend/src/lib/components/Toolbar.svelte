@@ -56,7 +56,7 @@
     })),
   ];
 
-  // The groups by priority. Group 1 stays in the bar longest (contracts/components.md).
+  // The groups by priority. Group 1 stays in the bar longest (docs/design/components.md).
   const groups: Command[][] = [
     [
       toggle('editor.bold', 'bold', 'bold', (chain) => chain.toggleBold().run()),

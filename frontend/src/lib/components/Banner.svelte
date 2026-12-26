@@ -1,4 +1,4 @@
-<!-- A lasting message under the top bar, in the text column (contracts/components.md "Banner"). -->
+<!-- A lasting message under the top bar, in the text column (docs/design/components.md "Banner"). -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { t } from '../i18n';

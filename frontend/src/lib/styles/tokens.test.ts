@@ -1,4 +1,4 @@
-// Each visual value is a token (005 FR-007, contracts/tokens.md "Rules").
+// Each visual value is a token (005 FR-007, docs/design/tokens.md "Rules").
 import { describe, expect, it } from 'vitest';
 import { cssOf } from './cssOf';
 

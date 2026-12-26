@@ -1,4 +1,4 @@
-<!-- A button and its menu (contracts/components.md "Menu button and menu"). -->
+<!-- A button and its menu (docs/design/components.md "Menu button and menu"). -->
 <script lang="ts" module>
   import type { IconName } from './icons/UiIcon.svelte';
 

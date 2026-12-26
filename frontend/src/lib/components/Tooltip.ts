@@ -1,4 +1,4 @@
-// The tooltip of a control: its name and its shortcut (contracts/components.md "Tooltip", R11).
+// The tooltip of a control: its name and its shortcut (docs/design/components.md "Tooltip", R11).
 import { displayKeys } from '../shortcuts';
 import { place } from '../ui/place';
 import './tooltip.css';

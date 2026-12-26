@@ -10,7 +10,7 @@ Feature 005 gives essayApp one set of design rules and applies them to all scree
 
 The approach: first fix three gaps in the audit capture, so the "before" set is complete. Then build a token layer (color roles, type, space, radius, elevation, motion) with tests for contrast and token use. Then build shared parts (icons with a mirror flag, buttons, tooltip, menus, popovers, shortcut registry) and restyle each screen with them. The last phase captures the "after" set with the same fixture and sizes, fills the audit, and asks the user for a review.
 
-The contracts in [contracts/](contracts/) are the design reference for features 002 to 004.
+The contracts in [docs/design/](../../docs/design/) are the design reference for features 002 to 004.
 
 ## Technical Context
 
@@ -87,7 +87,7 @@ frontend/src/
 └── lib/
     ├── shortcuts.ts                     # shortcut registry (Phase 3)
     ├── styles/
-    │   ├── tokens.css, themes.css       # tokens of contracts/tokens.md (Phase 2)
+    │   ├── tokens.css, themes.css       # tokens of docs/design/tokens.md (Phase 2)
     │   ├── contrast.test.ts             # new (Phase 2)
     │   └── tokens.test.ts               # token-use scan with a shrinking baseline (Phase 2)
     ├── ui/                              # new pure logic: place.ts, saveLabel.ts, undoNotice.ts, rowDate.ts
@@ -165,11 +165,11 @@ Each phase ends with `go test ./...`, `npm run test`, and `wails build -tags web
 A restyle phase (2 to 9) also ends with a window check: `tools/audit/capture.py <scratch dir> --only <its states>` in `en` and `ar`, `light` and `dark`, at 800x600 and 1280x800. A person looks at each image against the contracts. The states for each phase are in [quickstart.md](quickstart.md).
 
 1. **Capture gaps (no app change)**. Add a proof node to each action in `capture.py`, and fix G1, G2, and G3 (R1). Add a proof to `act_focus`. Check that the app code equals `23f760e`. Capture the 14 gap cases again into `audit/before/`. Open the states that the audit did not open (`03`, `04`, `07`, `08`, `12`, `14`, `15`, `18`), add new problems, and update the gap section of `audit.md`. Gate: each captured gap case shows its state, and no file under `frontend/`, `internal/`, or `main.go` changed.
-2. **Tokens (tests first)**. Write `contrast.test.ts` and the token-use scan with a baseline list of files that still have raw values. Set `tokens.css` and `themes.css` to [contracts/tokens.md](contracts/tokens.md). Rename the 001 color and text tokens in all files (R3). Add the global focus ring, the reduced-motion rule, and `user-select: none` on the chrome. Set the window minimum in `main.go`. Gate: all pairs pass; the baseline only shrinks from here.
-3. **Shared parts**. Icon registry with the mirror flag and the icons of [contracts/icons.md](contracts/icons.md). Shortcut registry with its test (R16). Tooltip action (R11). `Button` and `IconButton` with all states. Dev-only gallery and its capture state (R19). Gate: the gallery shows each part in each static state in both languages and themes.
+2. **Tokens (tests first)**. Write `contrast.test.ts` and the token-use scan with a baseline list of files that still have raw values. Set `tokens.css` and `themes.css` to [docs/design/tokens.md](../../docs/design/tokens.md). Rename the 001 color and text tokens in all files (R3). Add the global focus ring, the reduced-motion rule, and `user-select: none` on the chrome. Set the window minimum in `main.go`. Gate: all pairs pass; the baseline only shrinks from here.
+3. **Shared parts**. Icon registry with the mirror flag and the icons of [docs/design/icons.md](../../docs/design/icons.md). Shortcut registry with its test (R16). Tooltip action (R11). `Button` and `IconButton` with all states. Dev-only gallery and its capture state (R19). Gate: the gallery shows each part in each static state in both languages and themes.
 4. **Menus and popovers**. `place()` with tests first (R12). `Menu` and `Popover`. Move the row actions, the group actions (P23), and the footnote popover (P22) onto them. Gate: the menus and popovers open, close with `Escape`, return focus, and mirror.
 5. **Editor top bar and toolbar**. `TopBar` with the pane buttons, the format toolbar, and the `keyboard` and `settings` buttons. Icon toggles, the block type menu, and the "More" menu by container queries (R9). Pressed state (P20). Gate: one row at 800x600 and 1280x800 in both languages (P01, P02).
-6. **Essay page and status bar**. Header in the scroll area, growing title and topic, read-only rules (R10, P26). Pane widths and column padding (R8, P06). Save label with tests first (R14, P16). Gate: the height budget and the line lengths of [contracts/patterns.md](contracts/patterns.md); a typing check in the 20,000-word sample (SC-009).
+6. **Essay page and status bar**. Header in the scroll area, growing title and topic, read-only rules (R10, P26). Pane widths and column padding (R8, P06). Save label with tests first (R14, P16). Gate: the height budget and the line lengths of [docs/design/patterns.md](../../docs/design/patterns.md); a typing check in the 20,000-word sample (SC-009).
 7. **Library and sheet list**. `PaneHeader`. List row states, focused and unfocused selection (R6, FR-019). Sheet row levels and the row date with tests first (P07). Filter field (P11, P14). Ellipsis with full names in tooltips. Gate: all row states in the gallery and in the window check.
 8. **Messages and dialogs**. Banner kinds (P24, P25). View-only notice (P27). Undo toast with its timer tests first (R15, FR-025). Dialog rules for Confirm, Link, Settings, and the close dialog: button order, danger, first focus, focus return (FR-023, FR-026, FR-030). Gate: each destructive action can be undone or canceled.
 9. **Empty states and keyboard**. `EmptyState` and the six empty states with their strings (P08 to P10). Shortcut list dialog (P17, FR-031). `Mod-A` rule (R17). `F6` reaches the toast. Gate: the keyboard-only walk of quickstart.md (SC-004); a new writer creates an essay from an empty library (SC-006).

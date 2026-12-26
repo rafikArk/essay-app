@@ -1,4 +1,4 @@
-// The shared behavior of a menu and a popover (contracts/components.md "Menu button and menu",
+// The shared behavior of a menu and a popover (docs/design/components.md "Menu button and menu",
 // "Popover"). The panel is a `manual` popover, so it is in the top layer. This file closes it
 // on Escape and on a click outside, and keeps it at its opener.
 import { place, type Side } from '../ui/place';

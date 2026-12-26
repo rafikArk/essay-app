@@ -1,4 +1,4 @@
-// The keys of the app (001 and 005 contracts/ui-shortcuts.md).
+// The keys of the app (001 contracts/ui-shortcuts.md and docs/design/ui-shortcuts.md).
 import type { MessageKey } from './i18n';
 
 export interface Shortcut {

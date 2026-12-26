@@ -1,6 +1,6 @@
 # Contract: shortcuts added or changed by 005
 
-The 001 list stays in force: [001 ui-shortcuts.md](../../001-writing-core/contracts/ui-shortcuts.md). No 001 key changes (FR-032). `Ctrl+Enter` stays reserved for 002.
+The 001 list stays in force: [001 ui-shortcuts.md](../../specs/001-writing-core/contracts/ui-shortcuts.md). No 001 key changes (FR-032). `Ctrl+Enter` stays reserved for 002.
 
 | Shortcut | Command | Scope | Requirement |
 |---|---|---|---|

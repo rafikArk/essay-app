@@ -67,6 +67,8 @@ These items are out of scope: accounts, sync, sharing, comments, feedback, the c
 
 Use Spec Kit with the speckit-lean agents: specifier, planner, tasker, implementer (one phase for each agent), and reviewer. The spec has no tech stack. The tech stack goes into the plan.
 
+The design reference for each screen is `docs/design/` (tokens, components, icons, patterns, shortcuts).
+
 ## Verification
 
 - Each phase passes `go test ./...`, `npm run test`, and `wails build -tags webkit2_41`.

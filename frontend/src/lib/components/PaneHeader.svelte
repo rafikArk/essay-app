@@ -1,4 +1,4 @@
-<!-- The name of a pane and its actions (contracts/components.md "Pane header"). -->
+<!-- The name of a pane and its actions (docs/design/components.md "Pane header"). -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { fromAction } from 'svelte/attachments';

@@ -1,4 +1,4 @@
-// The required contrast pairs of specs/005-design-ux/contracts/tokens.md (FR-015, FR-016, SC-001).
+// The required contrast pairs of docs/design/tokens.md (FR-015, FR-016, SC-001).
 import { describe, expect, it } from 'vitest';
 import css from './themes.css?raw';
 

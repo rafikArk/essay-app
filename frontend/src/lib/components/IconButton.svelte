@@ -1,4 +1,4 @@
-<!-- A button that shows an icon only (contracts/components.md "Icon button", "Toggle button"). -->
+<!-- A button that shows an icon only (docs/design/components.md "Icon button", "Toggle button"). -->
 <script lang="ts">
   import { fromAction } from 'svelte/attachments';
   import type { HTMLButtonAttributes } from 'svelte/elements';

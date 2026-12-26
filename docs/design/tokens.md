@@ -1,6 +1,6 @@
 # Contract: design tokens
 
-Status: design reference for 005, and for 002 to 004 (FR-037). Decisions: [research.md](../research.md) R2 to R8, R18.
+Status: design reference for 005, and for 002 to 004 (FR-037). Decisions: [research.md](../../specs/005-design-ux/research.md) R2 to R8, R18.
 
 ## Rules
 
@@ -122,6 +122,8 @@ A 4 px grid. Only these steps exist.
 | `--size-bar` | 44px | Editor top bar and pane header height |
 | `--size-status` | 28px | Status bar height |
 | `--size-save-label` | 104px | Minimum width of the save state in the status bar |
+| `--size-dialog-confirm` | 400px | Width of a confirmation dialog |
+| `--size-dialog-form` | 480px | Width of a form dialog |
 | `--size-dialog-list` | 60vh | Height limit of the list in the shortcut list dialog |
 | `--size-row` | 36px | Minimum height of a library row and a menu item |
 | `--size-target-min` | 24px | The smallest pointer target |

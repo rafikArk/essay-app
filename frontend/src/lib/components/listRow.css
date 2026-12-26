@@ -1,4 +1,4 @@
-/* A row of a list (contracts/components.md "List row"). The row has one `.row-main` button with
+/* A row of a list (docs/design/components.md "List row"). The row has one `.row-main` button with
    `aria-current`, and can have `.row-action` controls. The pane of the list is a `.list-pane`. */
 .list-row {
   position: relative;

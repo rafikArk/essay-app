@@ -1,4 +1,4 @@
-<!-- A reason and one next action for an area with no content (contracts/components.md "Empty state"). -->
+<!-- A reason and one next action for an area with no content (docs/design/components.md "Empty state"). -->
 <script lang="ts">
   import { displayKeys, keysOf, type ShortcutId } from '../shortcuts';
   import Button from './Button.svelte';

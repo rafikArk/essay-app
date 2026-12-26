@@ -1,4 +1,4 @@
-<!-- The undo notice after a move to the trash (contracts/components.md "Toast"). -->
+<!-- The undo notice after a move to the trash (docs/design/components.md "Toast"). -->
 <script lang="ts">
   import type { Writable } from 'svelte/store';
   import { t } from '../i18n';

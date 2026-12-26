@@ -1,4 +1,4 @@
-<!-- A text button (contracts/components.md "Button"). -->
+<!-- A text button (docs/design/components.md "Button"). -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';

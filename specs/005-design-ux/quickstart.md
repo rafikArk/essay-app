@@ -1,6 +1,6 @@
 # Quickstart: essayApp Design and UX (005)
 
-This guide gives the commands and checks for each phase. The rules are in [contracts/](contracts/). The setup of 001 stays: [001 quickstart](../001-writing-core/quickstart.md).
+This guide gives the commands and checks for each phase. The rules are in [docs/design/](../../docs/design/). The setup of 001 stays: [001 quickstart](../001-writing-core/quickstart.md).
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ A window check captures the states of the phase in both languages, both themes, 
 tools/audit/capture.py "${TMPDIR:-/tmp}/check-<phase>" --only <states> > "${TMPDIR:-/tmp}/check-<phase>".log 2>&1
 ```
 
-Each `--lang`, `--theme`, and `--size` option takes a comma list. The default is all values. Then open each image and compare it with the contracts. Check direction, mirroring, clipping, contrast, and the hierarchy of [contracts/patterns.md](contracts/patterns.md).
+Each `--lang`, `--theme`, and `--size` option takes a comma list. The default is all values. Then open each image and compare it with the contracts. Check direction, mirroring, clipping, contrast, and the hierarchy of [docs/design/patterns.md](../../docs/design/patterns.md).
 
 | Phase | States |
 |---|---|
@@ -71,7 +71,7 @@ cd frontend && npx vitest run src/lib/styles/contrast.test.ts
 tools/audit/contrast.py
 ```
 
-Expected result: each pair of [contracts/tokens.md](contracts/tokens.md) passes in both themes.
+Expected result: each pair of [docs/design/tokens.md](../../docs/design/tokens.md) passes in both themes.
 
 ### States (SC-005)
 

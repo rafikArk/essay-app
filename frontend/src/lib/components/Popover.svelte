@@ -1,5 +1,5 @@
 <!--
-  A non-modal panel (contracts/components.md "Popover"). The parent shows it with `{#if}`.
+  A non-modal panel (docs/design/components.md "Popover"). The parent shows it with `{#if}`.
   Escape and a click outside call `onclose`, and the focus goes back to the opener.
 -->
 <script lang="ts">

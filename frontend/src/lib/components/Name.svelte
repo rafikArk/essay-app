@@ -1,6 +1,6 @@
 <!--
   A name of the writer on one line, in a bidi isolate, with an ellipsis at its logical end
-  (contracts/patterns.md "Text cut"). The direction comes from the name, not from the interface.
+  (docs/design/patterns.md "Text cut"). The direction comes from the name, not from the interface.
 -->
 <script lang="ts">
   import { langOfName } from '../text/bidi';

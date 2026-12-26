@@ -103,6 +103,7 @@ Each empty state has a reason and one next action with its shortcut. Keys are ne
 ## Text cut (spec Edge Cases)
 
 - A name in a row has one line and an ellipsis at its logical end. The full name is in the tooltip and the accessible name.
+- Known limit (user decision, 2026-12-26): WebKitGTK cuts a name with Arabic and Latin letters at its visual edge. The tooltip gives the full name. No script cut.
 - An editable title or topic never cuts. It wraps (research R10).
 - A button label never wraps or cuts. If a label does not fit, the layout moves the button to its own line.
 

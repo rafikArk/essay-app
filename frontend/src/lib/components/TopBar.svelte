@@ -1,4 +1,4 @@
-<!-- The one row at the top of the editor pane (contracts/components.md "Editor top bar"). -->
+<!-- The one row at the top of the editor pane (docs/design/components.md "Editor top bar"). -->
 <script lang="ts">
   import type { Editor } from '@tiptap/core';
   import { t } from '../i18n';

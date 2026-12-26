@@ -44,13 +44,13 @@ Transitions:
 
 ### ShortcutEntry
 
-See [contracts/ui-shortcuts.md](contracts/ui-shortcuts.md), "Registry".
+See [docs/design/ui-shortcuts.md](../../docs/design/ui-shortcuts.md), "Registry".
 
 ### IconEntry
 
 | Field | Type |
 |---|---|
-| `name` | string, from [contracts/icons.md](contracts/icons.md) |
+| `name` | string, from [docs/design/icons.md](../../docs/design/icons.md) |
 | `path` | SVG path data on the 16 by 16 grid |
 | `mirror` | boolean |
 
@@ -88,4 +88,4 @@ Rules: the interface language sets the words and the month names (`Intl.DateTime
 
 ### ContrastPair
 
-The test `contrast.test.ts` reads both theme blocks of `themes.css` and checks each pair of [contracts/tokens.md](contracts/tokens.md). It blends alpha fills on the named surfaces before it computes the ratio.
+The test `contrast.test.ts` reads both theme blocks of `themes.css` and checks each pair of [docs/design/tokens.md](../../docs/design/tokens.md). It blends alpha fills on the named surfaces before it computes the ratio.
