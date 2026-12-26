@@ -233,6 +233,11 @@
     list-style: none;
   }
 
+  /* The list clips an outside focus ring. */
+  ul :focus-visible {
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
   .row,
   .star,
   .more {

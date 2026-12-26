@@ -80,6 +80,14 @@
     --motion-fast: 0ms;
     --motion-base: 0ms;
   }
+
+  /* One rule for all, so a new component cannot forget it (research R18). */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
 }
 
 *,
@@ -96,6 +104,23 @@ body,
 
 body {
   margin: 0;
+  /* A drag on the chrome must not select its labels (P21). WebKitGTK needs the prefix. */
+  -webkit-user-select: none;
+  user-select: none;
   font-size: var(--text-ui);
   line-height: var(--line-ui);
+}
+
+input,
+textarea,
+.ProseMirror,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* A row in a scroll list sets `outline-offset: -2px`, so the list does not clip the ring. */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }

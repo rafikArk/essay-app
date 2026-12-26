@@ -9,7 +9,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 | 1a Capture gaps | Done | e50cc2e | Gate pass. 24 "before" images captured again (G1 to G5 in audit.md). `20-banner-save-failure_en_light_800x600` failed its proof in 2 of 4 scratch runs: run it again if it fails. |
 | 1b Audit unopened states | Done | 492cae0 | Gate pass. P28 to P33 added. 88 of 216 images checked by eye. No difference outside the gaps in the recaptured images. T098 (README images) added to Phase 10c. |
 | 2a Tokens | Done | 2e6c673 | Gate pass. 702 frontend tests and `go test ./...` pass. Seven files are in the raw-value baseline. No window check: Phase 2b does it. |
-| 2b Global rules and window check | Not started | | |
+| 2b Global rules and window check | Done | COMMIT | Gate pass. 705 frontend tests and `go test ./...` pass. Window check: 40 images, 0 failed. It found a clipped ring on sheet rows and an off-token dark selection color. Both are fixed. |
 | 3a Shared parts | Not started | | |
 | 3b Gallery | Not started | | |
 | 4a Menu and popover parts | Not started | | |
@@ -38,3 +38,7 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 2a: `editor.css` no longer sets the Arabic essay size. The `:lang(ar)` tokens set it (20/36 px, before 19.8 px and line 2).
 - 2a: `--column-padding` stays `--space-6`. T048 adds the `--space-4` value for a narrow editor pane.
 - 2a: the token scan covers CSS and SVG paint attributes. It does not check unitless `line-height` or `font-weight`.
+- 2b, T018: WebKitGTK 2.52.6 maps `gtk-enable-animations=0` to `prefers-reduced-motion: reduce`. A small GTK and WebKit2 probe under Xephyr showed `true` with the setting and `false` without it. The desktop setting did not change.
+- 2b: `::selection` uses a 99% `color-mix` of `--color-text-selection`. WebKitGTK changes an opaque selection color (dark theme: (6,19,15) in place of `#25423e`).
+- 2b: `SheetList.svelte` draws the focus ring inside its list. T062 must keep this rule for the new row states. A new scroll list with no padding needs the same rule.
+- 2b: only `input`, `textarea`, `.ProseMirror`, and `[contenteditable='true']` let text be selected. A new part with text to copy must set `user-select: text` (with the `-webkit-` prefix).

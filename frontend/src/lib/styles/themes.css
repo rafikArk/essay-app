@@ -97,6 +97,8 @@ body {
   color: var(--color-text);
 }
 
+/* WebKitGTK changes an opaque selection color, and the dark one becomes almost black. A color
+   that is not fully opaque stays as it is. */
 ::selection {
-  background: var(--color-text-selection);
+  background: color-mix(in srgb, var(--color-text-selection) 99%, transparent);
 }

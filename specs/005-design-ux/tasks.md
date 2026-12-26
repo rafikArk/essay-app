@@ -64,10 +64,10 @@ description: "Task list for feature 005: essayApp Design and UX"
 
 ## Phase 2b: Global rules, window minimum, window check (plan Phase 2)
 
-- [ ] T016 [US1] In `frontend/src/lib/styles/tokens.css`, add the global `:focus-visible` ring in `--color-focus`, the reduced-motion rule (research R18), and `user-select: none` on the chrome, not on the editor or fields (P21).
-- [ ] T017 [P] [US1] In `main.go`, set `MinWidth: 800` and `MinHeight: 600`. Keep the default 1100x720 (P18).
-- [ ] T018 [US2] Check `prefers-reduced-motion` in WebKitGTK. Use a scratch `XDG_CONFIG_HOME/gtk-3.0/settings.ini` with `gtk-enable-animations=0` under Xephyr. Do not change the user's desktop setting. Record the result in `specs/005-design-ux/coordination.md`.
-- [ ] T019 [US3] Window check: `01-main,05-selection,10-keyboard-focus,17-settings,20-banner-save-failure`.
+- [X] T016 [US1] In `frontend/src/lib/styles/tokens.css`, add the global `:focus-visible` ring in `--color-focus`, the reduced-motion rule (research R18), and `user-select: none` on the chrome, not on the editor or fields (P21).
+- [X] T017 [P] [US1] In `main.go`, set `MinWidth: 800` and `MinHeight: 600`. Keep the default 1100x720 (P18).
+- [X] T018 [US2] Check `prefers-reduced-motion` in WebKitGTK. Use a scratch `XDG_CONFIG_HOME/gtk-3.0/settings.ini` with `gtk-enable-animations=0` under Xephyr. Do not change the user's desktop setting. Record the result in `specs/005-design-ux/coordination.md`.
+- [X] T019 [US3] Window check: `01-main,05-selection,10-keyboard-focus,17-settings,20-banner-save-failure`.
 
 **Gate**: `make check` passes. The window check shows no clipping and no old color. Commit.
 

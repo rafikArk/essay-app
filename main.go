@@ -45,6 +45,9 @@ func main() {
 		Title:  "essayApp",
 		Width:  1100,
 		Height: 720,
+		// The smallest size that the layout supports (005 research R8).
+		MinWidth:  800,
+		MinHeight: 600,
 		// Frameless is false, so GTK draws the native title bar.
 		Frameless:                false,
 		AssetServer:              &assetserver.Options{Assets: assets},
