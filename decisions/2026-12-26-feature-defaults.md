@@ -307,12 +307,6 @@ Prompt rule (user feedback): the dialog hides the chat text. Put each option tab
 4. D90 (text size): specify a small new feature after 005 merges.
 5. Not committed: this ledger change. Pre-existing and not ours: `specs/001-writing-core/coordination.md`.
 
-### D108 Chosen version with two sentences — decided 2026-12-26
-- Answer (user, verbatim): "B". Matches Claude's lean and the B1 agent's.
-- Effect: the next choice replaces all marked text of the version. The mark does not extend to text typed at its end.
-- Rejected: A keep research R4 (the second sentence stays).
-- Cascade: 002 data-model.md, research R4, version code and tests from e6d0f98. Not applied yet.
-
 ## Next session (saved 2026-12-26, coordinator context at 122K)
 
 1. 005: the amender added T100 (D89 hover text), T101 (D91 menu labels), and T102 (recapture of 8 new images only). Commit `d558b4e` on `005-design-ux`. T097 is marked done.
