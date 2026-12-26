@@ -38,8 +38,8 @@
 
 **Independent test**: `go test ./internal/doc/ ./internal/notes/`.
 
-- [ ] TC001 [P] [US5] Write failing tests for `SanitizeNote` in `internal/doc/note_test.go`. Cover allowed and removed nodes and marks, block ids, document attributes, bidi controls, and the size limit (data-model "Note document").
-- [ ] TC002 [US5] Implement `doc.SanitizeNote` in `internal/doc/note.go` with the 001 cleaners.
+- [x] TC001 [P] [US5] Write failing tests for `SanitizeNote` in `internal/doc/note_test.go`. Cover allowed and removed nodes and marks, block ids, document attributes, bidi controls, and the size limit (data-model "Note document").
+- [x] TC002 [US5] Implement `doc.SanitizeNote` in `internal/doc/note.go` with the 001 cleaners.
 - [ ] TC003 [US5] Write failing tests in `internal/notes/notes_test.go` for `List`, `Create`, `Save`, `Retarget`, and `Delete`. Cover order, excerpt of 120 characters, bad target, stale revision, and `plain_text`.
 - [ ] TC004 [US5] Add failing tests to `internal/notes/notes_test.go` for the life cycle. Cover `read_only` in the trash, `List` in the trash with no move, the move of a missing target to `essay`, a kept alias or set-aside target, duplicate, and cascade delete (FR-034, FR-040).
 - [ ] TC005 [US5] Implement the types and methods in `internal/notes/notes.go`.
