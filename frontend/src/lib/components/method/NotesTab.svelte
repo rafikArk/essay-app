@@ -237,7 +237,11 @@
     white-space: nowrap;
   }
 
+  /* The span cuts its own text, so the ellipsis is at the end of the essay text. */
   .essay-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-family: var(--font-text);
     unicode-bidi: isolate;
   }
