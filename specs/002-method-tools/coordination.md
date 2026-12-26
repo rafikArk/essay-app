@@ -640,3 +640,18 @@ The user review is **not done**. The agent did not check the meaning or the gram
 | `setAside.delete.message` | “{text}” | «{text}» | new |
 | `empty.setAside.title` | Nothing set aside | لا يوجد نص مُنحّى | new |
 | `empty.setAside.reason` | Text you save for later shows here. You can put it back. | يظهر هنا النص الذي تحفظه لوقت لاحق. يمكنك إعادته. | new |
+
+## Checkpoint C5 part 2 (2026-12-26)
+
+Done: TC032, TC033, TC034. Open: TC031, TC035, TC036, TC037. `make check` passes: 1319 frontend tests, all Go packages, 0 `svelte-check` errors.
+
+- TC032: a window check confirms the Escape fix. One Escape closes the note editor, and the focus goes to the note row.
+- TC033: the eight icon rows and `--pane-method-width` were already in `docs/design/`. This task added "Group and section color" to `tokens.md`.
+- default (D113): the "Where" column in `icons.md` agrees with the code. `set-aside`, `rewrite`, and `reorder` have no editor menu (D112). `grip` shows only on Reorder rows.
+- TC034: the user review of the Arabic strings is open. See "TC034" above.
+
+Notes for the open tasks:
+- Window checks: run `PYTHONDONTWRITEBYTECODE=1 DISPLAY=:1 python3 tools/audit/capture.py OUT_DIR`. Xephyr needs the host display to start.
+- TC035: states 33 to 51 take less than 260 s for one language, theme, and size. Run the full matrix in the background. Also check the horizontal bar from "Checkpoint C5 part 1".
+- TC036: `Mod-Alt-J` has no menu item. Save for Later and the sentence note have keys only (D112). The essay text box has no accessible name (from 001). Check these against FR-042.
+- TC031, TC036, TC037: see "TC030 results" for the slow keys with the pane open.
