@@ -124,6 +124,7 @@ A copy and paste of a linked block gives an unlinked copy (plan, decision D3). A
 | `id` | string, 12 characters, base 36 | Key of `versions`. `inclusive: false`: text typed at its end does not take the mark (D108). Rendered as a `span` with `data-sentence-ref`. Visible only through the note marker decoration. |
 
 Chosen version: all text with the mark, in the block of the owner sentence. It can hold two sentences (D108).
+Paragraph split: Enter inside a chosen version keeps the mark in the first paragraph. The second paragraph gets plain text with no mark (D110).
 Ownership: each sentence in the marked text of a chosen version owns its id (D109). The block of the first sentence with the id is the owner block. A sentence with two ids owns both until Rewrite merges them (research R4).
 Paste rule: a pasted `sentenceRef` stays only if its id is a key of `versions` and is not in the body or in `setAside`. A drag move keeps it.
 

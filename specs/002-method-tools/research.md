@@ -70,6 +70,7 @@ An item delete does not touch the text. Its blocks show as unlinked. One undo br
 - The mark is `inclusive: false` (D108). Typed text inside the sentence keeps it. Text typed at its end does not take it.
 - The chosen version is all text with the mark in the block of the owner sentence (D108). It can hold two sentences. The next choice replaces all of it. Spaces at its ends are not a part of it.
 - Each sentence in the marked text of a chosen version owns its id (D109). A Rewrite on the second sentence opens the same versions, for all the marked text. It does not get its own id.
+- A chosen version stays in one block (D110). When a transaction puts one id into a second block, a plugin removes the mark from the later block. Undo and redo do not run this rule. The next choice changes the first block only.
 - The block of the first sentence with an id is the owner block. A sentence in another block does not own that id.
 - When a sentence holds two ids after a join, it owns both. Rewrite merges them into the first id in one step and keeps all versions (edge case "join"). The merged entry keeps the other id in `aliases`, so notes of that id stay attached.
 - Paste rule (`transformPasted`): a pasted `sentenceRef` stays only if its id is a key of `versions` and the id is not in the body or in `setAside` at that moment. Otherwise the paste drops the mark. A block drag with `view.dragging.move` keeps the mark. The result: a copy has no versions or notes, and a cut and paste inside one essay keeps them (edge case "copy").

@@ -222,6 +222,62 @@ describe.each(['en', 'ar'] as const)('a version with two sentences (D108, %s)', 
   });
 });
 
+describe.each(['en', 'ar'] as const)('Enter inside a chosen version (D110, %s)', (lang) => {
+  const [first, second, other] = SAMPLES[lang];
+  const two = first + second;
+  const cut = 1 + first.length;
+  const start = (content: JSONContent[] = [para('1', text(two, ref(X)))]) =>
+    open(content, { [X]: entry(null, other) }, lang);
+  const enter = (pos: number) => {
+    editor.commands.setTextSelection(pos);
+    editor.commands.keyboardShortcut('Enter');
+  };
+  const paragraphTexts = () => {
+    const found: string[] = [];
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === 'paragraph') found.push(node.textContent);
+    });
+    return found;
+  };
+
+  it('keeps the mark in the first paragraph only', () => {
+    start();
+    enter(cut);
+    expect(paragraphTexts()).toEqual([first, second]);
+    expect(marked(X)).toBe(first);
+    run(editor, chooseVersion(editor.state, X, 1)!.tr);
+    // The space at the cut is not a part of the version.
+    expect(paragraphTexts()).toEqual([`${other} `, second]);
+    expect(marked(X)).toBe(other);
+  });
+
+  it('is one undo step, and redo gives the same marks', () => {
+    start();
+    enter(cut);
+    editor.commands.undo();
+    expect(paragraphTexts()).toEqual([two]);
+    expect(marked(X)).toBe(two);
+    editor.commands.redo();
+    expect(marked(X)).toBe(first);
+  });
+
+  it('keeps the mark of the whole version after Enter at its start', () => {
+    start();
+    enter(1);
+    expect(paragraphTexts()).toEqual(['', two]);
+    expect(marked(X)).toBe(two);
+  });
+
+  it('does the same in a list item', () => {
+    const item = { type: 'listItem', content: [para('1', text(two, ref(X)))] };
+    start([{ type: 'bulletList', content: [item] }]);
+    enter(cut + 2);
+    // The editor adds an empty paragraph after a list.
+    expect(paragraphTexts()).toEqual([first, second, '']);
+    expect(marked(X)).toBe(first);
+  });
+});
+
 describe('commands that do not apply', () => {
   it('gives null for a missing entry, a bad slot, and the chosen slot', () => {
     open([para('1', text('One.', ref(X)))], { [X]: entry(null, '') });
