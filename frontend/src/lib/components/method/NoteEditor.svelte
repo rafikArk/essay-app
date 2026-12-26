@@ -76,6 +76,8 @@
     min-block-size: calc(var(--line-body) * 3);
     padding: var(--space-2);
     font-family: var(--font-text);
+    /* Each block aligns by its own direction, not by the interface direction. */
+    text-align: start;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }

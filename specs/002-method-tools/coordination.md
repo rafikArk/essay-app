@@ -367,4 +367,6 @@ TC010 to TC014 are done. `make check` passes: 1268 frontend tests, all Go packag
 
 ## Checkpoint TC015 (2026-12-26)
 
-Done: states 47 to 49 and the `-notes` seed, 48 of 48 captures, US5 steps 1 and 4 (DB checked, both essay languages), fixes `c40e17f` and `f6493c2` (crash of the web process in a note with a task list and Arabic text with an accessibility client, so the note editor has `role="group"`; circle bullets; check box place; long group name cut at its start). Next: run `make check`, look at `us5_ar_*.png` if it is still in the scratchpad, then tick TC015. default (D113): the CSS fixes have no test. For the user: check a note with a screen reader, also view-only, and check the same crash in the essay editor; the gallery note rows had no window check.
+TC015 is done. `make check` passes (1269 frontend tests, all Go packages). States 47 to 49 pass the window check in both interface languages, both essay languages, both themes, and both sizes. US5 steps 1 and 4 pass (DB checked). Fixes: `c40e17f` and `f6493c2` (crash of the web process in a note with a task list and Arabic text with an accessibility client, so the note editor has `role="group"`; circle bullets; check box place; long group name). Also: the check box margin uses `var(--line-ui)`, and note text aligns by its own direction. default (D113): the CSS fixes have no test.
+
+For the user: check a note with a screen reader, also view-only. Check the same crash in the essay editor. The gallery note rows had no window check.
