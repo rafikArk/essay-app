@@ -660,3 +660,5 @@ Resume rule: read D113 and D114 first. The user is away. Take defaults, record t
 - The coordinator started a 006 agent for T007-T008 and the next tasks (up to 6). 003 rebase starts when the 004 agent ends.
 - 004 is rebased on main (fix fce227f). T032 (374b35d) and T033 (bd6475b) done. Left in Phase 4: T034-T039 and the rest of T047. Read "Checkpoint Phase 4 part 1" in 004 coordination.md. No full `make check` after T033. Defaults (D113): the MD direction mark has the essay direction. Numbered-list indent follows the marker width. The title has no isolates.
 - The coordinator started a 003 agent (rebase and first phase). Running: 006 (T007+) and 003. 004 T034 starts when a slot is free (max 2 implementers).
+- 006 Phase 1 is done: T007-T010, T014, T015 (last 2bc525d, 1353 frontend tests). Defaults (D113): step 4 advice is `readMore`; step 5 is `draftFirst`, `skipItem`, `readMore`. New `endRebuildOutline` and `startTrial`. A trial copy keeps the `sentenceRef` marks. `keepParagraph` returns null when the kept block is gone.
+- The coordinator started a 006 agent for T011, T012, T013, T016. Running: 006 and 003. 004 T034 waits for a slot.
