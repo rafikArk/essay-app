@@ -7,7 +7,7 @@
 | Phase | Status | Commit | Notes |
 |---|---|---|---|
 | 1 Setup and Go foundation (T001 to T008) | Done. `make check` passes: 1322 frontend tests and all Go packages. | See `git log` | None. |
-| 2 Frontend logic (T009 to T016) | T009, T010, T014, and T015 done. T011 to T013 and T016 are open. | See `git log` | See "Checkpoint P2a". |
+| 2 Frontend logic (T009 to T016) | Done. 1384 frontend tests, all Go packages, and `wails build` pass. | See `git log` | See "Checkpoint P2b". |
 | 3 US1 guide shell (T017 to T024) | Not started | | |
 | 4 US1 text and flows (T025 to T032) | Not started | | |
 | 5 US2 progress screens (T033 to T040) | Not started | | |
@@ -101,3 +101,25 @@ Defaults of this run:
 - A trial copy keeps the `sentenceRef` marks, so the versions stay with the kept paragraph. default (D113)
 - `keepParagraph` returns `null` when the kept block is gone, so the only copy stays in the essay. default (D113)
 
+
+## Checkpoint P2b (2026-12-26)
+
+Phase 2 is done. `make check` passes with 1384 frontend tests. The next task is T017.
+
+Notes for the next tasks:
+
+- `progress` gives the message keys `guide.progress.<id>`. The ids are `draftTarget`, `proposedTarget`, `reading`, `readingAssumed`, `items`, `written`, `words`, `short`, `versions`, and `unplaced`. No i18n file has these keys yet. Add them with T025 or T034.
+- `NUMBERS` in `lib/guide/steps.ts` holds the step numbers. Use it for the text placeholders.
+- `stores/guide.ts` exports `guide`, `guideReadOnly`, `changeGuide(make)`, and `editReadingList`. `changeGuide(markDone)` gets the latest state.
+- T028 adds the offer flag to this store. T047 adds the rebuild list.
+- No component calls `watchGuideProgress(editor)` yet. T034 must call it. T038 adds the 250 ms limit and the visibility rule.
+- `progress` gives no days count. The step 8 view must call `daysSince(guide.step7DoneAt, Date.now())`.
+- `testdata/guide/essays.json` holds the SC-003 essays.
+- The scratchpad directory is shared between agents. Give each script a name with the feature number.
+
+Defaults of this run:
+
+- A target below 500 words gives the `smallTarget` advice. default (D113)
+- The `subOutline` advice shows for each target above 1,000 words. default (D113)
+- The count advice shows at step 4 only. default (D113)
+- The Arabic `؛` in a sentence does not split it, as in the 002 rules. default (D113)
