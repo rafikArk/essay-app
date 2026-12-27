@@ -89,3 +89,13 @@ No. Four essays opened in the built app on Xephyr `:99`, with a scratch `XDG_DAT
 ## Checkpoint Phase 0 (2026-12-27, done)
 
 T001-T006 are done. Next: Phase 1 (T007). Only spec files changed after the `make check` of T003.
+
+## Checkpoint Phase 1 (2026-12-27, done)
+
+T007-T011 are done. `make check` passes. Frontend: 133 test files, 2022 tests, svelte-check 0 errors. Go: 29 packages, 274 top-level tests pass (501 with subtests), 3 skip. The Windows test binary of `internal/app` compiles. It did not run.
+
+- default (D113): `npm run check` passed with no frontend change. `lib/api/index.ts` does not have `tourPosition`, `tourOffered`, or `tourDemo` yet. The first task that reads them must add them.
+- default (D113): `SetDemo` accepts exactly the two keys `en` and `ar` in `Langs`.
+- default (D113): if `HOME` is not set and `XDG_DATA_HOME` is set, the instance id has the folder suffix.
+
+Next: Phase 2.

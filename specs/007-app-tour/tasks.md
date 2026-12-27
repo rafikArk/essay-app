@@ -35,7 +35,7 @@
 - [x] T008 [P] Write tests in `internal/app/instance_test.go` for `InstanceID(dataDir, defaultDir)`: default folder, other folder, trailing separator, and a Windows path string. Add the Windows path rule case in `internal/app/datadir_windows_test.go`.
 - [x] T009 Add `TourPosition`, `DemoMap`, `DemoSet`, the two patch fields, the checks, and `SetDemo` in `internal/settings/types.go` and `internal/settings/service.go` (data-model.md "Settings keys").
 - [x] T010 [P] Write `internal/app/instance.go` and call it from `main.go`. `defaultDir` is `app.DataDir` with a `getenv` that gives "" for `XDG_DATA_HOME` (contracts/demo.md "One running copy").
-- [ ] T011 Run `make build` to make the bindings new. Add the new fields to the settings fixtures and types that fail `npm run check`. Check that `GOOS=windows GOARCH=amd64 go test -c -o /dev/null ./internal/app` compiles. Run `make check` and commit.
+- [x] T011 Run `make build` to make the bindings new. Add the new fields to the settings fixtures and types that fail `npm run check`. Check that `GOOS=windows GOARCH=amd64 go test -c -o /dev/null ./internal/app` compiles. Run `make check` and commit.
 
 ## Phase 2: Tour logic (US1)
 
