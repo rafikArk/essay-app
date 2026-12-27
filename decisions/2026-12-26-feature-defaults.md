@@ -841,3 +841,5 @@ Resume rule: read D113 and D114 first. Take defaults, record them as "default (D
 
 - The coordinator made worktree and branch `fix-narrow-800` (from main 1a5e951). It started an implementer for the 800x600 overflow (sheet list heading, five method pane tabs), window `:97`.
 - The coordinator started an implementer for 007 Phase 0 (T001-T006): merge main into `007-app-tour`, gate, target audit, K3 check, window `:99`.
+- 007 Phase 0 is done (T001-T006, last 3600d33; merge of main 285410f). Gate: 2022 frontend tests, 29 Go packages. K3: an open saves nothing for 001, 002, 003, 006 essays. Defaults (D113): merge, not rebase; open person checks of 002-006 do not block; shared originality list. Notes for Phases 3-6 are in the 007 coordination.md.
+- The coordinator started a 007 agent for Phase 1 (T007-T011). Running: `fix-narrow-800` (:97).
