@@ -2,10 +2,13 @@
 """Captures each screen of the 005 inventory (FR-038).
 
 Usage: tools/audit/capture.py OUT_DIR [--only STATE,STATE] [--lang en] [--theme light] [--size 800x600]
-       [--essay same,other]
+       [--essay same,other] [--library demo]
 
 --essay sets the language of the open essay, compared with the interface. "other" adds "_other"
 to the file name.
+
+--library demo makes the demo library (tools/demo) in place of the audit seed. Its states are
+"tour-01" to "tour-22" (007 contracts/tour-ui.md "Window checks").
 
 The "gallery" states show the component gallery. They run only with --only, without app states.
 
@@ -18,6 +21,7 @@ import contextlib
 import ctypes as C
 import json
 import os
+import re
 import shutil
 import signal
 import sqlite3
@@ -36,7 +40,7 @@ I18N = {lang: json.load(open(f'{ROOT}/frontend/src/lib/i18n/{lang}.json', encodi
         for lang in ('en', 'ar')}
 
 
-def build(work, gallery=False):
+def build(work, gallery=False, demo=False):
     """Builds the audit binary and the seeder. No file of the app changes."""
     # The only difference from the release build: a variable can hide the system dictionaries.
     spell = f'{ROOT}/internal/platform/spell/spell.go'
@@ -55,14 +59,18 @@ def build(work, gallery=False):
     env.pop('VITE_ESSAY_GALLERY', None)
     if gallery:  # The gallery takes the place of the app (research R19).
         env['VITE_ESSAY_GALLERY'] = '1'
+    env.pop('VITE_TOUR_PROBE', None)
+    if demo:  # The tour layer then writes the boxes of the card and the ring.
+        env['VITE_TOUR_PROBE'] = '1'
     subprocess.run(
         ['bash', '-c', 'source ~/.nvm/nvm.sh && nvm use 22 >/dev/null && '
          f'{WAILS} build -tags webkit2_41 -o essayapp-audit'],
         cwd=ROOT, env=dict(env, GOFLAGS=f'-overlay={work}/overlay.json'), check=True,
         stdout=subprocess.DEVNULL)
     shutil.move(f'{ROOT}/build/bin/essayapp-audit', f'{work}/essayapp')
-    subprocess.run(['go', 'build', '-tags', 'webkit2_41', '-o', f'{work}/seed', './tools/audit/seed'],
-                   cwd=ROOT, env=env, check=True)
+    package = './tools/demo' if demo else './tools/audit/seed'
+    subprocess.run(['go', 'build', '-tags', 'webkit2_41', '-o', f"{work}/{'demo' if demo else 'seed'}",
+                    package], cwd=ROOT, env=env, check=True)
 
 
 class Screen:
@@ -1389,7 +1397,104 @@ STATES = [
 ]
 
 
-def run_case(screen, work, out, state, lang, theme, size, essay='same'):
+def unmarked(text):
+    """The text without the direction marks of its parameters."""
+    return re.sub('[\u2066-\u2069]', '', text)
+
+
+def tour_text(c, pattern, what, wait=8):
+    """The match of the first AT-SPI text that has this pattern."""
+    found = []
+
+    def match(n):
+        hit = 'Text' in n.get_interfaces() and re.search(pattern, unmarked(own_text(n)))
+        if hit:
+            found.append(hit)
+        return bool(hit)
+    c.find(match, what, wait)
+    return found[-1]
+
+
+def tour_at(c, number, wait=15):
+    """Proof: the tour shows this step."""
+    parts = re.split(r'\{(\w+)\}', c.text('tour.announce'))
+    pattern = ''.join(re.escape(part) if i % 2 == 0 else
+                      {'number': rf'(?<!\d){int(number)}(?!\d)', 'total': r'\d+'}.get(part, '.+')
+                      for i, part in enumerate(parts))
+    # The interface can use Arabic digits.
+    digits = str(number).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+    tour_text(c, f'{pattern}|{pattern.replace(str(number), digits)}', f'tour step {number}', wait)
+
+
+def read_probe(c):
+    """The boxes of the card and of the ring, as (x, y, w, h). It waits until they are at rest."""
+    last = None
+    for _ in range(10):
+        hit = tour_text(c, r'tour-probe card=([-\d,]+) ring=([-\d,]+)', 'tour probe')
+        boxes = [tuple(map(int, hit.group(i).split(','))) for i in (1, 2)]
+        if boxes == last:
+            return boxes
+        last = boxes
+        time.sleep(0.7)
+    raise LookupError(f'the tour probe still moves: {last}')
+
+
+def cover_fault(card, ring, width, height):
+    """The fault of the card place, or None. The gap of 8 px is the one of placeCard.ts."""
+    cx, cy, cw, ch = card
+    rx, ry, rw, rh = ring
+    # Only the part of the ring box in the window counts. A long view goes below the window.
+    rw, rh = min(rx + rw, width) - max(rx, 0), min(ry + rh, height) - max(ry, 0)
+    rx, ry = max(rx, 0), max(ry, 0)
+    if cx < 0 or cy < 0 or cx + cw > width or cy + ch > height:
+        return 'the card is not inside the window'
+    covered = (max(0, min(cx + cw, rx + rw) - max(cx, rx))
+               * max(0, min(cy + ch, ry + rh) - max(cy, ry)))
+    if covered * 2 > rw * rh:
+        return 'the card covers more than half of the ring box'
+    room = (ry + rh + 8 + ch <= height - 8 or ry - 8 - ch >= 8
+            or rx + rw + 8 + cw <= width - 8 or rx - 8 - cw >= 8)
+    if covered and room:
+        return 'the card covers the ring box, and a side has room'
+    return None
+
+
+def act_tour(number, targets):
+    def act(c):
+        for n in range(2, number + 1):
+            c.screen.key('PageDown')
+            tour_at(c, n)
+        time.sleep(1)  # The screen of the step, then the move of the ring and the card.
+        card, ring = read_probe(c)
+        boxes = f'card={card} ring={ring}'
+        print(f'probe tour-{number:02} {c.lang} {c.width}x{c.height} {boxes}', flush=True)
+        if targets and not (ring[2] and ring[3]):
+            return f'no ring: {boxes}'
+        fault = cover_fault(card, ring, c.width, c.height)
+        return f'{fault}: {boxes}' if fault else None
+    return act
+
+
+def tour_states():
+    """The states "tour-01" to "tour-22", one for each step of steps.ts."""
+    source = open(f'{ROOT}/frontend/src/lib/tour/steps.ts', encoding='utf-8').read()
+    found = re.findall(r"step\(\s*'([a-z]+\.[a-z]+)',?\s*(\[[^\]]*\])?",
+                       source.split('export const steps')[1])
+    if len(found) != 22:
+        sys.exit(f'capture: found {len(found)} steps in steps.ts, not 22. Update tour_states().')
+    return [(f'tour-{n:02}', {}, act_tour(n, targets not in ('', '[]')))
+            for n, (_, targets) in enumerate(found, 1)]
+
+
+def demo_library(work, case_dir, lang, theme):
+    """Makes the demo library in case_dir. The command has no theme flag."""
+    subprocess.run([f'{work}/demo', '-out', case_dir, '-ui', lang], cwd=ROOT, check=True,
+                   stdout=subprocess.DEVNULL)
+    with contextlib.closing(sqlite3.connect(f'{case_dir}/data/essayapp/library.db')) as db, db:
+        db.execute('INSERT OR REPLACE INTO settings VALUES (?, ?)', ('ui.theme', json.dumps(theme)))
+
+
+def run_case(screen, work, out, state, lang, theme, size, essay='same', library=None):
     from PIL import ImageGrab
     name, seed, act = state
     seed = dict(seed)
@@ -1400,12 +1505,15 @@ def run_case(screen, work, out, state, lang, theme, size, essay='same'):
         seed['open'] = 'other'
     case_dir = f'{work}/case'
     shutil.rmtree(case_dir, ignore_errors=True)
-    for sub in ('data', 'config', 'cache'):
+    for sub in ('cache',) if library == 'demo' else ('data', 'config', 'cache'):
         os.makedirs(f'{case_dir}/{sub}')
     env = dict(os.environ, XDG_DATA_HOME=f'{case_dir}/data', XDG_CONFIG_HOME=f'{case_dir}/config',
                XDG_CACHE_HOME=f'{case_dir}/cache')
     flags = [f'-{key}={value}' for key, value in seed.items() if key != 'dictionary']
-    subprocess.run([f'{work}/seed', f'-ui={lang}', f'-theme={theme}', *flags], env=env, check=True)
+    if library == 'demo':
+        demo_library(work, case_dir, lang, theme)
+    else:
+        subprocess.run([f'{work}/seed', f'-ui={lang}', f'-theme={theme}', *flags], env=env, check=True)
     if seed.get('dictionary') == 'none':
         env['ESSAY_AUDIT_HUNSPELL'] = f'{case_dir}/none'
     case = Case(screen, lang, size, env['XDG_DATA_HOME'])
@@ -1423,13 +1531,16 @@ def run_case(screen, work, out, state, lang, theme, size, essay='same'):
         screen.move(SCREEN[0] - 1, SCREEN[1] - 1)
         screen.place(case.width, case.height)
         # The page is ready when the settings button has a name in the interface language.
-        if name in GALLERY_NAMES:
+        if library == 'demo':  # The tour starts by itself, and hides the app from AT-SPI.
+            tour_at(case, 1)
+        elif name in GALLERY_NAMES:
             gallery_ready(case)
         else:
             case.button('settings.open')
         time.sleep(1.2)
+        fault = None
         if act:
-            act(case)
+            fault = act(case)
             time.sleep(0.8)
         path = f'{out}/{name}_{lang}_{theme}_{size}'
         if essay == 'other' and not fixed:
@@ -1439,6 +1550,8 @@ def run_case(screen, work, out, state, lang, theme, size, essay='same'):
         else:
             ImageGrab.grab(bbox=(0, 0, case.width, case.height), xdisplay=DISPLAY).save(
                 f'{path}.png', optimize=True)
+        if fault:  # The image shows the fault.
+            raise AssertionError(fault)
     finally:
         if case.db:
             case.db.close()
@@ -1472,10 +1585,11 @@ def inner(args):
     time.sleep(1)
     screen = Screen()
     failed = []
+    states = tour_states() if args.library == 'demo' else STATES + GALLERY_STATES
     for lang in args.lang.split(','):
         for theme in args.theme.split(','):
             for size in args.size.split(','):
-                for state in STATES + GALLERY_STATES:
+                for state in states:
                     if (args.only and state[0] not in args.only.split(',')
                             or not args.only and state[0] in GALLERY_NAMES):
                         continue
@@ -1484,7 +1598,8 @@ def inner(args):
                             continue
                         label = f'{state[0]}_{lang}_{theme}_{size}' + ('_other' if essay == 'other' else '')
                         try:
-                            run_case(screen, args.work, args.out, state, lang, theme, size, essay)
+                            run_case(screen, args.work, args.out, state, lang, theme, size, essay,
+                                     args.library)
                             print('ok', label, flush=True)
                         except Exception as error:  # Continue, and report at the end.
                             failed.append(label)
@@ -1502,6 +1617,7 @@ def main():
     parser.add_argument('--theme', default='light,dark')
     parser.add_argument('--size', default=','.join(SIZES))
     parser.add_argument('--essay', default='same')
+    parser.add_argument('--library', choices=['demo'])
     parser.add_argument('--work')
     parser.add_argument('--portal', action='store_true')
     args = parser.parse_args()
@@ -1515,9 +1631,11 @@ def main():
     gallery = [name for name in only if name in GALLERY_NAMES]
     if gallery and gallery != only:
         parser.error('the gallery needs its own build. Do not mix gallery and app states.')
+    if args.library and (gallery or args.essay != 'same'):
+        parser.error('--library demo has only the tour states, with no --essay.')
     os.makedirs(args.out, exist_ok=True)
     work = tempfile.mkdtemp(prefix='essay-audit-')
-    build(work, gallery=bool(gallery))
+    build(work, gallery=bool(gallery), demo=args.library == 'demo')
     os.makedirs(f'{work}/bin')
     with open(f'{work}/bin/xdg-open', 'w') as fake:
         fake.write('#!/bin/sh\nexit 0\n')
@@ -1544,6 +1662,8 @@ def main():
                    '--essay', args.essay]
         if args.only:
             command += ['--only', args.only]
+        if args.library:
+            command += ['--library', args.library]
         code = subprocess.run(command, env=env).returncode
     finally:
         xephyr.send_signal(signal.SIGTERM)
