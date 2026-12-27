@@ -38,7 +38,7 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## Capture run (after all groups merge)
 
-- [ ] T030 Run a new tour capture set (176 captures, `tools/audit/capture.py`). Report any step that fails SC-003.
+- [x] T030 Run a new tour capture set (176 captures, `tools/audit/capture.py`). Report any step that fails SC-003.
 
 ## G6 Arabic mark delete (branch `008-marks`, user request 2026-12-27)
 
