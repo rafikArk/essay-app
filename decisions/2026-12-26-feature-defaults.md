@@ -1034,3 +1034,19 @@ Person-only checks: see the earlier "Next session" block, item 4, plus live pres
 - Finding: the site terms (sections 5 and 6) reserve copyright and bar republication and distribution. No reuse license.
 - Answer (user, verbatim): "B"
 - Effect: the seeded essay is titled "Essay writing guide". It holds a short original text, an outline of the page sections in our own words, and a link to https://essay.app/guide/ that opens in the browser. No copied page text. Exception to the no-brand rule: only this essay names and links the source site.
+
+## Next session (saved 2026-12-27, after 008 and fix-title-undo merged into main)
+
+State: main d3930f9 plus this note. `make check` on main passes (151 files, 2252 tests, 30 Go packages). No agent runs. No worktree is open. Nothing is pushed; remote `origin` is `git@github.com:rafikArk/essay-app.git`. Full log of the 008 work: `specs/008-review-fixes/coordination.md`.
+
+No planned agent work is left. Open items for the user:
+1. Person-only checks (the user runs them; the coordinator explained each one on 2026-12-27):
+   - New-user speed checks: 001 SC-001, 005 SC-006, 002 SC-001 and SC-003, 004 SC-001, 006 SC-001 and SC-002, 007 SC-002. Note: a new library now opens on "Essay writing guide" with the Outline pane.
+   - 002 US3 step 8 (look up the step in `specs/002-method-tools/spec.md` before you explain it).
+   - Windows build: 007 step 19 (no PDF in the text), 007 plan K1 on WebView2 (tour card above the dialogs at steps 9, 10, 19), 004 K11 (first run of `essayapp.exe`), 004 K10 (WebView2 spell checker). Record results in the spec `walk-log.md`.
+   - Live hover, press, and focus for the 7 components that got a pressed style in G2 (005 SC-005).
+   - Orca speech for the tour position.
+   - Arabic sign-off by a native reader (text review rows applied in G1, new G2 labels ف ع1 ع2 ع3, About section).
+   - Word check of DOCX bidi (004 K1).
+2. Release steps the user has not asked for yet: first push to `origin`, the `v0.1.0` tag (D78, D94), the first GitHub Actions run (004 K12).
+Resume rule: if the user reports a fault from a person check, add a task to a new feature folder or `specs/008-review-fixes/tasks.md`, make a branch and worktree from main, and run one implementer per fix. Do not link `node_modules` into worktrees. Xephyr runs: `GDK_BACKEND=x11`, unset `WAYLAND_DISPLAY`, never display :1.
