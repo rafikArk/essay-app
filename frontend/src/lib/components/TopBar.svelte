@@ -4,6 +4,7 @@
   import { t } from '../i18n';
   import { labelOf } from '../shortcuts';
   import { methodPane, narrow, panes, toggleMethodPane, togglePane } from '../stores/ui';
+  import TourButton from '../tour/TourButton.svelte';
   import IconButton from './IconButton.svelte';
   import Toolbar from './Toolbar.svelte';
 
@@ -86,6 +87,7 @@
       onclick={onshortcuts}
     />
   {/if}
+  <TourButton />
   <IconButton
     icon="settings"
     label={$t(labelOf('app.settings'))}
