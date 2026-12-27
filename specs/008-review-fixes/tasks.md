@@ -28,8 +28,8 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## G4 font (branch `008-font`)
 
-- [ ] T022 Item 4f: add a repeatable tool step (fontTools) that removes the GPOS table from `NotoNaskhArabic-Regular.ttf` and `NotoNaskhArabic-Bold.ttf`. Apply it to the bundled files. Record the change in the font notes (OFL-1.1 allows it).
-- [ ] T023 Check in the real app window: the line with "سجلّ" in the ar `method` demo essay, and a fully vowelled Arabic line. Check that the Arabic PDF export does not get worse (`make pdf-check` and a render). Put the images in the scratch folder named in the prompt. `make check` passes.
+- [x] T022 Items 4f and 4g: add a repeatable tool step (fontTools) that empties the GPOS table of `NotoNaskhArabic-Regular.ttf` and `NotoNaskhArabic-Bold.ttf`. Apply it to the bundled files. Record the change in the font notes (OFL-1.1 allows it).
+- [x] T023 Check in the real app window: the line with "سجلّ" in the ar `method` demo essay, and a fully vowelled Arabic line. Check that the Arabic PDF export does not get worse (`make pdf-check` and a render). Put the images in the scratch folder named in the prompt. `make check` passes. Result with 4g: each word sits on the line, and the shadda shows. See `checkpoint-font.md`.
 
 ## G5 small (branch `008-small`)
 
