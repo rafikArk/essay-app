@@ -260,3 +260,33 @@ func TestSystemSchemeComesFromTheReader(t *testing.T) {
 		t.Fatalf("systemScheme: got %q", got.SystemScheme)
 	}
 }
+
+func TestGuideIntroSeen(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "library.db")
+	st := openStore(t, path)
+	s := NewService(env(nil))
+	Attach(s, st)
+	if get(t, s).GuideIntroSeen {
+		t.Error("the default is false")
+	}
+	got, err := s.Update(SettingsPatch{GuideIntroSeen: ptr(true)})
+	if err != nil || !got.GuideIntroSeen {
+		t.Fatalf("Update = %+v, %v", got, err)
+	}
+	if got, err = s.Update(SettingsPatch{Theme: ptr("dark")}); err != nil || !got.GuideIntroSeen {
+		t.Errorf("a nil field must stay unchanged: %+v, %v", got, err)
+	}
+	var stored string
+	if err := st.DB.QueryRow(`SELECT value FROM settings WHERE key = 'guide_intro_seen'`).Scan(&stored); err != nil || stored != "true" {
+		t.Errorf("stored = %q, %v", stored, err)
+	}
+	if got, err = s.Update(SettingsPatch{GuideIntroSeen: ptr(false)}); err != nil || got.GuideIntroSeen {
+		t.Errorf("Update to false = %+v, %v", got, err)
+	}
+	if _, err := st.DB.Exec(`UPDATE settings SET value = '"yes"' WHERE key = 'guide_intro_seen'`); err != nil {
+		t.Fatal(err)
+	}
+	if get(t, s).GuideIntroSeen {
+		t.Error("a bad stored value must read as false")
+	}
+}

@@ -59,6 +59,8 @@
     target: same('M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0M5 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8 8h.01'),
     grip: same('M6 4h.01M6 8h.01M6 12h.01M10 4h.01M10 8h.01M10 12h.01'),
     'method-pane': flips('M2 3h12v10H2zM10 3v10M11.500 5.500h1M11.500 7.500h1'),
+    guide: flips('M8 2v12M5.500 14h5M3 3.500h8l2.500 2.250L11 8H3z'),
+    skip: flips('M2 13h12M3 9.500c1-6 8.500-6.500 10-1M13 4.500v4H9'),
   } satisfies Record<string, Icon>;
 
   export type IconName = keyof typeof icons;

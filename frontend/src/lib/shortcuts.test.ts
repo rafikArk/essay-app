@@ -33,6 +33,7 @@ describe('the shortcut registry', () => {
       'set-aside',
       'rewrite',
       'reorder',
+      'guide',
     ]);
     for (const area of areas) {
       expect(en[`shortcuts.area.${area}`], area).toBeTruthy();
@@ -56,6 +57,30 @@ describe('the shortcut registry', () => {
     for (const app of shortcuts.filter((entry) => entry.area === 'app')) {
       if (app.keys === 'Escape') continue;
       expect(listed.filter((keys) => keys === app.keys), app.id).toHaveLength(1);
+    }
+  });
+
+  it('shows the guide area last, with the keys of the guide (006)', () => {
+    // The list shows the areas in this order, and only the areas with a key.
+    const shown = areas.filter((area) => shortcuts.some((entry) => entry.area === area));
+    expect(shown.slice(shown.indexOf('method-pane'))).toEqual([
+      'method-pane',
+      'set-aside',
+      'rewrite',
+      'reorder',
+      'guide',
+    ]);
+    const guide = shortcuts.filter((entry) => entry.area === 'guide').map((entry) => entry.keys);
+    expect(guide).toEqual(['Alt+PageUp', 'Alt+PageDown', 'ArrowUp', 'ArrowDown', 'Enter']);
+    expect(new Set(guide).size).toBe(guide.length);
+    // The two step keys and the two app keys of the guide have no other command.
+    for (const keys of [
+      'Alt+PageUp',
+      'Alt+PageDown',
+      keysOf('app.guide'),
+      keysOf('app.guideTab'),
+    ]) {
+      expect(listed.filter((other) => other === keys), keys).toHaveLength(1);
     }
   });
 

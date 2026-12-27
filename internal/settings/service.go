@@ -18,6 +18,8 @@ const (
 	keyLastSheet = "ui.lastSheetId"
 	keyScope     = "ui.scope"
 	keySort      = "ui.sort"
+
+	keyGuideIntroSeen = "guide_intro_seen"
 )
 
 // Service is the bound settings API.
@@ -83,6 +85,8 @@ func (s *Service) Get() (Settings, error) {
 			read(value, &out.Scope, validScope)
 		case keySort:
 			read(value, &out.Sort, validSort)
+		case keyGuideIntroSeen:
+			read(value, &out.GuideIntroSeen, func(bool) bool { return true })
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -164,6 +168,9 @@ func patchValues(p SettingsPatch) (map[string]any, error) {
 			return invalid("sort")
 		}
 		values[keySort] = *p.Sort
+	}
+	if p.GuideIntroSeen != nil {
+		values[keyGuideIntroSeen] = *p.GuideIntroSeen
 	}
 	return values, nil
 }

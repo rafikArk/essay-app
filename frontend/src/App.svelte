@@ -24,6 +24,22 @@
   import { essayLangKey } from './lib/editor/essayLang';
   import { guardDrops } from './lib/dropGuard';
   import { language, t } from './lib/i18n';
+  import { turnOff, turnOn } from './lib/guide/transitions';
+  import {
+    changeGuide,
+    dismissOffer,
+    earlierDraft,
+    essayHeld,
+    guideOffered,
+    guideReadOnly,
+    offerGuide,
+    guide,
+    resumeView,
+  } from './lib/stores/guide';
+  import { watchGuideProgress } from './lib/stores/guideProgress';
+  import OfferBanner from './lib/components/guide/OfferBanner.svelte';
+  import EarlierDraftView from './lib/components/guide/EarlierDraftView.svelte';
+  import RebuildOutlineView from './lib/components/guide/RebuildOutlineView.svelte';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import { createCloseFlow } from './lib/stores/saver';
@@ -46,14 +62,16 @@
   import { isLinkedType } from './lib/editor/extensions/outline-link';
   import { addSentenceNote } from './lib/method/addNote';
   import { saveForLater } from './lib/method/commands';
-  import { mergeSentenceIds } from './lib/method/commands';
-  import { itemOfBlock, sentenceAt, sentenceIds } from './lib/method/query';
+  import { openReorder, openRewrite } from './lib/method/modes';
+  import { itemOfBlock } from './lib/method/query';
   import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
   import {
     choiceNotice,
     editorMode,
+    essayHidden,
     methodPane,
+    targetPopover,
     narrow,
     noteFocus,
     openMethodPane,
@@ -61,6 +79,7 @@
     paneKey,
     panes,
     restoreFocus,
+    toggleGuideTab,
     toggleMethodPane,
     watchUi,
   } from './lib/stores/ui';
@@ -76,7 +95,6 @@
   );
   let settingsOpen = $state(false);
   let shortcutsOpen = $state(false);
-  let targetOpen = $state(false);
   // The block whose item menu is open.
   let linking = $state.raw<{ editor: TipTap; blockId: string } | null>(null);
   // The method pane needs the editor of the open essay.
@@ -89,12 +107,16 @@
   $effect(() => {
     void $current?.id;
     scrolled = false;
-    targetOpen = false;
+    $targetPopover = false;
   });
 
   // A new essay starts at its title, so the keyboard goes on from there (FR-029).
   async function create(): Promise<void> {
+    const before = get(current)?.id;
     await newSheet(get(language));
+    // A failed create keeps the old essay, with no offer.
+    const made = get(current)?.id;
+    if (made !== undefined && made !== before) offerGuide(made);
     await tick();
     document.querySelector<HTMLElement>('textarea.title')?.focus();
   }
@@ -117,6 +139,11 @@
     });
   }
 
+  async function acceptOffer(): Promise<void> {
+    await changeGuide(turnOn);
+    openMethodPane('guide');
+  }
+
   function reply(quit: boolean): void {
     answer?.(quit);
     answer = null;
@@ -137,11 +164,22 @@
     restoreFocus('sheetList');
   }
 
+  // A stored rebuild or finished test shows again after a load (006 FR-032).
+  $effect(() => {
+    if ($guide && editor && !editor.isDestroyed) resumeView(editor);
+  });
+
+  // The guide counts the text of the editor that shows now.
+  $effect(() => {
+    if (editor && !editor.isDestroyed) return watchGuideProgress(editor);
+  });
+
   const cursorBlock = (at: TipTap) => at.state.doc.maybeChild(at.state.selection.$from.index(0));
 
   /** Opens the item menu of a block that can have a link. */
   function openItemMenu(blockId?: string): void {
     if (!editor || editor.isDestroyed || !editor.isEditable || $editorMode !== 'write') return;
+    if ($essayHidden) return;
     let block = blockId ? undefined : cursorBlock(editor);
     editor.state.doc.forEach((node) => {
       if (node.attrs.id === blockId) block = node;
@@ -151,37 +189,17 @@
 
   /** Opens the outline at the item of the block at the cursor (FR-012). */
   function goToItem(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
+    if (!editor || editor.isDestroyed || $editorMode !== 'write' || $essayHidden) return;
     const block = cursorBlock(editor);
     const item = block && itemOfBlock(editor.state.doc, block.attrs.id);
     if (item) openOutline(item.id);
   }
 
-  /** Shows the versions of the sentence at the cursor (FR-023). */
-  function openRewrite(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
-    const { state } = editor;
-    if (!state.selection.$from.parent.isTextblock) return;
-    const found = sentenceAt(state);
-    if (!found) return;
-    const lang = essayLangKey.getState(state)!;
-    // A join gives one sentence two ids. Rewrite shows one version list.
-    const merged = mergeSentenceIds(
-      state,
-      sentenceIds(state.doc, found.blockPos, found.range, lang),
-    );
-    if (merged) editor.view.dispatch(merged);
-    editorMode.set('rewrite');
-  }
-
-  /** Shows the sentences of the current paragraph as rows (FR-029). */
-  function openReorder(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write') return;
-    editorMode.set('reorder');
-  }
-
   /** True in the essay text. The footnote field is not a part of it. */
   const inEssayText = (target: EventTarget | null): boolean =>
+    !$essayHidden &&
+    // The read-only copy of an earlier draft is not the essay.
+    $editorMode === 'write' &&
     target instanceof Element &&
     target.closest('.essay-editor > .ProseMirror') !== null &&
     target.closest('.footnote-popover') === null;
@@ -200,14 +218,20 @@
       shortcutsOpen = true;
     } else if (isModAltKey(event, 'g')) {
       event.preventDefault();
-      if ($current) targetOpen = true;
+      if ($current) $targetPopover = true;
     } else if (isModCode(event, 'Digit3', '3')) {
       event.preventDefault();
       if ($current) toggleMethodPane();
+    } else if (isModCode(event, 'Digit4', '4')) {
+      event.preventDefault();
+      if ($current) toggleGuideTab();
+    } else if (isModKey(event, 'g', true)) {
+      event.preventDefault();
+      if (!event.repeat) void changeGuide((state) => (state.enabled ? turnOff : turnOn)(state));
     } else if (isModCode(event, 'Enter', 'Enter')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
-      openRewrite();
+      if (editor) openRewrite(editor);
     } else if (isModAltKey(event, 'n')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
@@ -221,7 +245,7 @@
       }
     } else if (isModAltKey(event, 'r')) {
       event.preventDefault();
-      if ($current) openReorder();
+      if ($current && editor) openReorder(editor);
     } else if (isModAltKey(event, 'k')) {
       event.preventDefault();
       if ($current) openItemMenu();
@@ -310,15 +334,27 @@
 
       <section class="essay" data-pane="editor" tabindex="-1" aria-label={$t('essay.label')}>
         <TopBar
-          editor={$current && !$current.trashed && $editorMode === 'write' ? editor : undefined}
+          editor={$current && !$current.trashed && $editorMode === 'write' && !$essayHidden
+            ? editor
+            : undefined}
           {scrolled}
           method={!!$current}
-          onrewrite={$current && $editorMode === 'write' ? openRewrite : undefined}
-          onreorder={$current && $editorMode === 'write' ? openReorder : undefined}
+          onrewrite={$current && $editorMode === 'write' && !$essayHidden
+            ? () => editor && openRewrite(editor)
+            : undefined}
+          onreorder={$current && $editorMode === 'write' && !$essayHidden
+            ? () => editor && openReorder(editor)
+            : undefined}
           onsettings={() => (settingsOpen = true)}
           onshortcuts={() => (shortcutsOpen = true)}
         />
         {@render messages()}
+        {#if $guideOffered}
+          <OfferBanner
+            onturnon={() => thenEditor(acceptOffer)}
+            onclose={() => thenEditor(dismissOffer)}
+          />
+        {/if}
         {#if $current}
           {#if $current.trashed}
             <Banner kind="info">
@@ -337,8 +373,11 @@
           {#key $current.id}
             <!-- In Write, the scrollbar is at the end side of the essay. There it does not cover
                  the handle and the link bars. Rewrite and Reorder keep the interface direction. -->
+            <!-- Until the guide loads, the essay does not show: a rebuild can hide its text
+                 (006 FR-029). It keeps the focus, so it is not `hidden`. -->
             <div
-              class="scroll"
+              class={['scroll', { held: $essayHeld }]}
+              hidden={$essayHidden || $editorMode === 'draft'}
               dir={$editorMode !== 'write' ? undefined : $current.lang === 'ar' ? 'rtl' : 'ltr'}
               onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
             >
@@ -364,13 +403,31 @@
                 onupdate={changed}
               />
             </div>
+            {#if $editorMode === 'draft' && $earlierDraft?.sheetId === $current.id}
+              {#key $earlierDraft}
+                <EarlierDraftView
+                  draft={$earlierDraft}
+                  onclose={() => thenEditor(() => editorMode.set('write'))}
+                />
+              {/key}
+            {/if}
+            {#if $essayHidden && editor && !editor.isDestroyed}
+              {#key editor}
+                <RebuildOutlineView
+                  {editor}
+                  topic={$current.topic}
+                  lang={$current.lang}
+                  readOnly={$guideReadOnly}
+                />
+              {/key}
+            {/if}
             {#if editor}
               <StatusBar
                 {editor}
                 save={$saveState}
                 readOnly={$current.trashed || $locked}
                 onchange={editMeta}
-                bind:targetOpen
+                bind:targetOpen={$targetPopover}
               />
             {/if}
           {/key}
@@ -387,7 +444,7 @@
         {/if}
       </section>
 
-      {#if linking && linking.editor === editor && !linking.editor.isDestroyed}
+      {#if linking && linking.editor === editor && !linking.editor.isDestroyed && !$essayHidden}
         {#key linking}
           <ItemMenu
             editor={linking.editor}
@@ -516,5 +573,9 @@
     flex: 1;
     overflow-y: auto;
     min-block-size: 0;
+  }
+
+  .scroll.held {
+    opacity: 0;
   }
 </style>

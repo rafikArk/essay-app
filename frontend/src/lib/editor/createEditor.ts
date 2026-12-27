@@ -12,6 +12,7 @@ import { NoteMarker } from './extensions/note-marker';
 import { OutlineLink } from './extensions/outline-link';
 import { cleanVersions } from './extensions/sentence-ref';
 import { SmartTypography } from './extensions/smart-typography';
+import { TrialLabel } from './extensions/trial-label';
 import { essayExtensions } from './schema';
 
 export interface EditorOptions {
@@ -112,6 +113,7 @@ export function createEditor(options: EditorOptions): Editor {
       BlockMove,
       BlockDragHandle,
       NoteMarker,
+  TrialLabel,
       EssayShortcuts,
     ],
     content: options.content,

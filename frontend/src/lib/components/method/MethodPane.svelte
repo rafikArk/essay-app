@@ -3,8 +3,17 @@
   import type { Editor } from '@tiptap/core';
   import { tick } from 'svelte';
   import { t } from '../../i18n';
-  import { closeMethodPane, methodPane, type MethodTab } from '../../stores/ui';
+  import { guide } from '../../stores/guide';
+  import {
+    closeMethodPane,
+    essayHidden,
+    methodPane,
+    tabHidden,
+    type MethodTab,
+  } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
+  import GuideStrip from '../guide/GuideStrip.svelte';
+  import GuideTab from '../guide/GuideTab.svelte';
   import IconButton from '../IconButton.svelte';
   import PaneHeader from '../PaneHeader.svelte';
   import NotesTab from './NotesTab.svelte';
@@ -15,12 +24,23 @@
   let { editor, topic, lang }: { editor: Editor; topic: string; lang: EssayLang } = $props();
 
   const id = $props.id();
-  const tabs = $derived<(Tab & { id: MethodTab })[]>([
-    { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
-    { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
-    { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
-  ]);
+  const tabs = $derived<(Tab & { id: MethodTab })[]>(
+    (
+      [
+        { id: 'guide', name: $t('guide.title'), icon: 'guide' },
+        { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
+        { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
+        { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
+      ] as const
+    ).map((tab) => ({ ...tab, disabled: tabHidden(tab.id, $essayHidden) })),
+  );
   const select = (tab: string) => methodPane.set({ open: true, tab: tab as MethodTab });
+
+  // The strip goes away with its button, so the tab takes the focus first.
+  function showGuide(): void {
+    document.getElementById(`${id}-tab-guide`)?.focus();
+    select('guide');
+  }
 
   // `Ctrl+PageUp` and `Ctrl+PageDown` go to the tab before and after (FR-042).
   async function keydown(event: KeyboardEvent): Promise<void> {
@@ -28,8 +48,9 @@
     const step = { PageUp: -1, PageDown: 1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    const at = tabs.findIndex((tab) => tab.id === $methodPane.tab);
-    const next = tabs[(at + step + tabs.length) % tabs.length].id;
+    const enabled = tabs.filter((tab) => !tab.disabled);
+    const at = enabled.findIndex((tab) => tab.id === $methodPane.tab);
+    const next = enabled[(at + step + enabled.length) % enabled.length].id;
     // The focused field goes away with its panel, so the tab takes the focus first.
     document.getElementById(`${id}-tab-${next}`)?.focus();
     select(next);
@@ -50,6 +71,9 @@
     />
     <IconButton icon="close" label={$t('method.close')} onclick={closeMethodPane} />
   </PaneHeader>
+  {#if $methodPane.tab !== 'guide' && $guide?.enabled}
+    <GuideStrip onopen={showGuide} />
+  {/if}
   {#each tabs as tab (tab.id)}
     <div
       class="panel"
@@ -58,7 +82,9 @@
       aria-labelledby="{id}-tab-{tab.id}"
       hidden={$methodPane.tab !== tab.id}
     >
-      {#if tab.id === 'outline' && $methodPane.tab === 'outline'}
+      {#if tab.id === 'guide' && $methodPane.tab === 'guide'}
+        <GuideTab {editor} />
+      {:else if tab.id === 'outline' && $methodPane.tab === 'outline'}
         <OutlineTab {editor} {topic} {lang} />
       {:else if tab.id === 'notes' && $methodPane.tab === 'notes'}
         <NotesTab {editor} {lang} />

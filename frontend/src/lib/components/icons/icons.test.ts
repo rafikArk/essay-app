@@ -44,6 +44,8 @@ describe('UI icons', () => {
   it.each<[IconName, boolean]>([
     ['undo', true],
     ['bold', false],
+    ['guide', true],
+    ['skip', true],
   ])('draw %s with the mirror class only on request', (name, mirrored) => {
     const target = document.createElement('div');
     const view = mount(UiIcon, { target, props: { name } });

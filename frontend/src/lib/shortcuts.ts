@@ -11,6 +11,7 @@ export const areas = [
   'set-aside',
   'rewrite',
   'reorder',
+  'guide',
 ] as const;
 
 export interface Shortcut {
@@ -36,6 +37,8 @@ export const shortcuts = [
   { id: 'app.wordTarget', keys: 'Control+Alt+G', area: 'app', label: 'target.title' },
   { id: 'app.methodPane', keys: 'Control+3', area: 'app', label: 'pane.method' },
   { id: 'app.outline', keys: 'Control+Shift+O', area: 'app', label: 'shortcuts.outline' },
+  { id: 'app.guide', keys: 'Control+Shift+G', area: 'app', label: 'shortcuts.guide' },
+  { id: 'app.guideTab', keys: 'Control+4', area: 'app', label: 'shortcuts.guideTab' },
   { id: 'library.filter', keys: 'Control+F', area: 'library', label: 'list.filter' },
   { id: 'library.clearFilter', keys: 'Escape', area: 'library', label: 'shortcuts.clearFilter' },
   { id: 'library.trash', keys: 'Delete', area: 'library', label: 'list.trash' },
@@ -189,6 +192,11 @@ export const shortcuts = [
   },
   { id: 'reorder.cursor', keys: 'Enter', area: 'reorder', label: 'shortcuts.reorderCursor' },
   { id: 'reorder.close', keys: 'Escape', area: 'reorder', label: 'shortcuts.closeReorder' },
+  { id: 'guide.previousStep', keys: 'Alt+PageUp', area: 'guide', label: 'shortcuts.previousStep' },
+  { id: 'guide.nextStep', keys: 'Alt+PageDown', area: 'guide', label: 'shortcuts.nextStep' },
+  { id: 'guide.previousRow', keys: 'ArrowUp', area: 'guide', label: 'shortcuts.previousStepRow' },
+  { id: 'guide.nextRow', keys: 'ArrowDown', area: 'guide', label: 'shortcuts.nextStepRow' },
+  { id: 'guide.openStep', keys: 'Enter', area: 'guide', label: 'shortcuts.openStep' },
 ] as const satisfies readonly Shortcut[];
 
 export type ShortcutId = (typeof shortcuts)[number]['id'];

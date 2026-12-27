@@ -5,11 +5,13 @@
   import RewriteMode from '../components/method/RewriteMode.svelte';
   import { t } from '../i18n';
   import { notes } from '../stores/notes';
-  import { editorMode } from '../stores/ui';
+  import { editorMode, essayHidden } from '../stores/ui';
   import '../styles/editor.css';
   import type { EssayLang } from '../text/bidi';
   import { createEditor, setEditable, setEssayLang } from './createEditor';
   import { setNoteMarkers } from './extensions/note-marker';
+  import { setTrialLabel } from './extensions/trial-label';
+  import { guide } from '../stores/guide';
 
   // To show another essay, create a new component. Then the undo history starts empty.
   let {
@@ -74,10 +76,17 @@
     );
     setNoteMarkers(editor, refs, $t('note.has'));
   });
+
+  // The copy of a paragraph trial has the label "Trial" (006 FR-032).
+  $effect(() => {
+    if (!editor) return;
+    const trial = $guide?.enabled && $guide.trial?.kind === 'paragraph' ? $guide.trial : null;
+    setTrialLabel(editor, trial, $t('guide.trial.label'));
+  });
 </script>
 
 <!-- The essay editor stays while a mode shows, because the mode changes its document. -->
-<div class="essay-editor" hidden={mode !== 'write'} bind:this={element}></div>
+<div class="essay-editor" hidden={mode !== 'write' || $essayHidden} bind:this={element}></div>
 {#if mode === 'rewrite'}
   <RewriteMode editor={editor!} {topic} {lang} />
 {:else if mode === 'reorder'}
