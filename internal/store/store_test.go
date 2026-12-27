@@ -284,6 +284,48 @@ func TestMigrateFrom0002(t *testing.T) {
 	}
 }
 
+// A development build of 003 alone set version 4 without 0003. Its library gets the guide tables.
+func TestMigrateFrom003Only(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "library.db")
+	db, err := sql.Open("sqlite", fileURI(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"0001_init.sql", "0002_method.sql", "0004_history_search.sql"} {
+		script, err := migrations.ReadFile("migrations/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(string(script)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, err = db.Exec(`
+		INSERT INTO sheets (id, lang, doc_json, created_at, updated_at) VALUES (1, 'ar', '{}', 0, 0);
+		PRAGMA user_version = 4;`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	// The second open shows that the step runs one time only.
+	if err := open(t, path).DB.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s := open(t, path)
+	for query, want := range map[string]string{
+		"PRAGMA user_version":           "4",
+		"SELECT count(*) FROM sheets":   "1",
+		"SELECT count(*) FROM guides":   "0",
+		"SELECT count(*) FROM rebuilds": "0",
+	} {
+		if got := scalar(t, s, query); got != want {
+			t.Errorf("%s = %s", query, got)
+		}
+	}
+}
+
 func TestNotes(t *testing.T) {
 	s := newStore(t)
 	got := scalar(t, s, `SELECT group_concat(name || ' ' || type || ' ' || "notnull" || ' ' || pk || ' ' ||

@@ -494,7 +494,7 @@ Resolved points:
 - `App.svelte` uses `lib/method/modes.ts` for Rewrite and Reorder. Rewrite also works on a preview.
 - The History tab test of 003 is now in `MethodPane.history.test.ts`.
 - Schema: `0003_guide.sql`, then `0004_history_search.sql`. The store tests expect version 4.
-- A scratch library that 003 alone opened at version 4 does not get `0003_guide.sql`. Delete it.
+- A library that a 003-only build opened at version 4 now gets `0003_guide.sql`. See the fixes below.
 - Capture states did not clash. 003 keeps 70-87, and 006 keeps 52-69 and 90-93.
 - The keys did not clash. The shortcut list shows `find`, `history`, and then `guide`.
 
@@ -502,7 +502,15 @@ Choices, each a default (D113):
 
 - The Guide tab closes a preview, because the guide works on the essay. default (D113)
 - A rebuild closes a preview, and it hides the find bar and its top bar button. default (D113)
-- The library search stays on during a rebuild. Its snippets can show essay text (006 FR-029). default (D113)
+- In phase `outline`, the library search is off (006 FR-029). See the fixes below. default (D113)
 - `App.test.ts` has the project style again (single quotes). Other 003 files with double quotes stay. default (D113)
 
 Checks: `make check` passes (1986 frontend tests, all Go packages). The capture states 54, 67, 73, and 76 pass in en and ar.
+
+### Fixes after the merge (2026-12-27)
+
+- In phase `outline`, the search button is disabled and `Ctrl+Shift+F` does nothing. An open search closes. default (D113)
+- A test now covers the rebuild that closes a preview and hides the find bar and its button.
+- The runner applies `0003_guide.sql` to a version 4 library that has no `guides` table. default (D113)
+
+For user review: the sheet list rows still show an essay excerpt during a rebuild. 006 has the same behavior on main.
