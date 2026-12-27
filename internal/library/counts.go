@@ -29,8 +29,8 @@ func countText(text string) (words, chars int) {
 
 func isWordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsNumber(r) }
 
-// countDoc counts the body. A footnote gives no text. A block end is one character.
-func countDoc(docJSON string) (words, chars int, err error) {
+// CountDoc counts the body. A footnote gives no text. A block end is one character.
+func CountDoc(docJSON string) (words, chars int, err error) {
 	root, err := doc.Parse(docJSON)
 	if err != nil {
 		return 0, 0, err
