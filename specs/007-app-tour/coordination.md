@@ -53,3 +53,25 @@ Then Phase 0 rebases `007-app-tour` on `main` and runs the target audit (plan "S
 - T001: 002, 003, 004, 005, and 006 are merged into `main` (head 1a5e951, last code merge e721391). The open items of 002 to 006 are person checks only. default (D113): they do not block 007.
 - T002: `main` merged into `007-app-tour` (285410f), no conflict. default (D113): a merge, not a rebase, as for 003 and 004.
 - T003: `make check` passes with no 007 code. Frontend: 133 test files, 2022 tests, svelte-check 0 errors. Go: 29 packages, 268 top-level tests pass (481 with subtests), 3 skip.
+
+## Phase 0 findings
+
+### Originality list (T005)
+
+`frontend/src/lib/guide/originality.test.ts`: the constant `banned` holds 6 regular expressions (the brand, its address, the author in English and Arabic). `plain()` removes U+064B-U+065F and U+0640 first. The test reads `en.json`, `ar.json`, and the guide sources only. default (D113): Phase 6 moves `banned` to a shared JSON file.
+
+### Go APIs for the seeder (T005)
+
+Paths are below `internal/`.
+
+| Part | API |
+|---|---|
+| Library | `app.DataDir(getenv)` (`app/datadir.go`); `app.OpenLibrary(dataDir) (*Library, error)` takes the lock; `(*Library).Store`, `.Close()` |
+| Groups (001) | `library.NewGroups()`, `AttachGroups(g, st)`, `Create(parentID *int64, name)`, `SetStyle(id, color, icon)` |
+| Essays (001) | `library.NewSheets()`, `AttachSheets(s, st)`, `Get(id)`, `UpdateMeta(id, MetaPatch{Title, Topic, Lang, WordTarget})`, `SetStarred(id, bool)`, `Trash(id)`, `SaveContent(SaveRequest{ID, BaseRevision, DocJSON, WordCount, CharCount})` |
+| Import (004) | `importer.NewService()`, `Attach(s, st, sheets, nil)`, `ImportPaths(paths, groupID, uiLang) (Report, error)` |
+| Export (004) | `export/model.Build(sheet, notes, model.Options{Outline, Notes}) (Document, error)`; `export.Render(doc, format) ([]byte, error)` |
+| Notes (002) | `notes.New()`, `Attach(s, st)`, `Create(sheetID, Target{Kind, Ref})`, `Save(NoteSave{ID, BaseRevision, DocJSON})` |
+| Versions (003) | `history.New()`, `Attach(s, st, sheets)`, `Save(SaveVersionRequest{SheetID, BaseRevision, Name, Origin})`; origin `writer` or `before_replace_all` |
+| Guide (006) | `guide.New()`, `Attach(s, st)`, `Save(sheetID, StatePatch{Enabled, CurrentStep, StepStates})`, `SaveReadingList(sheetID, text)` |
+| Settings | `settings.NewService(getenv)`, `Attach(s, st)`, `Update(SettingsPatch{Language, GuideIntroSeen})`; `SetDemo` does not exist yet (Phase 1) |

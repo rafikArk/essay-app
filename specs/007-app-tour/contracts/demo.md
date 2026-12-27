@@ -52,8 +52,15 @@ Order of work, each part in its own transaction:
 3. Method data: outline, links, `sentenceRef` marks, versions, set-aside material (document attributes, saved with `Sheets.SaveContent`), the word target (`UpdateMeta`), notes (002 `notes.Service`).
 4. Versions (003 history service): one named version (origin `writer`), then a content change, then one automatic version (origin `before_replace_all`).
 5. Guide state (006 guide service) and the reading list.
-6. Import samples: 004 writers export the `sample` essay of each language to MD, TXT, and DOCX in `DIR/samples/<lang>/`. The sample essay is not in the library.
+6. Import samples: the seeder imports the `sample` essay of each language into a scratch library, not the demo library. Then `model.Build` and `export.Render` give the MD, TXT, and DOCX bytes. The seeder writes them to `DIR/samples/<lang>/`.
 7. Settings: `tour.demo` with `settings.SetDemo`. `ui.language` from `-ui`. `guideIntroSeen` true, so the 006 intro never shows in the demo.
+
+API rules from the Phase 0 audit:
+
+- `ImportPaths` takes one group for each call. It reports a failed file in `Report.Files[i]`, not as an error. The seeder checks each `OK`.
+- The importer detects the language of each file. The seeder sets `Lang` to the manifest `lang` with `UpdateMeta`.
+- `SaveContent` takes the word and character counts from the caller. `countDoc` in `internal/library/counts.go` is not exported. Phase 5 exports it.
+- `history.Save` takes no content. It saves the stored content at `BaseRevision`.
 
 ## `manifest.json` (one per language)
 
@@ -139,5 +146,5 @@ For each language, `tools/demo` tests check:
 ## Originality (FR-020)
 
 - All demo text is new. The essays are about cities, harbors, walks, and markets. No real person is quoted.
-- A Go test reads each content file. It fails on any term of the 006 originality list (Phase 0 finds `originality.test.ts`. Phase 6 moves the list to a shared JSON file if necessary).
+- A Go test reads each content file. It fails on any term of the 006 originality list (`banned` in `frontend/src/lib/guide/originality.test.ts`). Phase 6 moves the list to a shared JSON file, which both tests read. The Go test removes the Arabic vowel marks first, as the TypeScript test does.
 - The Arabic text is written in Arabic, not translated word by word. It goes on the user review list (risk K5).
