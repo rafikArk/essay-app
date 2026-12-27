@@ -29,8 +29,8 @@ const state = vi.hoisted(() => ({
   nextId: 1,
   guideIntroSeen: false,
   tourPosition: { stepId: '', finished: false },
-  tourOffered: false,
-  tourDemo: null,
+  tourOffered: true,
+  tourDemo: null as object | null,
   guide: {
     sheetId: 1,
     enabled: false,
@@ -68,15 +68,25 @@ vi.mock('../wailsjs/runtime/runtime', () => ({
 }));
 vi.mock('../wailsjs/go/settings/Service', () => ({
   Get: async () => ({
+    tourPosition: state.tourPosition,
+    tourOffered: state.tourOffered,
+    tourDemo: state.tourDemo,
     resolvedLanguage: 'ar',
     lastSheetId: null,
     scope: { kind: 'all' },
     sort: { field: 'updated', order: 'desc' },
     find: { matchCase: false, ignoreDiacritics: true },
   }),
-  Update: async (patch: { guideIntroSeen?: boolean }) => {
+  Update: async (patch: {
+    guideIntroSeen?: boolean;
+    tourOffered?: true;
+    tourPosition?: { stepId: string; finished: boolean };
+  }) => {
     state.guideIntroSeen ||= !!patch.guideIntroSeen;
-    return { resolvedLanguage: 'ar', guideIntroSeen: state.guideIntroSeen };
+    state.tourOffered ||= !!patch.tourOffered;
+    state.tourPosition = patch.tourPosition ?? state.tourPosition;
+    const { tourPosition, tourOffered, tourDemo, guideIntroSeen } = state;
+    return { resolvedLanguage: 'ar', guideIntroSeen, tourPosition, tourOffered, tourDemo };
   },
 }));
 vi.mock('../wailsjs/go/exporter/Service', () => ({
@@ -216,6 +226,56 @@ const settle = async () => {
   await vi.waitFor(() => new Promise((resolve) => setTimeout(resolve)));
   flushSync();
 };
+
+// This test is the first one, so no app of another test is open.
+it('offers the tour one time, and starts it by itself in the demo (007 FR-010)', async () => {
+  const open = async () => {
+    const target = document.body.appendChild(document.createElement('div'));
+    const app = mount(App, { target });
+    flushSync();
+    await settle();
+    return async () => {
+      await unmount(app);
+      target.remove();
+    };
+  };
+  const offer = () => document.body.textContent!.includes(ar['tour.offer']);
+  const layer = () => document.querySelector('dialog[data-tour-layer]');
+
+  state.tourOffered = false;
+  let close = await open();
+  expect(offer()).toBe(true);
+  expect(state.tourOffered).toBe(true);
+  expect(layer()).toBeNull();
+  // "Start tour" closes the offer. The exit puts the focus on the tour button.
+  [...document.querySelectorAll('button')]
+    .find((button) => button.textContent!.trim() === ar['tour.offer.start'])!
+    .click();
+  await vi.waitFor(() => expect(layer()).not.toBeNull());
+  expect(offer()).toBe(false);
+  layer()!.dispatchEvent(new Event('cancel', { cancelable: true }));
+  await vi.waitFor(() => expect(layer()).toBeNull());
+  await vi.waitFor(() =>
+    expect(document.activeElement?.getAttribute('data-tour')).toBe('tour-button'),
+  );
+  await close();
+  close = await open();
+  expect(offer()).toBe(false);
+  await close();
+
+  state.tourOffered = false;
+  state.tourDemo = {};
+  close = await open();
+  await vi.waitFor(() => expect(layer()).not.toBeNull());
+  expect(offer()).toBe(false);
+  expect(state.tourOffered).toBe(false);
+  layer()!.dispatchEvent(new Event('cancel', { cancelable: true }));
+  await vi.waitFor(() => expect(layer()).toBeNull());
+  await close();
+  state.tourDemo = null;
+  state.tourOffered = true;
+  state.tourPosition = { stepId: '', finished: false };
+});
 
 it('creates an essay, shows a save failure, and runs the close flow', async () => {
   const target = document.body.appendChild(document.createElement('div'));

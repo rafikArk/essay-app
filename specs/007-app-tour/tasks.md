@@ -61,7 +61,7 @@
 - [X] T022 [US1] Write `frontend/src/lib/tour/TourCard.svelte` and `TourCard.test.ts`: the order of `contracts/tour-ui.md` "Card content", Western digits, no Back on step 1, no "Skip section" in the last section, Finish on step 22, the language toggle, and focus on Next.
 - [x] T023 [US1] Write `frontend/src/lib/tour/TourLayer.svelte` and `TourLayer.test.ts`: modal dialog, ring over the box of all targets, `ResizeObserver`, `PageDown`, `PageUp`, `Escape`, live region, reduced motion, re-open over an app dialog (research R3), and the probe element of `contracts/tour-ui.md` "Window checks".
 - [x] T024 [US1] Write `frontend/src/lib/tour/TourButton.svelte` with the resume popover and add it to `frontend/src/lib/components/TopBar.svelte` between the shortcut list button and the settings button, with `data-tour="tour-button"`. Capture the top bar at 800x600 in `en` and `ar` (risk K4).
-- [ ] T025 [US1] Wire `frontend/src/App.svelte`: the tour layer, the offer banner (set `tour.offered` when it shows), and the demo auto start. Test in `frontend/src/App.test.ts`: the banner shows one time, never in the demo, and the demo starts the tour.
+- [x] T025 [US1] Wire `frontend/src/App.svelte`: the tour layer, the offer banner (set `tour.offered` when it shows), and the demo auto start. Test in `frontend/src/App.test.ts`: the banner shows one time, never in the demo, and the demo starts the tour.
 - [ ] T026 [US1] Add the gallery states of `contracts/tour-ui.md` "New components" to `frontend/src/gallery/Gallery.svelte`. Run `make check` and commit.
 
 ## Phase 4: Steps, English text (US1)

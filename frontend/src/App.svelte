@@ -48,7 +48,8 @@
   import RebuildOutlineView from './lib/components/guide/RebuildOutlineView.svelte';
   import { closeImportReport, importReport, startImport } from './lib/stores/import';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
-  import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
+  import { failure, libraryEmpty, report, sheets, watchLibrary } from './lib/stores/library';
+  import { updateSettings } from './lib/stores/settings';
   import {
     closePreview,
     historyNotice,
@@ -74,6 +75,8 @@
     spellNotice,
     start,
   } from './lib/stores/sheet';
+  import { autoStart, shouldOffer, start as startTour, tour } from './lib/tour/tour';
+  import TourLayer from './lib/tour/TourLayer.svelte';
   import { BLOCK_MENU } from './lib/editor/extensions/drag-handle';
   import { NOTE_OPEN } from './lib/editor/extensions/note-marker';
   import { isLinkedType } from './lib/editor/extensions/outline-link';
@@ -118,6 +121,28 @@
   );
   let settingsOpen = $state(false);
   let shortcutsOpen = $state(false);
+  // The first-start offer of the tour (007 FR-010).
+  let tourOffer = $state(false);
+  $effect(() => {
+    if ($tour.phase !== 'idle') tourOffer = false;
+  });
+
+  /** After the settings and the last essay are there: the offer, or the tour of the demo. */
+  async function welcome(): Promise<void> {
+    if (shouldOffer()) {
+      tourOffer = true;
+      // The app offers the tour one time, so the offer counts when it shows.
+      await updateSettings({ tourOffered: true }).catch(report);
+    }
+    await autoStart();
+  }
+
+  // The exit of the tour puts the focus on the tour button, because the banner is gone then.
+  function takeOffer(): void {
+    document.querySelector<HTMLElement>('[data-tour="tour-button"]')?.focus();
+    void startTour();
+  }
+
   // The save version popover. `from` had the focus before it opened.
   let saving = $state.raw<{ from: HTMLElement | null } | null>(null);
   // The popover opens next to this box, under the top bar.
@@ -410,7 +435,7 @@
       noteFocus.set({ sentence: (event as CustomEvent<string>).detail });
     };
     window.addEventListener(NOTE_OPEN, openNotes);
-    void start();
+    void start().then(welcome);
     return () => {
       window.removeEventListener(BLOCK_MENU, blockMenu);
       window.removeEventListener(NOTE_OPEN, openNotes);
@@ -494,6 +519,14 @@
         {/if}
         <div bind:this={saveAnchor}></div>
         {@render messages()}
+        {#if tourOffer}
+          <Banner kind="info" onclose={() => thenEditor(() => (tourOffer = false))}>
+            {$t('tour.offer')}
+            {#snippet actions()}
+              <Button onclick={takeOffer}>{$t('tour.offer.start')}</Button>
+            {/snippet}
+          </Banner>
+        {/if}
         {#if $guideOffered}
           <OfferBanner
             onturnon={() => thenEditor(acceptOffer)}
@@ -725,6 +758,8 @@
       oncancel={() => reply(false)}
     />
   {/if}
+
+  <TourLayer />
 </main>
 
 <style>
