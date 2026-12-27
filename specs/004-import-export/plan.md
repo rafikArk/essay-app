@@ -190,7 +190,7 @@ The user is away. Each decision below uses the default. The user can change any 
 | D2 | PDF engine | Hidden WebKit view in the app process (R1). | The helper process fallback adds about 0.5 s for each PDF. |
 | D3 | Fonts in the HTML export | Named, not embedded. The file stays small (about 30 KB). | Embedding adds about 0.8 MB (Serif and Naskh, regular and bold) to each file. The look is then the same on every computer. |
 | D4 | PDF page numbers | Own stamper with vector digits, bottom center (R2). | `pdfcpu` adds five modules. Text digits in Helvetica fail the embedded-font check. |
-| D5 | Isolation in DOCX | Unicode isolate characters in the text, plus `w:bidi`, `w:rtl`, and `w:lang` (R6). | Without the characters, punctuation next to a term can move. With embeddings (U+202A to U+202C), the period can join the term. |
+| D5 | Isolation in DOCX | Unicode isolate characters in the text, plus `w:bidi`, `w:rtl`, and `w:lang` (R6). | Without the characters, punctuation next to a term can move. With embeddings (U+202A to U+202C), the period can join the term. Amended (008 item 5): the writer leaves out U+2067 and its U+2069 when the run already has `w:rtl`. |
 | D6 | DOCX checklist | `w14:checkbox` content control (R7). | Plain ☐ text cannot be toggled and does not import as a checklist. |
 | D7 | TXT details | Quote lines indented by 4 spaces. TXT import takes the title from the file name. | `> ` is Markdown syntax. A first-line title rule breaks TXT files that start with a sentence. |
 | D8 | Keys | `Control+Shift+E` export, `Control+O` import ([contracts/ui.md](contracts/ui.md)). | Registry entries only. 003 and 006 must not take these keys. |

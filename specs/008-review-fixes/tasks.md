@@ -23,8 +23,8 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## G3 DOCX (branch `008-docx`)
 
-- [ ] T020 Item 5: the DOCX writer leaves out U+2067 and its matching U+2069 when the run already has `w:rtl`. U+2066 stays. Update `docx_test.go` (lines 128, 171) and the DOCX goldens.
-- [ ] T021 Render `ref-ar` and `ref-en` DOCX in LibreOffice (headless to PDF or PNG). Show that the quote overlap is gone and the text order does not change. Put the images in the scratch folder named in the prompt. `make check` passes.
+- [x] T020 Item 5: the DOCX writer leaves out U+2067 and its matching U+2069 when the run already has `w:rtl`. U+2066 stays. Update `docx_test.go` (lines 128, 171) and the DOCX goldens.
+- [x] T021 Render `ref-ar` and `ref-en` DOCX in LibreOffice (headless to PDF or PNG). Show that the quote overlap is gone and the text order does not change. Put the images in the scratch folder named in the prompt. `make check` passes.
 
 ## G4 font (branch `008-font`)
 

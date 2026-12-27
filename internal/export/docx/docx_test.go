@@ -125,8 +125,12 @@ func TestDirection(t *testing.T) {
 		if !strings.Contains(ar[part], "<w:bidi/>") {
 			t.Errorf("ref-ar %s has no w:bidi", part)
 		}
-		if !strings.Contains(en[part], "<w:rtl/>") || !strings.Contains(en[part], "\u2067") {
-			t.Errorf("ref-en %s has no right-to-left isolate", part)
+		if !strings.Contains(en[part], "<w:rtl/>") {
+			t.Errorf("ref-en %s has no right-to-left run", part)
+		}
+		// Each right-to-left term of the references has w:rtl, so no U+2067 is there.
+		if strings.Contains(en[part], "\u2067") || strings.Contains(ar[part], "\u2067") {
+			t.Errorf("%s has U+2067 in a run with w:rtl", part)
 		}
 	}
 	if !strings.Contains(ar["word/document.xml"], "\u2066") {
@@ -158,6 +162,7 @@ func TestRuns(t *testing.T) {
 			{Kind: model.Isolate, Dir: "ltr", Lang: "en", Children: []model.Inline{{Kind: model.Text, Text: "pen"}}},
 			{Kind: model.Text, Text: "one", Href: "https://example.org/a b?x=1&y=2"},
 			{Kind: model.Text, Text: "two", Href: "https://example.org/a b?x=1&y=2", Marks: model.Bold},
+			{Kind: model.Isolate, Dir: "rtl", Lang: "ar", Children: []model.Inline{{Kind: model.Text, Text: "123"}}},
 		}},
 	}}
 	_, parts := write(t, d)
@@ -168,8 +173,10 @@ func TestRuns(t *testing.T) {
 		`<w:b/><w:bCs/><w:i/><w:iCs/><w:strike/><w:highlight w:val="yellow"/>`,
 		`<w:t xml:space="preserve"> tab</w:t><w:tab/><w:t xml:space="preserve">here </w:t>`,
 		`<w:br/>`,
-		"<w:rtl/><w:lang w:bidi=\"ar-SA\"/></w:rPr><w:t xml:space=\"preserve\">\u2067قلم\u2069</w:t>",
+		"<w:rtl/><w:lang w:bidi=\"ar-SA\"/></w:rPr><w:t>قلم</w:t>",
 		"<w:lang w:val=\"en-US\"/></w:rPr><w:t xml:space=\"preserve\">\u2066pen\u2069</w:t>",
+		// A run with no w:rtl keeps the right-to-left isolate.
+		"<w:lang w:bidi=\"ar-SA\"/></w:rPr><w:t xml:space=\"preserve\">\u2067123\u2069</w:t>",
 	} {
 		if !strings.Contains(doc, want) {
 			t.Errorf("document.xml has no %q\n%s", want, doc)
