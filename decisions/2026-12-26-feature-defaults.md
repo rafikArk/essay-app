@@ -937,3 +937,11 @@ Resume rule: the user asked (verbatim): "Every other manual test, check with a s
 - D87 sub-question answered: the repository is public. Before the first push, scan the history for secrets (D87).
 - Still open: D78 (the package builds as `0.1.0` today), D92.
 - Secret scan before the first push (2026-12-27): 750 commits, all branches. No secret found. Pattern scan of every added line (cloud keys, GitHub, Slack, Anthropic and OpenAI tokens, private keys, `password=`, `Bearer`): 2 hits, both function names in `.specify/extensions/git/scripts`. No secret-like file name. For the user: all 750 commits have the author and committer `Rafik E. Younan <rafik.younan@arkdev.net>`. That address becomes public on push. To use another address, the history must be rewritten before the first push.
+- Check result, visuals (agent, 2026-12-27). Report: /tmp/claude-1000/s/667823348265/scratchpad/checks/visual/REPORT.md. All six check agents are now done.
+  - SC-003 fresh run after the 8b fixes: PASS, 176 of 176.
+  - Card cover at 800x600: keep steps 9, 10, 19. Step 21: the card hides the status bar step line that the text names. Suggestion: card at the top inline-end corner at 800x600.
+  - Step 21 ring at 800x600 ends in the middle of the editor (half bright, half dim). Suggestion: two targets (guide pane, status step button), or a full-width ring.
+  - `tour` icon: flag is good and mirrors in RTL. The 4 dots under it are 1 px and faint. Suggestion: bigger dots or none.
+  - "سجلّ" still sits about 6 px high in the ar `method` essay; the text is clean. Likely cause (not proven): WebKitGTK font fallback for lam+shadda to DejaVu Sans.
+  - Block type button at 800x600 shows "H...", "P...", "ع...". Suggestion: a short label (H1, P) below about 900 px.
+  - 005 SC-005 states: CANNOT from images. Pressed style is missing on list rows, Menu, Checkbox, Sidebar, OutlineRow, VersionCard, EssayHeader. `docs/design/components.md` contradicts itself on pressed. A person checks live hover and press, or `capture.py` gets live state captures.
