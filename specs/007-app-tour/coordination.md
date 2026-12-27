@@ -99,3 +99,18 @@ T007-T011 are done. `make check` passes. Frontend: 133 test files, 2022 tests, s
 - default (D113): if `HOME` is not set and `XDG_DATA_HOME` is set, the instance id has the folder suffix.
 
 Next: Phase 2.
+
+## Checkpoint Phase 2 part 1 (2026-12-27, done)
+
+T012-T015 are done. `main` (ef36bdd) is merged, no conflict. `make check` passes. Frontend: 137 test files, 2043 tests, svelte-check 0 errors. Go: 29 packages ok, no Go change.
+
+- default (D113): a `{key:<id>}` slot gives the key combination (`displayKeys`), not the command name of `labelOf`. A name from `labelOf` does not show a key, and research R17 is about key changes. Change `keySlots.ts` if the user wants the name.
+- default (D113): `keySlots()` returns text parts and key parts, so that the card can show each key in the key style.
+- default (D113): `TourContext` holds `lang` only. Phase 4 adds the fields that `prepare` needs.
+- default (D113): if the corner of a large target covers more than half of it, the card goes to the corner of the window (FR-012).
+- default (D113): `ViewSnapshot` also holds the editor selection, so that Rewrite and Reorder come back on the same sentence. It does not hold the version preview.
+- `restoreSnapshot()` ends the hold itself. `stores/sheet.ts` now exports `closeSheet()` for a start with no open essay.
+- For T016: import `held()` from `lib/tour/held.ts`, not from `hold.ts`. `held.ts` has no import, so it makes no cycle.
+- `lib/api/index.ts` still has no `tourPosition`, `tourOffered`, or `tourDemo`. T016 must add them for its `tour.*` patch test.
+
+Next: T016.
