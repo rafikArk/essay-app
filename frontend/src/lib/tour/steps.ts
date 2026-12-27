@@ -81,3 +81,14 @@ export const steps: TourStep[] = [
   step('guide.view', ['method-pane', 'guide-step'], ['app.guide', 'app.guideTab']),
   step('end.control', ['tour-button']),
 ];
+
+/** The message keys of the card (007 data-model.md "Text keys"). */
+export function stepTextKeys(
+  step: TourStep,
+  prepared: Prepared | null,
+  caps: Capabilities = { pdfAvailable: true },
+): { title: string; body: string } {
+  const base = `tour.step.${step.id}`;
+  const text = prepared && !prepared.ok ? 'missing' : (step.variant?.(caps) ?? 'body');
+  return { title: `${base}.title`, body: `${base}.${text}` };
+}
