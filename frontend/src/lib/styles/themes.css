@@ -46,6 +46,7 @@
   --color-group-purple: #7a4a9e;
   --color-group-gray: #736e65;
   --color-backdrop: rgb(36 34 30 / 24%);
+  --color-tour-scrim: rgb(36 34 30 / 45%);
   --shadow-raised: 0 4px 16px rgb(40 34 24 / 12%), 0 0 0 1px rgb(40 34 24 / 8%);
   --shadow-dialog: 0 12px 40px rgb(40 34 24 / 20%), 0 0 0 1px rgb(40 34 24 / 8%);
 }
@@ -94,6 +95,7 @@
   --color-group-purple: #bd93d8;
   --color-group-gray: #a6a197;
   --color-backdrop: rgb(0 0 0 / 50%);
+  --color-tour-scrim: rgb(0 0 0 / 65%);
   --shadow-raised: 0 4px 16px rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 8%);
   --shadow-dialog: 0 12px 40px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 10%);
 }

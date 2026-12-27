@@ -56,6 +56,7 @@
 
   --layer-bar: 1;
   --layer-toast: 10;
+  --z-tour: 20;
 }
 
 /* The type scale. `:lang(en)` gives an English part in an Arabic page the Latin values again. */
