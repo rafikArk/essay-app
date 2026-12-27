@@ -860,3 +860,18 @@ Resume rule: read D113 and D114 first. Take defaults, record them as "default (D
 - The coordinator started a 007 agent for T023-T026 (window :99) and the T019 record. Running: Phase 5 part 2 in `007-demo`.
 - 007 Phase 5 is done in `007-demo` (T038-T040, ebc7920, 285 Go top-level tests, `make check` passes). `contracts/demo.md` now matches the code. Defaults (D113): samples are `sample.md`, `sample.txt`, `sample.docx` in `samples/<lang>/`. Each manifest has a `sampleOnly` essay with key `sample`. The exit line goes to stdout. T034-T040 get their ticks at the merge into `007-app-tour`.
 - The coordinator made worktree and branch `007-demo-ar` (from `007-demo` ebc7920). Two agents run Phase 6a: T041, T044, T042 (en) in `007-demo`, and T043 (ar, only `tools/demo/content/ar/`) in `007-demo-ar`. Running: T023-T026 in `007-app-tour` (:99).
+- 007 T043 is done on `007-demo-ar` (8b20ff2, only `tools/demo/content/ar/`). Essays: writing, method, history, guide, trash, sample (sampleOnly). Groups: city, with walks and markets. `go run ./tools/demo` prints the exit line; content and originality tests pass for ar on a scratch copy. Defaults (D113, in `tools/demo/content/ar/NOTES.md`): searchWord "الميناء"; guide step 5, states dddsnnnnn; foreign term "harbor"; other-script run "Harbor Street Market"; speller error "مزدحمهه" on purpose; the method essay is below its 900-word target.
+- Defect found: `tools/demo/content_test.go` `TestContentHistoryAndSearch` queries `versions`; the table is `essay_versions`. The coordinator sent it to the running en agent (T041, T042, T044).
+- Add to the user review list (007): the Arabic demo essays (K5).
+
+## Next session (saved 2026-12-27, autonomous run under D113 and D114, coordinator context at 123K)
+
+Resume rule: read D113 and D114 first. Take defaults, record them as "default (D113)", and go on. Running agents report to the new session (check with ListAgents). Before you start an agent, check the tasks ticks and `git status` of its worktree.
+
+1. Main: 001-006 and `fix-narrow-800` are merged (last code ef36bdd).
+2. 007 (worktree `007-app-tour`): Phases 0-2 done; T020-T022 done. Running at save: the T023-T026 agent (window :99). It also records T019 (K1 spike PASS) and ticks it. Next: Phase 4 (T027-T033; split in two: T027-T030, then T031-T033).
+3. 007 demo (worktree `007-demo`): Phase 5 done (T034-T040, ebc7920), not ticked in tasks.md. Running at save: the en agent for T041, T044, T042 (it must fix the `essay_versions` table name). `007-demo-ar` (8b20ff2) holds T043.
+4. When both are done: merge `007-demo-ar` into `007-demo`, run `go test ./tools/demo/...`. Then, after the T023-T026 agent ends, merge `007-demo` into `007-app-tour`, tick T034-T044 and T019 if needed, copy `checkpoint-demo.md` notes to coordination.md, run `make check`. Remove the two demo worktrees and branches.
+5. Then: T045-T046 (`make demo`, window), Phase 7 (Arabic tour, can run with Phase 6b), Phase 8 (window checks, polish). Then merge 007 into main (merge main into 007 first, gate).
+6. Still open for the user: D78, D79, D14, D15. `nmcli networking off` approval. 006 T071 source page compare. Arabic text review (006 T076, 007 card strings, 007 demo essays). WebView2 check of K1 (Windows). SC-001 and SC-002 with a person. The user review list above.
+7. Prompt notes: Node 16 is the default (`nvm use 22`); no plain `npx prettier --write`; do not commit `tools/audit/__pycache__/`; one window agent per Xephyr display (:97, :99).
