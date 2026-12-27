@@ -832,6 +832,7 @@ Resume rule: read D113 and D114 first. Take defaults, record them as "default (D
 1. DONE: 002, 003, 004, 005, 006 are all merged into main (last e721391). Main code equals the 004 tip; `make check` passes there (2022 frontend tests).
 2. Next A: fix the 800x600 overflow on main, in a new worktree and branch (for example `fix-narrow-800`): the sheet list heading is cut by four header buttons, and the five method pane tabs overflow. Use the 005 tokens and the icon-only tab rule (003 T068 in `specs/002-method-tools/contracts/screens.md`). Window check en and ar, both themes. Then merge into main.
 3. Next B: 007 (worktree `007-app-tour`, 58 tasks). Phase 0 is the rebase gate: merge main into 007 first. 007 is the in-app tour (D114), over the real screens, on the `make demo` library (en and ar, each feature). The tour must cover 003 History and search, 004 import and export, and 006 guided mode.
-4. Worktrees 003, 004, 006 can be removed (their branches are in main). Do it only when the user agrees.
+4. DONE: the worktrees of 003, 004, 006 are removed. Their branches stay.
 5. Still open for the user: D78, D79, D14, D15. `nmcli networking off` approval (003 T069, 006 T072 network-off window checks). 006 T071 source page compare. 006 T076 Arabic text (167 strings). SC-001 and SC-002 with a person. The user review list above.
 6. Prompt notes: Node 16 is the default (`nvm use 22`); no plain `npx prettier --write`; do not commit `tools/audit/__pycache__/`; one window agent per Xephyr display (:97, :99).
+- User request (2026-12-27): the coordinator removed the worktrees of 003, 004, and 006 (all in main, no uncommitted changes). Their branches stay.
