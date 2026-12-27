@@ -12,6 +12,18 @@ import (
 	"essayapp/internal/store"
 )
 
+// Read gives the notes of a sheet, oldest first. It does not move a note with a missing
+// target, so it writes nothing (004 FR-005). It is not a method, because Wails binds each
+// exported method.
+func Read(s *Service, sheetID int64) ([]Note, error) {
+	var out []Note
+	err := s.tx(func(tx *sql.Tx) (err error) {
+		out, err = queryNotes(tx, sheetID)
+		return err
+	})
+	return out, err
+}
+
 // The kinds of a target.
 const (
 	kindEssay    = "essay"

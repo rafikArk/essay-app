@@ -29,7 +29,7 @@ func ReassignIDs(docJSON string) (string, error) {
 		key, _ := old.(string)
 		id, known := renamed[key]
 		if !known || !reuse {
-			id = newID()
+			id = NewID()
 		}
 		if key != "" && !known {
 			renamed[key] = id
@@ -73,7 +73,8 @@ func ValidID(s string) bool {
 	return len(s) == idLength && strings.Trim(s, idAlphabet) == ""
 }
 
-func newID() string {
+// NewID gives a new random id of a block or a footnote.
+func NewID() string {
 	id := make([]byte, idLength)
 	for i := range id {
 		// rand.Int fails only when the system random source fails.

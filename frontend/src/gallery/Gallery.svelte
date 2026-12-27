@@ -7,6 +7,7 @@
   import { onMount, tick, type ComponentProps } from 'svelte';
   import { writable } from 'svelte/store';
   import Banner from '../lib/components/Banner.svelte';
+  import Checkbox from '../lib/components/Checkbox.svelte';
   import ConfirmDialog from '../lib/components/ConfirmDialog.svelte';
   import EmptyState from '../lib/components/EmptyState.svelte';
   import Button from '../lib/components/Button.svelte';
@@ -425,6 +426,14 @@
           <Button variant="danger-quiet">{$t('trash.delete')}</Button>
         {/snippet}
       </Banner>
+    </section>
+
+    <section>
+      <h2 dir="ltr">Checkbox</h2>
+      <Checkbox label={$t('export.includeNotes')} />
+      <Checkbox label={$t('export.includeOutline')} checked />
+      <Checkbox label={$t('export.includeNotes')} disabled />
+      <Checkbox label={$t('export.includeOutline')} checked disabled />
     </section>
 
     <section>

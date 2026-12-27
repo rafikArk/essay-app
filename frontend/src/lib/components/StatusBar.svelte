@@ -6,6 +6,8 @@
   import { keysOf } from '../shortcuts';
   import type { SaveState } from '../stores/saver';
   import { stats, watchStats } from '../stores/stats';
+  import { fileNotice } from '../stores/ui';
+  import { isolate } from '../text/isolate';
   import { saveLabel } from '../ui/saveLabel';
   import StatusStepButton from './guide/StatusStepButton.svelte';
   import UiIcon from './icons/UiIcon.svelte';
@@ -41,6 +43,12 @@
       <UiIcon name={label.icon} />
     {/if}
     {$t(label.key)}
+  </span>
+  <!-- The region stays, so that a screen reader hears a new text. -->
+  <span role="status">
+    {#if $fileNotice}
+      {$t($fileNotice.key, { file: isolate($fileNotice.file) })}
+    {/if}
   </span>
   <!-- The target stays at the inline-end when the counts wrap. -->
   <div class="end">

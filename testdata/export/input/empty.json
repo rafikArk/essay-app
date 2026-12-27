@@ -1,0 +1,13 @@
+{
+  "title": "Empty essay",
+  "topic": "",
+  "lang": "en",
+  "doc_json": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph"
+      }
+    ]
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "title": "Attention and Practice",
+  "topic": "How a writer keeps attention",
+  "lang": "en",
+  "word_target": 4321,
+  "doc_json": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "attrs": {
+          "id": "blk000000001",
+          "outlineItem": "item00000001"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Practice builds focus.",
+            "marks": [
+              {
+                "type": "sentenceRef",
+                "attrs": {
+                  "id": "sent00000001"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "text",
+            "text": "The word “قلم” means pen.",
+            "marks": [
+              {
+                "type": "sentenceRef",
+                "attrs": {
+                  "id": "sent00000002"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "id": "blk000000002",
+          "outlineItem": "item00000002"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Short sessions work better than long ones."
+          }
+        ]
+      }
+    ],
+    "attrs": {
+      "outline": [
+        {
+          "id": "item00000001",
+          "text": "Practice is the base",
+          "level": 1,
+          "color": "blue",
+          "collapsed": false
+        },
+        {
+          "id": "item00000002",
+          "text": "Sessions stay short",
+          "level": 2,
+          "color": null,
+          "collapsed": false
+        },
+        {
+          "id": "item00000003",
+          "text": "Rest matters",
+          "level": 1,
+          "color": "green",
+          "collapsed": true
+        },
+        {
+          "id": "item00000004",
+          "text": "Sleep before a hard task",
+          "level": 2,
+          "color": null,
+          "collapsed": false
+        }
+      ],
+      "versions": {
+        "sent00000001": {
+          "list": [
+            null,
+            [
+              {
+                "type": "text",
+                "text": "VERSION-ONE draft"
+              }
+            ]
+          ],
+          "aliases": []
+        },
+        "sent00000002": {
+          "list": [
+            [
+              {
+                "type": "text",
+                "text": "VERSION-TWO draft"
+              }
+            ],
+            null
+          ],
+          "aliases": [
+            "sent00000009"
+          ]
+        }
+      },
+      "setAside": [
+        {
+          "id": "aside0000001",
+          "savedAt": 1700000000000,
+          "slice": {
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "id": "blk000000003"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "SET-ASIDE draft",
+                    "marks": [
+                      {
+                        "type": "sentenceRef",
+                        "attrs": {
+                          "id": "sent00000003"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "openStart": 0,
+            "openEnd": 0
+          },
+          "origin": {
+            "blockId": null,
+            "offset": null,
+            "prevBlockId": "blk000000002",
+            "nextBlockId": null,
+            "outlineItem": null
+          }
+        }
+      ]
+    }
+  },
+  "notes": [
+    {
+      "id": 3,
+      "target": {
+        "kind": "sentence",
+        "ref": "sent00000001"
+      },
+      "createdAt": 30,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Say what focus means"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "target": {
+        "kind": "essay",
+        "ref": null
+      },
+      "createdAt": 10,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Check the sources of "
+              },
+              {
+                "type": "text",
+                "text": "each claim",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "One book"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "One article"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "target": {
+        "kind": "item",
+        "ref": "item00000002"
+      },
+      "createdAt": 20,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Add an example here"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "target": {
+        "kind": "sentence",
+        "ref": "sent00000009"
+      },
+      "createdAt": 40,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Keep the Arabic word"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "target": {
+        "kind": "item",
+        "ref": "item00000099"
+      },
+      "createdAt": 50,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This item was deleted"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "target": {
+        "kind": "sentence",
+        "ref": "sent00000003"
+      },
+      "createdAt": 60,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This sentence is set aside"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "target": {
+        "kind": "essay",
+        "ref": null
+      },
+      "createdAt": 70,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph"
+          }
+        ]
+      }
+    }
+  ]
+}

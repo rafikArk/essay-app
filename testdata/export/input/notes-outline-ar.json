@@ -1,0 +1,356 @@
+{
+  "title": "الانتباه والتدريب",
+  "topic": "كيف يحافظ الكاتب على انتباهه",
+  "lang": "ar",
+  "word_target": 4321,
+  "doc_json": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "attrs": {
+          "id": "blk000000001",
+          "outlineItem": "item00000001"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "التدريب يبني التركيز.",
+            "marks": [
+              {
+                "type": "sentenceRef",
+                "attrs": {
+                  "id": "sent00000001"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "text",
+            "text": "أداة Vim تساعد الكاتب.",
+            "marks": [
+              {
+                "type": "sentenceRef",
+                "attrs": {
+                  "id": "sent00000002"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "id": "blk000000002",
+          "outlineItem": "item00000002"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "الجلسات القصيرة أفضل من الطويلة."
+          }
+        ]
+      }
+    ],
+    "attrs": {
+      "outline": [
+        {
+          "id": "item00000001",
+          "text": "التدريب هو الأساس",
+          "level": 1,
+          "color": "blue",
+          "collapsed": false
+        },
+        {
+          "id": "item00000002",
+          "text": "الجلسات تبقى قصيرة",
+          "level": 2,
+          "color": null,
+          "collapsed": false
+        },
+        {
+          "id": "item00000003",
+          "text": "الراحة مهمة",
+          "level": 1,
+          "color": "green",
+          "collapsed": true
+        },
+        {
+          "id": "item00000004",
+          "text": "النوم قبل المهمة الصعبة",
+          "level": 2,
+          "color": null,
+          "collapsed": false
+        }
+      ],
+      "versions": {
+        "sent00000001": {
+          "list": [
+            null,
+            [
+              {
+                "type": "text",
+                "text": "VERSION-ONE مسودة"
+              }
+            ]
+          ],
+          "aliases": []
+        },
+        "sent00000002": {
+          "list": [
+            [
+              {
+                "type": "text",
+                "text": "VERSION-TWO مسودة"
+              }
+            ],
+            null
+          ],
+          "aliases": [
+            "sent00000009"
+          ]
+        }
+      },
+      "setAside": [
+        {
+          "id": "aside0000001",
+          "savedAt": 1700000000000,
+          "slice": {
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "id": "blk000000003"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "SET-ASIDE مسودة",
+                    "marks": [
+                      {
+                        "type": "sentenceRef",
+                        "attrs": {
+                          "id": "sent00000003"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "openStart": 0,
+            "openEnd": 0
+          },
+          "origin": {
+            "blockId": null,
+            "offset": null,
+            "prevBlockId": "blk000000002",
+            "nextBlockId": null,
+            "outlineItem": null
+          }
+        }
+      ]
+    }
+  },
+  "notes": [
+    {
+      "id": 3,
+      "target": {
+        "kind": "sentence",
+        "ref": "sent00000001"
+      },
+      "createdAt": 30,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "اشرح معنى deep work"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "target": {
+        "kind": "essay",
+        "ref": null
+      },
+      "createdAt": 10,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "راجع مصادر "
+              },
+              {
+                "type": "text",
+                "text": "كل ادعاء",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "كتاب واحد"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "مقال واحد"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "target": {
+        "kind": "item",
+        "ref": "item00000002"
+      },
+      "createdAt": 20,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "أضف مثالا هنا"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "target": {
+        "kind": "sentence",
+        "ref": "sent00000009"
+      },
+      "createdAt": 40,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "أبق الكلمة الإنجليزية"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "target": {
+        "kind": "item",
+        "ref": "item00000099"
+      },
+      "createdAt": 50,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "حُذف هذا البند"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "target": {
+        "kind": "sentence",
+        "ref": "sent00000003"
+      },
+      "createdAt": 60,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "هذه الجملة محفوظة لوقت لاحق"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "target": {
+        "kind": "essay",
+        "ref": null
+      },
+      "createdAt": 70,
+      "docJson": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph"
+          }
+        ]
+      }
+    }
+  ]
+}

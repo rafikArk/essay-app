@@ -215,7 +215,7 @@ func marks(in []Mark) []Mark {
 		case "link":
 			href, _ := m.Attrs["href"].(string)
 			href = StripBidi(href)
-			if allowedLink(href) {
+			if AllowedLink(href) {
 				m.Attrs["href"] = href
 				out = append(out, m)
 			}
@@ -224,7 +224,8 @@ func marks(in []Mark) []Mark {
 	return out
 }
 
-func allowedLink(href string) bool {
+// AllowedLink tells if a link address has a scheme that the app keeps (001 FR-036).
+func AllowedLink(href string) bool {
 	scheme, _, found := strings.Cut(href, ":")
 	switch strings.ToLower(scheme) {
 	case "http", "https", "mailto":
@@ -386,7 +387,7 @@ func setAside(v any) []asideEntry {
 			continue
 		}
 		if e.ID, _ = m["id"].(string); !ValidID(e.ID) {
-			e.ID = newID()
+			e.ID = NewID()
 		}
 		e.SavedAt, _ = m["savedAt"].(float64)
 		e.Slice.OpenStart = count(slice["openStart"])

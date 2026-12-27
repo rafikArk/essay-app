@@ -45,6 +45,12 @@ describe('errorText', () => {
     expect(errorText(`ESSAY:${code}:x`)).toBe(ar[`error.${code}`]);
   });
 
+  it.each(['export_write', 'export_pdf'] as const)('gives the reason of %s', (code) => {
+    expect(errorText(`ESSAY:${code}:disk`)).toBe(en[`error.${code}`].replace('{reason}', 'disk'));
+    setLanguage('ar');
+    expect(errorText(`ESSAY:${code}:disk`)).toBe(ar[`error.${code}`].replace('{reason}', 'disk'));
+  });
+
   it('shows the detail of an unknown error', () => {
     expect(errorText('boom')).toContain('boom');
   });

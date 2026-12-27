@@ -1,34 +1,31 @@
 // Footnotes (FR-024). An inline atom holds plain text. Its number comes from the document
 // order and is not stored. The popover is a small editor with the bidi isolation and the
 // smart typography of the essay (research R2).
-import { Editor, Extension, mergeAttributes, Node } from "@tiptap/core";
-import { closeHistory, redo, undo } from "@tiptap/pm/history";
-import type { Node as ProseNode } from "@tiptap/pm/model";
-import {
-  NodeSelection,
-  Plugin,
-  PluginKey,
-  TextSelection,
-} from "@tiptap/pm/state";
-import { Decoration, DecorationSet, type NodeView } from "@tiptap/pm/view";
-import type { FootnoteMarks } from "../../find/plugin";
-import { translate } from "../../i18n";
-import { stripBidiControls } from "../../text/sanitize";
-import { place, type Box } from "../../ui/place";
-import { essayLangKey, essayLanguage } from "../essayLang";
-import { BidiIsolation } from "./bidi-isolation";
-import { newId } from "./block-ids";
-import { SmartTypography } from "./smart-typography";
+import { Editor, Extension, mergeAttributes, Node } from '@tiptap/core';
+import { closeHistory, redo, undo } from '@tiptap/pm/history';
+import type { Node as ProseNode } from '@tiptap/pm/model';
+import { NodeSelection, Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
+import { Decoration, DecorationSet, type NodeView } from '@tiptap/pm/view';
+import type { FootnoteMarks } from '../../find/plugin';
+import { translate } from '../../i18n';
+import type { EssayLang } from '../../text/bidi';
+import { essayNumber } from '../../text/digits';
+import { stripBidiControls } from '../../text/sanitize';
+import { place, type Box } from '../../ui/place';
+import { essayLangKey, essayLanguage } from '../essayLang';
+import { BidiIsolation } from './bidi-isolation';
+import { newId } from './block-ids';
+import { SmartTypography } from './smart-typography';
 
 /** data-model.md: the limit of the footnote text. */
 export const FOOTNOTE_MAX_LENGTH = 2000;
 // The marker asks its node view to open the popover.
-const OPEN = "footnote-open";
+const OPEN = 'footnote-open';
 // The history plugin does not export its key.
-const CLOSE_HISTORY = "closeHistory$";
+const CLOSE_HISTORY = 'closeHistory$';
 
 // The popover shows the find matches of its footnote.
-const MARKS = new PluginKey<DecorationSet>("footnoteMarks");
+const MARKS = new PluginKey<DecorationSet>('footnoteMarks');
 
 function marksOf(doc: ProseNode, marks: FootnoteMarks): DecorationSet {
   return DecorationSet.create(
@@ -36,64 +33,51 @@ function marksOf(doc: ProseNode, marks: FootnoteMarks): DecorationSet {
     marks.ranges.map(({ from, to }) =>
       // The text starts after the start of its paragraph.
       Decoration.inline(from + 1, to + 1, {
-        class:
-          from === marks.current?.from
-            ? "find-match find-match-current"
-            : "find-match",
+        class: from === marks.current?.from ? 'find-match find-match-current' : 'find-match',
       }),
     ),
   );
 }
 
-const clean = (text: string) =>
-  stripBidiControls(text.replace(/\r\n?|\n/g, " "));
+const clean = (text: string) => stripBidiControls(text.replace(/\r\n?|\n/g, ' '));
 const length = (text: string) => [...text].length;
 
 // The popover holds one paragraph of plain text.
 const plainText = [
-  Node.create({ name: "doc", topNode: true, content: "paragraph" }),
+  Node.create({ name: 'doc', topNode: true, content: 'paragraph' }),
   Node.create({
-    name: "paragraph",
-    content: "text*",
-    parseHTML: () => [{ tag: "p" }],
-    renderHTML: () => ["p", 0],
+    name: 'paragraph',
+    content: 'text*',
+    parseHTML: () => [{ tag: 'p' }],
+    renderHTML: () => ['p', 0],
   }),
-  Node.create({ name: "text" }),
+  Node.create({ name: 'text' }),
 ];
 
 const docOf = (text: string) => ({
-  type: "doc",
-  content: [
-    { type: "paragraph", content: text ? [{ type: "text", text }] : [] },
-  ],
+  type: 'doc',
+  content: [{ type: 'paragraph', content: text ? [{ type: 'text', text }] : [] }],
 });
 
-function popoverEditor(
-  outer: Editor,
-  element: HTMLElement,
-  text: string,
-  close: () => void,
-) {
+function popoverEditor(outer: Editor, element: HTMLElement, text: string, close: () => void) {
   const lang = essayLangKey.getState(outer.state)!;
-  const history = (command: typeof undo) => () =>
-    command(outer.state, outer.view.dispatch);
+  const history = (command: typeof undo) => () => command(outer.state, outer.view.dispatch);
   const keys = Extension.create({
-    name: "footnoteKeys",
+    name: 'footnoteKeys',
     addKeyboardShortcuts: () => ({
       Escape: () => (close(), true),
       Enter: () => (close(), true),
-      "Shift-Enter": () => true,
-      "Mod-z": history(undo),
-      "Shift-Mod-z": history(redo),
-      "Mod-y": history(redo),
+      'Shift-Enter': () => true,
+      'Mod-z': history(undo),
+      'Shift-Mod-z': history(redo),
+      'Mod-y': history(redo),
     }),
     addProseMirrorPlugins: () => [
       new Plugin<DecorationSet>({
         key: MARKS,
         state: {
           init: () => DecorationSet.empty,
-          apply: (tr, set) =>
-            tr.getMeta(MARKS) ?? set.map(tr.mapping, tr.doc),
+          apply: (tr, set) => tr.getMeta(MARKS) ?? set.map(tr.mapping, tr.doc),
         },
         props: { decorations: (state) => MARKS.getState(state) },
       }),
@@ -119,22 +103,16 @@ function popoverEditor(
     injectCSS: false,
     editorProps: {
       attributes: {
-        "aria-label": translate("footnote.label"),
-        spellcheck: "true",
+        'aria-label': translate('footnote.label'),
+        spellcheck: 'true',
       },
       // A paste is plain text, cut to the space that remains.
       handlePaste: (view, _event, slice) => {
         const { state } = view;
         const { from, to } = state.selection;
-        const used =
-          length(state.doc.textContent) -
-          length(state.doc.textBetween(from, to));
-        const pasted = clean(
-          slice.content.textBetween(0, slice.content.size, " "),
-        );
-        const fits = [...pasted]
-          .slice(0, Math.max(0, FOOTNOTE_MAX_LENGTH - used))
-          .join("");
+        const used = length(state.doc.textContent) - length(state.doc.textBetween(from, to));
+        const pasted = clean(slice.content.textBetween(0, slice.content.size, ' '));
+        const fits = [...pasted].slice(0, Math.max(0, FOOTNOTE_MAX_LENGTH - used)).join('');
         if (fits) view.dispatch(state.tr.insertText(fits).scrollIntoView());
         return true;
       },
@@ -157,15 +135,15 @@ function footnoteView(
   /** The current match that find showed last. A dismissed popover stays closed for it. */
   let shown: string | undefined;
 
-  const dom = document.createElement("span");
-  dom.className = "footnote";
-  const marker = dom.appendChild(document.createElement("sup"));
-  marker.setAttribute("data-footnote", "");
+  const dom = document.createElement('span');
+  dom.className = 'footnote';
+  const marker = dom.appendChild(document.createElement('sup'));
+  marker.setAttribute('data-footnote', '');
 
   function render(found: readonly Decoration[]): void {
-    const number = found.find((d) => d.spec.footnote)?.spec.footnote;
-    marker.textContent = number ? String(number) : "";
-    marker.dataset.id = node.attrs.id ?? "";
+    const spec = found.find((d) => d.spec.footnote)?.spec;
+    marker.textContent = spec ? essayNumber(spec.footnote, spec.lang) : '';
+    marker.dataset.id = node.attrs.id ?? '';
     marker.dataset.text = node.attrs.text;
   }
 
@@ -177,10 +155,10 @@ function footnoteView(
 
   function close(): void {
     if (!popover) return;
-    document.removeEventListener("focusin", onFocusIn, true);
-    document.removeEventListener("pointerdown", onPointerDown, true);
-    window.removeEventListener("resize", position);
-    window.removeEventListener("scroll", position, true);
+    document.removeEventListener('focusin', onFocusIn, true);
+    document.removeEventListener('pointerdown', onPointerDown, true);
+    window.removeEventListener('resize', position);
+    window.removeEventListener('scroll', position, true);
     const closed = popover;
     const editor = inner!;
     popover = inner = undefined;
@@ -195,11 +173,7 @@ function footnoteView(
     const pos = getPos();
     if (pos === undefined) return;
     const { state, view } = outer;
-    view.dispatch(
-      state.tr.setSelection(
-        TextSelection.create(state.doc, pos + node.nodeSize),
-      ),
-    );
+    view.dispatch(state.tr.setSelection(TextSelection.create(state.doc, pos + node.nodeSize)));
     view.focus();
   }
 
@@ -207,8 +181,7 @@ function footnoteView(
     const pos = getPos();
     if (pos === undefined) return;
     let tr = outer.state.tr;
-    if (text !== node.attrs.text)
-      tr.setNodeMarkup(pos, undefined, { ...node.attrs, text });
+    if (text !== node.attrs.text) tr.setNodeMarkup(pos, undefined, { ...node.attrs, text });
     if (closes) tr = closeHistory(tr);
     if (tr.docChanged || closes) outer.view.dispatch(tr);
   }
@@ -231,9 +204,8 @@ function footnoteView(
     const view = outer.view.dom;
     const column = view.getBoundingClientRect();
     const style = getComputedStyle(view);
-    const token = (name: string) =>
-      parseFloat(getComputedStyle(root).getPropertyValue(name)) || 0;
-    const margin = token("--space-6");
+    const token = (name: string) => parseFloat(getComputedStyle(root).getPropertyValue(name)) || 0;
+    const margin = token('--space-6');
     // The text of the column, without its padding.
     const from = column.left + (parseFloat(style.paddingLeft) || 0) + margin;
     const to = column.right - (parseFloat(style.paddingRight) || 0) - margin;
@@ -241,11 +213,10 @@ function footnoteView(
 
     const line = markerLine();
     // `place` keeps 4 px to the line and 8 px to the window edge.
-    const room =
-      Math.max(root.clientHeight - line.top - line.height, line.top) - 12;
+    const room = Math.max(root.clientHeight - line.top - line.height, line.top) - 12;
     if (room > 0) popover.style.maxBlockSize = `${room}px`;
 
-    const dir = getComputedStyle(dom).direction === "rtl" ? "rtl" : "ltr";
+    const dir = getComputedStyle(dom).direction === 'rtl' ? 'rtl' : 'ltr';
     const width = popover.offsetWidth;
     const at = place(
       line,
@@ -253,10 +224,7 @@ function footnoteView(
       { width: root.clientWidth, height: root.clientHeight },
       dir,
     );
-    const left =
-      to - from >= width
-        ? Math.min(Math.max(at.left, from), to - width)
-        : at.left;
+    const left = to - from >= width ? Math.min(Math.max(at.left, from), to - width) : at.left;
     popover.style.left = `${left}px`;
     popover.style.top = `${at.top}px`;
   }
@@ -270,26 +238,23 @@ function footnoteView(
 
   function show(): void {
     if (!popover) {
-      popover = dom.appendChild(document.createElement("span"));
-      popover.className = "footnote-popover";
+      popover = dom.appendChild(document.createElement('span'));
+      popover.className = 'footnote-popover';
       // The top layer. jsdom hides an element with the attribute, so set the property.
-      popover.popover = "manual";
+      popover.popover = 'manual';
       inner = popoverEditor(outer, popover, node.attrs.text, leave);
-      inner.on("transaction", ({ editor, transaction }) => {
-        store(
-          clean(editor.state.doc.textContent),
-          !!transaction.getMeta(CLOSE_HISTORY),
-        );
+      inner.on('transaction', ({ editor, transaction }) => {
+        store(clean(editor.state.doc.textContent), !!transaction.getMeta(CLOSE_HISTORY));
         // The text can change the height.
         position();
       });
-      document.addEventListener("focusin", onFocusIn, true);
-      document.addEventListener("pointerdown", onPointerDown, true);
-      window.addEventListener("resize", position);
-      window.addEventListener("scroll", position, true);
+      document.addEventListener('focusin', onFocusIn, true);
+      document.addEventListener('pointerdown', onPointerDown, true);
+      window.addEventListener('resize', position);
+      window.addEventListener('scroll', position, true);
       // jsdom has no popover and no `scrollIntoView`.
       popover.showPopover?.();
-      marker.scrollIntoView?.({ block: "nearest" });
+      marker.scrollIntoView?.({ block: 'nearest' });
       position();
     }
   }
@@ -305,8 +270,7 @@ function footnoteView(
 
   /** Shows the find matches. A current match opens the popover, and the focus does not move. */
   function markMatches(found: readonly Decoration[]): void {
-    const marks: FootnoteMarks | undefined = found.find((d) => d.spec.findMarks)
-      ?.spec.findMarks;
+    const marks: FootnoteMarks | undefined = found.find((d) => d.spec.findMarks)?.spec.findMarks;
     const current = marks?.current && `${marks.current.from}`;
     if (current && current !== shown && !popover) {
       show();
@@ -320,8 +284,8 @@ function footnoteView(
   }
 
   dom.addEventListener(OPEN, open);
-  marker.addEventListener("mousedown", (event) => event.preventDefault());
-  marker.addEventListener("click", open);
+  marker.addEventListener('mousedown', (event) => event.preventDefault());
+  marker.addEventListener('click', open);
   render(decorations);
   // A change of the marks near the marker can make a new view. It gets no `update` call.
   let latest = decorations;
@@ -332,8 +296,7 @@ function footnoteView(
   return {
     dom,
     update(updated, found) {
-      if (updated.type !== node.type || updated.attrs.id !== node.attrs.id)
-        return false;
+      if (updated.type !== node.type || updated.attrs.id !== node.attrs.id) return false;
       node = updated;
       latest = found;
       render(found);
@@ -357,35 +320,24 @@ function footnoteView(
   };
 }
 
-function numberFootnotes(doc: ProseNode): DecorationSet {
+// The language is in the spec, so a change of language draws each marker again.
+function numberFootnotes(doc: ProseNode, lang: EssayLang): DecorationSet {
   const found: Decoration[] = [];
   doc.descendants((node, pos) => {
-    if (node.type.name !== "footnote") return;
-    found.push(
-      Decoration.node(
-        pos,
-        pos + node.nodeSize,
-        {},
-        { footnote: found.length + 1 },
-      ),
-    );
+    if (node.type.name !== 'footnote') return;
+    found.push(Decoration.node(pos, pos + node.nodeSize, {}, { footnote: found.length + 1, lang }));
   });
   return DecorationSet.create(doc, found);
 }
 
 function openAt(editor: Editor, pos: number): void {
-  (editor.view.nodeDOM(pos) as HTMLElement).dispatchEvent(
-    new CustomEvent(OPEN),
-  );
+  (editor.view.nodeDOM(pos) as HTMLElement).dispatchEvent(new CustomEvent(OPEN));
 }
 
 /** Opens the selected footnote. */
 function openSelected(editor: Editor): boolean {
   const { selection } = editor.state;
-  if (
-    !(selection instanceof NodeSelection) ||
-    selection.node.type.name !== "footnote"
-  )
+  if (!(selection instanceof NodeSelection) || selection.node.type.name !== 'footnote')
     return false;
   openAt(editor, selection.from);
   return true;
@@ -399,16 +351,15 @@ export function addFootnote(editor: Editor): boolean {
   const pos = state.selection.to;
   const node = state.schema.nodes.footnote.create({ id: newId() });
   const $pos = state.doc.resolve(pos);
-  if (!$pos.parent.canReplaceWith($pos.index(), $pos.index(), node.type))
-    return false;
+  if (!$pos.parent.canReplaceWith($pos.index(), $pos.index(), node.type)) return false;
   editor.view.dispatch(state.tr.insert(pos, node).scrollIntoView());
   openAt(editor, pos);
   return true;
 }
 
 export const Footnote = Node.create({
-  name: "footnote",
-  group: "inline",
+  name: 'footnote',
+  group: 'inline',
   inline: true,
   atom: true,
 
@@ -416,32 +367,32 @@ export const Footnote = Node.create({
     return {
       id: {
         default: null,
-        parseHTML: (element) => element.getAttribute("data-id"),
-        renderHTML: ({ id }) => ({ "data-id": id }),
+        parseHTML: (element) => element.getAttribute('data-id'),
+        renderHTML: ({ id }) => ({ 'data-id': id }),
       },
       text: {
-        default: "",
+        default: '',
         // Pasted HTML can hold a text above the limit.
         parseHTML: (element) =>
-          [...clean(element.getAttribute("data-text") ?? "")]
+          [...clean(element.getAttribute('data-text') ?? '')]
             .slice(0, FOOTNOTE_MAX_LENGTH)
-            .join(""),
-        renderHTML: ({ text }) => ({ "data-text": text }),
+            .join(''),
+        renderHTML: ({ text }) => ({ 'data-text': text }),
       },
     };
   },
 
   parseHTML() {
-    return [{ tag: "sup[data-footnote]" }];
+    return [{ tag: 'sup[data-footnote]' }];
   },
 
   renderHTML({ HTMLAttributes }) {
-    return ["sup", mergeAttributes(HTMLAttributes, { "data-footnote": "" })];
+    return ['sup', mergeAttributes(HTMLAttributes, { 'data-footnote': '' })];
   },
 
   addKeyboardShortcuts() {
     return {
-      "Mod-Alt-f": () => addFootnote(this.editor),
+      'Mod-Alt-f': () => addFootnote(this.editor),
       Enter: () => openSelected(this.editor),
     };
   },
@@ -455,8 +406,13 @@ export const Footnote = Node.create({
     return [
       new Plugin<DecorationSet>({
         state: {
-          init: (_config, state) => numberFootnotes(state.doc),
-          apply: (tr, set) => (tr.docChanged ? numberFootnotes(tr.doc) : set),
+          init: (_config, state) =>
+            numberFootnotes(state.doc, essayLangKey.getState(state) ?? 'en'),
+          apply: (tr, set, old) => {
+            const lang: EssayLang | undefined = tr.getMeta(essayLangKey);
+            if (!tr.docChanged && !lang) return set;
+            return numberFootnotes(tr.doc, lang ?? essayLangKey.getState(old) ?? 'en');
+          },
         },
         props: {
           decorations(state) {

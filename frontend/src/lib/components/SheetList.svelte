@@ -17,8 +17,9 @@
     setSort,
     sort,
   } from '../stores/library';
+  import { importing, startImport } from '../stores/import';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
-  import { essayHidden } from '../stores/ui';
+  import { essayHidden, exportTarget } from '../stores/ui';
   import EmptyState from './EmptyState.svelte';
   import './field.css';
   import IconButton from './IconButton.svelte';
@@ -118,6 +119,10 @@
     }
     return [
       { label: $t('list.duplicate'), onselect: () => copyTitle(sheet) },
+      {
+        label: $t('export.command'),
+        onselect: () => exportTarget.set({ id: sheet.id, title: sheet.title }),
+      },
       ...places.map(
         (place): MenuItem => ({
           id: `move-${place.id}`,
@@ -208,6 +213,14 @@
         onclick={openSearch}
       />
       <Menu icon="sort" label={$t('list.sort')} items={sortItems} />
+      <IconButton
+        icon="import"
+        label={$t('import.command')}
+        shortcut="app.import"
+        aria-busy={$importing}
+        aria-disabled={$importing}
+        onclick={startImport}
+      />
       <IconButton icon="new-essay" label={$t('list.new')} shortcut="app.newEssay" onclick={onnew} />
     </PaneHeader>
     <div class="search-box">

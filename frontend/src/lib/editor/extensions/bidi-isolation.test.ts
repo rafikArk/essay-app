@@ -175,7 +175,7 @@ describe('bidi isolation', () => {
 
   it('keeps an English quote with a footnote in one isolate in an Arabic essay', () => {
     marked('ar', 'كتب «the word', { footnote: true }, ' كتاب is old» هنا.');
-    expect(isolates()).toEqual([['ltr', 'the word1 كتاب is old']]);
+    expect(isolates()).toEqual([['ltr', 'the word١ كتاب is old']]);
     expect(unchecked()).toContain('the word');
     expect(unchecked()).not.toContain('كتاب');
   });

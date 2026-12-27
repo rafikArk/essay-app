@@ -70,3 +70,21 @@ describe('i18n module', () => {
     expect(formatDate(Date.UTC(2026, 0, 15, 12))).toContain('2026');
   });
 });
+
+it('has a message for each import code of the 004 data model', () => {
+  const dropped = 'images tables comments tracked_changes html code text_boxes charts equations';
+  const errors =
+    'not_found unreadable empty too_large unsupported_type not_docx protected_or_old damaged ' +
+    'unsupported_encoding storage storage_full';
+  const keys = [
+    'import.command',
+    'import.done',
+    'import.report.title',
+    'import.dropped',
+    ...dropped.split(' ').map((code) => `import.dropped.${code}`),
+    ...errors.split(' ').map((code) => `import.error.${code}`),
+  ];
+  for (const messages of [en, ar] as Record<string, string>[]) {
+    expect(keys.filter((key) => !messages[key])).toEqual([]);
+  }
+});

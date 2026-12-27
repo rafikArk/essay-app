@@ -12,7 +12,14 @@ import { changeGuide } from './lib/stores/guide';
 import { guideProgress } from './lib/stores/guideProgress';
 import { failure } from './lib/stores/library';
 import { closeSearch } from './lib/stores/search';
-import { editorMode, methodPane, openMethodPane, targetPopover } from './lib/stores/ui';
+import { current } from './lib/stores/sheet';
+import {
+  editorMode,
+  exportTarget,
+  methodPane,
+  openMethodPane,
+  targetPopover,
+} from './lib/stores/ui';
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
@@ -67,6 +74,21 @@ vi.mock('../wailsjs/go/settings/Service', () => ({
   Update: async (patch: { guideIntroSeen?: boolean }) => {
     state.guideIntroSeen ||= !!patch.guideIntroSeen;
     return { resolvedLanguage: 'ar', guideIntroSeen: state.guideIntroSeen };
+  },
+}));
+vi.mock('../wailsjs/go/exporter/Service', () => ({
+  Defaults: async () => ({ paper: 'a4', pdfAvailable: false }),
+  Export: async () => ({ path: '', canceled: true }),
+}));
+vi.mock('../wailsjs/go/importer/Service', () => ({
+  Import: async (groupId: number | null, lang: string) => {
+    state.calls.push(`Import ${groupId} ${lang}`);
+    return {
+      files: [
+        { path: '/a.doc', name: 'a.doc', ok: false, dropped: [], error: 'protected_or_old' },
+      ],
+      createdIds: [],
+    };
   },
 }));
 vi.mock('../wailsjs/go/app/App', () => ({
@@ -1063,4 +1085,57 @@ it('closes the preview and hides the find bar at a rebuild (003 FR-017, D113)', 
   expect(target.querySelector('.find-bar')).toBeNull();
   expect(find()).toBeNull();
   end();
+});
+
+it('opens the export dialog with Mod-Shift-E only for an open essay', async () => {
+  state.fail = false;
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  // The stores keep the essay of the test before this one.
+  current.set(null);
+  flushSync();
+  const press = async () => {
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyE', key: 'E', ctrlKey: true, shiftKey: true }),
+    );
+    await settle();
+  };
+
+  await press();
+  expect(target.querySelector('dialog')).toBeNull();
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+  await press();
+  expect(target.querySelector('dialog select[name="format"]')).not.toBeNull();
+  unmount(app);
+});
+
+it('imports with Mod-O, and shows the report', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  // The export dialog of an earlier test takes the keys.
+  exportTarget.set(null);
+  await settle();
+  state.calls.length = 0;
+  const press = () =>
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyO', ctrlKey: true }));
+  press();
+  await settle();
+  expect(state.calls).toEqual(['Import null ar']);
+  const title = () => target.querySelector('dialog h2')?.textContent;
+  expect(title()).toBe(ar['import.report.title']);
+  // The open dialog takes the keys.
+  press();
+  await settle();
+  expect(state.calls).toHaveLength(1);
+  target.querySelector<HTMLButtonElement>('dialog button')!.click();
+  await settle();
+  expect(title()).toBeUndefined();
+  unmount(app);
+  target.remove();
 });

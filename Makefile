@@ -6,7 +6,7 @@ export GOTOOLCHAIN := local
 NODE := source "$$HOME/.nvm/nvm.sh" && nvm use 22 >/dev/null
 TAGS := webkit2_41
 
-.PHONY: deps build test check dev windows sample-library
+.PHONY: deps build test check dev windows sample-library package pdf-check
 
 deps:
 	$(NODE) && cd frontend && npm ci
@@ -34,3 +34,11 @@ windows:
 # The sample library for the performance checks. XDG_DATA_HOME must name a scratch folder.
 sample-library:
 	go run -tags $(TAGS) ./tools/samplelib
+
+# The Debian package, the program file, and SHA256SUMS in build/release/.
+package: build
+	tools/package/build-deb.sh
+
+# The automatic PDF checks of the reference essays. It needs a DISPLAY.
+pdf-check:
+	tools/package/pdf-check.sh

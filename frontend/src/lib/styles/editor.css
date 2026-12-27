@@ -64,6 +64,11 @@
   padding-inline-start: var(--space-8);
 }
 
+/* The list numbers follow the essay language (004 plan D9). */
+.ProseMirror[lang='ar'] ol {
+  list-style-type: arabic-indic;
+}
+
 .ProseMirror li > :is(p, ul, ol),
 .ProseMirror ul[data-type='taskList'] li > div > :is(p, ul, ol) {
   margin-block-end: var(--space-1);

@@ -35,6 +35,8 @@ export const shortcuts = [
   { id: 'app.shortcutList', keys: 'Control+/', area: 'app', label: 'shortcuts.open' },
   { id: 'app.nextPane', keys: 'F6', area: 'app', label: 'shortcuts.nextPane' },
   { id: 'app.previousPane', keys: 'Shift+F6', area: 'app', label: 'shortcuts.previousPane' },
+  { id: 'app.export', keys: 'Control+Shift+E', area: 'app', label: 'export.command' },
+  { id: 'app.import', keys: 'Control+O', area: 'app', label: 'import.command' },
   { id: 'app.close', keys: 'Escape', area: 'app', label: 'shortcuts.close' },
   { id: 'app.wordTarget', keys: 'Control+Alt+G', area: 'app', label: 'target.title' },
   { id: 'app.methodPane', keys: 'Control+3', area: 'app', label: 'pane.method' },

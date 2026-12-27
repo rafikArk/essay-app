@@ -43,15 +43,17 @@ func cleanText(name, value string, limit int) (string, error) {
 }
 
 // excerptOf gives the first characters of the body text.
-func excerptOf(plain string) string {
-	n := 0
-	for i := range plain {
-		if n == excerptLen {
-			return plain[:i]
+func excerptOf(plain string) string { return cutRunes(plain, excerptLen) }
+
+// cutRunes returns the first n characters (code points) of s.
+func cutRunes(s string, n int) string {
+	for i := range s {
+		if n == 0 {
+			return s[:i]
 		}
-		n++
+		n--
 	}
-	return plain
+	return s
 }
 
 // nameFold folds the display name: the title, else the topic, else the excerpt.

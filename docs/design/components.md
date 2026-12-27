@@ -190,6 +190,11 @@ A lasting message at the top of the editor pane, under the top bar, inside the t
 
 - 16 by 16 box, `--radius-small`, `--color-border-control` boundary. Checked: `--color-accent` fill and a `check` icon in `--color-text-on-accent`. Target 24 by 24 (FR-017).
 
+## Checkbox (form)
+
+- Used in the export dialog (004). The box looks like the "Checklist checkbox (editor)" box. The label is at the inline-end and is a part of the target.
+- Hover: `--color-text-muted` boundary. Focus: the common focus ring. Disabled: `--color-text-muted` label and check, no fill.
+
 ## Guided mode components (006)
 
 Layout and text: `specs/006-guided-mode/contracts/screens.md`. In a view-only essay, a component stays visible and does not act.

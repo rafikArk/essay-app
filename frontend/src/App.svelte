@@ -11,6 +11,8 @@
   import ConfirmDialog from './lib/components/ConfirmDialog.svelte';
   import EmptyState from './lib/components/EmptyState.svelte';
   import EssayHeader from './lib/components/EssayHeader.svelte';
+  import ExportDialog from './lib/components/ExportDialog.svelte';
+  import ImportReport from './lib/components/ImportReport.svelte';
   import SheetList from './lib/components/SheetList.svelte';
   import ShortcutList from './lib/components/ShortcutList.svelte';
   import Settings from './lib/components/Settings.svelte';
@@ -44,6 +46,7 @@
   import OfferBanner from './lib/components/guide/OfferBanner.svelte';
   import EarlierDraftView from './lib/components/guide/EarlierDraftView.svelte';
   import RebuildOutlineView from './lib/components/guide/RebuildOutlineView.svelte';
+  import { closeImportReport, importReport, startImport } from './lib/stores/import';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
   import {
@@ -99,6 +102,8 @@
     showPane,
     toggleGuideTab,
     toggleMethodPane,
+    exportTarget,
+    showExported,
     watchUi,
   } from './lib/stores/ui';
 
@@ -311,6 +316,12 @@
     if (isModKey(event, 'n')) {
       event.preventDefault();
       if (!event.repeat) void create();
+    } else if (isModKey(event, 'e', true)) {
+      event.preventDefault();
+      if ($current) exportTarget.set({ id: $current.id, title: $current.title });
+    } else if (isModKey(event, 'o')) {
+      event.preventDefault();
+      if (!event.repeat) void startImport();
     } else if (isModCode(event, 'Comma', ',')) {
       event.preventDefault();
       settingsOpen = true;
@@ -663,6 +674,18 @@
 
   {#if settingsOpen}
     <Settings onclose={() => (settingsOpen = false)} />
+  {/if}
+
+  {#if $exportTarget}
+    <ExportDialog
+      sheet={$exportTarget}
+      onclose={() => exportTarget.set(null)}
+      ondone={showExported}
+    />
+  {/if}
+
+  {#if $importReport}
+    <ImportReport report={$importReport} onclose={closeImportReport} />
   {/if}
 
   {#if shortcutsOpen}

@@ -6,6 +6,7 @@ import { current, undoNotice } from './sheet';
 import {
   closeMethodPane,
   editorMode,
+  fileNotice,
   findRequest,
   openFind,
   focusPane,
@@ -16,6 +17,8 @@ import {
   resolveTheme,
   restoreFocus,
   togglePane,
+  showExported,
+  showImported,
   watchUi,
 } from './ui';
 
@@ -301,4 +304,16 @@ describe('find', () => {
     openFind(true, 'cat');
     expect(get(findRequest)).toEqual({ replace: true, query: 'cat' });
   });
+});
+
+it('shows the notice of an export or an import for 8 seconds', () => {
+  vi.useFakeTimers();
+  showExported('a.docx');
+  vi.advanceTimersByTime(7000);
+  showImported('b.md');
+  vi.advanceTimersByTime(7999);
+  expect(get(fileNotice)).toEqual({ key: 'import.done', file: 'b.md' });
+  vi.advanceTimersByTime(1);
+  expect(get(fileNotice)).toBeNull();
+  vi.useRealTimers();
 });

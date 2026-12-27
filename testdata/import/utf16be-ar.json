@@ -1,0 +1,35 @@
+{
+  "title": "utf16be-ar",
+  "lang": "ar",
+  "dropped": [],
+  "doc": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "السطر الأول"
+          },
+          {
+            "type": "hardBreak"
+          },
+          {
+            "type": "text",
+            "text": "السطر الثاني"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "فقرة جديدة"
+          }
+        ]
+      }
+    ]
+  }
+}
