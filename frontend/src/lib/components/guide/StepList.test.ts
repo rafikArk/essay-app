@@ -95,6 +95,6 @@ describe('step list', () => {
   it('uses the interface language', () => {
     setLanguage('ar');
     show();
-    expect(names()[0]).toBe('1. الموضوع, تمت, لم يعد متحققًا');
+    expect(names()[0]).toBe('1. الموضوع, منجزة, لم يعد متحققًا');
   });
 });

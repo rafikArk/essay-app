@@ -10,7 +10,7 @@ vi.mock('./screens', () => ({
 
 /** contracts/tour-steps.md: the id, the targets, and the keys of each step. */
 const table: [string, string, string][] = [
-  ['start.welcome', '', ''],
+  ['start.welcome', '', 'tour.next tour.previous tour.exit'],
   ['writing.library', 'library', 'app.libraryPane app.newGroup'],
   ['writing.sheets', 'sheet-list', 'app.sheetListPane app.newEssay library.filter'],
   ['writing.header', 'essay-header', ''],
