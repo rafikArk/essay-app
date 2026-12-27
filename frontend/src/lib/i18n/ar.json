@@ -543,7 +543,7 @@
   "guide.step.edit.done": "تُعلِّم الخطوة كمنجزة.",
   "guide.step.edit.tool": "الانتقال إلى فقرة قصيرة",
   "guide.step.rewrite.goal": "اصنع مسودة ثانية أقوى.",
-  "guide.step.rewrite.do.1": "اكتب {versions} صيغ على الأقل لكل جملة وأبقِ أفضلها.",
+  "guide.step.rewrite.do.1": "اكتب {versions} صيغ مختلفة على الأقل لكل جملة وأبقِ أفضلها.",
   "guide.step.rewrite.do.2": "ثم أعد ترتيب الجمل والفقرات.",
   "guide.step.rewrite.do.3": "اقرأ المقال كله من جديد.",
   "guide.step.rewrite.numbers": "{versions} صيغ لكل جملة، ومنها الأصلية.",

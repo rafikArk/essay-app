@@ -543,7 +543,7 @@
   "guide.step.edit.done": "You mark the step as done.",
   "guide.step.edit.tool": "Go to a short paragraph",
   "guide.step.rewrite.goal": "Make a stronger second draft.",
-  "guide.step.rewrite.do.1": "Write at least {versions} versions of each sentence and keep the best one.",
+  "guide.step.rewrite.do.1": "Write at least {versions} different versions of each sentence and keep the best one.",
   "guide.step.rewrite.do.2": "Then reorder sentences and paragraphs.",
   "guide.step.rewrite.do.3": "Read the whole essay again.",
   "guide.step.rewrite.numbers": "{versions} versions for each sentence, the original included.",
