@@ -109,3 +109,10 @@ XDG_DATA_HOME="$dir" build/bin/essayapp
 ## Documents
 
 The specification, plan, and check results are in `specs/001-writing-core/`.
+
+## License
+
+essayApp is free software under the MIT License. See `LICENSE`.
+The bundled Noto fonts use the SIL Open Font License 1.1 (`frontend/src/assets/fonts/OFL.txt`).
+
+Source: https://github.com/rafikArk/essay-app
