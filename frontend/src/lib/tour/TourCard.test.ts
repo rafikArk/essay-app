@@ -53,6 +53,7 @@ describe('TourCard', () => {
       'position',
       'title',
       'body',
+      'description',
       'actions',
       'footer',
     ]);
@@ -66,6 +67,13 @@ describe('TourCard', () => {
       en['tour.exit'],
       'العربية',
     ]);
+  });
+
+  it('gives the description as one text, with the spaces (FR-011)', () => {
+    show(13, { body: 'Press {key:app.settings} now.', folder: '' });
+    const description = document.getElementById('card-body-text')!;
+    expect(description.childNodes).toHaveLength(1);
+    expect(description.textContent).toBe('Press Ctrl+, now.');
   });
 
   it('uses Western digits and the Arabic names in Arabic', () => {

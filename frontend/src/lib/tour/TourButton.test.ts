@@ -19,7 +19,9 @@ vi.mock('./tour', () => ({
 const views: object[] = [];
 
 function show() {
-  views.push(mount(TopBar, { target: document.body, props: { onsettings() {}, onshortcuts() {} } }));
+  views.push(
+    mount(TopBar, { target: document.body, props: { onsettings() {}, onshortcuts() {} } }),
+  );
   flushSync();
   return document.querySelector<HTMLButtonElement>('[data-tour="tour-button"]')!;
 }
@@ -41,11 +43,7 @@ describe('TourButton', () => {
     const names = [...document.querySelectorAll('.top-bar button')].map((b) =>
       b.getAttribute('aria-label'),
     );
-    expect(names.slice(-3)).toEqual([
-      en['shortcuts.open'],
-      en['tour.button'],
-      en['settings.open'],
-    ]);
+    expect(names.slice(-3)).toEqual([en['shortcuts.open'], en['tour.button'], en['settings.open']]);
     expect(button.getAttribute('aria-label')).toBe(en['tour.button']);
   });
 

@@ -148,7 +148,7 @@ describe('TourLayer', () => {
     const named = (attribute: string) =>
       document.getElementById(layer().getAttribute(attribute)!)?.className;
     expect(named('aria-labelledby')).toContain('title');
-    expect(named('aria-describedby')).toContain('body');
+    expect(named('aria-describedby')).toContain('description');
   });
 
   it('dims the whole window on step 1, with the card in the middle', async () => {

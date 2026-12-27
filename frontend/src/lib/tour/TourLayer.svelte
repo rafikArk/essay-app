@@ -231,7 +231,7 @@
     class={['tour-layer', { dim: !ringed, placed, sample }]}
     data-tour-layer={sample ? undefined : ''}
     aria-labelledby={titleId}
-    aria-describedby={bodyId}
+    aria-describedby="{bodyId}-text"
     onkeydown={sample ? undefined : keydown}
     oncancel={(event: Event) => {
       event.preventDefault();
