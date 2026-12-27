@@ -42,13 +42,14 @@ Size: `--size-control` high, `--space-4` inline padding, `--radius-small`, `--te
 - An icon button with `aria-pressed`.
 - Pressed: `--color-accent-subtle` fill and `--color-accent` icon. This is the active state of US2 scenario 6 (P20). The highlight color is not used for it.
 - The block type menu button shows the current type as text ("Paragraph", "Heading 1") and the `chevron-down` icon.
+- In a narrow bar, the button shows a short label ("H1", "P"). Its accessible name keeps the full type. Below 96 px the button has no chevron.
 - The block type menu items show the name and the shortcut of each type, with no type icon. The `check` mark shows the current type (D91).
 
 ## Menu button and menu
 
 - The button has `aria-haspopup="menu"` and `aria-expanded`.
 - The menu is a `popover` element with `role="menu"`, `--color-surface-raised`, `--shadow-raised`, `--radius-medium`, and `--space-1` padding.
-- Items: `role="menuitem"`, `menuitemradio`, or `menuitemcheckbox`. Height `--size-row`. Hover and keyboard focus use `--color-fill-hover`. A checked item shows the `check` icon at the inline-start.
+- Items: `role="menuitem"`, `menuitemradio`, or `menuitemcheckbox`. Height `--size-row`. Hover and keyboard focus use `--color-fill-hover`. A pressed item uses `--color-fill-pressed`. A checked item shows the `check` icon at the inline-start.
 - Keys: `ArrowDown` and `ArrowUp` move. `Home` and `End` go to the ends. `Enter` and `Space` choose. `Escape` closes and returns focus to the button. `Tab` closes the menu.
 - A destructive item uses `--color-danger` text and sits last, after a separator.
 - Position: the shared `place()` function. Below the button, aligned to its inline-start edge. It flips up or to the other side when it does not fit. It mirrors in RTL.
@@ -97,6 +98,7 @@ Used for groups in the library, essays in the sheet list, and later for 002 to 0
 |---|---|
 | Rest | No fill. `--radius-medium`. |
 | Hover | `--color-fill-hover`. |
+| Pressed | `--color-fill-pressed`. A selected row keeps its fill. |
 | Selected, pane has focus | `--color-selected` fill and a `--selected-bar-width` bar in `--color-selected-bar` at the inline-start edge. |
 | Selected, pane has no focus | `--color-selected-inactive` fill and the bar in `--color-selected-bar-inactive` (FR-019). |
 | Focus-visible | Inside focus ring. |
@@ -194,6 +196,7 @@ A lasting message at the top of the editor pane, under the top bar, inside the t
 ## Checkbox (form)
 
 - Used in the export dialog (004). The box looks like the "Checklist checkbox (editor)" box. The label is at the inline-end and is a part of the target.
+- Pressed: an unchecked box gets `--color-fill-pressed`. A checked box does not change.
 - Hover: `--color-text-muted` boundary. Focus: the common focus ring. Disabled: `--color-text-muted` label and check, no fill.
 
 ## Guided mode components (006)
