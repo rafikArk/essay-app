@@ -31,3 +31,19 @@ it("puts a box around each word of a run in a clamped text, and keeps the text",
   expect(words).toContain("world");
   unmount(view);
 });
+
+it("marks a range, also across the edge of a run", () => {
+  const target = document.createElement("div");
+  const text = "قال «Hello world» ثم سكت.";
+  const from = text.indexOf("قال");
+  const to = text.indexOf("llo");
+  const view = mount(BidiText, {
+    target,
+    props: { text, lang: "ar", mark: { from, to } },
+  });
+  flushSync();
+  expect(target.textContent).toBe(text);
+  const marked = [...target.querySelectorAll("mark")].map((e) => e.textContent);
+  expect(marked.join("")).toBe(text.slice(from, to));
+  unmount(view);
+});

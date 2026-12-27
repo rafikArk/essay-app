@@ -27,7 +27,7 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DISPLAY = ':99'
+DISPLAY = os.environ.get('ESSAY_AUDIT_DISPLAY', ':99')
 SCREEN = (1280, 800)
 SIZES = ['800x600', '1280x800']
 WAILS = os.path.expanduser('~/.local/bin/wails')
@@ -1053,6 +1053,134 @@ def act_finished(c):
     c.button('guide.finished.mark')
 
 
+def open_find(c, combo, query):
+    """Puts the cursor in the first line and opens find with a query."""
+    c.scroll_to(essay_word(c, 'A city street in August', 'يختزن شارع المدينة'))
+    click_box(c, lead(c))
+    c.editor_with_focus('focus in the editor')
+    c.screen.key(combo)
+    name = c.text('find.field')
+    c.find(lambda n: n.get_name() == name and c.state(n, 'FOCUSED'), 'focus in the find field')
+    paste(c, query)
+
+
+def act_find_open(c):
+    open_find(c, 'Ctrl+f', essay_word(c, 'street', 'الشارع'))
+    c.screen.key('Return')
+
+
+def act_find_replace(c):
+    open_find(c, 'Ctrl+h', essay_word(c, 'the', 'في'))
+    # Down, then up. A step up puts the current match nearest to the bar.
+    for combo, times in (('Return', 14), ('Shift+Return', 6)):
+        for _ in range(times):
+            c.screen.key(combo)
+
+
+def act_find_footnote(c):
+    open_find(c, 'Ctrl+h', essay_word(c, 'two years', 'السنتين'))
+    name = c.text('footnote.label')
+    c.find(lambda n: n.get_name() == name, name)
+
+
+def open_history(c):
+    """Opens the History tab with Mod-5. Proof: the named version of the seed shows."""
+    c.screen.key('Ctrl+5')
+    name = c.text('history.tab')
+    # With icon-only tabs, the name is in the label of the tab.
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and c.state(n, 'SELECTED'), 'the History tab')
+    part = essay_word(c, 'First draft', 'المسودة الأولى')
+    c.find(lambda n: part in (n.get_name() or '') or 'Text' in n.get_interfaces() and part in own_text(n), part)
+
+
+def act_history_menu(c):
+    open_history(c)
+    # The menu button of a row shows only with the focus on the row.
+    note_row(c, 'First draft', 'المسودة الأولى').get_component_iface().grab_focus()
+    time.sleep(0.3)
+    c.screen.key('Tab')
+    c.screen.key('Return')
+    item = c.text('history.delete')
+    c.find(lambda n: 'menu item' in n.get_role_name() and n.get_name() == item, item)
+
+
+def act_save_version(c):
+    open_history(c)
+    c.screen.key('Ctrl+s')
+    name = c.text('history.nameLabel')
+    c.find(lambda n: n.get_role_name() == 'entry' and n.get_name() == name
+           and c.state(n, 'FOCUSED'), 'focus in the version name')
+
+
+def act_history_preview(c):
+    """Previews the named version with Enter. Proof: the focus is on "Close preview"."""
+    open_history(c)
+    note_row(c, 'First draft', 'المسودة الأولى').get_component_iface().grab_focus()
+    time.sleep(0.3)
+    c.screen.key('Return')
+    name = c.text('history.closePreview')
+    c.find(lambda n: 'button' in n.get_role_name() and n.get_name() == name
+           and c.state(n, 'FOCUSED'), 'focus on "Close preview"')
+
+
+def act_history_restore(c):
+    act_history_preview(c)
+    c.activate(c.button('history.restoreVersion'))
+    c.modal('restore dialog')
+
+
+def act_replace_not_saved(c):
+    """A locked library stops the version save, so "Replace all" shows the danger banner."""
+    open_find(c, 'Ctrl+h', essay_word(c, 'street', 'الشارع'))
+    label = c.text('find.replaceAll').split('{')[0]
+    button = c.find(lambda n: 'button' in n.get_role_name() and (n.get_name() or '').startswith(label)
+                    and c.state(n, 'ENABLED'), label)
+    c.db = sqlite3.connect(f'{c.data}/essayapp/library.db', isolation_level=None)
+    c.db.execute('BEGIN IMMEDIATE')
+    c.activate(button)
+    text = c.text('find.replaceNotSaved')
+    c.find(lambda n: n.get_name() == text or 'Text' in n.get_interfaces() and text in own_text(n),
+           text, wait=20)
+
+
+def open_search(c, query):
+    """Opens the library search with Ctrl+Shift+F and types a query."""
+    c.screen.key('Ctrl+Shift+f')
+    name = c.text('search.title')
+    c.find(lambda n: n.get_name() == name and c.state(n, 'FOCUSED'), 'focus in the search field')
+    if query:
+        paste(c, query)
+
+
+def act_search_start(c):
+    open_search(c, '')
+
+
+def act_search_results(c):
+    # Each essay quotes a line of the other language. So the query finds both long essays.
+    open_search(c, essay_word(c, 'shade', 'الظل'))
+    label = c.text('search.place.text')
+    c.find(lambda n: 'button' in n.get_role_name() and (n.get_name() or '').startswith(label), label)
+
+
+def act_search_empty(c):
+    open_search(c, essay_word(c, 'volcano', 'بركان'))
+    text = c.text('empty.searchNone.title')
+    c.find(lambda n: n.get_name() == text or 'Text' in n.get_interfaces() and text in own_text(n), text)
+
+
+def search_open(kind, en, ar):
+    """An action that opens the first result of one kind of place."""
+    def act(c):
+        open_search(c, essay_word(c, en, ar))
+        label = c.text(f'search.place.{kind}')
+        row = c.find(lambda n: 'button' in n.get_role_name() and (n.get_name() or '').startswith(label), label)
+        c.activate(row)
+        time.sleep(1)
+    return act
+
+
 def gallery_ready(c):
     """Proof: the gallery shows, and its WebKit checks pass (005 T027)."""
     c.find(lambda n: n.get_role_name() == 'heading' and n.get_name() == 'IconButton', 'gallery')
@@ -1170,6 +1298,29 @@ STATES = [
     ('91-trial-paragraph', {'guide': 'step9'}, act_trial_paragraph),
     ('92-finish-question', {'guide': 'step9'}, act_finish_question),
     ('93-finished', {'guide': 'step9'}, act_finished),
+    ('70-find-open', {}, act_find_open),
+    ('71-find-replace', {}, act_find_replace),
+    ('72-find-footnote', {}, act_find_footnote),
+    ('73-history-list', {'history': 'true'}, open_history),
+    ('74-history-row-menu', {'history': 'true'}, act_history_menu),
+    ('75-save-version-popover', {'history': 'true'}, act_save_version),
+    # The version has the language that is not the interface language.
+    ('76-history-preview', {'history': 'true', 'open': 'other'}, act_history_preview),
+    ('77-history-restore-dialog', {'history': 'true'}, act_history_restore),
+    ('78-replace-not-saved', {}, act_replace_not_saved),
+    ('79-search-start', {}, act_search_start),
+    ('80-search-results', {'notes': 'true'}, act_search_results),
+    ('81-search-empty', {}, act_search_empty),
+    ('82-search-open-title', {'notes': 'true', 'open': 'none'}, search_open('title', 'cool', 'برودتها')),
+    ('83-search-open-text', {'notes': 'true', 'open': 'none'},
+     search_open('text', 'sun reaches the stone', 'تصل إلى الحجر')),
+    ('84-search-open-footnote', {'notes': 'true', 'open': 'none'},
+     search_open('footnote', 'peak', 'تبلغان')),
+    ('85-search-open-outline', {'notes': 'true', 'open': 'none'}, search_open('outline', 'roots', 'الجذور')),
+    ('86-search-open-note', {'notes': 'true', 'open': 'none'},
+     search_open('note', 'panel', 'طلبت')),
+    ('87-search-open-set-aside', {'notes': 'true', 'open': 'none'},
+     search_open('setAside', 'catchers', 'ملاقف')),
 ]
 
 

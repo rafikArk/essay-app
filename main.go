@@ -18,11 +18,13 @@ import (
 
 	"essayapp/internal/app"
 	"essayapp/internal/guide"
+	"essayapp/internal/history"
 	"essayapp/internal/library"
 	"essayapp/internal/notes"
 	"essayapp/internal/platform/locale"
 	"essayapp/internal/platform/spell"
 	"essayapp/internal/platform/theme"
+	"essayapp/internal/search"
 	"essayapp/internal/settings"
 )
 
@@ -45,6 +47,8 @@ func main() {
 	groups := library.NewGroups()
 	speller := spell.NewService(os.Getenv)
 	notebook := notes.New()
+	versions := history.New()
+	finder := search.New()
 	library.OnDuplicate(sheets, notes.CopyNotes)
 	guides := guide.New()
 	library.OnDuplicate(sheets, guide.CopyGuide)
@@ -86,9 +90,12 @@ func main() {
 			settings.Attach(prefs, lib.Store)
 			library.EmitSheets(sheets, emit)
 			library.EmitGroups(groups, emit)
+			// Attach adds a save listener, so it comes before the sheets can save.
+			search.Attach(finder, lib.Store, sheets)
 			library.AttachSheets(sheets, lib.Store)
 			library.AttachGroups(groups, lib.Store)
 			notes.Attach(notebook, lib.Store)
+			history.Attach(versions, lib.Store, sheets)
 			guide.Attach(guides, lib.Store)
 		},
 		// The frontend saves before the window closes.
@@ -105,7 +112,7 @@ func main() {
 		Linux: &linux.Options{Icon: icon},
 		// With no path, WebView2 makes a profile folder in %APPDATA%.
 		Windows: &windows.Options{WebviewUserDataPath: filepath.Join(dataDir, "webview2")},
-		Bind:    []interface{}{application, prefs, sheets, groups, speller, notebook, guides},
+		Bind:    []interface{}{application, prefs, sheets, groups, speller, notebook, guides, versions, finder},
 	})
 	if err != nil {
 		log.Fatal(err)

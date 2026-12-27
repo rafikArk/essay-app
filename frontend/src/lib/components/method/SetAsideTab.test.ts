@@ -5,7 +5,9 @@ import { flushSync, mount, tick, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setEditable } from '../../editor/createEditor';
 import { saveForLater } from '../../method/commands';
+import { setAsideEntries } from '../../method/query';
 import { id as itemId, open, para, run } from '../../method/test-helpers';
+import { openSetAside } from '../../stores/ui';
 import SetAsideTab from './SetAsideTab.svelte';
 
 vi.mock('../../api', () => ({
@@ -147,5 +149,16 @@ describe('SetAsideTab', () => {
     await press(rows()[0], 'Delete');
     expect(dialog()).toBeNull();
     expect(excerpts()).toEqual(['Text p.']);
+  });
+});
+
+describe('a set-aside search result', () => {
+  it('selects the entry and gives it the focus', async () => {
+    await show();
+    const entry = setAsideEntries(editor.state.doc)[1];
+    openSetAside(entry.id);
+    await settle();
+    expect(document.activeElement).toBe(rows()[1]);
+    expect(rows()[1].getAttribute('aria-current')).toBe('true');
   });
 });

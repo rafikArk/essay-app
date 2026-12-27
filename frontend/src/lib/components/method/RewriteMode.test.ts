@@ -57,6 +57,8 @@ describe('RewriteMode', () => {
     expect(buttons('Add version')[0].disabled).toBe(true);
     const cards = [...document.querySelectorAll<HTMLElement>('.version-card .ProseMirror')];
     expect(cards.map((card) => card.getAttribute('contenteditable'))).toEqual(['false', 'false']);
+    // A view-only version can take the keyboard focus (FR-034).
+    expect(cards.map((card) => card.getAttribute('tabindex'))).toEqual(['0', '0']);
     await click('Add version');
     for (const button of document.querySelectorAll<HTMLButtonElement>('.version-card button')) {
       button.click();

@@ -9,6 +9,7 @@
   import { TextSelection, type Transaction } from '@tiptap/pm/state';
   import { flushSync, onMount, tick, untrack } from 'svelte';
   import { writable } from 'svelte/store';
+  import type { EssayVersion } from '../../api/history';
   import { isLinkedType } from '../../editor/extensions/outline-link';
   import { t } from '../../i18n';
   import { addNote } from '../../method/addNote';
@@ -35,6 +36,7 @@
   import { isModAltKey } from '../../shortcuts';
   import { linkHover } from '../../stores/linkHover';
   import { notes } from '../../stores/notes';
+  import { previewNotes } from '../../stores/preview';
   import { editorMode, outlineFocus } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import { showNotice, type UndoNotice } from '../../ui/undoNotice';
@@ -49,12 +51,15 @@
     topic,
     lang,
     place = 'pane',
+    version,
   }: {
     editor: Editor;
     topic: string;
     lang: EssayLang;
     /** `essay`: the outline takes the place of the essay column, and shows no essay text. */
     place?: 'pane' | 'essay';
+    /** The editor holds this version, so its notes mark the items. */
+    version?: EssayVersion;
   } = $props();
 
   // The rebuild hides the essay (006 FR-029, plan D6).
@@ -94,7 +99,11 @@
   const items = $derived(outlineItems(doc));
   const count = $derived(outlineStats(doc).topLevel);
   const noted = $derived(
-    new Set(($notes ?? []).flatMap((n) => (n.target.kind === 'item' ? [n.target.ref] : []))),
+    new Set(
+      (version ? previewNotes(version) : ($notes ?? [])).flatMap((n) =>
+        n.target.kind === 'item' ? [n.target.ref] : [],
+      ),
+    ),
   );
   const current = $derived(doc.maybeChild(cursorBlock)?.attrs.outlineItem as string | undefined);
   // The items that show, with the number and the color of their section.
@@ -187,7 +196,9 @@
     if (run(command())) void focusField(id, at);
   }
 
+  // A view-only essay keeps its items. Collapse still works.
   function add(after: string | null, level: OutlineItem['level']): void {
+    if (readOnly) return;
     const tr = addItem(editor.state, after, '', level);
     if (!tr) return;
     editor.view.dispatch(tr);
@@ -196,6 +207,7 @@
 
   /** The item moves among the items with the same parent. */
   function move(id: string, step: 1 | -1): void {
+    if (readOnly) return;
     const at = items.findIndex((item) => item.id === id);
     let parent = at - 1;
     while (parent >= 0 && items[parent].level >= items[at].level) parent--;
@@ -206,6 +218,7 @@
   }
 
   function remove(id: string): void {
+    if (readOnly) return;
     const at = rows.findIndex((row) => row.item.id === id);
     const title = rows[at].item.text;
     const next = rows[at - 1]?.item.id;
@@ -337,7 +350,9 @@
     } else if ((key === 'ArrowUp' || key === 'ArrowDown') && alt && shift && !ctrl) {
       action = () => move(id, key === 'ArrowUp' ? -1 : 1);
     } else if (key === 'Tab' && !ctrl && !alt) {
-      action = () => keep(id, () => (shift ? outdentItem : indentItem)(editor.state, id));
+      action = () => {
+        if (!readOnly) keep(id, () => (shift ? outdentItem : indentItem)(editor.state, id));
+      };
     } else if (ctrl && !alt && !shift && (key === '.' || event.code === 'Period')) {
       action = () => keep(id, () => toggleCollapsed(editor.state, id));
     } else if (ctrl && shift && !alt && key === 'Backspace') {

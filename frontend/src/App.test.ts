@@ -11,6 +11,7 @@ import { openReorder, openRewrite } from './lib/method/modes';
 import { changeGuide } from './lib/stores/guide';
 import { guideProgress } from './lib/stores/guideProgress';
 import { failure } from './lib/stores/library';
+import { closeSearch } from './lib/stores/search';
 import { editorMode, methodPane, openMethodPane, targetPopover } from './lib/stores/ui';
 
 const state = vi.hoisted(() => ({
@@ -61,6 +62,7 @@ vi.mock('../wailsjs/go/settings/Service', () => ({
     lastSheetId: null,
     scope: { kind: 'all' },
     sort: { field: 'updated', order: 'desc' },
+    find: { matchCase: false, ignoreDiacritics: true },
   }),
   Update: async (patch: { guideIntroSeen?: boolean }) => {
     state.guideIntroSeen ||= !!patch.guideIntroSeen;
@@ -73,7 +75,11 @@ vi.mock('../wailsjs/go/app/App', () => ({
   CancelClose: async () => void state.calls.push('CancelClose'),
 }));
 vi.mock('../wailsjs/go/spell/Service', () => ({
-  SetLanguage: async (lang: string) => ({ lang, dictionary: 'en_US', available: true }),
+  SetLanguage: async (lang: string) => ({
+    lang,
+    dictionary: 'en_US',
+    available: true,
+  }),
 }));
 vi.mock('../wailsjs/go/guide/Service', () => ({
   Get: async (id: number) => {
@@ -99,7 +105,51 @@ vi.mock('../wailsjs/go/notes/Service', () => ({
   Create: async (sheetId: number, target: { kind: string; ref: string }) => {
     state.calls.push(`Note ${target.kind}`);
     const docJson = '{"type":"doc","content":[{"type":"paragraph"}]}';
-    return { id: 7, sheetId, target, docJson, excerpt: '', revision: 0, createdAt: 1, updatedAt: 1 };
+    return {
+      id: 7,
+      sheetId,
+      target,
+      docJson,
+      excerpt: '',
+      revision: 0,
+      createdAt: 1,
+      updatedAt: 1,
+    };
+  },
+}));
+const version = vi.hoisted(() => ({
+  id: 5,
+  sheetId: 1,
+  createdAt: 1,
+  name: 'Draft',
+  origin: 'writer',
+  wordCount: 2,
+  lang: 'en',
+  format: 1,
+  title: 'Old title',
+  topic: '',
+  docJson:
+    '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Old words"}]}]}',
+  wordTarget: null,
+  charCount: 9,
+  notes: [],
+}));
+vi.mock('../wailsjs/go/history/Service', () => ({
+  List: async () => [version],
+  Get: async () => version,
+  Restore: async (r: { versionId: number; baseRevision: number }) => {
+    state.calls.push(`Restore ${r.versionId} ${r.baseRevision}`);
+    const { title, docJson } = version;
+    const sheet = {
+      id: 1,
+      lang: 'en',
+      title,
+      topic: '',
+      revision: 1,
+      updatedAt: 3,
+      docJson,
+    };
+    return { sheet, before: version };
   },
 }));
 vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
@@ -108,7 +158,16 @@ vi.mock('../wailsjs/go/library/Sheets', () => ({
   Create: async (_: null, lang: string) => {
     state.calls.push(`Create ${lang}`);
     const docJson = '{"type":"doc","content":[{"type":"paragraph"}]}';
-    return { id: state.nextId, lang, title: '', topic: '', excerpt: '', revision: 0, updatedAt: 1, docJson };
+    return {
+      id: state.nextId,
+      lang,
+      title: '',
+      topic: '',
+      excerpt: '',
+      revision: 0,
+      updatedAt: 1,
+      docJson,
+    };
   },
   // An earlier test leaves a changed essay. The next switch saves it.
   SaveContent: async (request: { docJson: string }) => {
@@ -196,7 +255,13 @@ it('opens the method pane with its keys, and F6 goes to it', async () => {
   flushSync();
   await settle();
   const press = async (keys: KeyboardEventInit, from: EventTarget = window) => {
-    from.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys }));
+    from.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        ...keys,
+      }),
+    );
     await settle();
   };
   await press({ code: 'KeyN', ctrlKey: true });
@@ -218,12 +283,62 @@ it('opens the method pane with its keys, and F6 goes to it', async () => {
   await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
   expect(tab()).toMatch(/-tab-guide$/);
   await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
+  expect(tab()).toMatch(/-tab-history$/);
+  await press({ key: 'PageUp', ctrlKey: true }, document.activeElement!);
   expect(tab()).toMatch(/-tab-setAside$/);
 
   await press({ key: 'F6', shiftKey: true });
   expect(pane()!.contains(document.activeElement)).toBe(false);
   await press({ key: 'F6' });
   expect(pane()!.contains(document.activeElement)).toBe(true);
+  unmount(app);
+});
+
+it('saves a version with Ctrl+S, and shows the History tab with Mod-5 (FR-012, FR-016)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  const press = async (keys: KeyboardEventInit, from: EventTarget = window) => {
+    const event = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      ...keys,
+    });
+    from.dispatchEvent(event);
+    await settle();
+    return event.defaultPrevented;
+  };
+  const popover = () => target.querySelector(`[role="dialog"][aria-label="${ar['history.save']}"]`);
+  const ctrlS = { key: 's', code: 'KeyS', ctrlKey: true };
+  const mod5 = { key: '5', code: 'Digit5', ctrlKey: true };
+  const tab = () =>
+    target.querySelector('[data-pane="method"] [role="tab"][aria-selected="true"]')?.id;
+
+  // An earlier test leaves the pane open.
+  methodPane.set({ open: false, tab: 'outline' });
+  await press({ code: 'KeyN', ctrlKey: true });
+  const title = target.querySelector<HTMLTextAreaElement>('textarea.title')!;
+  expect(await press(ctrlS, title)).toBe(true);
+  expect(popover()).not.toBeNull();
+  expect(document.activeElement?.tagName).toBe('INPUT');
+  // A second Ctrl+S keeps the one popover.
+  await press(ctrlS, document.activeElement!);
+  expect(target.querySelectorAll('.popover-panel')).toHaveLength(1);
+  // Escape closes it, and the focus goes back.
+  await press({ key: 'Escape' }, document.activeElement!);
+  expect(popover()).toBeNull();
+  expect(document.activeElement).toBe(title);
+
+  await press(mod5);
+  expect(tab()).toMatch(/-tab-history$/);
+  await press(mod5);
+  expect(tab()).toBeUndefined();
+  methodPane.set({ open: true, tab: 'notes' });
+  await settle();
+  await press(mod5);
+  expect(tab()).toMatch(/-tab-history$/);
+  methodPane.set({ open: false, tab: 'outline' });
   unmount(app);
 });
 
@@ -259,11 +374,19 @@ it('opens the item menu with Mod-Alt-K and from the drag handle', async () => {
 
   // With a linked block, Mod-Alt-J opens its item (FR-012).
   window.dispatchEvent(
-    new KeyboardEvent('keydown', { code: 'KeyO', ctrlKey: true, shiftKey: true }),
+    new KeyboardEvent('keydown', {
+      code: 'KeyO',
+      ctrlKey: true,
+      shiftKey: true,
+    }),
   );
   await settle();
   document.activeElement!.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }),
+    new KeyboardEvent('keydown', {
+      key: 'Enter',
+      ctrlKey: true,
+      bubbles: true,
+    }),
   );
   await settle();
   const field = document.activeElement;
@@ -289,7 +412,12 @@ it('opens Reorder with Mod-Alt-R and from the top bar button (FR-029, D112)', as
   field.editor.commands.setContent('<p>One. Two.</p>');
   field.editor.commands.setTextSelection(7);
   field.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'r', ctrlKey: true, altKey: true, bubbles: true }),
+    new KeyboardEvent('keydown', {
+      key: 'r',
+      ctrlKey: true,
+      altKey: true,
+      bubbles: true,
+    }),
   );
   await settle();
   expect(get(editorMode)).toBe('reorder');
@@ -308,6 +436,26 @@ it('opens Reorder with Mod-Alt-R and from the top bar button (FR-029, D112)', as
   unmount(app);
 });
 
+it('opens find from the top bar button, from Reorder too (FR-001, D112)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+
+  const button = () =>
+    target.querySelector<HTMLButtonElement>('.top-bar .icon-button[aria-keyshortcuts="Control+F"]');
+  editorMode.set('reorder');
+  flushSync();
+  button()!.click();
+  await settle();
+  expect(get(editorMode)).toBe('write');
+  expect(target.querySelector('.find-bar')).not.toBeNull();
+  expect(document.activeElement?.closest('.find-bar')).not.toBeNull();
+  unmount(app);
+});
+
 it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async () => {
   const target = document.body.appendChild(document.createElement('div'));
   const app = mount(App, { target });
@@ -319,11 +467,17 @@ it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async (
   const field = target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
   const press = () => {
     field.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', ctrlKey: true, bubbles: true }),
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        code: 'Enter',
+        ctrlKey: true,
+        bubbles: true,
+      }),
     );
     flushSync();
   };
-  const button = () => target.querySelector<HTMLButtonElement>('.icon-button[aria-keyshortcuts="Control+Enter"]');
+  const button = () =>
+    target.querySelector<HTMLButtonElement>('.icon-button[aria-keyshortcuts="Control+Enter"]');
   // With no sentence at the cursor, nothing opens.
   press();
   button()!.click();
@@ -338,7 +492,12 @@ it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async (
   });
   field.editor.commands.setContent({
     type: 'doc',
-    content: [{ type: 'paragraph', content: [part('One and ', 'a'), part('two.', 'b')] }],
+    content: [
+      {
+        type: 'paragraph',
+        content: [part('One and ', 'a'), part('two.', 'b')],
+      },
+    ],
   });
   field.editor.commands.setTextSelection(3);
   press();
@@ -364,7 +523,12 @@ it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async (
   const link = { type: 'link', attrs: { href: 'https://example.com' } };
   card(0).editor.commands.setContent({
     type: 'doc',
-    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Old.', marks: [link] }] }],
+    content: [
+      {
+        type: 'paragraph',
+        content: [{ type: 'text', text: 'Old.', marks: [link] }],
+      },
+    ],
   });
   flushSync();
   await click(ar['rewrite.add']);
@@ -374,7 +538,9 @@ it('opens Rewrite with Ctrl+Enter and from the top bar button (FR-023)', async (
   expect(field.editor.state.doc.textContent).toBe('New.');
   expect(toast()?.textContent).toContain(ar['rewrite.linkKept']);
   expect(toast()?.textContent).not.toContain(ar['rewrite.footnotesMoved']);
-  [...toast()!.querySelectorAll('button')].find((b) => b.textContent!.trim() === ar['toast.undo'])!.click();
+  [...toast()!.querySelectorAll('button')]
+    .find((b) => b.textContent!.trim() === ar['toast.undo'])!
+    .click();
   await settle();
   expect(field.editor.state.doc.textContent).toBe('Old.');
   expect(toast()).toBeNull();
@@ -394,7 +560,12 @@ it('adds a sentence note with Mod-Alt-N, and opens it from its marker (FR-031)',
   field.editor.commands.setTextSelection(2);
   state.calls.length = 0;
   field.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, altKey: true, bubbles: true }),
+    new KeyboardEvent('keydown', {
+      key: 'n',
+      ctrlKey: true,
+      altKey: true,
+      bubbles: true,
+    }),
   );
   await settle();
   expect(state.calls).toContain('Note sentence');
@@ -423,7 +594,12 @@ it('moves the sentence at the cursor out with Mod-Alt-S (FR-035, D13)', async ()
   field.editor.commands.setContent('<p>One. Two.</p>');
   field.editor.commands.setTextSelection(2);
   field.dispatchEvent(
-    new KeyboardEvent('keydown', { key: 's', ctrlKey: true, altKey: true, bubbles: true }),
+    new KeyboardEvent('keydown', {
+      key: 's',
+      ctrlKey: true,
+      altKey: true,
+      bubbles: true,
+    }),
   );
   await settle();
   expect(field.editor.state.doc.textContent).toBe('Two.');
@@ -437,7 +613,9 @@ it('turns the guide on with Mod-Shift-G, and shows its tab with Mod-4 (006 FR-00
   flushSync();
   await settle();
   const press = async (keys: KeyboardEventInit) => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys }));
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...keys }),
+    );
     await settle();
   };
   await press({ code: 'KeyN', ctrlKey: true });
@@ -605,7 +783,7 @@ it('closes each way to the essay and the old material in the outline phase (FR-0
   const tab = () => tabs().find((b) => b.getAttribute('aria-selected') === 'true')!.id;
   const view = () => target.querySelector<HTMLElement>('.rebuild-view')!;
   // Only the Guide tab stays: the other tabs show the old material.
-  expect(tabs().map((b) => b.disabled)).toEqual([false, true, true, true]);
+  expect(tabs().map((b) => b.disabled)).toEqual([false, true, true, true, true]);
   await press({ key: 'PageDown', ctrlKey: true }, tabs()[0]);
   await press({ key: 'PageUp', ctrlKey: true }, tabs()[0]);
   expect(tab()).toMatch(/-tab-guide$/);
@@ -696,5 +874,193 @@ it('does not show the essay before its guide loads (006 FR-029)', async () => {
   await settle();
   expect(scroll().classList.contains('held')).toBe(false);
   state.gate = Promise.resolve();
+  end();
+});
+
+it('previews a version view-only and keeps the essay (003 FR-017)', async () => {
+  state.fail = false;
+  // The versions of the mock are of essay 1. An earlier test leaves another id.
+  state.nextId = 1;
+  methodPane.set({ open: false, tab: 'outline' });
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+  const essay = target.querySelector('.ProseMirror')!;
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit5', ctrlKey: true }));
+  await settle();
+
+  const row = () => target.querySelector<HTMLButtonElement>('[data-version="5"] .row-main')!;
+  row().click();
+  await settle();
+  const text = target.querySelector<HTMLElement>('.preview-banner ~ .scroll .ProseMirror')!;
+  expect(text.textContent).toContain('Old words');
+  expect(text.getAttribute('contenteditable')).toBe('false');
+  expect(text.getAttribute('dir')).toBe('ltr');
+  expect(essay.isConnected).toBe(true);
+  expect(essay.closest('.scroll')!.hasAttribute('hidden')).toBe(true);
+  const close = document.activeElement!;
+  expect(close.textContent!.trim()).toBe(ar['history.closePreview']);
+
+  // Ctrl+F finds in the preview. Replace is disabled there.
+  text.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      code: 'KeyF',
+      key: 'f',
+      ctrlKey: true,
+      bubbles: true,
+    }),
+  );
+  await settle();
+  const replace = target.querySelector(`[aria-label="${ar['find.toggleReplace']}"]`)!;
+  expect(replace.getAttribute('aria-disabled')).toBe('true');
+  const field = target.querySelector<HTMLInputElement>('.find-bar input')!;
+  field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  expect(target.querySelector('.preview-banner')).not.toBeNull();
+
+  text.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  expect(target.querySelector('.preview-banner')).toBeNull();
+  expect(essay.closest('.scroll')!.hasAttribute('hidden')).toBe(false);
+  expect(document.activeElement).toBe(row());
+
+  // The Guide tab works on the essay, so it closes the preview (merge of 003 and 006, D113).
+  row().click();
+  await settle();
+  expect(target.querySelector('.preview-banner')).not.toBeNull();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit4', key: '4', ctrlKey: true }));
+  await settle();
+  expect(target.querySelector('.preview-banner')).toBeNull();
+  expect(essay.closest('.scroll')!.hasAttribute('hidden')).toBe(false);
+  unmount(app);
+});
+
+it('restores a version after a confirmation (003 FR-018)', async () => {
+  state.fail = false;
+  // The versions of the mock are of essay 1. An earlier test leaves another id.
+  state.nextId = 1;
+  methodPane.set({ open: false, tab: 'outline' });
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+  const field = () =>
+    target.querySelector<HTMLElement & { editor: Editor }>('.essay-editor > div')!;
+  field().editor.commands.insertContent('New words');
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit5', ctrlKey: true }));
+  await settle();
+  target.querySelector<HTMLButtonElement>('[data-version="5"] .row-main')!.click();
+  await settle();
+  state.calls.length = 0;
+  const button = (text: string) =>
+    [...target.querySelectorAll('button')].find((b) => b.textContent!.trim() === text)!;
+
+  button(ar['history.restoreVersion']).click();
+  await settle();
+  expect(document.activeElement!.textContent!.trim()).toBe(ar['dialog.cancel']);
+  expect(state.calls).toEqual([]);
+  const confirm = button(ar['history.restore.confirm']);
+  expect(confirm.classList).toContain('primary');
+
+  confirm.click();
+  await settle();
+  // The new words are saved first, so the restore has the new revision.
+  expect(state.calls).toContain('Restore 5 1');
+  expect(target.querySelector('dialog')).toBeNull();
+  expect(target.querySelector('.preview-banner')).toBeNull();
+  const { editor } = field();
+  expect(editor.state.doc.textContent).toBe('Old words');
+  // A restore leaves no undo history (research R25).
+  editor.commands.undo();
+  expect(editor.state.doc.textContent).toBe('Old words');
+  expect(document.activeElement?.closest('[data-pane="editor"]')).not.toBeNull();
+  expect(target.textContent).toContain(ar['history.restored']);
+  unmount(app);
+});
+
+it('opens the library search with Ctrl+Shift+F, over the method pane cover too (FR-025)', async () => {
+  const width = window.innerWidth;
+  window.innerWidth = 800;
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  await settle();
+  methodPane.set({ open: true, tab: 'outline' });
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN', ctrlKey: true }));
+  await settle();
+  const list = target.querySelector<HTMLElement>('[data-pane="sheetList"]')!;
+  expect(list.hidden).toBe(true);
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F', ctrlKey: true, shiftKey: true }));
+  await settle();
+  expect(get(methodPane).open).toBe(false);
+  expect(list.hidden).toBe(false);
+  const field = list.querySelector<HTMLInputElement>('input[type="search"]')!;
+  expect(field.getAttribute('aria-label')).toBe(ar['search.title']);
+  expect(document.activeElement).toBe(field);
+  closeSearch();
+  unmount(app);
+  target.remove();
+  window.innerWidth = width;
+});
+
+it('closes and disables the library search in the outline phase (006 FR-029, D113)', async () => {
+  const { target, press, startRebuild, end } = await atRebuild(45);
+  const list = () => target.querySelector<HTMLElement>('[data-pane="sheetList"]')!;
+  const button = () => list().querySelector<HTMLButtonElement>('[data-search-open]');
+  const field = () => list().querySelector('input[aria-label="' + ar['search.title'] + '"]');
+  const keys = { key: 'F', code: 'KeyF', ctrlKey: true, shiftKey: true };
+  await press(keys);
+  expect(field()).not.toBeNull();
+
+  // In this window, the search closes the method pane.
+  methodPane.set({ open: true, tab: 'guide' });
+  await settle();
+  await startRebuild();
+  expect(field()).toBeNull();
+  expect(button()!.getAttribute('aria-disabled')).toBe('true');
+  await press(keys);
+  button()!.click();
+  await settle();
+  expect(field()).toBeNull();
+
+  await changeGuide(turnOff);
+  await settle();
+  expect(button()!.getAttribute('aria-disabled')).not.toBe('true');
+  await press(keys);
+  expect(field()).not.toBeNull();
+  closeSearch();
+  end();
+});
+
+it('closes the preview and hides the find bar at a rebuild (003 FR-017, D113)', async () => {
+  // The versions of the mock are of essay 1.
+  const { target, press, startRebuild, end } = await atRebuild(1);
+  const find = () => target.querySelector(`[data-pane="editor"] [aria-label="${ar['find.bar']}"]`);
+  await startRebuild();
+  await changeGuide(turnOff);
+  await settle();
+
+  await press({ code: 'Digit5', key: '5', ctrlKey: true });
+  target.querySelector<HTMLButtonElement>('[data-version="5"] .row-main')!.click();
+  await settle();
+  const text = target.querySelector<HTMLElement>('.preview-banner ~ .scroll .ProseMirror')!;
+  await press({ code: 'KeyF', key: 'f', ctrlKey: true }, text);
+  expect(target.querySelector('.preview-banner')).not.toBeNull();
+  expect(target.querySelector('.find-bar')).not.toBeNull();
+  expect(find()).not.toBeNull();
+
+  // The stored phase comes back with the guide.
+  await changeGuide(turnOn);
+  await settle();
+  expect(target.querySelector('.rebuild-view')).not.toBeNull();
+  expect(target.querySelector('.preview-banner')).toBeNull();
+  expect(target.querySelector('.find-bar')).toBeNull();
+  expect(find()).toBeNull();
   end();
 });

@@ -46,6 +46,7 @@ describe('method pane tabs', () => {
       'Outline',
       'Notes',
       'Set aside',
+      'History',
     ]);
     expect(tabs()[0].querySelector('svg')).not.toBeNull();
   });
@@ -59,9 +60,11 @@ describe('method pane tabs', () => {
 
   it('includes the Guide tab in the tab keys', () => {
     pageKey('PageDown');
+    expect(get(methodPane).tab).toBe('history');
+    pageKey('PageDown');
     expect(get(methodPane).tab).toBe('guide');
     pageKey('PageUp');
-    expect(get(methodPane).tab).toBe('setAside');
+    expect(get(methodPane).tab).toBe('history');
   });
 });
 

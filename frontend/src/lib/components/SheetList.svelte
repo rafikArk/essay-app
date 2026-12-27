@@ -4,6 +4,8 @@
   import type { SheetSummary } from '../api';
   import { t } from '../i18n';
   import { dialogOpen, isModKey } from '../shortcuts';
+  import LibrarySearch from '../search/LibrarySearch.svelte';
+  import { closeSearch, openResult, openSearch, searchOpen } from '../stores/search';
   import { isolate } from '../text/isolate';
   import {
     filter,
@@ -16,6 +18,7 @@
     sort,
   } from '../stores/library';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
+  import { essayHidden } from '../stores/ui';
   import EmptyState from './EmptyState.svelte';
   import './field.css';
   import IconButton from './IconButton.svelte';
@@ -38,8 +41,9 @@
     ondeleteforever: (id: number) => void;
   } = $props();
 
-  let filterField: HTMLInputElement;
-  let list: HTMLUListElement;
+  let pane: HTMLElement;
+  let filterField = $state<HTMLInputElement>();
+  let list = $state<HTMLUListElement>();
 
   // The list draws one page of rows, and more on scroll. All 1,000 rows are too slow (SC-006).
   const PAGE = 100;
@@ -60,12 +64,12 @@
 
   // The button goes away with the empty state, so the focus goes to the field.
   function clearFilter(): void {
-    filterField.focus();
+    filterField?.focus();
     void setFilter('');
   }
 
   function more(): void {
-    if (list.scrollTop + 2 * list.clientHeight >= list.scrollHeight && limit < sheets.length) {
+    if (list && list.scrollTop + 2 * list.clientHeight >= list.scrollHeight && limit < sheets.length) {
       limit += PAGE;
     }
   }
@@ -83,10 +87,10 @@
     await tick();
     const at = document.activeElement;
     if (at && at !== document.body && at.isConnected) return;
-    const rows = list.querySelectorAll<HTMLButtonElement>('.row');
+    const rows = pane.querySelectorAll<HTMLButtonElement>('.row');
     // With no row left, the pane header keeps the focus, so Mod-Z still undoes.
     const next = rows[Math.min(index, rows.length - 1)];
-    (next ?? list.closest('[data-pane]')?.querySelector('button'))?.focus();
+    (next ?? pane.querySelector('button'))?.focus();
   }
 
   async function rowKey(event: KeyboardEvent, sheet: SheetSummary): Promise<void> {
@@ -164,78 +168,110 @@
   function listKey(event: KeyboardEvent): void {
     if (!isModKey(event, 'f') || dialogOpen()) return;
     event.preventDefault();
-    filterField.focus();
-    filterField.select();
+    if ($searchOpen) return openSearch();
+    filterField?.focus();
+    filterField?.select();
   }
+
+  // The focus goes back to the button that opens the search.
+  async function leaveSearch(): Promise<void> {
+    closeSearch();
+    await tick();
+    pane.querySelector<HTMLElement>('[data-search-open]')?.focus();
+  }
+
+  // A rebuild hides the essay text, so an open search must close (006 FR-029).
+  $effect(() => {
+    if (!$essayHidden || !$searchOpen) return;
+    if (pane.contains(document.activeElement)) void leaveSearch();
+    else closeSearch();
+  });
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Mod-F works from each control) -->
-<nav class="sheet-list list-pane" aria-label={$t('list.label')} onkeydown={listKey}>
-  <PaneHeader {title}>
-    <Menu icon="sort" label={$t('list.sort')} items={sortItems} />
-    <IconButton icon="new-essay" label={$t('list.new')} shortcut="app.newEssay" onclick={onnew} />
-  </PaneHeader>
-  <div class="search">
-    <UiIcon name="search" />
-    <!-- With no text, the field takes the direction of the interface. -->
-    <input
-      bind:this={filterField}
-      class="field filter"
-      type="search"
-      dir={$filter ? 'auto' : undefined}
-      aria-label={$t('list.filter')}
-      aria-keyshortcuts="Control+F"
-      placeholder={$t('list.filter')}
-      value={$filter}
-      oninput={(event) => setFilter(event.currentTarget.value)}
-      onkeydown={filterKey}
-    />
-  </div>
-  {#if sheets.length === 0}
-    {#if $libraryEmpty}
-      <!-- The editor pane shows the message of the empty library. -->
-      <p class="none">{$t('empty.library.list')}</p>
-    {:else if $filter}
-      <EmptyState
+<nav
+  bind:this={pane}
+  class="sheet-list list-pane"
+  aria-label={$t($searchOpen ? 'search.title' : 'list.label')}
+  onkeydown={listKey}
+>
+  {#if $searchOpen}
+    <LibrarySearch onopen={openResult} onclose={leaveSearch} />
+  {:else}
+    <PaneHeader {title}>
+      <IconButton
         icon="search"
-        title={$t('empty.filter.title', { text: isolate($filter) })}
-        reason={$t('empty.filter.reason')}
-        action={{
-          label: $t('empty.filter.action'),
-          shortcut: 'library.clearFilter',
-          onclick: clearFilter,
-        }}
+        label={$t('search.title')}
+        shortcut="app.search"
+        data-search-open
+        aria-disabled={$essayHidden}
+        onclick={openSearch}
       />
-    {:else if $scope.kind === 'starred'}
-      <EmptyState
-        icon="star"
-        title={$t('empty.starred.title')}
-        reason={$t('empty.starred.reason')}
+      <Menu icon="sort" label={$t('list.sort')} items={sortItems} />
+      <IconButton icon="new-essay" label={$t('list.new')} shortcut="app.newEssay" onclick={onnew} />
+    </PaneHeader>
+    <div class="search-box">
+      <UiIcon name="search" />
+      <!-- With no text, the field takes the direction of the interface. -->
+      <input
+        bind:this={filterField}
+        class="field filter"
+        type="search"
+        dir={$filter ? 'auto' : undefined}
+        aria-label={$t('list.filter')}
+        aria-keyshortcuts="Control+F"
+        placeholder={$t('list.filter')}
+        value={$filter}
+        oninput={(event) => setFilter(event.currentTarget.value)}
+        onkeydown={filterKey}
       />
-    {:else if $scope.kind === 'trash'}
-      <EmptyState icon="trash" title={$t('empty.trash.title')} reason={$t('empty.trash.reason')} />
-    {:else if $scope.kind === 'group'}
-      <EmptyState
-        title={$t('empty.group.title')}
-        reason={$t('empty.group.reason')}
-        action={{ label: $t('list.new'), shortcut: 'app.newEssay', onclick: onnew }}
-      />
+    </div>
+    {#if sheets.length === 0}
+      {#if $libraryEmpty}
+        <!-- The editor pane shows the message of the empty library. -->
+        <p class="none">{$t('empty.library.list')}</p>
+      {:else if $filter}
+        <EmptyState
+          icon="search"
+          title={$t('empty.filter.title', { text: isolate($filter) })}
+          reason={$t('empty.filter.reason')}
+          action={{
+            label: $t('empty.filter.action'),
+            shortcut: 'library.clearFilter',
+            onclick: clearFilter,
+          }}
+        />
+      {:else if $scope.kind === 'starred'}
+        <EmptyState
+          icon="star"
+          title={$t('empty.starred.title')}
+          reason={$t('empty.starred.reason')}
+        />
+      {:else if $scope.kind === 'trash'}
+        <EmptyState icon="trash" title={$t('empty.trash.title')} reason={$t('empty.trash.reason')} />
+      {:else if $scope.kind === 'group'}
+        <EmptyState
+          title={$t('empty.group.title')}
+          reason={$t('empty.group.reason')}
+          action={{ label: $t('list.new'), shortcut: 'app.newEssay', onclick: onnew }}
+        />
+      {/if}
     {/if}
+    <ul bind:this={list} onscroll={more}>
+      {#each sheets.slice(0, limit) as sheet (sheet.id)}
+        <SheetRow
+          {sheet}
+          {now}
+          current={sheet.id === openId}
+          date={$sort.field === 'created' ? sheet.createdAt : sheet.updatedAt}
+          actions={actionsOf(sheet)}
+          onopen={() => onopen(sheet.id)}
+          onkeydown={(event) => rowKey(event, sheet)}
+          onstar={() => star(sheet.id, !sheet.starred)}
+        />
+      {/each}
+    </ul>
   {/if}
-  <ul bind:this={list} onscroll={more}>
-    {#each sheets.slice(0, limit) as sheet (sheet.id)}
-      <SheetRow
-        {sheet}
-        {now}
-        current={sheet.id === openId}
-        date={$sort.field === 'created' ? sheet.createdAt : sheet.updatedAt}
-        actions={actionsOf(sheet)}
-        onopen={() => onopen(sheet.id)}
-        onkeydown={(event) => rowKey(event, sheet)}
-        onstar={() => star(sheet.id, !sheet.starred)}
-      />
-    {/each}
-  </ul>
 </nav>
 
 <style>
@@ -247,28 +283,6 @@
     padding-block-end: var(--space-2);
     border-inline-end: 1px solid var(--color-separator);
     background: var(--color-surface-pane);
-  }
-
-  .search {
-    position: relative;
-    display: flex;
-    flex: none;
-    align-items: center;
-    margin-inline: var(--space-2);
-    color: var(--color-text-muted);
-  }
-
-  .search > :global(svg) {
-    position: absolute;
-    inset-inline-start: var(--space-2);
-    pointer-events: none;
-  }
-
-  /* The text can have the other direction, so both sides keep the space of the icon. */
-  .search > .filter {
-    padding-inline: calc(var(--size-icon) + 2 * var(--space-2));
-    -webkit-appearance: none;
-    appearance: none;
   }
 
   .none {

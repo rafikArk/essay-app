@@ -44,6 +44,8 @@
   import UiIcon, { icons, type IconName } from '../lib/components/icons/UiIcon.svelte';
   import { fillTooltip } from '../lib/components/Tooltip';
   import { createEditor } from '../lib/editor/createEditor';
+  import FindBar from '../lib/find/FindBar.svelte';
+  import { setFind, type FindState } from '../lib/find/plugin';
   import type { StepState } from '../lib/guide/types';
   import { t, type MessageKey } from '../lib/i18n';
   import { keysOf } from '../lib/shortcuts';
@@ -214,6 +216,21 @@
       content: [{ type: 'paragraph', attrs: { id: 'galleryblock1' } }],
     },
   });
+  // The find bars are: no query, matches, no match, replace, view-only, and Arabic.
+  function findSample(patch: Partial<FindState>, lang: 'en' | 'ar' = 'en', viewOnly = false) {
+    const text = lang === 'ar' ? 'كَتَبَ ثم كتب' : 'A cat and a cat.';
+    const sample = createEditor({ lang, content: `<p>${text}</p>`, readOnly: viewOnly });
+    sample.view.dispatch(setFind(sample.state.tr, { open: true, ...patch }));
+    return { editor: sample, lang, viewOnly };
+  }
+  const findBars = [
+    findSample({}),
+    findSample({ query: 'cat' }),
+    findSample({ query: 'dog' }),
+    findSample({ query: 'cat', replace: true, replacement: 'dog' }),
+    findSample({ query: 'cat', replace: true }, 'en', true),
+    findSample({ query: 'كتب', replace: true }, 'ar'),
+  ];
   // Hover and focus-visible show on the rest row.
   const stepRows: ComponentProps<typeof StepRow>[] = [
     { n: 1, id: 'topic', state: 'n' },
@@ -443,10 +460,17 @@
   </div>
 
   <section class="wide">
+    <h2 dir="ltr">FindBar: no query, matches, no results, replace, view-only, Arabic</h2>
+    {#each findBars as bar, index (index)}
+      <FindBar {...bar} />
+    {/each}
+  </section>
+
+  <section class="wide">
     <h2 dir="ltr">TopBar</h2>
     <TopBar {editor} scrolled onsettings={none} />
     <div class="small">
-      <TopBar {editor} onrewrite={none} onreorder={none} onsettings={none} onshortcuts={none} />
+      <TopBar {editor} onfind={none} onrewrite={none} onreorder={none} onsettings={none} onshortcuts={none} />
     </div>
   </section>
 

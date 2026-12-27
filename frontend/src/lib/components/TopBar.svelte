@@ -14,6 +14,8 @@
     scrolled?: boolean;
     /** True when an essay is open, so the method pane can show. */
     method?: boolean;
+    /** Opens find. The button shows only with this. */
+    onfind?: () => void;
     /** Opens Rewrite. The button shows only with this. */
     onrewrite?: () => void;
     onreorder?: () => void;
@@ -22,7 +24,7 @@
     onshortcuts?: () => void;
   }
 
-  let { editor, scrolled, method, onrewrite, onreorder, onsettings, onshortcuts }: Props = $props();
+  let { editor, scrolled, method, onfind, onrewrite, onreorder, onsettings, onshortcuts }: Props = $props();
 </script>
 
 <div class={['top-bar', { scrolled }]}>
@@ -48,6 +50,9 @@
       {/key}
     {/if}
   </div>
+  {#if onfind}
+    <IconButton icon="search" label={$t(labelOf('find.open'))} shortcut="find.open" onclick={onfind} />
+  {/if}
   {#if onrewrite}
     <IconButton
       icon="rewrite"

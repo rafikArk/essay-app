@@ -6,10 +6,12 @@
   import type { Editor } from '@tiptap/core';
   import { onMount, tick, untrack } from 'svelte';
   import type { Note } from '../../api';
+  import type { EssayVersion } from '../../api/history';
   import { t } from '../../i18n';
   import { effectiveTarget, noteRefs, sentencePlaces } from '../../method/noteRefs';
   import { outlineItems } from '../../method/query';
   import { createNote, deleteNote, notes, notesReadOnly } from '../../stores/notes';
+  import { previewNotes } from '../../stores/preview';
   import { noteFocus } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import BidiText from '../BidiText.svelte';
@@ -19,7 +21,17 @@
   import NoteEditor from './NoteEditor.svelte';
   import NoteRow from './NoteRow.svelte';
 
-  let { editor, lang }: { editor: Editor; lang: EssayLang } = $props();
+  interface Props {
+    editor: Editor;
+    lang: EssayLang;
+    /** Shows the notes of this version, view-only, in place of the essay notes. */
+    version?: EssayVersion;
+  }
+
+  let { editor, lang, version }: Props = $props();
+
+  const shown = $derived(version ? previewNotes(version) : $notes);
+  const readOnly = $derived(!!version || $notesReadOnly);
 
   interface Group {
     key: string;
@@ -36,7 +48,7 @@
   let doomed = $state<number | null>(null);
 
   const groups = $derived.by((): Group[] => {
-    const list = $notes ?? [];
+    const list = shown ?? [];
     const refs = noteRefs(doc);
     const essay: Note[] = [];
     const items = new Map<string, Note[]>();
@@ -107,7 +119,7 @@
   }
 
   function ask(note: Note): void {
-    if ($notesReadOnly) return;
+    if (readOnly) return;
     if (note.excerpt.trim()) doomed = note.id;
     else void remove(note.id);
   }
@@ -115,7 +127,7 @@
   // A marker and the add commands ask for a note. The request waits for the load.
   $effect(() => {
     const request = $noteFocus;
-    if (!request || !$notes) return;
+    if (!request || !shown) return;
     untrack(() => {
       noteFocus.set(null);
       void reveal(request);
@@ -141,15 +153,15 @@
 </script>
 
 <div class="notes-tab list-pane" bind:this={root}>
-  {#if $notes && !groups.length}
+  {#if shown && !groups.length}
     <EmptyState
       icon="note"
       title={$t('empty.notes.title')}
       reason={$t('empty.notes.reason')}
-      action={$notesReadOnly ? undefined : { label: $t('empty.notes.action'), onclick: add }}
+      action={readOnly ? undefined : { label: $t('empty.notes.action'), onclick: add }}
     />
-  {:else if $notes}
-    {#if !$notesReadOnly}
+  {:else if shown}
+    {#if !readOnly}
       <div class="add">
         <Button onclick={add}>{$t('empty.notes.action')}</Button>
       </div>
@@ -172,7 +184,7 @@
                 excerpt={note.excerpt}
                 {lang}
                 open={open === note.id}
-                readOnly={$notesReadOnly}
+                {readOnly}
                 onopen={() => toggle(note.id)}
                 ondelete={() => ask(note)}
               />
@@ -181,7 +193,7 @@
                   id={note.id}
                   docJson={note.docJson}
                   {lang}
-                  readOnly={$notesReadOnly}
+                  {readOnly}
                   autofocus
                   onclose={() => close(note.id)}
                 />

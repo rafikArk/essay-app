@@ -2,7 +2,10 @@
 <script lang="ts">
   import type { Editor } from '@tiptap/core';
   import { tick } from 'svelte';
+  import type { EssayVersion } from '../../api/history';
+  import HistoryTab from '../../history/HistoryTab.svelte';
   import { t } from '../../i18n';
+  import { openPreview } from '../../stores/history';
   import { guide } from '../../stores/guide';
   import {
     closeMethodPane,
@@ -21,7 +24,17 @@
   import SetAsideTab from './SetAsideTab.svelte';
   import TabList, { type Tab } from './TabList.svelte';
 
-  let { editor, topic, lang }: { editor: Editor; topic: string; lang: EssayLang } = $props();
+  interface Props {
+    editor: Editor;
+    topic: string;
+    lang: EssayLang;
+    /** The editor holds this version, view-only. The tools show its data. */
+    version?: EssayVersion;
+    /** The language of the open essay, for the version list. */
+    essayLang?: EssayLang;
+  }
+
+  let { editor, topic, lang, version, essayLang = lang }: Props = $props();
 
   const id = $props.id();
   const tabs = $derived<(Tab & { id: MethodTab })[]>(
@@ -31,6 +44,7 @@
         { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
         { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
         { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
+        { id: 'history', name: $t('history.tab'), icon: 'history' },
       ] as const
     ).map((tab) => ({ ...tab, disabled: tabHidden(tab.id, $essayHidden) })),
   );
@@ -85,11 +99,13 @@
       {#if tab.id === 'guide' && $methodPane.tab === 'guide'}
         <GuideTab {editor} />
       {:else if tab.id === 'outline' && $methodPane.tab === 'outline'}
-        <OutlineTab {editor} {topic} {lang} />
+        <OutlineTab {editor} {topic} {lang} {version} />
       {:else if tab.id === 'notes' && $methodPane.tab === 'notes'}
-        <NotesTab {editor} {lang} />
+        <NotesTab {editor} {lang} {version} />
       {:else if tab.id === 'setAside' && $methodPane.tab === 'setAside'}
-        <SetAsideTab {editor} {lang} />
+        <SetAsideTab {editor} {lang} {version} />
+      {:else if tab.id === 'history' && $methodPane.tab === 'history'}
+        <HistoryTab lang={essayLang} onpreview={(picked) => void openPreview(picked.id)} />
       {/if}
     </div>
   {/each}

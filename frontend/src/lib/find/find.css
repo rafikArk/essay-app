@@ -1,0 +1,16 @@
+/* The matches of the find bar. The colors come from the two find tokens. */
+.ProseMirror .find-match:not(.footnote),
+.ProseMirror .footnote.find-match > sup {
+  background: var(--color-find-match);
+}
+
+.ProseMirror .find-match-current:not(.footnote),
+.ProseMirror .footnote.find-match-current > sup {
+  background: var(--color-find-current);
+  color: var(--color-surface-page);
+}
+
+/* A scroll to the current match keeps a space to the bars. */
+.ProseMirror .find-match-current {
+  scroll-margin-block: calc(var(--size-bar) * 2 + var(--space-8)) var(--space-8);
+}

@@ -22,8 +22,12 @@
   import { blockNativeMenu } from './lib/editor/contextMenu';
   import Editor from './lib/editor/Editor.svelte';
   import { essayLangKey } from './lib/editor/essayLang';
+  import FindBar from './lib/find/FindBar.svelte';
+  import PreviewBanner from './lib/history/PreviewBanner.svelte';
+  import SaveVersionPopover from './lib/history/SaveVersionPopover.svelte';
+  import { findShortcut } from './lib/find/keys';
   import { guardDrops } from './lib/dropGuard';
-  import { language, t } from './lib/i18n';
+  import { formatDate, formatNumber, language, t, type MessageKey } from './lib/i18n';
   import { turnOff, turnOn } from './lib/guide/transitions';
   import {
     changeGuide,
@@ -42,7 +46,16 @@
   import RebuildOutlineView from './lib/components/guide/RebuildOutlineView.svelte';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
+  import {
+    closePreview,
+    historyNotice,
+    preview,
+    restoredNotice,
+    restoreVersion,
+    type EssayVersion,
+  } from './lib/stores/history';
   import { createCloseFlow } from './lib/stores/saver';
+  import { openSearch } from './lib/stores/search';
   import {
     current,
     editContent,
@@ -52,6 +65,7 @@
     newSheet,
     openSheet,
     remove,
+    reopens,
     restore,
     saveState,
     spellNotice,
@@ -74,11 +88,15 @@
     targetPopover,
     narrow,
     noteFocus,
+    openFind,
+    closeMethodPane,
     openMethodPane,
     openOutline,
     paneKey,
     panes,
+    replaceNotice,
     restoreFocus,
+    showPane,
     toggleGuideTab,
     toggleMethodPane,
     watchUi,
@@ -95,10 +113,32 @@
   );
   let settingsOpen = $state(false);
   let shortcutsOpen = $state(false);
+  // The save version popover. `from` had the focus before it opened.
+  let saving = $state.raw<{ from: HTMLElement | null } | null>(null);
+  // The popover opens next to this box, under the top bar.
+  let saveAnchor = $state.raw<HTMLElement>();
   // The block whose item menu is open.
   let linking = $state.raw<{ editor: TipTap; blockId: string } | null>(null);
-  // The method pane needs the editor of the open essay.
-  const method = $derived($methodPane.open && !!$current && !!editor && !editor.isDestroyed);
+  // The version that shows in place of the essay, and its view-only editor. The essay editor
+  // stays, so its undo history stays.
+  const shown = $derived($preview && $preview.sheetId === $current?.id ? $preview : null);
+  let previewEditor = $state.raw<TipTap>();
+  // The version that waits for the restore confirmation.
+  let restoring = $state.raw<EssayVersion | null>(null);
+  const restoreMessage = $derived.by(() => {
+    if (!restoring) return '';
+    // formatDate reads the interface language, so a change of it must make the date again.
+    void $language;
+    const { name, createdAt } = restoring;
+    const date = isolate(formatDate(createdAt, { dateStyle: 'medium', timeStyle: 'short' }));
+    return name
+      ? $t('history.restore.message', { name: isolate(name), date })
+      : $t('history.restore.messageUnnamed', { date });
+  });
+  /** The editor that the writer sees. */
+  const active = $derived(shown ? previewEditor : editor);
+  // The method pane needs that editor.
+  const method = $derived($methodPane.open && !!$current && !!active && !active.isDestroyed);
   // In a narrow window, it takes the place of the sheet list (plan D5).
   const covered = $derived(method && $narrow);
 
@@ -107,6 +147,8 @@
   $effect(() => {
     void $current?.id;
     scrolled = false;
+    saving = null;
+    restoring = null;
     $targetPopover = false;
   });
 
@@ -126,6 +168,7 @@
   function changed(changedEditor: TipTap): void {
     // Undo in the toast must reverse the choice, not a later change.
     choiceNotice.set(null);
+    replaceNotice.set(null);
     editContent(() => {
       const { doc } = changedEditor.state;
       const counts = countDoc(doc, essayLangKey.getState(changedEditor.state)!);
@@ -139,6 +182,8 @@
     });
   }
 
+  const plural = $derived(new Intl.PluralRules($language));
+  const replaced = $derived($replaceNotice?.count ?? 0);
   async function acceptOffer(): Promise<void> {
     await changeGuide(turnOn);
     openMethodPane('guide');
@@ -164,6 +209,61 @@
     restoreFocus('sheetList');
   }
 
+  /** Asks for the name of a new version (FR-012). */
+  function openSaveVersion(): void {
+    if (saving || !$current || $current.trashed) return;
+    const active = document.activeElement;
+    // A popover that is open keeps the keys.
+    if (active?.closest('.popover-panel')) return;
+    saving = { from: active instanceof HTMLElement ? active : null };
+  }
+
+  function closeSaveVersion(): void {
+    saving?.from?.focus();
+    saving = null;
+  }
+
+  /** `Mod-5` (FR-016). */
+  function toggleHistory(): void {
+    if ($methodPane.open && $methodPane.tab === 'history') closeMethodPane();
+    else openMethodPane('history');
+  }
+
+  /** Closes the preview. The focus goes back to the row of the version, or to the essay. */
+  async function leavePreview(): Promise<void> {
+    const id = shown!.id;
+    closePreview();
+    await tick();
+    const row = document.querySelector<HTMLElement>(`[data-version="${id}"] .row-main`);
+    if (row) row.focus();
+    else restoreFocus('editor');
+  }
+
+  async function confirmRestore(): Promise<void> {
+    const { id } = restoring!;
+    restoring = null;
+    if (!(await restoreVersion(id))) return;
+    await tick();
+    restoreFocus('editor');
+  }
+
+  /** True when `Escape` must close the preview. A popover, a menu, and a dialog come first. */
+  const closesPreview = (event: KeyboardEvent): boolean =>
+    !!shown &&
+    event.key === 'Escape' &&
+    !event.defaultPrevented &&
+    !event.isComposing &&
+    $editorMode === 'write' &&
+    event.target instanceof Element &&
+    (event.target === document.body || event.target.closest('[data-pane="editor"]') !== null) &&
+    event.target.closest('.popover-panel, [role="menu"], dialog') === null;
+
+  // A preview shows old text, and the guide works on the essay. So the Guide tab and a rebuild
+  // close it (merge of 003 and 006, D113).
+  $effect(() => {
+    if (shown && ($essayHidden || ($methodPane.open && $methodPane.tab === 'guide'))) closePreview();
+  });
+
   // A stored rebuild or finished test shows again after a load (006 FR-032).
   $effect(() => {
     if ($guide && editor && !editor.isDestroyed) resumeView(editor);
@@ -178,20 +278,20 @@
 
   /** Opens the item menu of a block that can have a link. */
   function openItemMenu(blockId?: string): void {
-    if (!editor || editor.isDestroyed || !editor.isEditable || $editorMode !== 'write') return;
+    if (!active || active.isDestroyed || !active.isEditable || $editorMode !== 'write') return;
     if ($essayHidden) return;
-    let block = blockId ? undefined : cursorBlock(editor);
-    editor.state.doc.forEach((node) => {
+    let block = blockId ? undefined : cursorBlock(active);
+    active.state.doc.forEach((node) => {
       if (node.attrs.id === blockId) block = node;
     });
-    if (block && isLinkedType(block.type.name)) linking = { editor, blockId: block.attrs.id };
+    if (block && isLinkedType(block.type.name)) linking = { editor: active, blockId: block.attrs.id };
   }
 
   /** Opens the outline at the item of the block at the cursor (FR-012). */
   function goToItem(): void {
-    if (!editor || editor.isDestroyed || $editorMode !== 'write' || $essayHidden) return;
-    const block = cursorBlock(editor);
-    const item = block && itemOfBlock(editor.state.doc, block.attrs.id);
+    if (!active || active.isDestroyed || $editorMode !== 'write' || $essayHidden) return;
+    const block = cursorBlock(active);
+    const item = block && itemOfBlock(active.state.doc, block.attrs.id);
     if (item) openOutline(item.id);
   }
 
@@ -207,6 +307,7 @@
   function keydown(event: KeyboardEvent): void {
     if (stopsSelectAll(event)) event.preventDefault();
     if (answer || dialogOpen()) return;
+    if ($current && active && !active.isDestroyed && findShortcut(event, active)) return;
     if (isModKey(event, 'n')) {
       event.preventDefault();
       if (!event.repeat) void create();
@@ -222,6 +323,12 @@
     } else if (isModCode(event, 'Digit3', '3')) {
       event.preventDefault();
       if ($current) toggleMethodPane();
+    } else if (isModCode(event, 'Digit5', '5')) {
+      event.preventDefault();
+      if ($current) toggleHistory();
+    } else if (isModKey(event, 's')) {
+      event.preventDefault();
+      if (!event.repeat) openSaveVersion();
     } else if (isModCode(event, 'Digit4', '4')) {
       event.preventDefault();
       if ($current) toggleGuideTab();
@@ -231,30 +338,40 @@
     } else if (isModCode(event, 'Enter', 'Enter')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
-      if (editor) openRewrite(editor);
+      if (active) openRewrite(active);
     } else if (isModAltKey(event, 'n')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
-      if (editor && !editor.isDestroyed) void addSentenceNote(editor);
+      if (!shown && editor && !editor.isDestroyed) void addSentenceNote(editor);
     } else if (isModAltKey(event, 's')) {
       if (!inEssayText(event.target) || event.isComposing) return;
       event.preventDefault();
-      if (editor && !editor.isDestroyed) {
+      if (!shown && editor && !editor.isDestroyed) {
         const tr = saveForLater(editor.state);
         if (tr) editor.view.dispatch(tr);
       }
     } else if (isModAltKey(event, 'r')) {
       event.preventDefault();
-      if ($current && editor) openReorder(editor);
+      if ($current && !shown && editor) openReorder(editor);
     } else if (isModAltKey(event, 'k')) {
       event.preventDefault();
       if ($current) openItemMenu();
     } else if (isModAltKey(event, 'j')) {
       event.preventDefault();
       if ($current) goToItem();
+    } else if (isModKey(event, 'f', true)) {
+      event.preventDefault();
+      // A rebuild turns the search off, so the method pane stays (006 FR-029).
+      if ($essayHidden) return;
+      // In a narrow window, this also closes the method pane that covers the list (FR-025).
+      showPane('sheetList');
+      openSearch();
     } else if (isModKey(event, 'o', true)) {
       event.preventDefault();
       if ($current) openOutline();
+    } else if (closesPreview(event)) {
+      event.preventDefault();
+      void leavePreview();
     } else {
       paneKey(event);
     }
@@ -317,6 +434,18 @@
     {/if}
   {/snippet}
 
+  {#snippet findBar(of: TipTap | undefined, lang: 'en' | 'ar', viewOnly: boolean)}
+    {#if of && !of.isDestroyed && $editorMode === 'write' && !$essayHidden}
+      <div class="find-anchor">
+        <div class="find-place">
+          {#key of}
+            <FindBar editor={of} {lang} {viewOnly} />
+          {/key}
+        </div>
+      </div>
+    {/if}
+  {/snippet}
+
   {#if $sheets}
     <div class="panes">
       <div class="pane library" data-pane="library" hidden={!$panes.library}>
@@ -334,20 +463,25 @@
 
       <section class="essay" data-pane="editor" tabindex="-1" aria-label={$t('essay.label')}>
         <TopBar
-          editor={$current && !$current.trashed && $editorMode === 'write' && !$essayHidden
+          editor={$current && !$current.trashed && !shown && $editorMode === 'write' && !$essayHidden
             ? editor
             : undefined}
           {scrolled}
           method={!!$current}
+          onfind={$current && !$essayHidden ? () => openFind(false) : undefined}
           onrewrite={$current && $editorMode === 'write' && !$essayHidden
-            ? () => editor && openRewrite(editor)
+            ? () => active && openRewrite(active)
             : undefined}
-          onreorder={$current && $editorMode === 'write' && !$essayHidden
+          onreorder={$current && !shown && $editorMode === 'write' && !$essayHidden
             ? () => editor && openReorder(editor)
             : undefined}
           onsettings={() => (settingsOpen = true)}
           onshortcuts={() => (shortcutsOpen = true)}
         />
+        {#if saving && $current && !$current.trashed && saveAnchor}
+          <SaveVersionPopover opener={saveAnchor} onclose={closeSaveVersion} />
+        {/if}
+        <div bind:this={saveAnchor}></div>
         {@render messages()}
         {#if $guideOffered}
           <OfferBanner
@@ -370,14 +504,48 @@
               {/snippet}
             </Banner>
           {/if}
-          {#key $current.id}
+          <!-- A restore gives a new editor, so its undo history is empty. -->
+          {#key `${$current.id} ${$reopens}`}
+            {#if shown}
+              {#key shown.id}
+                <PreviewBanner
+                  version={shown}
+                  onrestore={$current.trashed ? undefined : () => (restoring = shown)}
+                  onclose={leavePreview}
+                />
+                {@render findBar(previewEditor, shown.lang, true)}
+                <div
+                  class="scroll"
+                  dir={$editorMode !== 'write' ? undefined : shown.lang === 'ar' ? 'rtl' : 'ltr'}
+                  onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
+                >
+                  <div hidden={$editorMode !== 'write'} dir={$language === 'ar' ? 'rtl' : 'ltr'}>
+                    <EssayHeader
+                      title={shown.title}
+                      topic={shown.topic}
+                      lang={shown.lang}
+                      preview
+                      onchange={() => {}}
+                    />
+                  </div>
+                  <Editor
+                    version={shown}
+                    lang={shown.lang}
+                    topic={shown.topic}
+                    oneditor={(created) => (previewEditor = created)}
+                  />
+                </div>
+              {/key}
+            {:else}
+              {@render findBar(editor, $current.lang, $current.trashed || $locked)}
+            {/if}
             <!-- In Write, the scrollbar is at the end side of the essay. There it does not cover
                  the handle and the link bars. Rewrite and Reorder keep the interface direction. -->
             <!-- Until the guide loads, the essay does not show: a rebuild can hide its text
                  (006 FR-029). It keeps the focus, so it is not `hidden`. -->
             <div
               class={['scroll', { held: $essayHeld }]}
-              hidden={$essayHidden || $editorMode === 'draft'}
+              hidden={!!shown || $essayHidden || $editorMode === 'draft'}
               dir={$editorMode !== 'write' ? undefined : $current.lang === 'ar' ? 'rtl' : 'ltr'}
               onscroll={(event) => (scrolled = event.currentTarget.scrollTop > 0)}
             >
@@ -399,6 +567,7 @@
                 lang={$current.lang}
                 topic={$current.topic}
                 readOnly={$current.trashed || $locked}
+                active={!shown}
                 oneditor={(created) => (editor = created)}
                 onupdate={changed}
               />
@@ -421,7 +590,7 @@
                 />
               {/key}
             {/if}
-            {#if editor}
+            {#if editor && !shown}
               <StatusBar
                 {editor}
                 save={$saveState}
@@ -454,10 +623,16 @@
         {/key}
       {/if}
 
-      {#if method && editor && $current}
+      {#if method && active && $current}
         <div class={['pane', 'method', { covering: covered }]} data-pane="method">
-          {#key editor}
-            <MethodPane {editor} topic={$current.topic} lang={$current.lang} />
+          {#key active}
+            <MethodPane
+              editor={active}
+              topic={shown?.topic ?? $current.topic}
+              lang={shown?.lang ?? $current.lang}
+              version={shown ?? undefined}
+              essayLang={$current.lang}
+            />
           {/key}
         </div>
       {/if}
@@ -472,6 +647,17 @@
     store={choiceNotice}
     message="rewrite.chosen"
     notes={$choiceNotice?.notes.map((note) => `rewrite.${note}` as const)}
+    onundo={() => editor && undo(editor.state, editor.view.dispatch)}
+  />
+
+  <Toast store={historyNotice} message="history.saved" onundo={null} />
+
+  <Toast store={restoredNotice} message="history.restored" onundo={null} />
+
+  <Toast
+    store={replaceNotice}
+    message={`find.replaced.count.${plural.select(replaced)}` as MessageKey}
+    values={{ count: formatNumber(replaced) }}
     onundo={() => editor && undo(editor.state, editor.view.dispatch)}
   />
 
@@ -491,6 +677,18 @@
       cancelLabel={$t('dialog.cancel')}
       onconfirm={confirmDelete}
       oncancel={() => (doomed = null)}
+    />
+  {/if}
+
+  {#if restoring}
+    <ConfirmDialog
+      title={$t('history.restore.title')}
+      message={restoreMessage}
+      confirmLabel={$t('history.restore.confirm')}
+      cancelLabel={$t('dialog.cancel')}
+      variant="primary"
+      onconfirm={confirmRestore}
+      oncancel={() => (restoring = null)}
     />
   {/if}
 
@@ -565,6 +763,26 @@
     inline-size: var(--pane-sheet-list-width);
     border-inline: 0 solid var(--color-separator);
     border-inline-end-width: 1px;
+  }
+
+  /* The find bar lies over the essay text. At the top of the essay, the text starts below it. */
+  .find-anchor {
+    position: relative;
+    z-index: var(--layer-bar);
+  }
+
+  .find-place {
+    position: absolute;
+    inset-inline: var(--space-4);
+    inset-block-start: 0;
+  }
+
+  .find-anchor:has(:global(.find-bar)) + .scroll {
+    padding-block-start: var(--size-bar);
+  }
+
+  .find-anchor:has(:global(.row + .row)) + .scroll {
+    padding-block-start: calc(var(--size-bar) * 2);
   }
 
   /* `position` keeps the block drag handle inside this area, so it scrolls with its block. */

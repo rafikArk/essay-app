@@ -6,6 +6,8 @@ import { current, undoNotice } from './sheet';
 import {
   closeMethodPane,
   editorMode,
+  findRequest,
+  openFind,
   focusPane,
   methodPane,
   openMethodPane,
@@ -179,6 +181,17 @@ it('reaches the toast with F6 while it shows', () => {
   document.body.innerHTML = '';
 });
 
+it('reaches the preview editor and not the hidden live editor with F6', () => {
+  document.body.innerHTML = `
+    <div data-pane="editor">
+      <div><div class="essay-editor"><div class="ProseMirror" tabindex="0" id="preview"></div></div></div>
+      <div hidden><div class="essay-editor"><div class="ProseMirror" contenteditable="true" tabindex="0" id="live"></div></div></div>
+    </div>`;
+  focusPane(1);
+  expect(document.activeElement?.id).toBe('preview');
+  document.body.innerHTML = '';
+});
+
 it('gives the focus back to a pane when the focused part is gone', () => {
   document.body.innerHTML =
     '<div data-pane="sheetList"><button id="head"></button><button class="row"></button></div>' +
@@ -267,5 +280,25 @@ describe('the editor mode', () => {
     editorMode.set('reorder');
     current.set(null);
     expect(get(editorMode)).toBe('write');
+  });
+});
+
+describe('find', () => {
+  it.each(['rewrite', 'reorder'] as const)('closes %s first, then asks for the bar', (mode) => {
+    editorMode.set(mode);
+    findRequest.set(null);
+    const seen: string[] = [];
+    const off = findRequest.subscribe((request) => {
+      if (request) seen.push(get(editorMode));
+    });
+    openFind(false);
+    expect(get(findRequest)).toEqual({ replace: false, query: undefined });
+    expect(seen).toEqual(['write']);
+    off();
+  });
+
+  it('gives the replace row and the query', () => {
+    openFind(true, 'cat');
+    expect(get(findRequest)).toEqual({ replace: true, query: 'cat' });
   });
 });

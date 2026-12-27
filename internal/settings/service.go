@@ -19,7 +19,9 @@ const (
 	keyScope     = "ui.scope"
 	keySort      = "ui.sort"
 
-	keyGuideIntroSeen = "guide_intro_seen"
+	keyFindMatchCase        = "find.matchCase"
+	keyFindIgnoreDiacritics = "find.ignoreDiacritics"
+	keyGuideIntroSeen       = "guide_intro_seen"
 )
 
 // Service is the bound settings API.
@@ -56,6 +58,7 @@ func (s *Service) Get() (Settings, error) {
 		Panes:        Panes{Library: true, SheetList: true},
 		Scope:        Scope{Kind: "all"},
 		Sort:         Sort{Field: "updated", Order: "desc"},
+		Find:         FindOptions{IgnoreDiacritics: true},
 	}
 
 	if s.scheme != nil {
@@ -85,6 +88,10 @@ func (s *Service) Get() (Settings, error) {
 			read(value, &out.Scope, validScope)
 		case keySort:
 			read(value, &out.Sort, validSort)
+		case keyFindMatchCase:
+			read(value, &out.Find.MatchCase, func(bool) bool { return true })
+		case keyFindIgnoreDiacritics:
+			read(value, &out.Find.IgnoreDiacritics, func(bool) bool { return true })
 		case keyGuideIntroSeen:
 			read(value, &out.GuideIntroSeen, func(bool) bool { return true })
 		}
@@ -168,6 +175,10 @@ func patchValues(p SettingsPatch) (map[string]any, error) {
 			return invalid("sort")
 		}
 		values[keySort] = *p.Sort
+	}
+	if p.Find != nil {
+		values[keyFindMatchCase] = p.Find.MatchCase
+		values[keyFindIgnoreDiacritics] = p.Find.IgnoreDiacritics
 	}
 	if p.GuideIntroSeen != nil {
 		values[keyGuideIntroSeen] = *p.GuideIntroSeen

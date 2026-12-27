@@ -1,5 +1,6 @@
 import { Editor, Extension, type Content } from '@tiptap/core';
 import { Fragment, Slice, type Node as ProseNode } from '@tiptap/pm/model';
+import { findPlugin } from '../find/plugin';
 import type { EssayLang } from '../text/bidi';
 import { stripBidiControls } from '../text/sanitize';
 import { essayLangKey, essayLanguage } from './essayLang';
@@ -26,6 +27,9 @@ export interface EditorOptions {
   /** Called after each change of the document. */
   onUpdate?: (editor: Editor) => void;
 }
+
+// The find bar reads and writes the state of this plugin.
+const Find = Extension.create({ name: 'find', addProseMirrorPlugins: () => [findPlugin()] });
 
 /** Changes the direction and the language. The document does not change. */
 export function setEssayLang(editor: Editor, lang: EssayLang): void {
@@ -115,11 +119,14 @@ export function createEditor(options: EditorOptions): Editor {
       NoteMarker,
   TrialLabel,
       EssayShortcuts,
+      Find,
     ],
     content: options.content,
     editable: !options.readOnly,
     // The CSP blocks inline style elements. The rules are in styles/editor.css.
     injectCSS: false,
+    // A view-only essay, for example a preview, must also take the keyboard focus (FR-034).
+    coreExtensionOptions: { tabindex: { value: '0' } },
     editorProps: essayPasteProps,
     onUpdate: ({ editor }) => options.onUpdate?.(editor),
   });

@@ -10,6 +10,7 @@ import * as SettingsService from '../../../wailsjs/go/settings/Service';
 import * as Spell from '../../../wailsjs/go/spell/Service';
 import { BrowserOpenURL } from '../../../wailsjs/runtime/runtime';
 import type { Lang } from '../i18n';
+import type { FoldOptions } from '../text/fold';
 import { parseError } from './errors';
 import { registerEvents } from './events';
 
@@ -41,6 +42,7 @@ export interface Settings {
   lastSheetId: number | null;
   scope: Scope;
   sort: Sort;
+  find: FoldOptions;
   guideIntroSeen: boolean;
 }
 
@@ -53,6 +55,7 @@ export interface SettingsPatch {
   clearLastSheet?: boolean;
   scope?: Scope;
   sort?: Sort;
+  find?: FoldOptions;
   guideIntroSeen?: boolean;
 }
 
@@ -212,7 +215,8 @@ export interface Rebuild extends RebuildSummary {
   docJson: string;
 }
 
-async function call<T>(bound: () => Promise<unknown>): Promise<T> {
+/** Runs a bound call. The other modules of `api/` use it also. */
+export async function call<T>(bound: () => Promise<unknown>): Promise<T> {
   registerEvents();
   try {
     return (await bound()) as T;
