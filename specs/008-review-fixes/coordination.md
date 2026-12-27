@@ -35,3 +35,4 @@ Branch `008-review-fixes` (main checkout). Merged: G1, G2, G3, G4 (4g), G5. Not 
 2. After the capture agent ends: merge `008-marks` and `008-pkg` (remove worktrees with `--force`). Then check `_NET_WM_ICON` on the app window (Xephyr, `GDK_BACKEND=x11`).
 3. Then a second capture run (T030 again) covers the G6-G8 changes and the welcome essay.
 4. Then tell the user: G1 agent choices (see above), the 4g mark cost, the title Ctrl+Z fault (new decision), person-only checks (ledger item 4, live press, Arabic sign-off). Offer to merge `008-review-fixes` into main. Nothing is pushed.
+- 2026-12-27: G7 rework done (3dc3e51 on `008-welcome`). Title "Essay writing guide", 3-sentence intro, "Read the full guide" link, 14 outline items in the app outline (`welcome-outline.txt`). The method pane is closed at start; the intro says to press Ctrl+3 and select Outline. Not checked in the app window. Not merged yet.
