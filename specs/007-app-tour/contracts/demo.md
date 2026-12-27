@@ -37,10 +37,12 @@ Bash, `set -euo pipefail`. Runs from the repository root. Steps:
 ## `tools/demo` command
 
 ```
-go run -tags webkit2_41 ./tools/demo -out DIR [-ui system|en|ar]
+go run -tags webkit2_41 ./tools/demo -out DIR [-ui system|en|ar] [-content DIR]
 ```
 
 - `-out` must be an absolute path after `filepath.Abs`. If `DIR/data/essayapp/` exists, the command fails with exit 1 and changes nothing.
+- `-content` is the folder of the content. The default is `tools/demo/content`, so the command runs from the repository root, as `run.sh` does. default (D113)
+- The command checks the manifests of both languages before it makes a folder. default (D113)
 - The command sets `XDG_DATA_HOME` and `XDG_CONFIG_HOME` for its own process to `DIR/data` and `DIR/config`. Then it opens the library with `app.DataDir` and the 001 store.
 - It makes no network call (FR-022).
 - Exit 0 prints one line: "Demo library: DIR/data/essayapp. Samples: DIR/samples."
@@ -52,7 +54,7 @@ Order of work, each part in its own transaction:
 3. Method data: outline, links, `sentenceRef` marks, versions, set-aside material (document attributes, saved with `Sheets.SaveContent`), the word target (`UpdateMeta`), notes (002 `notes.Service`).
 4. Versions (003 history service): one named version (origin `writer`), then a content change, then one automatic version (origin `before_replace_all`).
 5. Guide state (006 guide service) and the reading list.
-6. Import samples: the seeder imports the `sample` essay of each language into a scratch library, not the demo library. Then `model.Build` and `export.Render` give the MD, TXT, and DOCX bytes. The seeder writes them to `DIR/samples/<lang>/`.
+6. Import samples: the seeder imports the `sample` essay of each language into a scratch library, not the demo library. Then `model.Build` and `export.Render` give the MD, TXT, and DOCX bytes. The seeder writes them to `DIR/samples/<lang>/` as `sample.md`, `sample.txt`, and `sample.docx`. default (D113)
 7. Settings: `tour.demo` with `settings.SetDemo`. `ui.language` from `-ui`. `guideIntroSeen` true, so the 006 intro never shows in the demo.
 
 API rules from the Phase 0 audit:
@@ -79,7 +81,8 @@ API rules from the Phase 0 audit:
       "group": "walks",
       "topic": "Why do old harbors shape the streets around them?",
       "starred": true,
-      "trashed": false
+      "trashed": false,
+      "foreignTerms": [{ "text": "<exact text in the essay>", "lang": "ar" }]
     },
     {
       "key": "method",
@@ -125,6 +128,9 @@ API rules from the Phase 0 audit:
 Rules:
 
 - `key` values `writing`, `method`, `history`, and `guide` fill `DemoSet`. `rewriteRef` is the `sentenceRef` id of `versions[0]`.
+- One essay has the key `sample` and `sampleOnly` true. default (D113)
+- `foreignTerms` is optional. It marks terms of the other language, because Markdown has no syntax for this mark. default (D113)
+- The text of `foreignTerms`, `versions`, and sentence notes must occur exactly one time in the essay body. Two marked sentences must not overlap. default (D113)
 - `paragraphs` are indexes of top-level blocks that are not headings. The seeder fails on an index out of range.
 - `sentence` text must occur exactly one time in the essay body. The seeder fails if not.
 - Outline ids are 12 characters of base 36 (002 data model). Colors and levels follow the 002 rules.

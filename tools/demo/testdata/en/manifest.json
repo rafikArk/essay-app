@@ -1,0 +1,124 @@
+{
+  "lang": "en",
+  "searchWord": "harbor",
+  "groups": [
+    {
+      "key": "city",
+      "name": "City essays",
+      "color": "teal",
+      "icon": "globe",
+      "parent": null
+    },
+    {
+      "key": "walks",
+      "name": "Walks",
+      "color": "orange",
+      "icon": "leaf",
+      "parent": "city"
+    }
+  ],
+  "essays": [
+    {
+      "key": "writing",
+      "file": "writing.md",
+      "group": "walks",
+      "topic": "Why do harbors shape streets?",
+      "starred": true,
+      "foreignTerms": [
+        {
+          "text": "souk",
+          "lang": "ar"
+        }
+      ]
+    },
+    {
+      "key": "method",
+      "file": "method.md",
+      "group": "city",
+      "topic": "Why do harbors shape streets?",
+      "target": 900,
+      "outline": [
+        {
+          "id": "a1b2c3d4e5f6",
+          "text": "The harbor sets the plan",
+          "level": 1,
+          "color": "blue",
+          "paragraphs": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "b1b2c3d4e5f6",
+          "text": "Streets follow the water",
+          "level": 2,
+          "paragraphs": [
+            2
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "sentence": "The first street ran to the water.",
+          "alternatives": [
+            "The oldest street led to the water.",
+            "Water drew the first street."
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "target": "essay",
+          "text": "Add a map."
+        },
+        {
+          "target": "item:a1b2c3d4e5f6",
+          "text": "Name the quay."
+        },
+        {
+          "target": "sentence:Every lane bends toward the quay.",
+          "text": "Is this true of each lane?"
+        }
+      ],
+      "setAside": [
+        {
+          "text": "A line for later.",
+          "afterParagraph": 1
+        }
+      ]
+    },
+    {
+      "key": "history",
+      "file": "history.md",
+      "group": "city",
+      "topic": "Why do harbors shape streets?",
+      "history": {
+        "name": "First draft",
+        "addParagraph": "The harbor is quiet at noon."
+      }
+    },
+    {
+      "key": "guide",
+      "file": "guide.md",
+      "group": null,
+      "topic": "Why do harbors shape streets?",
+      "guide": {
+        "step": 5,
+        "states": "ddsdnnnnn",
+        "readingList": "Maps of the old port"
+      }
+    },
+    {
+      "key": "trash",
+      "file": "trash.md",
+      "group": null,
+      "topic": "Why do harbors shape streets?",
+      "trashed": true
+    },
+    {
+      "key": "sample",
+      "file": "sample.md",
+      "sampleOnly": true
+    }
+  ]
+}

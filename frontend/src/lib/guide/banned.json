@@ -1,0 +1,8 @@
+[
+  { "name": "the brand", "pattern": "essay[\\s._-]*(\\.|dot)[\\s._-]*app", "flags": "i" },
+  { "name": "the address of the brand", "pattern": "write\\.essay", "flags": "i" },
+  { "name": "the first name of the author", "pattern": "\\bjordan\\b", "flags": "i" },
+  { "name": "the family name of the author", "pattern": "peterson", "flags": "i" },
+  { "name": "the author in Arabic, first name", "pattern": "[جچ]ورد[اـ]?ن", "flags": "" },
+  { "name": "the author in Arabic, family name", "pattern": "ب[يی]تر?سون|ب[يی]ترسن", "flags": "" }
+]
