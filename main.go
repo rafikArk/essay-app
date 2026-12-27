@@ -49,6 +49,14 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	// A second data folder, as in the demo, gets its own running copy (007 research R12).
+	// With no default folder, the id has the suffix of dataDir.
+	defaultDir, _ := app.DataDir(func(key string) string {
+		if key == "XDG_DATA_HOME" {
+			return ""
+		}
+		return os.Getenv(key)
+	})
 	application := app.New(dataDir)
 	prefs := settings.NewService(locale.Getenv)
 	sheets := library.NewSheets()
@@ -83,7 +91,7 @@ func main() {
 		AssetServer:              &assetserver.Options{Assets: assets},
 		EnableDefaultContextMenu: true,
 		SingleInstanceLock: &options.SingleInstanceLock{
-			UniqueId: "essayapp",
+			UniqueId: app.InstanceID(dataDir, defaultDir),
 			OnSecondInstanceLaunch: func(options.SecondInstanceData) {
 				app.Focus(application)
 			},
