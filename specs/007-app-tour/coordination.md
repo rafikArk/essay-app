@@ -6,7 +6,7 @@
 - Plan: done. Files: plan.md, research.md, data-model.md, quickstart.md, contracts/ (tour-steps, tour-ui, demo, go-bindings).
 - Tasks: done. tasks.md has 58 tasks (T001-T058) in Phases 0 to 8.
 - Analyze: done. Fixes are plan.md defaults 23-28 and the artifacts that they name.
-- Next: wait for the start condition. Then Phase 0.
+- Implement: done (T001-T058). See "Final state (T058)".
 
 ## Start condition
 
@@ -314,3 +314,53 @@ T052, T053, and T054 are done. The captures pass: 176 of 176. See `walk-log.md` 
 - default (D113): no change for the step 21 ring and card, because the contract check passes.
 - User review: step 21. The ring also holds the editor, and at 800x600 the card covers the step button of the status bar.
 - User review: step 19 at 800x600. The card covers the button "Export" of the export dialog.
+
+## Final state (T058)
+
+Date: 2026-12-27. All tasks T001 to T058 are done. No code changed in T058.
+
+- `make windows`: pass. It built `build/bin/essayapp.exe`. No person ran it on Windows.
+- `make check`: pass.
+- Frontend: 146 test files, 2220 tests pass. svelte-check: 533 files, 0 errors, 0 warnings.
+- Go (uncached run): 30 packages pass. 293 top-level tests pass (532 with subtests), 0 fail.
+- Go skips: 3 (`TestRestoreCrashHelper`, `TestCrashHelper`, `TestPDF`).
+
+| Criterion | Result | Evidence |
+|---|---|---|
+| SC-001 | Pass | `make demo` alone gives tour step 1 in `en` and `ar` ("Quickstart US2 results"). |
+| SC-002 | Pass (computed), person check open | 736 words, about 5 minutes at 150 words per minute. Step changes took 4.2 s in total (`walk-log.md`). |
+| SC-003 | Pass | 176 of 176 captures (`walk-log.md` "Phase 8a captures"). Steps 9, 10, 19, and 21 use the half-cover rule of FR-012 at 800x600. |
+| SC-004 | Pass | A full tour changed 0 essays and 0 rows of writer data. Only app settings gained rows (`walk-log.md`). |
+| SC-005 | Pass | The `TestContent*` tests in `tools/demo` pass for `en` and `ar`. |
+
+The captures of SC-003 ran before the two Phase 8b fixes in `TourLayer.svelte` and `TourCard.svelte`. default (D113): no new capture run, because the fixes change focus and spoken text only.
+
+### User review
+
+This list replaces the other user review lists of this file and of `walk-log.md`.
+
+Person checks:
+
+1. Orca: take the full tour with the screen reader on. Check that it reads each step text and position (FR-011).
+2. Time one full tour at your reading pace (SC-002).
+3. Windows build: go to step 19. Check that the text does not name PDF (quickstart "Edge cases" step 5, FR-014, D86).
+
+Text:
+
+4. The English texts of steps 1 to 22.
+5. All Arabic `tour.*` values in `ar.json`, and the Arabic demo text (risk K5).
+6. Steps 6, 11, 12, 13, 15, and 17 can show the "missing" text while an essay is open. The text then says "With no essay, ...". Decide if this wording is good.
+7. The Arabic shortcut list uses both "اللوح" and "اللوحة" for "pane".
+
+Appearance:
+
+8. FR-012 change (default 24): a card can cover at most half of a very large target. At 800x600, check steps 9, 10, 19, and 21. At step 19, the card covers the button "Export". At step 21, it covers most of the status bar step line.
+9. Step 21: the ring also holds the editor, so the editor has no dim.
+10. The shape of the `tour` icon.
+11. The 176 tour captures (SC-003). If the images are gone, run `tools/audit/capture.py` again (quickstart "Window checks").
+12. Arabic `method` essay: WebKit draws the word "سجلّ" (paragraph 2) above the line of the other words.
+
+Behavior and tests:
+
+13. Default 8: old libraries see the offer banner one time after the update.
+14. `SheetList.test.ts` "draws one page of rows" hit the 5 s timeout one time under load. It passed alone and in the next `make check`.
