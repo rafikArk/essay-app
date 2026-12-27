@@ -1,6 +1,7 @@
 package app
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -36,17 +37,28 @@ func TestSeedWelcomeInANewLibrary(t *testing.T) {
 		t.Fatalf("sheets = %d, want 1", n)
 	}
 	var id, last int64
-	var title, lang, text string
-	var words, guides int
-	if err := lib.Store.DB.QueryRow(`SELECT id, title, lang, plain_text, word_count FROM sheets`).
-		Scan(&id, &title, &lang, &text, &words); err != nil {
+	var title, lang, docJSON string
+	var guides int
+	if err := lib.Store.DB.QueryRow(`SELECT id, title, lang, doc_json FROM sheets`).
+		Scan(&id, &title, &lang, &docJSON); err != nil {
 		t.Fatal(err)
 	}
-	if title != "How to write an essay, one step at a time" || lang != "en" || words < 300 {
-		t.Errorf("title = %q, lang = %q, words = %d", title, lang, words)
+	if title != "Essay writing guide" || lang != "en" {
+		t.Errorf("title = %q, lang = %q", title, lang)
 	}
-	if !strings.Contains(text, "9. Decide if it is finished") {
-		t.Errorf("the text has no last step")
+	var stored struct {
+		Attrs struct {
+			Outline []struct{ Text string }
+		}
+	}
+	if err := json.Unmarshal([]byte(docJSON), &stored); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(stored.Attrs.Outline); n != 14 {
+		t.Errorf("outline items = %d, want 14", n)
+	}
+	if !strings.Contains(docJSON, "https://essay.app/guide/") {
+		t.Errorf("the essay has no link to the guide")
 	}
 	if err := lib.Store.DB.QueryRow(`SELECT value FROM settings WHERE key = 'ui.lastSheetId'`).Scan(&last); err != nil {
 		t.Fatal(err)
