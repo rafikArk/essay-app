@@ -17,6 +17,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"essayapp/internal/app"
+	"essayapp/internal/guide"
 	"essayapp/internal/history"
 	"essayapp/internal/library"
 	"essayapp/internal/notes"
@@ -49,6 +50,8 @@ func main() {
 	versions := history.New()
 	finder := search.New()
 	library.OnDuplicate(sheets, notes.CopyNotes)
+	guides := guide.New()
+	library.OnDuplicate(sheets, guide.CopyGuide)
 	var opened atomic.Pointer[app.Library]
 
 	err = wails.Run(&options.App{
@@ -93,6 +96,7 @@ func main() {
 			library.AttachGroups(groups, lib.Store)
 			notes.Attach(notebook, lib.Store)
 			history.Attach(versions, lib.Store, sheets)
+			guide.Attach(guides, lib.Store)
 		},
 		// The frontend saves before the window closes.
 		OnBeforeClose: func(context.Context) bool {
@@ -108,7 +112,7 @@ func main() {
 		Linux: &linux.Options{Icon: icon},
 		// With no path, WebView2 makes a profile folder in %APPDATA%.
 		Windows: &windows.Options{WebviewUserDataPath: filepath.Join(dataDir, "webview2")},
-		Bind:    []interface{}{application, prefs, sheets, groups, speller, notebook, versions, finder},
+		Bind:    []interface{}{application, prefs, sheets, groups, speller, notebook, guides, versions, finder},
 	})
 	if err != nil {
 		log.Fatal(err)

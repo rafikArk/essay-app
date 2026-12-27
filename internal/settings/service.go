@@ -21,6 +21,7 @@ const (
 
 	keyFindMatchCase        = "find.matchCase"
 	keyFindIgnoreDiacritics = "find.ignoreDiacritics"
+	keyGuideIntroSeen       = "guide_intro_seen"
 )
 
 // Service is the bound settings API.
@@ -91,6 +92,8 @@ func (s *Service) Get() (Settings, error) {
 			read(value, &out.Find.MatchCase, func(bool) bool { return true })
 		case keyFindIgnoreDiacritics:
 			read(value, &out.Find.IgnoreDiacritics, func(bool) bool { return true })
+		case keyGuideIntroSeen:
+			read(value, &out.GuideIntroSeen, func(bool) bool { return true })
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -176,6 +179,9 @@ func patchValues(p SettingsPatch) (map[string]any, error) {
 	if p.Find != nil {
 		values[keyFindMatchCase] = p.Find.MatchCase
 		values[keyFindIgnoreDiacritics] = p.Find.IgnoreDiacritics
+	}
+	if p.GuideIntroSeen != nil {
+		values[keyGuideIntroSeen] = *p.GuideIntroSeen
 	}
 	return values, nil
 }

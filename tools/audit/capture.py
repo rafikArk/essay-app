@@ -14,6 +14,7 @@ private session bus, with a scratch XDG_DATA_HOME, and saves one PNG for each ca
 It needs: Xephyr, xinput, xclip, wails, nvm, python3-gi (Atspi), Pillow, libX11, and libXtst.
 """
 import argparse
+import contextlib
 import ctypes as C
 import json
 import os
@@ -802,6 +803,256 @@ def act_set_aside_delete(c):
     c.modal('set-aside delete dialog')
 
 
+def open_guide(c):
+    lead(c)
+    c.screen.key('Ctrl+4')
+
+
+def guide_heading(c, n, step):
+    """Proof: the step view shows this step."""
+    name = c.text('guide.stepHeading').format(n=n, name=c.text(f'guide.step.{step}.name'))
+    c.find(lambda x: x.get_role_name() == 'heading' and x.get_name() == name, name)
+
+
+def step_row(c, n, step, *marks):
+    """Proof: the step list has a row with this number, name, and marks."""
+    label = ', '.join([f'{n}. {c.text(f"guide.step.{step}.name")}',
+                       *[c.text(f'guide.state.{mark}') for mark in marks]])
+    c.button(name=label)
+
+
+def act_guide_off(c):
+    open_guide(c)
+    c.button('empty.guide.action')
+
+
+def set_essay_language(c, lang):
+    """Selects the language of the open essay in its header. English is the first option."""
+    name = c.text('header.lang')
+    select = c.find(lambda n: n.get_role_name() == 'combo box' and n.get_name() == name, name)
+    click_box(c, c.box(select))
+    time.sleep(0.6)
+    c.screen.key('Down' if lang == 'ar' else 'Up')
+    c.screen.key('Return')
+    time.sleep(0.8)
+    # Proof: the library has the new language for the newest essay.
+    with contextlib.closing(sqlite3.connect(f'{c.data}/essayapp/library.db')) as db:
+        found = db.execute('SELECT lang FROM sheets ORDER BY id DESC LIMIT 1').fetchone()[0]
+    if found != lang:
+        raise LookupError(f'the essay language is {found}, not {lang}')
+
+
+def act_guide_offer(c):
+    lead(c)
+    c.screen.key('Ctrl+n')
+    c.button('guide.action.turnOn')
+    # A new essay has the interface language. `--essay other` needs the other one.
+    if c.essay != c.lang:
+        time.sleep(0.8)
+        set_essay_language(c, c.essay)
+        c.button('guide.action.turnOn')
+
+
+def act_guide_intro(c):
+    open_guide(c)
+    c.modal('guide intro note')
+    c.button('guide.intro.close')
+
+
+def act_guide_restart(c):
+    open_guide(c)
+    c.activate(c.button('guide.menu'))
+    name = c.text('guide.action.restart')
+    c.activate(c.find(lambda n: n.get_role_name() == 'menu item' and n.get_name() == name, name))
+    c.modal('guide restart dialog')
+
+
+def act_guide_step1(c):
+    open_guide(c)
+    guide_heading(c, 1, 'topic')
+    c.button('guide.action.markDone')
+
+
+def act_guide_step_states(c):
+    # The "Met" marks need the progress of the essay (T034).
+    open_guide(c)
+    step_row(c, 1, 'topic', 'd')
+    step_row(c, 3, 'reading', 's')
+    step_row(c, 4, 'outline', 'n')
+    guide_heading(c, 4, 'outline')
+
+
+def act_status_step_button(c):
+    lead(c)
+    c.button(name=c.text('guide.stepOf').format(n=4, total=9, name=c.text('guide.step.outline.name')))
+
+
+def act_guide_narrow(c):
+    act_guide_step1(c)
+    # As for the outline: at 800x600 the method pane takes the place of the sheet list (plan D5).
+    name = c.text('list.filter')
+    try:
+        c.find(lambda n: n.get_role_name() == 'entry' and n.get_name() == name
+               and c.state(n, 'SHOWING'), name, wait=1)
+        shown = True
+    except LookupError:
+        shown = False
+    if shown != (c.width > 800):
+        raise LookupError(f'the sheet list shows: {shown}')
+
+
+def shows_text(c, part):
+    """Proof: a label of the guide has this text."""
+    return c.find(lambda n: 'Text' in n.get_interfaces() and part in own_text(n), part)
+
+
+def progress_line(c, key, **values):
+    return shows_text(c, c.text(f'guide.progress.{key}').format(**values))
+
+
+def guide_row(c):
+    """Proof: the step lists a row with "Go to"."""
+    part = c.text('guide.list.goTo')
+    return c.find(lambda n: 'button' in n.get_role_name() and part in (n.get_name() or ''), part)
+
+
+def bring_up(c, node):
+    """Turns the wheel over the guide until the node is in the top part of the pane, or stops."""
+    last = None
+    for _ in range(60):
+        box = c.box(node)
+        if box.y <= c.height * 0.6 or (box.x, box.y) == last:
+            return
+        last = (box.x, box.y)
+        # Near the bottom, so that the wheel does not turn a text field.
+        c.screen.click(box.x + box.width // 2, c.height - 60, button=5)
+        time.sleep(0.3)
+
+
+def act_guide_reading(c):
+    open_guide(c)
+    guide_heading(c, 3, 'reading')
+    # The long essay has a target of 2,000 words.
+    bring_up(c, progress_line(c, 'reading', count=3, min=10, max=20))
+
+
+def act_guide_strip(c):
+    open_outline(c)
+    c.button('guide.title')
+    progress_line(c, 'items', count=5, min=10, max=15)
+
+
+def act_guide_missing(c):
+    open_guide(c)
+    guide_heading(c, 5, 'draft')
+    progress_line(c, 'written', count=3, total=5)
+    bring_up(c, guide_row(c))
+
+
+def act_guide_short(c):
+    open_guide(c)
+    guide_heading(c, 6, 'edit')
+    bring_up(c, guide_row(c))
+
+
+def act_guide_versions(c):
+    act_rewrite_versions(c)  # One sentence gets three versions.
+    c.screen.key('Ctrl+4')
+    guide_heading(c, 7, 'rewrite')
+    # The count of all sentences depends on the essay.
+    part = c.text('guide.progress.versions').split('{total}')[0].format(versions=3, count=1)
+    bring_up(c, shows_text(c, part))
+
+
+def act_guide_lapsed(c):
+    open_guide(c)
+    guide_heading(c, 5, 'draft')
+    step_row(c, 3, 'reading', 'd', 'noLongerMet')
+    step_row(c, 5, 'draft', 'd', 'noLongerMet')
+
+
+def open_rebuild(c):
+    """Step 8 with its start button. Gives the button."""
+    open_guide(c)
+    guide_heading(c, 8, 'rebuild')
+    return c.button('guide.step.rebuild.tool')
+
+
+def dialog_button(c, key):
+    """A button of the open dialog. The view behind it can have a button with the same name."""
+    name, box = c.text(key), c.modal(key)
+    return c.find(lambda n: 'button' in n.get_role_name() and n.get_name() == name
+                  and any(p == box for p in parents(n)), name)
+
+
+def parents(node):
+    while node := node.get_parent():
+        yield node
+
+
+def act_rebuild_dialog(c):
+    c.activate(open_rebuild(c))
+    c.modal('start rebuild dialog')
+
+
+def act_rebuild_outline(c):
+    act_rebuild_dialog(c)
+    c.activate(dialog_button(c, 'guide.rebuild.start.title'))
+    c.activate(c.button('empty.outline.action'))
+    paste(c, essay_word(c, 'Shade before machines', 'الظل قبل الآلات'))
+    c.screen.key('Ctrl+Return')
+    second = essay_word(c, 'What a street can learn from a courtyard', 'ما يتعلمه الشارع من الفناء')
+    paste(c, second)
+    # Proof: the second text has its own item.
+    c.find(lambda n: 'Text' in n.get_interfaces() and own_text(n) == second, second)
+    c.button('guide.rebuild.outlineDone')
+    # Proof: the tabs with the old material are off.
+    name = c.text('method.tab.notes')
+    c.find(lambda n: n.get_role_name() == 'page tab' and n.get_name() == name
+           and not c.state(n, 'ENABLED'), 'the Notes tab is off')
+
+
+def act_rebuild_show(c):
+    act_rebuild_outline(c)
+    c.activate(c.button('guide.rebuild.showEssay.title'))
+    c.modal('show essay dialog')
+
+
+def act_rebuild_place(c):
+    act_rebuild_show(c)
+    c.activate(dialog_button(c, 'guide.rebuild.showEssay.title'))
+    bring_up(c, c.button('guide.rebuild.setAside'))
+
+
+def act_rebuild_draft(c):
+    act_rebuild_place(c)
+    part = c.text('guide.rebuild.words').split('{n}')[0]
+    c.activate(c.find(lambda n: 'button' in n.get_role_name() and part in (n.get_name() or ''), part))
+    c.button('guide.draft.close')
+
+
+def act_trial_paragraph(c):
+    open_guide(c)
+    guide_heading(c, 9, 'finished')
+    c.activate(c.button('guide.step.finished.toolParagraph'))
+    # Proof: the compare view shows. The button can be under the fold of the pane.
+    bring_up(c, c.button('guide.trial.keepOriginal'))
+
+
+def act_finish_question(c):
+    act_trial_paragraph(c)
+    c.activate(c.button('guide.trial.keepTrial'))
+    bring_up(c, c.button('guide.trial.notBetter'))
+
+
+def act_finished(c):
+    act_finish_question(c)
+    c.activate(c.button('guide.trial.notBetter'))
+    # Proof: the mark has its remove button, and the status bar button says "Finished".
+    bring_up(c, c.button('guide.finished.remove'))
+    c.button('guide.finished.mark')
+
+
 def open_find(c, combo, query):
     """Puts the cursor in the first line and opens find with a query."""
     c.scroll_to(essay_word(c, 'A city street in August', 'يختزن شارع المدينة'))
@@ -1024,6 +1275,29 @@ STATES = [
     ('49-sentence-note-marker', {'notes': 'true'}, act_sentence_note_marker),
     ('50-set-aside-list', {'notes': 'true'}, open_set_aside),
     ('51-set-aside-delete-dialog', {'notes': 'true'}, act_set_aside_delete),
+    # The 006 states. The numbers come from the 006 tasks.
+    ('52-guide-offer', {}, act_guide_offer),
+    ('53-guide-off', {}, act_guide_off),
+    ('54-guide-step1', {'guide': 'on'}, act_guide_step1),
+    ('55-guide-intro', {'guide': 'on', 'intro': 'true'}, act_guide_intro),
+    ('56-guide-step-list-states', {'guide': 'steps'}, act_guide_step_states),
+    ('57-status-step-button', {'guide': 'steps'}, act_status_step_button),
+    ('58-guide-restart-dialog', {'guide': 'steps'}, act_guide_restart),
+    ('59-guide-narrow', {'guide': 'on'}, act_guide_narrow),
+    ('60-guide-step3-reading', {'guide': 'step3'}, act_guide_reading),
+    ('61-guide-step4-strip', {'guide': 'step4'}, act_guide_strip),
+    ('62-guide-step5-missing', {'guide': 'step5'}, act_guide_missing),
+    ('63-guide-step6-short', {'guide': 'step6'}, act_guide_short),
+    ('64-guide-step7-versions', {'guide': 'step7'}, act_guide_versions),
+    ('65-guide-no-longer-met', {'guide': 'lapsed'}, act_guide_lapsed),
+    ('66-rebuild-dialog', {'guide': 'step8'}, act_rebuild_dialog),
+    ('67-rebuild-outline-hidden', {'guide': 'step8'}, act_rebuild_outline),
+    ('68-rebuild-show-dialog', {'guide': 'step8'}, act_rebuild_show),
+    ('69-rebuild-place', {'guide': 'step8'}, act_rebuild_place),
+    ('90-rebuild-earlier-draft', {'guide': 'step8'}, act_rebuild_draft),
+    ('91-trial-paragraph', {'guide': 'step9'}, act_trial_paragraph),
+    ('92-finish-question', {'guide': 'step9'}, act_finish_question),
+    ('93-finished', {'guide': 'step9'}, act_finished),
     ('70-find-open', {}, act_find_open),
     ('71-find-replace', {}, act_find_replace),
     ('72-find-footnote', {}, act_find_footnote),

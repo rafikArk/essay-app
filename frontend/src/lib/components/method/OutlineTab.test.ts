@@ -209,3 +209,57 @@ describe('OutlineTab notes (FR-031)', () => {
     notes.set(null);
   });
 });
+
+describe('OutlineTab in the essay column place (006 plan D6)', () => {
+  function essayPlace(content: JSONContent[], outline: string) {
+    const editor = open(content, outline);
+    const root = document.body.appendChild(document.createElement('div'));
+    const app = mount(OutlineTab, {
+      target: root,
+      props: { editor, topic: 'Why?', lang: 'en', place: 'essay' },
+    });
+    flushSync();
+    done.push(() => {
+      unmount(app);
+      root.remove();
+      editor.destroy();
+    });
+    return { editor, root };
+  }
+
+  it('shows the topic and the rows, with no action or mark that shows essay text', async () => {
+    const content = [para('p', 'a', 'Essay words.')];
+    const { editor, root } = essayPlace(content, 'a1 b2');
+    expect(root.querySelector('.outline-tab.essay')).not.toBeNull();
+    expect(root.querySelector('.topic')!.textContent).toBe('Why?');
+    expect(root.querySelectorAll('textarea')).toHaveLength(2);
+    expect(root.textContent).not.toContain('Essay words.');
+    // Item `a` has text, and the cursor is in its block. No mark shows this.
+    expect(root.querySelector('[aria-current]')).toBeNull();
+    expect(root.querySelector('.outline-row [role="img"]')).toBeNull();
+    linkHover.set(id('a'));
+    flushSync();
+    expect(root.querySelector('.highlighted')).toBeNull();
+    linkHover.set(null);
+
+    root.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!.click();
+    await settle();
+    const names = [...document.querySelectorAll('[role^="menuitem"]')].map((e) =>
+      e.textContent!.trim(),
+    );
+    expect(names.join(' ')).toContain('Delete');
+    expect(names.join(' ')).not.toMatch(/text|Write|Link|note/i);
+    expect(editor.state.doc.textContent).toBe('Essay words.');
+  });
+
+  it('gives no path to the essay or to the notes with its keys', async () => {
+    added.length = 0;
+    const { editor, root } = essayPlace([para('p', undefined, 'Essay words.')], 'a1');
+    const before = editor.getJSON();
+    root.querySelector('textarea')!.focus();
+    await press('Enter', { altKey: true });
+    await press('n', { ctrlKey: true, altKey: true });
+    expect(editor.getJSON()).toEqual(before);
+    expect(added).toEqual([]);
+  });
+});

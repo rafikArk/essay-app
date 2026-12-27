@@ -57,7 +57,7 @@ func TestPragmas(t *testing.T) {
 
 func TestSchema(t *testing.T) {
 	s := newStore(t)
-	for _, name := range []string{"groups", "sheets", "settings", "notes", "essay_versions", "search_rows", "search_fts", "search_sheets"} {
+	for _, name := range []string{"groups", "sheets", "settings", "notes", "guides", "rebuilds", "essay_versions", "search_rows", "search_fts", "search_sheets"} {
 		if got := scalar(t, s, "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='"+name+"'"); got != "1" {
 			t.Errorf("table %s is missing", name)
 		}
@@ -69,6 +69,7 @@ func TestSchema(t *testing.T) {
 
 		"essay_versions": "sheet_id,created_at",
 		"search_rows":    "sheet_id",
+		"rebuilds":       "sheet_id,created_at",
 	} {
 		got := scalar(t, s, `SELECT group_concat(cols, '|') FROM (
 			SELECT (SELECT group_concat(name) FROM pragma_index_info(i.name)) AS cols
@@ -211,7 +212,7 @@ func TestFullDatabase(t *testing.T) {
 	}
 }
 
-// A library of 001 gets the 002 schema, and its rows stay.
+// A library of 001 gets the later schema, and its rows stay.
 func TestMigrateFrom0001(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "library.db")
 	script, err := migrations.ReadFile("migrations/0001_init.sql")
@@ -237,6 +238,49 @@ func TestMigrateFrom0001(t *testing.T) {
 	}
 	if got := scalar(t, s, "SELECT count(*) FROM sheets WHERE id = 1 AND word_target IS NULL"); got != "1" {
 		t.Error("the old row must have a NULL word_target")
+	}
+}
+
+// A library of 002 gets the two guide tables, and keeps all rows.
+func TestMigrateFrom0002(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "library.db")
+	db, err := sql.Open("sqlite", fileURI(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"0001_init.sql", "0002_method.sql"} {
+		script, err := migrations.ReadFile("migrations/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(string(script)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, err = db.Exec(`
+		INSERT INTO sheets (id, lang, doc_json, word_target, created_at, updated_at) VALUES (1, 'ar', '{}', 500, 0, 0);
+		INSERT INTO notes (sheet_id, target_kind, doc_json, created_at, updated_at) VALUES (1, 'essay', '{}', 0, 0);
+		PRAGMA user_version = 2;`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s := open(t, path)
+	if got := scalar(t, s, "PRAGMA user_version"); got != "4" {
+		t.Errorf("user_version = %s", got)
+	}
+	for query, want := range map[string]string{
+		"SELECT count(*) FROM sheets WHERE id = 1 AND word_target = 500": "1",
+		"SELECT count(*) FROM notes WHERE sheet_id = 1":                  "1",
+		"SELECT count(*) FROM guides":                                    "0",
+		"SELECT count(*) FROM rebuilds":                                  "0",
+		"SELECT count(*) FROM essay_versions":                            "0",
+	} {
+		if got := scalar(t, s, query); got != want {
+			t.Errorf("%s = %s", query, got)
+		}
 	}
 }
 

@@ -46,15 +46,24 @@
   import Toast from '../Toast.svelte';
   import OutlineRow from './OutlineRow.svelte';
 
-  interface Props {
+  let {
+    editor,
+    topic,
+    lang,
+    place = 'pane',
+    version,
+  }: {
     editor: Editor;
     topic: string;
     lang: EssayLang;
+    /** `essay`: the outline takes the place of the essay column, and shows no essay text. */
+    place?: 'pane' | 'essay';
     /** The editor holds this version, so its notes mark the items. */
     version?: EssayVersion;
-  }
+  } = $props();
 
-  let { editor, topic, lang, version }: Props = $props();
+  // The rebuild hides the essay (006 FR-029, plan D6).
+  const essay = $derived(place === 'essay');
 
   const COLORS: (SectionColor | null)[] = [
     null,
@@ -249,7 +258,7 @@
   function menuOf(item: OutlineItem): MenuItem[] {
     const block = doc.maybeChild(cursorBlock);
     const hasText = linkedBlocks(doc, item.id, false).length > 0;
-    return [
+    const textActions: MenuItem[] = [
       {
         label: $t(hasText ? 'outline.goToText' : 'outline.write'),
         keys: 'Alt+Enter',
@@ -261,6 +270,15 @@
         onselect: () => void run(linkBlock(editor.state, block!.attrs.id, item.id)),
         disabled: readOnly || !block || !isLinkedType(block.type.name),
       },
+    ];
+    const noteAction: MenuItem = {
+      label: $t('note.add'),
+      keys: 'Control+Alt+N',
+      disabled: readOnly,
+      onselect: () => void addNote({ kind: 'item', ref: item.id }),
+    };
+    return [
+      ...(essay ? [] : textActions),
       ...(item.level !== 1 || readOnly
         ? []
         : COLORS.map((color) => ({
@@ -271,12 +289,7 @@
             checked: item.color === color,
             onselect: () => void run(setSectionColor(editor.state, item.id, color)),
           }))),
-      {
-        label: $t('note.add'),
-        keys: 'Control+Alt+N',
-        disabled: readOnly,
-        onselect: () => void addNote({ kind: 'item', ref: item.id }),
-      },
+      ...(essay ? [] : [noteAction]),
       {
         label: $t('outline.delete'),
         keys: 'Control+Shift+Backspace',
@@ -314,7 +327,7 @@
     const plain = !ctrl && !shift && !alt;
     const at = rows.findIndex((row) => row.item.id === id);
     let action: () => void;
-    if (isModAltKey(event, 'n')) {
+    if (!essay && isModAltKey(event, 'n')) {
       action = () => {
         commit(id, true);
         void addNote({ kind: 'item', ref: id });
@@ -324,7 +337,7 @@
         commit(id, true);
         add(id, item.level);
       };
-    } else if (key === 'Enter' && alt && !ctrl && !shift) {
+    } else if (!essay && key === 'Enter' && alt && !ctrl && !shift) {
       action = () => {
         commit(id, true);
         goToText(id);
@@ -407,7 +420,7 @@
   }
 </script>
 
-<div class="outline-tab" role="presentation" bind:this={root} onkeydown={tabKey}>
+<div class={['outline-tab', { essay }]} role="presentation" bind:this={root} onkeydown={tabKey}>
   {#if topic}
     <p class="topic" dir={lang === 'ar' ? 'rtl' : 'ltr'} {lang}>
       <BidiText text={topic} {lang} />
@@ -428,10 +441,10 @@
             {lang}
             collapsed={row.item.collapsed}
             hasChildren={row.hasChildren}
-            written={written.has(row.item.id)}
-            noted={noted.has(row.item.id)}
-            current={current === row.item.id}
-            highlighted={$linkHover === row.item.id}
+            written={!essay && written.has(row.item.id)}
+            noted={!essay && noted.has(row.item.id)}
+            current={!essay && current === row.item.id}
+            highlighted={!essay && $linkHover === row.item.id}
             {readOnly}
             menu={menuOf(row.item)}
             ontoggle={() => keep(row.item.id, () => toggleCollapsed(editor.state, row.item.id))}
@@ -483,6 +496,24 @@
     text-align: start;
     overflow-wrap: anywhere;
     unicode-bidi: isolate;
+  }
+
+  /* The width of the essay column. The view around it scrolls. */
+  .essay {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: 100%;
+    max-inline-size: var(--editor-measure);
+    margin-inline: auto;
+    overflow: visible;
+    padding-inline: var(--column-padding);
+  }
+
+  /* The topic looks as in the essay header. */
+  .essay .topic {
+    padding-inline: 0;
+    font-size: var(--text-body);
+    line-height: var(--line-body);
   }
 
   ul {

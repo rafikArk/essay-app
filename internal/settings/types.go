@@ -12,6 +12,7 @@ type Settings struct {
 	Scope            Scope       `json:"scope"`
 	Sort             Sort        `json:"sort"`
 	Find             FindOptions `json:"find"`
+	GuideIntroSeen   bool        `json:"guideIntroSeen"` // the writer closed the guide note
 }
 
 // Panes tells which side panes are open.
@@ -48,4 +49,5 @@ type SettingsPatch struct {
 	Scope          *Scope       `json:"scope"`
 	Sort           *Sort        `json:"sort"`
 	Find           *FindOptions `json:"find"`
+	GuideIntroSeen *bool        `json:"guideIntroSeen"`
 }

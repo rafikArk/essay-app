@@ -57,6 +57,7 @@ describe('the shortcut registry', () => {
       'reorder',
       'find',
       'history',
+      'guide',
     ]);
     for (const area of areas) {
       expect(en[`shortcuts.area.${area}`], area).toBeTruthy();
@@ -86,6 +87,32 @@ describe('the shortcut registry', () => {
     const next = entry('find.next', 'F3 Enter', 'find');
     expect(clashes([next, entry('find.replaceOne', 'Enter', 'find')])).toEqual([]);
     expect(clashes([next, entry('find.other', 'Enter', 'find')])).toEqual(['find.next find.other']);
+  });
+
+  it('shows the guide area last, with the keys of the guide (006)', () => {
+    // The list shows the areas in this order, and only the areas with a key.
+    const shown = areas.filter((area) => shortcuts.some((entry) => entry.area === area));
+    expect(shown.slice(shown.indexOf('method-pane'))).toEqual([
+      'method-pane',
+      'set-aside',
+      'rewrite',
+      'reorder',
+      'find',
+      'history',
+      'guide',
+    ]);
+    const guide = shortcuts.filter((entry) => entry.area === 'guide').map((entry) => entry.keys);
+    expect(guide).toEqual(['Alt+PageUp', 'Alt+PageDown', 'ArrowUp', 'ArrowDown', 'Enter']);
+    expect(new Set(guide).size).toBe(guide.length);
+    // The two step keys and the two app keys of the guide have no other command.
+    for (const keys of [
+      'Alt+PageUp',
+      'Alt+PageDown',
+      keysOf('app.guide'),
+      keysOf('app.guideTab'),
+    ]) {
+      expect(listed.filter((other) => other === keys), keys).toHaveLength(1);
+    }
   });
 
   it('gives the keys of an id, and their display form', () => {

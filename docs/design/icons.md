@@ -73,5 +73,7 @@ Status: design reference for 005, and for 002 to 004 (FR-035, FR-040). Decision:
 | `ignore-diacritics` | Ignore diacritics (Arabic letter with a crossed mark) | no | Find bar |
 | `chevron-up` | Previous match | no | Find bar |
 | `replace` | Show or hide replace | yes | Find bar |
+| `guide` | Guide (signpost) | yes | Method pane tab, status bar step button |
+| `skip` | Skipped step (arrow over a line) | yes | Step row mark |
 
 A feature that adds an icon adds a row here with its mirror value.

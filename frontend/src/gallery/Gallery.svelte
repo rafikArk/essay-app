@@ -11,9 +11,17 @@
   import EmptyState from '../lib/components/EmptyState.svelte';
   import Button from '../lib/components/Button.svelte';
   import Toast from '../lib/components/Toast.svelte';
+  import ProgressList from '../lib/components/guide/ProgressList.svelte';
+  import ProgressRows from '../lib/components/guide/ProgressRows.svelte';
+  import ReadingListField from '../lib/components/guide/ReadingListField.svelte';
+  import StatusStepButton from '../lib/components/guide/StatusStepButton.svelte';
+  import StepList from '../lib/components/guide/StepList.svelte';
+  import StepRow from '../lib/components/guide/StepRow.svelte';
+  import StepView from '../lib/components/guide/StepView.svelte';
+  import TrialCompare from '../lib/components/guide/TrialCompare.svelte';
   import { showNotice } from '../lib/ui/undoNotice';
   import IconButton from '../lib/components/IconButton.svelte';
-  import type { SheetSummary } from '../lib/api';
+  import type { GuideState, SheetSummary } from '../lib/api';
   import GroupIcon from '../lib/components/icons/GroupIcon.svelte';
   import '../lib/components/listRow.css';
   import ItemMenu from '../lib/components/method/ItemMenu.svelte';
@@ -38,6 +46,7 @@
   import { createEditor } from '../lib/editor/createEditor';
   import FindBar from '../lib/find/FindBar.svelte';
   import { setFind, type FindState } from '../lib/find/plugin';
+  import type { StepState } from '../lib/guide/types';
   import { t, type MessageKey } from '../lib/i18n';
   import { keysOf } from '../lib/shortcuts';
   import { loadSettings } from '../lib/stores/settings';
@@ -222,6 +231,64 @@
     findSample({ query: 'cat', replace: true }, 'en', true),
     findSample({ query: 'كتب', replace: true }, 'ar'),
   ];
+  // Hover and focus-visible show on the rest row.
+  const stepRows: ComponentProps<typeof StepRow>[] = [
+    { n: 1, id: 'topic', state: 'n' },
+    { n: 4, id: 'outline', state: 'n', current: true },
+    { n: 2, id: 'length', state: 'd' },
+    { n: 3, id: 'reading', state: 's' },
+    { n: 5, id: 'draft', state: 'n', met: true },
+    { n: 6, id: 'edit', state: 'd', met: false },
+    { n: 7, id: 'rewrite', state: 'n', readOnly: true },
+  ];
+  // The views are: rest, the first step, done, skipped, and view-only.
+  const stepViews: { n: number; id: 'topic' | 'outline'; state: StepState; readOnly?: boolean }[] = [
+    { n: 4, id: 'outline', state: 'n' },
+    { n: 1, id: 'topic', state: 'n' },
+    { n: 4, id: 'outline', state: 'd' },
+    { n: 4, id: 'outline', state: 's' },
+    { n: 4, id: 'outline', state: 'n', readOnly: true },
+  ];
+  // The rows are: a long excerpt, a short one in the other script, and no text.
+  const progressRows = {
+    en: [
+      { id: 'en1', text: 'Old streets stay cool because trees, stone, and shade work as one. '.repeat(3) },
+      { id: 'en2', text: 'الأشجار والظل in the old town' },
+      { id: 'en3', text: '' },
+    ],
+    ar: [
+      { id: 'ar1', text: 'تبقى الأحياء القديمة باردة لأن الأشجار والحجر والظل تعمل معا. '.repeat(3) },
+      { id: 'ar2', text: 'urban heat في المدينة' },
+      { id: 'ar3', text: '' },
+    ],
+  };
+  const essayLangs = ['en', 'ar'] as const;
+  const readingLists = {
+    en: 'Jane Jacobs, The Death and Life of Great American Cities\nالعمارة والبيئة, 1986',
+    ar: 'حسن فتحي، عمارة الفقراء\nJane Jacobs, 1961',
+  };
+  const trials = {
+    en: {
+      original: 'A city street in August holds the heat of the whole day.',
+      trial: 'In August, a city street keeps the heat of الظهيرة until night.',
+    },
+    ar: {
+      original: 'يختزن شارع المدينة في أغسطس حرارة النهار كله.',
+      trial: 'في أغسطس، يحتفظ الشارع بحرارة النهار حتى الليل (urban heat).',
+    },
+  };
+  // After a "Keep" button, the question takes the place of the compare block. Then the answer
+  // gives the two step buttons, or the finished mark.
+  const finishViews = [
+    { question: true, better: false, done: false },
+    { question: false, better: true, done: false },
+    { question: false, better: false, done: true },
+  ].map((view) => ({ ...view, disabled: false, onanswer: none, onstep: none, onremove: none }));
+  // The buttons are: rest and finished. Hover and focus-visible show on the rest button.
+  const stepButtons = [null, 1].map(
+    (finishedAt) => ({ enabled: true, currentStep: 4, finishedAt }) as GuideState,
+  );
+
   let main: HTMLElement;
   let samples: HTMLElement;
 
@@ -561,6 +628,77 @@
       <h2 dir="ltr">OutlineTab: empty, view-only</h2>
       <OutlineTab editor={emptyOutline} topic="" lang="en" />
       <OutlineTab editor={readOnlyOutline} topic="Why do old streets stay cool?" lang="en" />
+    </section>
+
+    <section>
+      <h2 dir="ltr">StepRow</h2>
+      <div class="list-pane">
+        {#each stepRows as row (row.n)}
+          <StepRow {...row} />
+        {/each}
+      </div>
+    </section>
+
+    <section>
+      <h2 dir="ltr">StepList: rest and view-only</h2>
+      <StepList states="ddsnnnnnn" current={4} onopen={none} />
+      <StepList states="ddsnnnnnn" current={4} readOnly onopen={none} />
+    </section>
+
+    <section>
+      <h2 dir="ltr">StepView</h2>
+      {#each stepViews as view, index (index)}
+        <StepView {...view} wordTarget={null} onmarkdone={none} onmarknotdone={none} onskip={none} onback={none} />
+      {/each}
+    </section>
+
+    <section>
+      <h2 dir="ltr">TrialCompare: en, ar, view-only</h2>
+      {#each essayLangs as lang (lang)}
+        <TrialCompare {...trials[lang]} {lang} onkeep={none} />
+      {/each}
+      <TrialCompare {...trials.en} lang="en" readOnly onkeep={none} />
+    </section>
+
+    <section>
+      <h2 dir="ltr">StepView: a kept trial, clearly better, finished</h2>
+      {#each finishViews as finish, index (index)}
+        <StepView n={9} id="finished" state="n" {finish} wordTarget={null} onmarkdone={none} onmarknotdone={none} onskip={none} onback={none} />
+      {/each}
+    </section>
+
+    <section>
+      <h2 dir="ltr">ProgressList: counts, and counts with Met</h2>
+      <ProgressList
+        lines={[{ key: 'guide.progress.items', values: { count: 2, min: 3, max: 7 } }]}
+        met={false}
+      />
+      <ProgressList
+        lines={[{ key: 'guide.progress.words', values: { count: 1250, draft: 1200 } }]}
+        met={true}
+      />
+    </section>
+
+    <section>
+      <h2 dir="ltr">ProgressRows: en and ar</h2>
+      {#each essayLangs as lang (lang)}
+        <ProgressRows label="guide.list.draft" items={progressRows[lang]} {lang} onopen={none} />
+      {/each}
+    </section>
+
+    <section>
+      <h2 dir="ltr">ReadingListField: en, ar, view-only</h2>
+      {#each essayLangs as lang (lang)}
+        <ReadingListField value={readingLists[lang]} {lang} />
+      {/each}
+      <ReadingListField value={readingLists.en} lang="en" readOnly />
+    </section>
+
+    <section>
+      <h2 dir="ltr">StatusStepButton</h2>
+      {#each stepButtons as sample (sample.finishedAt)}
+        <StatusStepButton {sample} />
+      {/each}
     </section>
 
     <section>

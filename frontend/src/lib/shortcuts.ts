@@ -13,6 +13,7 @@ export const areas = [
   'reorder',
   'find',
   'history',
+  'guide',
 ] as const;
 
 export interface Shortcut {
@@ -39,6 +40,8 @@ export const shortcuts = [
   { id: 'app.methodPane', keys: 'Control+3', area: 'app', label: 'pane.method' },
   { id: 'app.outline', keys: 'Control+Shift+O', area: 'app', label: 'shortcuts.outline' },
   { id: 'app.search', keys: 'Control+Shift+F', area: 'app', label: 'search.title' },
+  { id: 'app.guide', keys: 'Control+Shift+G', area: 'app', label: 'shortcuts.guide' },
+  { id: 'app.guideTab', keys: 'Control+4', area: 'app', label: 'shortcuts.guideTab' },
   { id: 'library.filter', keys: 'Control+F', area: 'library', label: 'list.filter' },
   { id: 'library.clearFilter', keys: 'Escape', area: 'library', label: 'shortcuts.clearFilter' },
   { id: 'library.trash', keys: 'Delete', area: 'library', label: 'list.trash' },
@@ -217,6 +220,11 @@ export const shortcuts = [
   { id: 'history.rename', keys: 'F2', area: 'history', label: 'history.renameTitle' },
   { id: 'history.delete', keys: 'Delete', area: 'history', label: 'history.deleteConfirm' },
   { id: 'history.closePreview', keys: 'Escape', area: 'history', label: 'history.closePreview' },
+  { id: 'guide.previousStep', keys: 'Alt+PageUp', area: 'guide', label: 'shortcuts.previousStep' },
+  { id: 'guide.nextStep', keys: 'Alt+PageDown', area: 'guide', label: 'shortcuts.nextStep' },
+  { id: 'guide.previousRow', keys: 'ArrowUp', area: 'guide', label: 'shortcuts.previousStepRow' },
+  { id: 'guide.nextRow', keys: 'ArrowDown', area: 'guide', label: 'shortcuts.nextStepRow' },
+  { id: 'guide.openStep', keys: 'Enter', area: 'guide', label: 'shortcuts.openStep' },
 ] as const satisfies readonly Shortcut[];
 
 export type ShortcutId = (typeof shortcuts)[number]['id'];

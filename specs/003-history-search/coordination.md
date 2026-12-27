@@ -482,3 +482,27 @@ T070 and T072 are done. `make check` passes: svelte-check 0 errors, 104 test fil
 - default (D113): In a window that is too narrow for both panes, the method pane covers the search results after a result opens. `Mod-0` shows the results again (005 behavior).
 - default (D113): The find bar of an earlier text result stays open when a note result opens.
 - For user review: the two defaults above. In the narrow `ar` interface, long essay names in the results are cut short next to the group name.
+
+## Merge of main into 003 (2026-12-27)
+
+Main held 002, 005, and 006 (`f8eb84c`). Both features keep their behavior.
+
+Resolved points:
+
+- The method pane has five tabs: Guide, Outline, Notes, Set aside, History. During a rebuild, only Guide is on.
+- `ConfirmDialog` keeps the 006 prop `variant`. The 003 prop `confirmVariant` is gone.
+- `App.svelte` uses `lib/method/modes.ts` for Rewrite and Reorder. Rewrite also works on a preview.
+- The History tab test of 003 is now in `MethodPane.history.test.ts`.
+- Schema: `0003_guide.sql`, then `0004_history_search.sql`. The store tests expect version 4.
+- A scratch library that 003 alone opened at version 4 does not get `0003_guide.sql`. Delete it.
+- Capture states did not clash. 003 keeps 70-87, and 006 keeps 52-69 and 90-93.
+- The keys did not clash. The shortcut list shows `find`, `history`, and then `guide`.
+
+Choices, each a default (D113):
+
+- The Guide tab closes a preview, because the guide works on the essay. default (D113)
+- A rebuild closes a preview, and it hides the find bar and its top bar button. default (D113)
+- The library search stays on during a rebuild. Its snippets can show essay text (006 FR-029). default (D113)
+- `App.test.ts` has the project style again (single quotes). Other 003 files with double quotes stay. default (D113)
+
+Checks: `make check` passes (1986 frontend tests, all Go packages). The capture states 54, 67, 73, and 76 pass in en and ar.

@@ -64,6 +64,8 @@
     'ignore-diacritics': same('M2 8c0 3 2 4 6 4s6-1 6-4M8 14.500h.01M6 2l4 4M10 2L6 6'),
     'chevron-up': same('M4 10l4-4 4 4'),
     replace: flips('M2 2h5v4H2zM9 10h5v4H9zM9 4h3v4M10.500 6.500L12 8l1.500-1.500M7 12H4V8M2.500 9.500L4 8l1.500 1.500'),
+    guide: flips('M8 2v12M5.500 14h5M3 3.500h8l2.500 2.250L11 8H3z'),
+    skip: flips('M2 13h12M3 9.500c1-6 8.500-6.500 10-1M13 4.500v4H9'),
   } satisfies Record<string, Icon>;
 
   export type IconName = keyof typeof icons;

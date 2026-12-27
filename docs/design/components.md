@@ -190,6 +190,19 @@ A lasting message at the top of the editor pane, under the top bar, inside the t
 
 - 16 by 16 box, `--radius-small`, `--color-border-control` boundary. Checked: `--color-accent` fill and a `check` icon in `--color-text-on-accent`. Target 24 by 24 (FR-017).
 
+## Guided mode components (006)
+
+Layout and text: `specs/006-guided-mode/contracts/screens.md`. In a view-only essay, a component stays visible and does not act.
+
+| Component | Based on | States |
+|---|---|---|
+| Step row | List row | rest, hover, current, focus-visible, done, skipped, met, no longer met, view-only |
+| Step view section | Text styles | rest, met, view-only |
+| Progress list row | List row | rest, hover, focus-visible, view-only |
+| Reading list field | Text field, multi-line | rest, focus-visible, view-only, `en` and `ar` direction |
+| Trial compare block | List row, essay text styles | rest, kept, view-only |
+| Status bar step button | Status bar text button | rest, hover, focus-visible, finished |
+
 ## Gallery
 
-Each component of this file has a section in the dev-only gallery (`frontend/src/gallery/`, research R19). A new component of 002 to 004 adds its section.
+Each component of this file has a section in the dev-only gallery (`frontend/src/gallery/`, research R19). A new component of 002 to 004, or of 006, adds its section.
