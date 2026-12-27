@@ -18,7 +18,7 @@ func demo(t *testing.T) (*app.Library, Result) {
 	t.Helper()
 	keepEnv(t)
 	out := t.TempDir()
-	res, err := run([]string{"-out", out, "-content", "testdata"}, io.Discard)
+	res, err := run([]string{"-out", out, "-content", "testdata"}, io.Discard, io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestRunRefusesAnExistingLibrary(t *testing.T) {
 	if err := os.MkdirAll(data, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := run([]string{"-out", out, "-content", "testdata"}, io.Discard); err == nil {
+	if _, err := run([]string{"-out", out, "-content", "testdata"}, io.Discard, io.Discard); err == nil {
 		t.Fatal("no error")
 	}
 	files, err := os.ReadDir(data)
@@ -121,7 +121,7 @@ func TestRunBadFlags(t *testing.T) {
 		{"-out", t.TempDir(), "-ui", "fr"},
 		{"-out", t.TempDir(), "-content", "absent"},
 	} {
-		if _, err := run(args, io.Discard); err == nil {
+		if _, err := run(args, io.Discard, io.Discard); err == nil {
 			t.Errorf("%q: no error", args)
 		}
 	}

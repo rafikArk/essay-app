@@ -167,6 +167,8 @@ func (m Manifest) check(dir string) error {
 		}
 	}
 	switch {
+	case !essays[sampleKey].SampleOnly:
+		return errors.New(`no essay with "sampleOnly" has the key "sample"`)
 	case len(essays["method"].Versions) == 0:
 		return errors.New(`essay "method": no versions, so there is no rewriteRef`)
 	case essays["history"].History == nil:

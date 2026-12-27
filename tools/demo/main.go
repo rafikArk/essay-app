@@ -11,20 +11,22 @@ import (
 	"path/filepath"
 
 	"essayapp/internal/app"
+	"essayapp/internal/settings"
 )
 
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("demo: ")
-	if _, err := run(os.Args[1:], os.Stderr); err != nil {
+	if _, err := run(os.Args[1:], os.Stdout, os.Stderr); err != nil {
 		log.Fatal(err)
 	}
 }
 
 // run makes the demo library of the content in a new folder.
-func run(args []string, output io.Writer) (res Result, err error) {
+// On success it writes one line to stdout.
+func run(args []string, stdout, stderr io.Writer) (res Result, err error) {
 	flags := flag.NewFlagSet("demo", flag.ContinueOnError)
-	flags.SetOutput(output)
+	flags.SetOutput(stderr)
 	out := flags.String("out", "", "the folder of the demo (required)")
 	ui := flags.String("ui", "system", "the interface language: system, en, or ar")
 	content := flags.String("content", filepath.Join("tools", "demo", "content"), "the folder of the content")
@@ -73,5 +75,19 @@ func run(args []string, output io.Writer) (res Result, err error) {
 		return res, err
 	}
 	defer func() { err = errors.Join(err, lib.Close()) }()
-	return seed(lib.Store, list)
+	if res, err = seed(lib.Store, list); err != nil {
+		return res, err
+	}
+	res.DataDir, res.SamplesDir = dataDir, filepath.Join(dir, "samples")
+	for _, src := range list {
+		if err := writeSamples(filepath.Join(res.SamplesDir, src.Lang), src); err != nil {
+			return res, fmt.Errorf("%s: samples: %w", src.Lang, err)
+		}
+	}
+	demo := settings.DemoMap{SamplesDir: res.SamplesDir, Langs: res.Sets}
+	if err := writeSettings(lib.Store, *ui, demo); err != nil {
+		return res, fmt.Errorf("settings: %w", err)
+	}
+	_, err = fmt.Fprintf(stdout, "Demo library: %s. Samples: %s.\n", res.DataDir, res.SamplesDir)
+	return res, err
 }

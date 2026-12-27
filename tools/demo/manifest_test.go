@@ -104,6 +104,7 @@ func TestLoadManifestRules(t *testing.T) {
 		{"last step", "step", guided(func(g *Guide) { g.Step = 9 })},
 		{"history", "history", func(m *Manifest) { essay(m, "history").History = nil }},
 		{"guide", "guide", func(m *Manifest) { essay(m, "guide").Guide = nil }},
+		{"sample in the library", "sample", func(m *Manifest) { essay(m, "sample").SampleOnly = false }},
 	}
 	for _, c := range cases {
 		err := broken(t, c.change)

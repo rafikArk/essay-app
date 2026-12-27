@@ -21,8 +21,10 @@ type source struct {
 
 // Result names the demo essays.
 type Result struct {
-	IDs  map[string]map[string]int64 // language, then essay key
-	Sets map[string]settings.DemoSet // the value of tour.demo for each language
+	DataDir    string                      // the folder of the demo library
+	SamplesDir string                      // the folder of the import samples
+	IDs        map[string]map[string]int64 // language, then essay key
+	Sets       map[string]settings.DemoSet // the value of tour.demo for each language
 }
 
 type seeder struct {

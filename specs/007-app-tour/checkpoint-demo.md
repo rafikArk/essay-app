@@ -20,3 +20,14 @@ T034-T037 are done. The coordinator ticks `tasks.md` at merge. `make check` pass
 - A failed seed leaves `DIR/data/essayapp/`. `run.sh` removes `build/demo/` before each run.
 
 Next: T038.
+
+## Checkpoint Phase 5 part 2 (2026-12-27, done)
+
+T038-T040 are done. The coordinator ticks `tasks.md` at merge. `contracts/demo.md` now has the part 1 and part 2 defaults.
+
+- default (D113): the sample files are `sample.md`, `sample.txt`, and `sample.docx`. The names are the same in both languages.
+- default (D113): the manifest must have a `sampleOnly` essay with the key `sample`.
+- default (D113): the command writes the exit line to stdout. `run` takes `stdout` and `stderr`.
+- `tools/demo/main_test.go` runs the test binary as the command. No Go export changed in part 2.
+
+Open: Phase 6 must make `tools/demo/content/`. It also must add `run.sh` and `make demo`.
