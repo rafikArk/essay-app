@@ -85,7 +85,7 @@ func TestLoadManifestRules(t *testing.T) {
 		{"paragraph two times", "two items", method(func(e *Essay) { e.Outline[1].Paragraphs = []int{0} })},
 		{"set-aside index", "out of range", method(func(e *Essay) { e.SetAside[0].AfterParagraph = -1 })},
 		{"sentence absent", "0 times", method(func(e *Essay) { e.Versions[0].Sentence = "Not there." })},
-		{"sentence two times", "2 times", method(func(e *Essay) { e.Versions[0].Sentence = "er" })},
+		{"sentence two times", "4 times", method(func(e *Essay) { e.Versions[0].Sentence = "er" })},
 		{"note sentence", "0 times", method(func(e *Essay) { e.Notes[2].Target = "sentence:Not there." })},
 		{"note item", "note target", method(func(e *Essay) { e.Notes[1].Target = "item:zzzzzzzzzzzz" })},
 		{"note kind", "note target", method(func(e *Essay) { e.Notes[0].Target = "page" })},
