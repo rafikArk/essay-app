@@ -945,3 +945,4 @@ Resume rule: the user asked (verbatim): "Every other manual test, check with a s
   - "سجلّ" still sits about 6 px high in the ar `method` essay; the text is clean. Likely cause (not proven): WebKitGTK font fallback for lam+shadda to DejaVu Sans.
   - Block type button at 800x600 shows "H...", "P...", "ع...". Suggestion: a short label (H1, P) below about 900 px.
   - 005 SC-005 states: CANNOT from images. Pressed style is missing on list rows, Menu, Checkbox, Sidebar, OutlineRow, VersionCard, EssayHeader. `docs/design/components.md` contradicts itself on pressed. A person checks live hover and press, or `capture.py` gets live state captures.
+- Trufflehog scan (user request, 2026-12-27): `docker run --rm -v "$PWD:/repo:ro" trufflesecurity/trufflehog:latest git file:///repo --no-update --json`. Version 3.100.1, 5883 chunks, 6.0 MB: 0 verified and 0 unverified secrets. Output: /tmp/claude-1000/s/667823348265/scratchpad/checks/trufflehog/.
