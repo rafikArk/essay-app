@@ -51,6 +51,13 @@
   let card: HTMLElement;
 
   const last = $derived(number === total);
+  const parts = $derived(keySlots(body, folder));
+  // WebKitGTK drops the spaces at element edges in a description. So it is one text node.
+  const description = $derived(
+    parts
+      .map((part) => ('keys' in part ? part.keys : 'path' in part ? part.path : part.text))
+      .join(''),
+  );
   const other = $derived<Lang>($language === 'ar' ? 'en' : 'ar');
 
   // Each step takes the focus (FR-011). A change of the language keeps it on the toggle.
@@ -70,10 +77,11 @@
   </p>
   <h2 class="title" id={titleId}><BidiText text={title} lang={$language} /></h2>
   <p class="body" id={bodyId}>
-    {#each keySlots(body, folder) as part}{#if 'keys' in part}<bdi class="keys" dir="ltr">{part.keys}</bdi
+    {#each parts as part}{#if 'keys' in part}<bdi class="keys" dir="ltr">{part.keys}</bdi
         >{:else if 'path' in part}<bdi dir="ltr">{part.path}</bdi
         >{:else}<BidiText text={part.text} lang={$language} />{/if}{/each}
   </p>
+  <p class="description" id="{bodyId}-text" hidden>{description}</p>
   <div class="actions">
     {#if number > 1}
       <Button onclick={onback}>{$t('tour.back')}</Button>

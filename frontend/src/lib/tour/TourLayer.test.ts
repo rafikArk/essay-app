@@ -148,7 +148,7 @@ describe('TourLayer', () => {
     const named = (attribute: string) =>
       document.getElementById(layer().getAttribute(attribute)!)?.className;
     expect(named('aria-labelledby')).toContain('title');
-    expect(named('aria-describedby')).toContain('body');
+    expect(named('aria-describedby')).toContain('description');
   });
 
   it('dims the whole window on step 1, with the card in the middle', async () => {
@@ -275,6 +275,28 @@ describe('TourLayer', () => {
     expect(modal).toEqual(['show tour', 'show app', 'close tour', 'show tour']);
     expect(document.activeElement).toBe(next());
     expect(fake.exit).not.toHaveBeenCalled();
+  });
+
+  // WebKitGTK ignores `focus()` in a dialog until a frame after its new `showModal()`.
+  it('puts the focus on Next after the new open is complete (FR-011)', async () => {
+    await show('comfort.settings');
+    const dialog = layer();
+    const button = next();
+    const focus = button.focus.bind(button);
+    const showModal = dialog.showModal;
+    dialog.showModal = function () {
+      showModal.call(this);
+      let inert = true;
+      requestAnimationFrame(() => (inert = false));
+      button.focus = () => void (inert || focus());
+      dialog.tabIndex = -1;
+      dialog.focus();
+    };
+    const app = document.body.appendChild(document.createElement('dialog'));
+    app.dataset.name = 'app';
+    showModal.call(app);
+    await settle();
+    expect(document.activeElement).toBe(button);
   });
 
   it('opens again at a step change while an app dialog is open', async () => {

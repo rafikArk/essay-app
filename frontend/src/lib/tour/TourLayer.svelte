@@ -137,6 +137,8 @@
     layer.close?.();
     showLayer(layer);
     focusCard(focused);
+    // WebKitGTK can ignore `focus()` until the next frame after `showModal()`.
+    requestAnimationFrame(() => focusCard(focused));
   }
 
   function open(element: HTMLElement) {
@@ -229,7 +231,7 @@
     class={['tour-layer', { dim: !ringed, placed, sample }]}
     data-tour-layer={sample ? undefined : ''}
     aria-labelledby={titleId}
-    aria-describedby={bodyId}
+    aria-describedby="{bodyId}-text"
     onkeydown={sample ? undefined : keydown}
     oncancel={(event: Event) => {
       event.preventDefault();
