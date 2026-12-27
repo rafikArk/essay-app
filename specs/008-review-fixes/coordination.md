@@ -8,3 +8,12 @@ Integration branch: `008-review-fixes` (from main 4da1686). Tasks: `tasks.md`. D
 - 2026-12-27: G3 done (d9230c2), merged (c9070fd). Rule: the first run of an RTL isolate decides; if it has `w:rtl`, the pair is left out. LibreOffice render: `ref-ar` overlap gone, order the same. `ref-en` also improved: the period and footnote mark after the second link no longer carry the link underline. Word is not checked. Images: /tmp/claude-1000/s/399824286348/scratchpad/checks/docx/.
 - 2026-12-27: coordinator fault: a `node_modules` symlink into the worktrees let `npm ci` empty the main checkout. The coordinator ran `npm ci` in main again. Do not link `node_modules` into worktrees.
 - 2026-12-27: G4 started (`008-font`). G1 still runs.
+- 2026-12-27: G1 done (head d2e4971, `make check` pass, 2220 tests), merged (dc194bd). Checkpoint: `specs/008-review-fixes/checkpoint-text.md`. Agent choices for the user to see at the end: step 6 `missing` keeps the Foreign term sentence first (row 9 replaced only the "no such text" sentence); row 37 not changed (006 FR-009 means sentence versions); `tour.offer.start` is now "بدء الجولة"; "Comfort" became "Panes and settings" / "اللوحات والإعدادات"; row 40 left "سوقا" in the `guide` essay topic in `manifest.json` without tanween (coordinator: fix it to "سوقًا" in G5, because item 3 B asks for tanween in the demo).
+
+## Next session (saved 2026-12-27, coordinator context at 121K)
+
+Branch `008-review-fixes` (main checkout). Done and merged: G1 text, G3 DOCX. Running at save: G4 font agent in worktree `../essay-008-font` (branch `008-font`). If it is gone, read `checkpoint-font.md` in that worktree and the images in /tmp/claude-1000/s/399824286348/scratchpad/checks/font/.
+1. When G4 ends: look at its images, merge `008-font`, remove its worktree (`git worktree remove --force`, because `node_modules` is a real folder).
+2. Start G5 (T024, T025) in a new worktree `008-small`. Add to G5: "سوقا" → "سوقًا" in the `guide` topic of `tools/demo/content/ar/manifest.json`. Do not link `node_modules`.
+3. After G5 merges: G2 (T010-T013) in worktree `008-ui`. Then T030 capture run (176 captures).
+4. Then tell the user: the G1 choices above, the G3 and G4 results, the person-only checks (ledger "Next session" block item 4, plus live press for item 6), and the Arabic sign-off. Offer to merge `008-review-fixes` into main. Nothing is pushed.
