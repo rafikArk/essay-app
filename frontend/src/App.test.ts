@@ -28,6 +28,9 @@ const state = vi.hoisted(() => ({
   /** The id of the next new essay. */
   nextId: 1,
   guideIntroSeen: false,
+  tourPosition: { stepId: '', finished: false },
+  tourOffered: false,
+  tourDemo: null,
   guide: {
     sheetId: 1,
     enabled: false,

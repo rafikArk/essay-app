@@ -3,6 +3,7 @@ import { writable } from 'svelte/store';
 import { getSheet, saveContent, updateMeta } from '../api';
 import type { MetaPatch, SaveResult, SheetSummary } from '../api';
 import { parseError, type AppError } from '../api/errors';
+import { afterHold, cancelAfterHold, held } from '../tour/held';
 
 const IDLE_MS = 400;
 const MAX_MS = 1200;
@@ -74,6 +75,9 @@ export function createSaver(options: SaverOptions) {
 
   const dirty = () => content !== null || meta !== null;
 
+  // The tour holds the changes. They are saved when the hold ends.
+  const resume = () => void run();
+
   function publish(): void {
     if (failed) state.set({ status: 'error', error: failed });
     else state.set({ status: running ? 'saving' : dirty() ? 'pending' : 'idle' });
@@ -86,15 +90,25 @@ export function createSaver(options: SaverOptions) {
     idleTimer = maxTimer = retryTimer = undefined;
   }
 
-  /** Resolves when all changes are saved. Rejects with the AppError of a failed save. */
+  /**
+   * Resolves when all changes are saved. Rejects with the AppError of a failed save.
+   * The tour hold keeps its changes unsaved (007 data-model.md "Hold").
+   */
   async function flush(): Promise<void> {
-    while (running || dirty()) {
+    while (running || (dirty() && !held())) {
       if (!(await (running ?? run()))) throw failed;
     }
   }
 
   function changed(): void {
     unsaved.add(flush);
+    // The tour takes no input, so this is a fault.
+    if (held()) {
+      if (import.meta.env.DEV) console.error('tour: content change during hold');
+      afterHold(resume);
+      publish();
+      return;
+    }
     // After a failure, the retry timer saves all changes.
     if (failed) return;
     clearTimeout(idleTimer);
@@ -148,6 +162,10 @@ export function createSaver(options: SaverOptions) {
   function run(): Promise<boolean> {
     if (running) return running;
     clearTimers();
+    if (held()) {
+      if (dirty()) afterHold(resume);
+      return Promise.resolve(true);
+    }
     if (!dirty()) return Promise.resolve(true);
     // cycle() takes the changes now. The callback runs later, after `running` is set.
     running = cycle().then((passed) => {
@@ -190,6 +208,7 @@ export function createSaver(options: SaverOptions) {
     destroy(): void {
       clearTimers();
       unsaved.delete(flush);
+      cancelAfterHold(resume);
     },
   };
 }
