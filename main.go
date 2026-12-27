@@ -106,6 +106,10 @@ func main() {
 				stopWithError(ctx, err)
 			}
 			opened.Store(lib)
+			// A new library gets the welcome essay. The app can run without it.
+			if err := app.SeedWelcome(lib); err != nil {
+				log.Printf("welcome essay: %v", err)
+			}
 			emit := func(event string, payload any) { runtime.EventsEmit(ctx, event, payload) }
 			portal := theme.Watch(func(scheme string) {
 				emit("system:color-scheme", map[string]string{"scheme": scheme})

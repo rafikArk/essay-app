@@ -20,6 +20,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	if err := s.DB.QueryRowContext(ctx, "PRAGMA user_version").Scan(&current); err != nil {
 		return err
 	}
+	s.Created = current == 0
 	// ReadDir returns the files in name order.
 	files, err := migrations.ReadDir("migrations")
 	if err != nil {

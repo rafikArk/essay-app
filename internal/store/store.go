@@ -15,6 +15,8 @@ import (
 // Store is the open library.
 type Store struct {
 	DB *sql.DB
+	// Created is true when Open found no schema, so this run made the library.
+	Created bool
 }
 
 // Open opens or creates the library at path and applies the new migrations.
