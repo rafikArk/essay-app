@@ -176,7 +176,7 @@
 - [x] T074 [P] Add the six new components to `specs/005-design-ux/contracts/components.md`.
 - [x] T075 [P] (changes 002) Add the guide strip, the outline column prop, and the disabled tabs to `specs/002-method-tools/contracts/screens.md`.
 - [x] T076 Ask the user to check the Arabic guide text in `frontend/src/lib/i18n/ar.json`. Record the open points and the SC-001 and SC-002 tests with a person in `coordination.md`. Done: the checks are recorded as open for the user.
-- [ ] T077 Run the full window check: states `52` to `69` and `90` to `93` and `gallery`, both essay languages, both themes, both sizes. Then run the gate.
+- [x] T077 Run the full window check: states `52` to `69` and `90` to `93` and `gallery`, both essay languages, both themes, both sizes. Then run the gate.
 
 ---
 

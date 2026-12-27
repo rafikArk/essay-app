@@ -9,13 +9,13 @@
 | 1 Setup and Go foundation (T001 to T008) | Done. `make check` passes: 1322 frontend tests and all Go packages. | See `git log` | None. |
 | 2 Frontend logic (T009 to T016) | Done. 1384 frontend tests, all Go packages, and `wails build` pass. | See `git log` | See "Checkpoint P2b". |
 | 3 US1 guide shell (T017 to T024) | Done. `make check` passes: 1417 frontend tests and all Go packages. The window check passed. | See `git log` | See "Checkpoint T024". |
-| 4 US1 text and flows (T025 to T032) | Not started | | |
+| 4 US1 text and flows (T025 to T032) | Done. | See `git log` | See "Checkpoint T032". |
 | 5 US2 progress screens (T033 to T040) | Done. `make check` passes: 1484 frontend tests and all Go packages. The window check passed. | See `git log` | See "Checkpoint P5a" and "Checkpoint T040". |
-| 6 US3 Arabic (T041 to T046) | Not started | | |
-| 7 US4 rebuild (T047 to T054) | Not started | | |
-| 8 US4 finished test (T055 to T062) | Not started | | |
-| 9 Robustness (T063 to T069) | Not started | | |
-| 10 Polish (T070 to T077) | Not started | | |
+| 6 US3 Arabic (T041 to T046) | Done. | See `git log` | See "Checkpoint T046". |
+| 7 US4 rebuild (T047 to T054) | Done. | See `git log` | See "Checkpoint T054". |
+| 8 US4 finished test (T055 to T062) | Done. | See `git log` | See "Checkpoint T062". |
+| 9 Robustness (T063 to T069) | Done. | See `git log` | See "Checkpoint T069". |
+| 10 Polish (T070 to T077) | Done. | See `git log` | See "Checkpoint T077". |
 
 ## Decisions of the autonomous run (D113)
 
@@ -614,3 +614,26 @@ Open checks for the user:
 What the next task needs:
 
 - T077: the changed strings are in step 3, step 8, and the "days since" line.
+
+## Checkpoint T077 (2026-12-27)
+
+T077 is done. All tasks of 006 are ticked. `make check` passes: 1629 frontend tests and all Go packages.
+
+Results:
+
+- States `52` to `69` and `90` to `93`: 352 images, 0 failed. They cover `en` and `ar`, `same` and `other` essay, both themes, and both sizes.
+- `gallery`: 104 page images, 0 failed. The essay language does not apply to the gallery.
+- I looked at all 24 contact sheets. I looked at enlarged crops of the step 3 and step 8 text. The "days since" line is readable in both languages.
+- No defect found. No app code changed. `capture.py` did not change.
+
+Images: `/tmp/claude-1000/s/029897560752/scratchpad/006/t077/` (`app/`, `gal/`, `s_*.png`, `g_*.png`, `zoom.png`).
+
+Defaults:
+
+- The gallery capture ran without the two disabled-hover states. The task names `gallery` only. default (D113)
+- The check used contact sheets, not each image at full size. default (D113)
+
+User to check:
+
+- The open checks of "Checkpoint T076" stay open: the source page compare, the network-off run, the Arabic text, SC-001, and SC-002.
+- At 800x600, the lower parts of long steps are below the first view of the Guide tab. The tab scrolls.
