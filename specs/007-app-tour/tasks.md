@@ -42,7 +42,7 @@
 **Goal**: the step list, placement, state machine, and hold, with no screen.
 
 - [x] T012 [US1] Write `frontend/src/lib/tour/steps.ts` with the types of `data-model.md` "Tour step" and the 22 entries (id, section, targets, keys, empty `prepare`). Test first in `frontend/src/lib/tour/steps.test.ts`: 22 unique ids, the section order, and `keys` that exist in the registry.
-- [ ] T013 [P] [US1] Write `frontend/src/lib/tour/placeCard.ts` and `placeCard.test.ts`: below, above, inline-end, inline-start, then inside a large target (research R6), middle only with no target, window clamp, and `dir="rtl"`.
+- [x] T013 [P] [US1] Write `frontend/src/lib/tour/placeCard.ts` and `placeCard.test.ts`: below, above, inline-end, inline-start, then inside a large target (research R6), middle only with no target, window clamp, and `dir="rtl"`.
 - [ ] T014 [P] [US1] Write `frontend/src/lib/tour/keySlots.ts` and `keySlots.test.ts`: `{key:<registry id>}` slots filled with `labelOf` (research R17).
 - [ ] T015 [US1] Write `frontend/src/lib/tour/hold.ts` and `hold.test.ts`: the hold flag, `takeSnapshot()`, and `restoreSnapshot()` for the `ViewSnapshot` of `data-model.md`. The hold ends before the restore.
 - [ ] T016 [US1] Add the hold rules of `data-model.md` "Hold" to `frontend/src/lib/stores/settings.ts`, `stores/saver.ts`, and the 002 note saver. Tests first: a view patch calls no `settings.Update`, a language or `tour.*` patch does, and a content change stays unsaved.
