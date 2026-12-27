@@ -1,9 +1,10 @@
 // Smart quotes and the dash (FR-027, FR-028). The typed character goes in first.
 // A second transaction replaces it, so one undo returns the typed characters.
-import { Extension } from '@tiptap/core';
+import { Extension, type Editor } from '@tiptap/core';
 import { closeHistory } from '@tiptap/pm/history';
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
+import { ARABIC_MARK_AT_END } from '../../text/arabicMarks';
 import { quoteFor } from '../../text/quotes';
 import { essayLangKey } from '../essayLang';
 
@@ -25,6 +26,16 @@ function replacementFor(view: EditorView, from: number, char: string) {
   if (char === '-') return prev === '-' ? { from: from - 1, typed: '--', text: '—' } : null;
   const text = quoteFor(prev, char, essayLangKey.getState(view.state)!);
   return text === char ? null : { from, typed: char, text };
+}
+
+/** Deletes the Arabic mark before the caret, and not the letter with all its marks. */
+function deleteArabicMark({ state, view }: Editor): boolean {
+  const { $from, from, empty } = state.selection;
+  const before = $from.parent.textBetween(Math.max(0, $from.parentOffset - 1), $from.parentOffset);
+  if (!empty || !ARABIC_MARK_AT_END.test(before)) return false;
+  // One undo returns the mark only, not the text that the writer typed before.
+  view.dispatch(closeHistory(state.tr.delete(from - 1, from)).scrollIntoView());
+  return true;
 }
 
 function onTextInput(view: EditorView, from: number, to: number, char: string): boolean {
@@ -53,7 +64,7 @@ export const SmartTypography = Extension.create({
       Backspace: () => {
         const { state, view } = this.editor;
         const last = key.getState(state);
-        if (!last) return false;
+        if (!last) return deleteArabicMark(this.editor);
         view.dispatch(state.tr.insertText(last.typed, last.from, last.to));
         return true;
       },
