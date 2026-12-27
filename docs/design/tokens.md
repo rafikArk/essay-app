@@ -127,6 +127,7 @@ A 4 px grid. Only these steps exist.
 | `--size-dialog-confirm` | 400px | Width of a confirmation dialog |
 | `--size-dialog-form` | 480px | Width of a form dialog |
 | `--size-dialog-list` | 60vh | Height limit of the list in the shortcut list dialog |
+| `--size-tour-card` | 360px | Width of the card of the app tour (007) |
 | `--size-row` | 36px | Minimum height of a library row and a menu item |
 | `--size-target-min` | 24px | The smallest pointer target |
 | `--size-footnote-popover` | 18rem | Width of the footnote popover |

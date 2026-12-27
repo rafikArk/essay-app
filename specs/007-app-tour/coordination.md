@@ -129,3 +129,20 @@ T016-T018 are done. `make check` passes. Frontend: 139 test files, 2083 tests, s
 - For Phase 3: if the opener is gone at exit, the focus goes to `[data-tour="tour-button"]`.
 
 Next: Phase 3.
+
+## Checkpoint Phase 3 part 1 (2026-12-27, done)
+
+T020-T022 are done. T019 is not ticked here: a spike agent does it. `make check` passes. Frontend: 140 test files, 2096 tests, svelte-check 0 errors. Go: 29 packages ok, no Go change. `contrast.py` has no FAIL.
+
+- default (D113): the scrim is `rgb(36 34 30 / 45%)` in light and `rgb(0 0 0 / 65%)` in dark. `--z-tour` is 20.
+- default (D113): the section names on the card are the names of the spec table "Tour Steps".
+- default (D113): the shortcut list names the area "App tour" and the keys "Next tour step", "Previous tour step", "Exit the tour".
+- default (D113): 005 has no `--text-title-small`. The card title uses `--text-body` bold, as a dialog title does.
+- default (D113): 005 has no quiet button. "Skip section", Exit, and the language toggle use the `link` variant.
+- default (D113): the new token `--size-tour-card` (360px) holds the card width.
+- For T023: `TourCard` gets translated `title` and `body` as props, plus `titleId`, `bodyId`, and one callback for each button. The layer picks the `missing` or variant key (data-model.md "Text keys").
+- For T023: the card has no live region. Add it with the text `tour.announce`. The focus target has `data-autofocus`.
+- For T023 and T025 tests: `lib/tour/reactive.svelte.ts` lets a `.test.ts` file change the props of a mounted component.
+- For T024 and T025: the strings `tour.button`, `tour.resume`, `tour.startAgain`, `tour.offer`, and `tour.offer.start` exist. The close button uses `banner.dismiss`.
+
+Next: T023 (after the T019 result).
