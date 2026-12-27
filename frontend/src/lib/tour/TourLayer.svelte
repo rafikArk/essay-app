@@ -137,6 +137,8 @@
     layer.close?.();
     showLayer(layer);
     focusCard(focused);
+    // WebKitGTK can ignore `focus()` until the next frame after `showModal()`.
+    requestAnimationFrame(() => focusCard(focused));
   }
 
   function open(element: HTMLElement) {
