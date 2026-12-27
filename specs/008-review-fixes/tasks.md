@@ -42,9 +42,9 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## G6 Arabic mark delete (branch `008-marks`, user request 2026-12-27)
 
-- [ ] T040 Confirm the fault in the real app: in Arabic text, a letter with two marks (for example shadda and fatha), then Backspace. Record what is deleted. Expected: only the last mark is deleted. A second Backspace deletes the next mark, then the letter.
-- [ ] T041 Write failing tests first (letter + one mark, letter + two marks, mark after a selection, Delete key unchanged, Latin combining marks unchanged unless the same rule fits).
-- [ ] T042 Implement: Backspace with a collapsed cursor deletes one Arabic combining mark (U+064B-U+065F, U+0670, and other Arabic marks) before the cursor, not the whole cluster. Undo restores the mark. `make check` passes.
+- [x] T040 Confirm the fault in the real app: in Arabic text, a letter with two marks (for example shadda and fatha), then Backspace. Record what is deleted. Expected: only the last mark is deleted. A second Backspace deletes the next mark, then the letter.
+- [x] T041 Write failing tests first (letter + one mark, letter + two marks, mark after a selection, Delete key unchanged, Latin combining marks unchanged unless the same rule fits).
+- [x] T042 Implement: Backspace with a collapsed cursor deletes one Arabic combining mark (U+064B-U+065F, U+0670, and other Arabic marks) before the cursor, not the whole cluster. Undo restores the mark. `make check` passes.
 
 ## G7 English guide essay on a fresh install (branch `008-welcome`, user request 2026-12-27)
 

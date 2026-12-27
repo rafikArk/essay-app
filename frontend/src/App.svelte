@@ -29,6 +29,7 @@
   import SaveVersionPopover from './lib/history/SaveVersionPopover.svelte';
   import { findShortcut } from './lib/find/keys';
   import { guardDrops } from './lib/dropGuard';
+  import { guardArabicMarks } from './lib/text/arabicMarks';
   import { formatDate, formatNumber, language, t, type MessageKey } from './lib/i18n';
   import { turnOff, turnOn } from './lib/guide/transitions';
   import {
@@ -427,6 +428,7 @@
     const offUi = watchUi();
     const offMenu = blockNativeMenu(window);
     const offDrop = guardDrops(window);
+    const offMarks = guardArabicMarks(window);
     const blockMenu = (event: Event) => openItemMenu((event as CustomEvent<string>).detail);
     window.addEventListener(BLOCK_MENU, blockMenu);
     const openNotes = (event: Event) => {
@@ -443,6 +445,7 @@
       offLibrary();
       offClose();
       offDrop();
+      offMarks();
     };
   });
 </script>
