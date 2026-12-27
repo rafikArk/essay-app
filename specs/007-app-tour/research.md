@@ -40,7 +40,7 @@ Each entry gives the decision, the reason, and the rejected options with the rea
 
 ## R5 Mark the target
 
-- **Decision**: one ring element inside the tour dialog at the target box. A `box-shadow` of `100vmax` around the ring dims the rest of the window. With reduced motion, the ring moves with no transition. default (D113)
+- **Decision**: one ring element inside the tour dialog at the target box. A `box-shadow` of `200vmax` (T051: `100vmax` left a window corner with no dim) around the ring dims the rest of the window. With reduced motion, the ring moves with no transition. default (D113)
 - **Reason**: one element, no SVG, and it works in both themes with 005 tokens.
 - **Rejected**:
   - An SVG mask: more code, and the cut-out needs a new path at each resize.

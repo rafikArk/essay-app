@@ -104,8 +104,8 @@
 - [x] T042 [P] [US2] Write the English essays and `manifest.json` in `tools/demo/content/en/`. Original text about cities, harbors, walks, and markets (FR-020).
 - [x] T043 [P] [US2] Write the Arabic essays and `manifest.json` in `tools/demo/content/ar/`. Write in Arabic. Do not translate word by word (risk K5).
 - [x] T044 [US2] Write `tools/demo/originality_test.go` with the 006 list. If the list is in a TypeScript test only, move it to a JSON file that both tests read.
-- [ ] T045 [US2] Write `tools/demo/run.sh` (contracts/demo.md, with the open-window check), add the `demo` target and `.PHONY` word to `Makefile`, and add `build/demo/` to `.gitignore`.
-- [ ] T046 [US2] Run `make demo DEMO_LANG=en` and `DEMO_LANG=ar` (quickstart "US2" steps 1 to 9). Record the results in `specs/007-app-tour/coordination.md`. Run `make check` and commit.
+- [x] T045 [US2] Write `tools/demo/run.sh` (contracts/demo.md, with the open-window check), add the `demo` target and `.PHONY` word to `Makefile`, and add `build/demo/` to `.gitignore`.
+- [x] T046 [US2] Run `make demo DEMO_LANG=en` and `DEMO_LANG=ar` (quickstart "US2" steps 1 to 9). Record the results in `specs/007-app-tour/coordination.md`. Run `make check` and commit.
 
 ## Phase 7: Arabic tour (US3)
 
