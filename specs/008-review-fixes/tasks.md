@@ -61,4 +61,4 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## G10 guide essay opens with the Outline pane (user request 2026-12-27)
 
-- [ ] T047 At first start of a new library, the app opens "Essay writing guide" with the method pane open on the Outline tab. Later starts keep the normal pane state. Update the intro text of `internal/app/welcome.md` if it tells the reader to press Ctrl+3. Add tests. `make check` passes.
+- [x] T047 At first start of a new library, the app opens "Essay writing guide" with the method pane open on the Outline tab. Later starts keep the normal pane state. Update the intro text of `internal/app/welcome.md` if it tells the reader to press Ctrl+3. Add tests. `make check` passes.

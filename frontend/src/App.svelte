@@ -50,7 +50,7 @@
   import { closeImportReport, importReport, startImport } from './lib/stores/import';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, report, sheets, watchLibrary } from './lib/stores/library';
-  import { updateSettings } from './lib/stores/settings';
+  import { settings, updateSettings } from './lib/stores/settings';
   import {
     closePreview,
     historyNotice,
@@ -129,6 +129,8 @@
 
   /** After the settings and the last essay are there: the offer, or the tour of the demo. */
   async function welcome(): Promise<void> {
+    // The first start of a new library shows the outline of the guide essay.
+    if ($settings?.newLibrary && $current) openMethodPane('outline');
     if (shouldOffer()) {
       tourOffer = true;
       // The app offers the tour one time, so the offer counts when it shows.

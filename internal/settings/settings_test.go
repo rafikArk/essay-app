@@ -21,6 +21,8 @@ func openStore(t *testing.T, path string) *store.Store {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The tests read the settings as a later start does. internal/app tests the first start.
+	st.Created = false
 	t.Cleanup(func() { st.Close() })
 	return st
 }

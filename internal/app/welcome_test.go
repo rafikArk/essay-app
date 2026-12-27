@@ -108,6 +108,24 @@ func TestSeedWelcomeKeepsAnExistingLibrary(t *testing.T) {
 	}
 }
 
+// Only the first start of a library tells the window to open the outline.
+func TestSettingsTellTheFirstStart(t *testing.T) {
+	dir := t.TempDir()
+	for _, want := range []bool{true, false} {
+		lib := openSeeded(t, dir)
+		prefs := settings.NewService(func(string) string { return "" })
+		settings.Attach(prefs, lib.Store)
+		got, err := prefs.Get()
+		lib.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.NewLibrary != want {
+			t.Errorf("NewLibrary = %v, want %v", got.NewLibrary, want)
+		}
+	}
+}
+
 // The settings service must read the key that the seed writes.
 func TestSeedWelcomeSetsTheLastSheetOfTheSettings(t *testing.T) {
 	lib := openSeeded(t, t.TempDir())
