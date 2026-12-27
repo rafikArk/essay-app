@@ -1,0 +1,87 @@
+{
+  "lang": "ar",
+  "searchWord": "الميناء",
+  "groups": [
+    { "key": "city", "name": "مقالات المدينة", "color": "teal", "icon": "globe", "parent": null },
+    { "key": "walks", "name": "جولات على الأقدام", "color": "orange", "icon": "leaf", "parent": "city" },
+    { "key": "markets", "name": "الأسواق", "color": "purple", "icon": "chat", "parent": "city" }
+  ],
+  "essays": [
+    {
+      "key": "writing",
+      "file": "writing.md",
+      "group": "walks",
+      "topic": "ماذا يرى من يصل إلى السوق قبل أن يبدأ البيع؟",
+      "starred": true,
+      "foreignTerms": [{ "text": "harbor", "lang": "en" }]
+    },
+    {
+      "key": "method",
+      "file": "method.md",
+      "group": "city",
+      "topic": "لماذا تنحني أزقة المدن الساحلية القديمة نحو الميناء؟",
+      "target": 900,
+      "outline": [
+        { "id": "a7q2m4x9k1c3", "text": "السؤال والدعوى", "level": 1, "color": "blue" },
+        { "id": "b3n8r5t2w6d1", "text": "المشهد من السطح", "level": 2, "paragraphs": [0] },
+        { "id": "c5h1j7p4s9f2", "text": "شكل الحي سجلّ للحركة", "level": 2, "paragraphs": [1] },
+        { "id": "d9k4l2v8y3g7", "text": "أسباب الشكل", "level": 1, "color": "green" },
+        { "id": "e2m6n1z5q8h4", "text": "انحدار الأرض ومجاري المطر", "level": 2, "paragraphs": [2, 3] },
+        { "id": "f8p3s7b1t4j6", "text": "أخف صعود للحمّال", "level": 2, "paragraphs": [4] },
+        { "id": "g4r9w2c6u1k5", "text": "من الاستراحة إلى الدكان", "level": 2, "paragraphs": [5, 6] },
+        { "id": "h1t5x8d3v7l9", "text": "السوق عند ملتقى الأزقة", "level": 2, "paragraphs": [7, 8] },
+        { "id": "i6v2y4f9a5m8", "text": "الاعتراض", "level": 1, "color": "orange" },
+        { "id": "j3x7z1g5b9n2", "text": "الأحياء التي رسمتها المسطرة", "level": 2, "paragraphs": [9] },
+        { "id": "k9z4a6h2c8p1", "text": "البناء قبل التسجيل", "level": 2, "paragraphs": [10] },
+        { "id": "l5b8c3j7d2q4", "text": "الخاتمة", "level": 1, "color": "purple" },
+        { "id": "m2d1e9k4f6r7", "text": "الشكل يعيش بعد سببه", "level": 2, "paragraphs": [11, 12] }
+      ],
+      "versions": [
+        {
+          "sentence": "انحدار الأرض هو المهندس الأول.",
+          "alternatives": [
+            "قبل أي مهندس كانت التلة ترسم الطريق.",
+            "أول من خطّط الحي هو ميل الأرض."
+          ]
+        }
+      ],
+      "notes": [
+        { "target": "essay", "text": "أضف خريطة مرسومة باليد تُظهر الأزقة الثلاثة التي تنتهي عند الميناء." },
+        { "target": "item:f8p3s7b1t4j6", "text": "اسأل أحد الحمالين المتقاعدين عن الطريق الذي كان يفضله ولماذا." },
+        { "target": "sentence:الراحة صنعت التجارة، لا العكس.", "text": "الجملة جازمة. هل يوجد دكان سبق موضع الاستراحة؟" }
+      ],
+      "setAside": [
+        { "text": "رأيت مرة قطا ينزل الزقاق من أوله إلى الماء دون أن يخطئ منعطفا واحدا، لكن القط ليس دليلا.", "afterParagraph": 6 }
+      ]
+    },
+    {
+      "key": "history",
+      "file": "history.md",
+      "group": "city",
+      "topic": "ماذا يخسر الحي حين يقصر زمن العبور؟",
+      "history": {
+        "name": "المسودة الأولى",
+        "addParagraph": "في المساء يضيء مصباح واحد فوق الرصيف، ويظن الغريب أن العبّارة الأخيرة لم تصل بعد."
+      }
+    },
+    {
+      "key": "guide",
+      "file": "guide.md",
+      "group": "markets",
+      "topic": "كيف يصير طريق مهجور سوقا يعود إليه الناس كل أسبوع؟",
+      "guide": {
+        "step": 5,
+        "states": "dddsnnnnn",
+        "readingList": "دفتر مشاهدات من ثلاث جولات صباحية في سوق السكة\nحديث مع بائع المفاتيح عن تقسيم الأمكنة\nخريطة قديمة لخط القطار ومحطاته\nصور للحي قبل توقف القطار وبعده"
+      }
+    },
+    {
+      "key": "trash",
+      "file": "trash.md",
+      "group": null,
+      "topic": "كيف يبدو الشارع بعد المطر؟",
+      "trashed": true
+    },
+    { "key": "sample", "file": "sample.md", "sampleOnly": true }
+  ]
+}
