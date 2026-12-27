@@ -114,6 +114,8 @@ The specification, plan, and check results are in `specs/001-writing-core/`.
 
 essayApp is free software under the MIT License. See `LICENSE`.
 The bundled Noto fonts use the SIL Open Font License 1.1 (`frontend/src/assets/fonts/OFL.txt`).
-The two Noto Naskh Arabic files are changed. See `frontend/src/assets/fonts/README.md`.
+The two Noto Naskh Arabic files have an empty `GPOS` table.
+With the original table, WebKitGTK shows some Arabic words too high or too low.
+See `frontend/src/assets/fonts/README.md`.
 
 Source: https://github.com/rafikArk/essay-app
