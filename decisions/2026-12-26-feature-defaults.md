@@ -968,3 +968,58 @@ Give the user one decision list, one item at a time (print options in a plain re
 7. Small: `SheetList.test.ts` timeout 15 s; hold note correction plus a test for "tour: content change during hold"; guide intro advice (low).
 8. D92 library footer (app info, GitHub link, credits).
 Then: one amender or implementer per approved group, in a new branch. Person-only checks list: see the earlier "Next session" block, item 4.
+
+## User review, decision list (2026-12-27, resumed)
+
+### Item 1: step 7 drift (D43) — decided 2026-12-27
+- Answer (user, verbatim): "Keep D43 and add \"different\""
+- Effect: the original sentence still counts as one of the three versions. Add "different" to `guide.step.rewrite.do.1` (en "at least {versions} different versions") and the ar key (صيغ مختلفة). Text only, no code change. Not applied yet: it goes to the text group after the list.
+
+### Item 2: C1, "missing" text in 8 tour steps — decided 2026-12-27
+- Answer (user, verbatim): "Use the new conditional last sentence"
+- Effect: the 8 `tour.step.*.missing` keys (steps 6, 11-15, 17, 21) end with en "If the library has no essays, create one first with the New essay button." and ar "وإن كانت المكتبة خالية من المقالات، فأنشئ مقالًا أولًا بزر «مقال جديد»." Step 6 also takes text review row 9 as its first sentence. Text only, no code change. Not applied yet: text group.
+
+### Item 3: C2 and the Arabic text review — decided 2026-12-27
+- Answer (user, verbatim): "B"
+- Effect: apply all 18 term choices of answer 6 (C2: لوحة for pane), rows 1-40 of `decisions/2026-12-27-text-review.md`, and the 13 small items. Row 40 included: the 6 Arabic demo essays and the setAside text in `manifest.json` get tanween (أحدًا، أولًا، جيدًا). Row 33 moves the welcome step keys to slots (small code change). Update the tests that assert Arabic text. Run a new tour capture set after the edits. A native reader still does the Arabic sign-off (person-only). Not applied yet: text group.
+
+### Item 4: C3 and the visuals at 800x600 — decided 2026-12-27
+- Answer (user, verbatim): "B C B A A"
+- 4a (C3, step 21 card covers the status step line): B, keep. No change.
+- 4b (step 21 ring ends in the middle of the editor): C, keep. No change.
+- 4c (`tour` icon dots): B, remove the 4 dots. Keep the flag.
+- 4d (block type button at 800x600): A, below about 900 px show a short label (H1, P, and an Arabic short form).
+- 4e ("سجلّ" sits 6 px high): A, an agent tests the cause (a copy without the shadda, and Noto Naskh known to fontconfig) and reports. No fix yet.
+
+### Item 5: `ref-ar` U+2067 in DOCX — decided 2026-12-27
+- Answer (user, verbatim): "Drop the RLI pair where the run has w:rtl"
+- Effect: the DOCX writer leaves out U+2067 and its matching U+2069 when the run already has `w:rtl`. LRI (U+2066) stays. Change `internal/export/docx`, the tests at `docx_test.go:128` and `:171`, and the DOCX goldens. The implementer renders `ref-ar` and `ref-en` in LibreOffice and shows that the order does not change. This amends 004 plan D5 and the D113 default "keep U+2067". Not applied yet.
+
+### Item 6: 005 pressed states — decided 2026-12-27
+- Answer (user, verbatim): "Add the pressed style"
+- Effect: add `:active` with `--color-fill-pressed` to list rows (`listRow.css`), Menu, Checkbox, Sidebar, OutlineRow, VersionCard, and EssayHeader. Add a pressed line to the List row, Menu, and Checkbox sections of `docs/design/components.md`. No `capture.py` change. A person checks live press (person-only list). Not applied yet.
+
+### Item 7: small items — decided 2026-12-27
+- Answer (user, verbatim): "all recommended"
+- 7a: set `{ timeout: 15_000 }` at `frontend/src/lib/components/SheetList.test.ts:18` (path as the a11y check gave it).
+- 7b: correct the hold note at `specs/007-app-tour/coordination.md:122` (a held change is also lost at an essay change during the tour), and add a test for the log line "tour: content change during hold" (`saver.ts:107`).
+- 7c: keep `guide.intro.2`, `.4`, `.5`. No change.
+- 4e result (agent, 2026-12-27): report /tmp/claude-1000/s/399824286348/scratchpad/checks/sijill/REPORT.md. The fontconfig guess is wrong: a user font install changes nothing (pixel-same). Proven in a minimal WebKitGTK page with the app font stack (not in the app window): WebKitGTK 2.52 applies the GPOS `mark` feature wrongly. It moves the base word up by the shadda offset (282 units, about 6 px at 20 px) and leaves the shadda inside the lam. `font-feature-settings: "mark" 0` or a font copy without GPOS puts the word on the line. Lam and qaf with shadda fail. Ra and mim with shadda look correct. HarfBuzz outside WebKit draws it correctly. Fix options for the user: A ship the Naskh fonts without GPOS (agent choice, OFL allows it), B CSS `"mark" 0` on Arabic text, C report upstream and keep. New decision 4f.
+
+### Item 8: D92 library footer — decided 2026-12-27
+- Answer (user, verbatim): "D8 A,"
+- Effect: no library footer. The Settings dialog gets an About section below the version: license (MIT), a GitHub link (`https://github.com/rafikArk/essay-app`, opens in the default browser), and credits (Wails, MIT; Noto fonts, OFL-1.1). The credits do not name the guide author or the source brand. About 6 new en and ar keys and a test. D92 closes with this change.
+
+### Item 4f: fix for the raised "سجلّ" — decided 2026-12-27
+- Answer (user, verbatim): "A"
+- Effect: ship the 2 bundled Noto Naskh Arabic files without the GPOS table (fontTools `del f['GPOS']`), as a repeatable tool step. Record the change in the font notes (OFL-1.1 allows it). Before merge: check in the real app window with a fully vowelled Arabic line, and check that the Arabic PDF export does not get worse. Risk: vowel marks get generic positions.
+
+## Next session (saved 2026-12-27, decision list done)
+
+All 8 items and 4f are decided (see "User review, decision list" above). No agent runs. Nothing is applied yet. Next: one implementer per group, in a new branch from main:
+- G1 text: items 1, 2, 3 (en.json, ar.json, 6 ar demo essays, manifest.json, `.desktop`, row 33 slots, Arabic test updates). Then one tour capture run.
+- G2 UI: 4c icon dots, 4d short block type label, 6 pressed styles and `components.md`, 8 About section in Settings.
+- G3 DOCX: item 5 (RLI pair where the run has `w:rtl`), with a LibreOffice render of `ref-ar` and `ref-en`.
+- G4 font: 4f (Naskh without GPOS), with an app window and PDF check.
+- G5 small: 7a timeout, 7b hold note and log line test.
+Person-only checks: see the earlier "Next session" block, item 4, plus live press (item 6).
