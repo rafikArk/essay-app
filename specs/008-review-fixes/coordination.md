@@ -17,3 +17,4 @@ Branch `008-review-fixes` (main checkout). Done and merged: G1 text, G3 DOCX. Ru
 2. Start G5 (T024, T025) in a new worktree `008-small`. Add to G5: "سوقا" → "سوقًا" in the `guide` topic of `tools/demo/content/ar/manifest.json`. Do not link `node_modules`.
 3. After G5 merges: G2 (T010-T013) in worktree `008-ui`. Then T030 capture run (176 captures).
 4. Then tell the user: the G1 choices above, the G3 and G4 results, the person-only checks (ledger "Next session" block item 4, plus live press for item 6), and the Arabic sign-off. Offer to merge `008-review-fixes` into main. Nothing is pushed.
+- 2026-12-27: G4 ended (1e76d80 on `008-font`, not merged). Removing GPOS shows the shadda, but "سجلّ", "كلّ", "قرأ" still sit high, and "يَوْمٍ" sits low. WebKitGTK shifts a word for any vertical mark offset. New user decision 4g: empty GPOS table (agent choice), zero vertical anchors, keep the branch, or drop it. G5 started (`008-small`).
