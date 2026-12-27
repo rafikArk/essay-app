@@ -848,3 +848,4 @@ Resume rule: read D113 and D114 first. Take defaults, record them as "default (D
 - The coordinator started a 007 agent for Phase 2 part 1 (merge main, T012-T015). Next: T016-T018.
 - 007 Phase 2 part 1 is done (T012-T015, last 0dc2db7, merge of main 8ff945d). `make check` passes: 2043 frontend tests. Defaults (D113): `{key:<id>}` slots show the key combination, not the command name. The card goes to the window corner if the target corner covers more than half of the target. `ViewSnapshot` holds the editor selection, not the version preview.
 - The coordinator started a 007 agent for T016-T018.
+- The coordinator made worktree and branch `007-demo` (from `007-app-tour` 0dc2db7) and started an agent for Phase 5 part 1 (T034-T037). It changes only `tools/demo/` and writes `specs/007-app-tour/checkpoint-demo.md`. It does not tick tasks.md; the coordinator ticks at merge. Running: 007 T016-T018.
