@@ -39,3 +39,18 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 ## Capture run (after all groups merge)
 
 - [ ] T030 Run a new tour capture set (176 captures, `tools/audit/capture.py`). Report any step that fails SC-003.
+
+## G6 Arabic mark delete (branch `008-marks`, user request 2026-12-27)
+
+- [ ] T040 Confirm the fault in the real app: in Arabic text, a letter with two marks (for example shadda and fatha), then Backspace. Record what is deleted. Expected: only the last mark is deleted. A second Backspace deletes the next mark, then the letter.
+- [ ] T041 Write failing tests first (letter + one mark, letter + two marks, mark after a selection, Delete key unchanged, Latin combining marks unchanged unless the same rule fits).
+- [ ] T042 Implement: Backspace with a collapsed cursor deletes one Arabic combining mark (U+064B-U+065F, U+0670, and other Arabic marks) before the cursor, not the whole cluster. Undo restores the mark. `make check` passes.
+
+## G7 English guide essay on a fresh install (branch `008-welcome`, user request 2026-12-27)
+
+- [ ] T043 Find how a new library is created on the first run (no library file yet).
+- [ ] T044 A new library gets one English essay that explains the writing guide, from `tools/demo/content/en/guide.md` or new original text. Do not name the guide author or the source brand. An existing library does not change. Add tests. `make check` passes.
+
+## G8 package check (user request 2026-12-27)
+
+- [ ] T045 Build the `.deb`, install it in a clean `ubuntu:24.04` container, and check the desktop entry, the icon at each hicolor size, the window icon, and the app name. Report each fault with an image.
