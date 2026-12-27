@@ -57,4 +57,4 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## G9 shortcut direction in Arabic (found by T030)
 
-- [ ] T046 In Arabic, a shortcut that ends with a symbol shows the symbol first (",Ctrl+", "/Ctrl+"; tour-09 and tour-10 ar). Put each shortcut in `<bdi dir="ltr">` or wrap it in LRI and PDI. Add a test. `make check` passes.
+- [x] T046 In Arabic, a shortcut that ends with a symbol shows the symbol first (",Ctrl+", "/Ctrl+"; tour-09 and tour-10 ar). Put each shortcut in `<bdi dir="ltr">` or wrap it in LRI and PDI. Add a test. `make check` passes. Result: false report. Enlarged pixels read "Ctrl+," and "Ctrl+/". The markup already isolates each key. Added `frontend/src/lib/shortcutDirection.test.ts` only.
