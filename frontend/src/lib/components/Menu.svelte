@@ -40,6 +40,8 @@
     icon?: IconName;
     /** The visible text of a text button, for example the current block type. */
     text?: string;
+    /** A short form of `text`. A container query of the parent selects the form that shows. */
+    shortText?: string;
     open?: boolean;
     disabled?: boolean;
   }
@@ -49,6 +51,7 @@
     items,
     icon = 'more',
     text,
+    shortText,
     open = $bindable(false),
     disabled,
   }: Props = $props();
@@ -133,7 +136,8 @@
       aria-expanded={open}
       onclick={toggle}
     >
-      <bdi>{text}</bdi>
+      <bdi class="full-text">{text}</bdi>
+      {#if shortText}<bdi class="short-text">{shortText}</bdi>{/if}
       <UiIcon name="chevron-down" />
     </Button>
   {/if}
@@ -199,6 +203,10 @@
     display: contents;
   }
 
+  .menu-root :global(.short-text) {
+    display: none;
+  }
+
   .menu {
     min-inline-size: calc(var(--space-12) * 3);
     max-inline-size: calc(var(--space-12) * 6);
@@ -224,6 +232,10 @@
 
   [role^='menuitem']:is(:hover, :focus-visible) {
     background: var(--color-fill-hover);
+  }
+
+  [role^='menuitem']:active:not([aria-disabled='true']) {
+    background: var(--color-fill-pressed);
   }
 
   [role^='menuitem'].danger {

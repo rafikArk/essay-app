@@ -198,6 +198,10 @@
     background: var(--color-fill-hover);
   }
 
+  textarea:active:not(:read-only) {
+    background: var(--color-fill-pressed);
+  }
+
   /* The caret marks the focus (docs/design/components.md "Essay title and topic"). */
   textarea:focus-visible {
     outline: none;

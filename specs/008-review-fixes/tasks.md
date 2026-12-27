@@ -16,10 +16,10 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## G2 UI (branch `008-ui`, after G1)
 
-- [ ] T010 Item 4c: remove the 4 dots under the flag in the `tour` icon. Keep the flag and its RTL mirror.
-- [ ] T011 Item 4d: below about 900 px window width, the block type button shows a short label (H1, H2, P, and an Arabic short form). Add en and ar keys. Add a test.
-- [ ] T012 Item 6: add `:active` with `--color-fill-pressed` to `listRow.css`, Menu, Checkbox, Sidebar, OutlineRow, VersionCard, and EssayHeader. Add a pressed line to the List row, Menu, and Checkbox sections of `docs/design/components.md`.
-- [ ] T013 Item 8: add an About section to the Settings dialog, below the version: license MIT, a GitHub link `https://github.com/rafikArk/essay-app` (opens in the default browser), credits (Wails, MIT; Noto fonts, OFL-1.1). Do not name the guide author or the source brand. Add en and ar keys and a test. `make check` passes.
+- [x] T010 Item 4c: remove the 4 dots under the flag in the `tour` icon. Keep the flag and its RTL mirror.
+- [x] T011 Item 4d: below about 900 px window width, the block type button shows a short label (H1, H2, P, and an Arabic short form). Add en and ar keys. Add a test.
+- [x] T012 Item 6: add `:active` with `--color-fill-pressed` to `listRow.css`, Menu, Checkbox, Sidebar, OutlineRow, VersionCard, and EssayHeader. Add a pressed line to the List row, Menu, and Checkbox sections of `docs/design/components.md`.
+- [x] T013 Item 8: add an About section to the Settings dialog, below the version: license MIT, a GitHub link `https://github.com/rafikArk/essay-app` (opens in the default browser), credits (Wails, MIT; Noto fonts, OFL-1.1). Do not name the guide author or the source brand. Add en and ar keys and a test. `make check` passes.
 
 ## G3 DOCX (branch `008-docx`)
 

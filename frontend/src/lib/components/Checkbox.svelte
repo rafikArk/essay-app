@@ -50,6 +50,10 @@
     border-color: var(--color-text-muted);
   }
 
+  label:active input:not(:checked, :disabled)::before {
+    background: var(--color-fill-pressed);
+  }
+
   input:checked::before,
   label:hover input:checked::before {
     border-color: var(--color-accent);

@@ -12,6 +12,11 @@
   background: var(--color-fill-hover);
 }
 
+/* `:where` keeps the specificity low, so a selected row keeps its fill. */
+.list-row:active:where(:not(:has(> [aria-disabled='true']))) {
+  background: var(--color-fill-pressed);
+}
+
 /* The pane has no focus. */
 .list-row:has(> [aria-current='true']) {
   background: var(--color-selected-inactive);
