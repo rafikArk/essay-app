@@ -9,7 +9,7 @@ import { steps } from './steps';
 
 const views: object[] = [];
 
-function show(number: number, extra: { title?: string; body?: string } = {}) {
+function show(number: number, extra: { title?: string; body?: string; folder?: string } = {}) {
   const calls = {
     onnext: vi.fn(),
     onback: vi.fn(),

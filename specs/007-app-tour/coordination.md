@@ -252,3 +252,15 @@ T031, T032, and T033 are done. Phase 4 is done. `npm run check` and `make check`
 - default (D113): `noWrite.test.ts` has a timeout of 60 seconds.
 - User review: the English and Arabic texts of steps 16 to 22.
 - For T052: no window check of steps 16 to 22 ran.
+
+## Checkpoint Phase 7 (2026-12-27, done)
+
+T047 to T051 are done. Phase 7 is done. `npm run check` and `make check` pass. Next: the next open phase of tasks.md.
+
+- T051: the Arabic gallery ran on Xephyr `:99` in light and dark at 1280x800, and in light at 800x600. The buttons and the toggle mirror correctly.
+- Fix: the ring shadow of `100vmax` left a corner of the frame with no dim. `--shadow-tour-ring` now uses `200vmax`, in both directions.
+- default (D113): the essay check of T049 is in `screens.test.ts`, because it needs the mounted app. `tour.test.ts` checks the step and `prepare`.
+- default (D113): no step body holds the search word. T048 tests it with a sample body. The folder path is in `bdi dir="ltr"`.
+- default (D113): the Arabic texts name the buttons with their labels in `ar.json`. The "Method tools" section is "أدوات المنهج", as the method pane.
+- User review: all Arabic `tour.*` values in `ar.json`. This replaces the Arabic review item of Phase 4 part 2.
+- For T052: a window check of the real tour layer did not run. Only the gallery samples ran in a window.

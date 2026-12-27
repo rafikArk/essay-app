@@ -163,7 +163,7 @@ A 4 px grid. Only these steps exist.
 | Dialog | `--shadow-dialog` | `0 12px 40px rgb(40 34 24 / 20%), 0 0 0 1px rgb(40 34 24 / 8%)` | `0 12px 40px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 10%)` | Modal dialogs |
 | Dialog backdrop | `--color-backdrop` | `rgb(36 34 30 / 24%)` | `rgb(0 0 0 / 50%)` | `dialog::backdrop` |
 | Tour dim | `--color-tour-scrim` | `rgb(36 34 30 / 45%)` | `rgb(0 0 0 / 65%)` | The dim around the ring of the app tour (007). The tour card keeps the text contrast of `surface-raised`. |
-| Tour ring | `--shadow-tour-ring` | `0 0 0 100vmax var(--color-tour-scrim)` | `0 0 0 100vmax var(--color-tour-scrim)` | The box shadow of the tour ring. It dims the rest of the window (007). |
+| Tour ring | `--shadow-tour-ring` | `0 0 0 200vmax var(--color-tour-scrim)` | `0 0 0 200vmax var(--color-tour-scrim)` | The box shadow of the tour ring. It dims the rest of the window (007). |
 
 The shadows and the backdrop are theme values, so they live in `themes.css`.
 

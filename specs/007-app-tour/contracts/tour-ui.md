@@ -7,7 +7,7 @@ All parts follow the 005 design reference (`docs/design/`): tokens, patterns, bo
 | Part | Place | Surface | Rules |
 |---|---|---|---|
 | Tour layer | A modal `<dialog>` that covers the window, opened with `showModal()` (research R2) | transparent | Holds the ring and the card. The app under it is inert (FR-004). `::backdrop` is transparent. |
-| Ring | Inside the tour layer, at the target box plus `--space-1` | `--color-focus` outline, `--radius-medium` | A `box-shadow` of `0 0 0 100vmax` with the scrim token dims the rest (research R5). Step 1 has no ring: the whole window dims. |
+| Ring | Inside the tour layer, at the target box plus `--space-1` | `--color-focus` outline, `--radius-medium` | A `box-shadow` of `0 0 0 200vmax` with the scrim token dims the rest (research R5; 100vmax left a corner of the window with no dim). Step 1 has no ring: the whole window dims. |
 | Card | Inside the tour layer, placed by `placeCard()` (research R6) | `--color-surface-raised`, `--shadow-raised`, `--radius-large` | Width 360 px, at most the window width minus `--space-4` on each side. Not over the ring box, except as in "Window rules". |
 | Tour button | `TopBar.svelte`, between the shortcut list button and the settings button (research R10) | 005 icon button | Icon `tour`. Tooltip and accessible name "App tour". `data-tour="tour-button"`. |
 | Resume popover | 005 popover under the tour button | 005 popover | Two buttons: "Resume (step 12 of 22)" (primary) and "Start again" (secondary). Focus starts on Resume. |
