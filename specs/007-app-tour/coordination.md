@@ -240,3 +240,15 @@ T029 and T030 are done. `npm run check` and `make check` pass. Next: T031 to T03
 - default (D113): step 1 names `PageDown`, `PageUp`, and `Escape` as plain text, because it has no key ids.
 - default (D113): the repository has no prettier config. Changed files use `--single-quote --print-width 100`.
 - User review: the English and Arabic texts of steps 1 to 15. Phase 7 makes the Arabic text final.
+
+## Checkpoint Phase 4 part 2 (2026-12-27, done)
+
+T031, T032, and T033 are done. Phase 4 is done. `npm run check` and `make check` pass. Frontend: 146 test files, 2205 tests. Go: no Go change. Next: the next open phase of tasks.md.
+
+- default (D113): step 16 has no fallback, as in the contract. With no essay, its card shows in the middle of the window.
+- default (D113): with no essay, steps 17 and 21 mark `new-essay`. Step 19 marks `sheet-list`.
+- default (D113): `{folder}` in the step 20 text takes `samplesDir`. The card shows it in an LTR `bdi`.
+- default (D113): `GuideTab` does not open the 006 intro during the hold. `resumeView` does not act during the hold.
+- default (D113): `noWrite.test.ts` has a timeout of 60 seconds.
+- User review: the English and Arabic texts of steps 16 to 22.
+- For T052: no window check of steps 16 to 22 ran.

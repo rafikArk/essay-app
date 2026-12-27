@@ -67,8 +67,7 @@ async function show(id: string, lang: 'en' | 'ar' = 'en'): Promise<Prepared> {
   return prepared;
 }
 
-/** The ids of the steps 1 to 15. */
-const ids = steps.slice(0, 15).map((step) => step.id);
+const ids = steps.map((step) => step.id);
 
 /** What one step shows. */
 const view = () => ({
@@ -129,9 +128,11 @@ describe('showScreen', () => {
   });
 });
 
-describe('steps 1 to 15 in the demo', () => {
+describe('the steps in the demo', () => {
   beforeAll(async () => {
     await useDemo(demo);
+    library.guided = [4];
+    library.versions = [3].map((sheetId) => ({ id: 1, sheetId, origin: 'writer', createdAt: 1 }));
     holdOn();
   });
 
@@ -142,13 +143,14 @@ describe('steps 1 to 15 in the demo', () => {
     library.settings.tourDemo = demo;
     library.writes.length = 0;
     const seen: object[] = [];
-    for (const step of steps.slice(0, 15)) {
+    for (const step of steps) {
       const prepared = await show(step.id, lang);
       expect(prepared, step.id).toMatchObject({ ok: true });
-      for (const id of step.targets.filter((target) => target !== 'guide-step')) {
+      for (const id of step.targets) {
         if (step.id !== 'writing.mixed') expect(shown(id), step.id).not.toEqual([]);
       }
-      const essayId = step.section === 'method' ? method : writing;
+      const essayId =
+        { method, history: set.history, guide: set.guide }[step.section as 'method'] ?? writing;
       expect(view().essay, step.id).toBe(essayId);
       seen.push(view());
     }
@@ -179,10 +181,24 @@ describe('steps 1 to 15 in the demo', () => {
     expect(shown('reorder-view')[0].querySelectorAll('.row-main')).toHaveLength(3);
     await show('method.notes');
     expect(view()).toMatchObject({ pane: 'notes', mode: 'write' });
+    await show('history.find');
+    expect(view()).toMatchObject({ find: 1, pane: null });
+    await show('history.versions');
+    expect(view()).toMatchObject({ find: 0, pane: 'history' });
+    await show('history.search');
+    expect(view()).toMatchObject({ search: true, pane: null });
+    await show('transfer.export');
+    expect(view()).toMatchObject({ search: false, export: { id: 1 } });
+    await show('transfer.import');
+    expect(view().export).toBeNull();
+    await show('guide.view');
+    expect(view().pane).toBe('guide');
+    await show('end.control');
+    expect(view().pane).toBeNull();
   });
 });
 
-describe('steps 1 to 15 in an own library', () => {
+describe('the steps in an own library', () => {
   beforeAll(() => useDemo(null));
   beforeAll(() => holdOn());
 
@@ -201,6 +217,8 @@ describe('steps 1 to 15 in an own library', () => {
       ['method.target', ['word-target', 'status-bar']],
       ['method.rewrite', ['rewrite-button']],
       ['method.notes', ['method-pane']],
+      ['history.versions', ['save-version']],
+      ['guide.view', ['guide-toggle']],
     ];
     for (const [id, fallback] of missing) {
       expect(await show(id), id).toEqual({ ok: false, fallback });
@@ -234,12 +252,15 @@ describe('steps 1 to 15 in an own library', () => {
     const { closeSheet } = await import('../stores/sheet');
     closeSheet();
     await reload();
-    for (const id of ids.filter((id) => /header|editor|mixed|spelling|method/.test(id))) {
+    for (const id of ids.filter((id) =>
+      /header|editor|mixed|spelling|method|versions|guide/.test(id),
+    )) {
       expect(await show(id), id).toEqual({
         ok: false,
         fallback: ['new-essay'],
       });
       expect(shown('new-essay'), id).toHaveLength(1);
     }
+    expect(await show('transfer.export')).toEqual({ ok: false, fallback: ['sheet-list'] });
   });
 });

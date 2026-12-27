@@ -74,9 +74,9 @@
 - [x] T028 [US1] Write `frontend/src/lib/tour/screens.ts` and its test: one function that sets the full view for a step. It closes each dialog, mode, find bar, and search that the step does not use. Export an open function from a component where the Phase 0 audit says so. No function writes (research R22).
 - [X] T029 [US1] Add `prepare`, fallback, and text (`title`, `body`, `missing`) of steps 1 to 10 to `steps.ts`, `en.json`, and `ar.json`. Follow "Rules for every step" and "Text rules". Write a plain Arabic value. Phase 7 makes it final.
 - [X] T030 [US1] Do the same for steps 11 to 15. Test the own-library fallbacks of steps 11 to 15, and that step 13 opens Rewrite only for a `sentenceRef` with versions.
-- [ ] T031 [US1] Do the same for steps 16 to 22, with the `noPdf` variant of step 19 and the `own` variant of step 20. Test both variants. Step 21 never shows the 006 intro.
-- [ ] T032 [US1] Write `frontend/src/lib/tour/text.test.ts`: in both languages, each title has at most 6 words, each body and `missing` has 1 to 3 sentences (`lib/text/sentences.ts`), and each `{key:}` id exists.
-- [ ] T033 [US1] Write `frontend/src/lib/tour/noWrite.test.ts`: run all 22 steps forward and back on a mock API. No bound write call runs, except `settings.Update` with `tourPosition`, `tourOffered`, or `language` (SC-004, risk K6). Run `make check` and commit.
+- [X] T031 [US1] Do the same for steps 16 to 22, with the `noPdf` variant of step 19 and the `own` variant of step 20. Test both variants. Step 21 never shows the 006 intro.
+- [X] T032 [US1] Write `frontend/src/lib/tour/text.test.ts`: in both languages, each title has at most 6 words, each body and `missing` has 1 to 3 sentences (`lib/text/sentences.ts`), and each `{key:}` id exists.
+- [X] T033 [US1] Write `frontend/src/lib/tour/noWrite.test.ts`: run all 22 steps forward and back on a mock API. No bound write call runs, except `settings.Update` with `tourPosition`, `tourOffered`, or `language` (SC-004, risk K6). Run `make check` and commit.
 
 ## Phase 5: Demo seeder (US2)
 

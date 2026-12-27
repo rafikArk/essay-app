@@ -13,8 +13,10 @@
     number: number;
     total: number;
     title: string;
-    /** It can hold `{key:<id>}` slots. */
+    /** It can hold `{key:<id>}` slots and a `{folder}` slot. */
     body: string;
+    /** The folder of the demo sample files. */
+    folder?: string;
     /** The tour layer names itself with these two ids (FR-011). */
     titleId: string;
     bodyId: string;
@@ -34,6 +36,7 @@
     total,
     title,
     body,
+    folder = '',
     titleId,
     bodyId,
     onnext,
@@ -67,7 +70,8 @@
   </p>
   <h2 class="title" id={titleId}><BidiText text={title} lang={$language} /></h2>
   <p class="body" id={bodyId}>
-    {#each keySlots(body) as part}{#if 'keys' in part}<bdi class="keys" dir="ltr">{part.keys}</bdi
+    {#each keySlots(body, folder) as part}{#if 'keys' in part}<bdi class="keys" dir="ltr">{part.keys}</bdi
+        >{:else if 'path' in part}<bdi dir="ltr">{part.path}</bdi
         >{:else}<BidiText text={part.text} lang={$language} />{/if}{/each}
   </p>
   <div class="actions">

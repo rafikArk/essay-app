@@ -40,6 +40,7 @@
   } from '../../stores/guide';
   import { report } from '../../stores/library';
   import { guideProgress } from '../../stores/guideProgress';
+  import { held } from '../../tour/held';
   import { settings, updateSettings } from '../../stores/settings';
   import { current } from '../../stores/sheet';
   import {
@@ -69,9 +70,11 @@
   const met = $derived(STEPS.map((step) => $guideProgress?.[step.id].met ?? null));
   const step = $derived($guide ? STEPS[$guide.currentStep - 1] : undefined);
   // The note shows once for the app (FR-013, plan D5). The menu opens it again.
+  // The app tour keeps it closed (007 contracts/tour-steps.md, step 21).
   let introAsked = $state(false);
   const introOpen = $derived(
-    introAsked || Boolean($guide?.enabled && $settings && !$settings.guideIntroSeen),
+    introAsked ||
+      Boolean(!held() && $guide?.enabled && $settings && !$settings.guideIntroSeen),
   );
   const introId = $props.id();
   function closeIntro(): void {

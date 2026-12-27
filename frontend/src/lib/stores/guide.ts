@@ -17,6 +17,7 @@ import { essayLangKey } from '../editor/essayLang';
 import { ensureSentenceId } from '../method/commands';
 import { openRewrite } from '../method/modes';
 import { sentenceAt, sentenceById } from '../method/query';
+import { held } from '../tour/held';
 import { report } from './library';
 import { createSaver, type Saver, type SaverApi } from './saver';
 import { addFlusher, current, flush, locked } from './sheet';
@@ -269,7 +270,8 @@ function findTrial(editor: Editor, trial: Trial) {
  */
 export function resumeView(editor: Editor): void {
   const state = get(guide);
-  if (!state || state.sheetId !== resumeId || editor.isDestroyed) return;
+  // The app tour changes no guide data. The guide acts after it, at its next change.
+  if (!state || held() || state.sheetId !== resumeId || editor.isDestroyed) return;
   resumeId = null;
   const { trial } = state;
   if (get(guideReadOnly)) return;

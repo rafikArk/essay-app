@@ -63,6 +63,9 @@ export const essay = (id: number, doc: object = fullDoc, fields: Json = {}): Jso
 export const library = {
   essays: [] as Json[],
   notes: [] as Json[],
+  versions: [] as Json[],
+  /** The essays with the guide on. */
+  guided: [] as number[],
   settings: {} as Json,
   writes: [] as [string, unknown][],
 };
@@ -70,6 +73,8 @@ export const library = {
 export function reset(essays: Json[] = [essay(1)], settings: Json = {}): void {
   library.essays = essays;
   library.notes = [];
+  library.versions = [];
+  library.guided = [];
   library.writes = [];
   library.settings = {
     resolvedLanguage: 'en',
@@ -149,7 +154,7 @@ export const notesService = {
 export const guideService = {
   Get: async (sheetId: number) => ({
     sheetId,
-    enabled: false,
+    enabled: library.guided.includes(sheetId),
     currentStep: 1,
     stepStates: 'nnnnnnnnn',
     readingList: '',
@@ -162,7 +167,8 @@ export const guideService = {
 };
 
 export const historyService = {
-  List: async () => [],
+  List: async (sheetId: number) =>
+    library.versions.filter((version) => version.sheetId === sheetId),
   Save: write('history.Save'),
   Restore: write('history.Restore'),
   Rename: write('history.Rename'),

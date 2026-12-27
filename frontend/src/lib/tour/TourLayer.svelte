@@ -7,8 +7,9 @@
   import en from '../i18n/en.json';
   import { stopsSelectAll } from '../shortcuts';
   import type { Box } from '../ui/place';
+  import { settings } from '../stores/settings';
   import { placeCard } from './placeCard';
-  import { steps, stepTextKeys, type Prepared } from './steps';
+  import { buildCapabilities, steps, stepTextKeys, type Prepared } from './steps';
   import { back, exit, finish, next, setTourLanguage, skipSection, tour } from './tour';
   import TourCard from './TourCard.svelte';
 
@@ -27,7 +28,12 @@
   const now = $derived(sample ?? $tour);
   const visible = $derived(!!sample || $tour.phase === 'showing' || $tour.phase === 'exiting');
   const step = $derived(steps[now.index]);
-  const keys = $derived(stepTextKeys(step, now.prepared));
+  const folder = $derived($settings?.tourDemo?.samplesDir ?? null);
+  // Until Go tells which formats exist, the text is the one of a full build.
+  let pdfAvailable = $state(true);
+  const keys = $derived(
+    stepTextKeys(step, now.prepared, { pdfAvailable, samplesDir: folder }),
+  );
   const number = $derived(now.index + 1);
 
   // A step with no text shows its key.
@@ -187,6 +193,14 @@
     );
   });
 
+  $effect(() => {
+    if (!visible) return;
+    buildCapabilities().then(
+      (caps) => (pdfAvailable = caps.pdfAvailable),
+      () => {},
+    );
+  });
+
   function keydown(event: KeyboardEvent): void {
     // The app handlers of the window get no key during the tour.
     event.stopPropagation();
@@ -230,6 +244,7 @@
       total={steps.length}
       title={say(keys.title)}
       body={say(keys.body)}
+      folder={folder ?? ''}
       {titleId}
       {bodyId}
       onnext={next}

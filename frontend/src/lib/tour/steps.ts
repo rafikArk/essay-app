@@ -3,7 +3,9 @@ import type { Editor } from '@tiptap/core';
 import type { Node as ProseNode } from '@tiptap/pm/model';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
-import { listNotes, type Lang } from '../api';
+import { getGuide, listNotes, type Lang } from '../api';
+import { exportDefaults } from '../api/export';
+import { listVersions } from '../api/history';
 import { essayLangKey } from '../editor/essayLang';
 import { openReorder, openRewrite } from '../method/modes';
 import { outlineItems, sentenceById, sentenceIds, versionsOf } from '../method/query';
@@ -50,10 +52,17 @@ export interface TourStep {
   variant?: (caps: Capabilities) => string | null;
 }
 
-/** The functions that a build can lack. */
+/** What the text of a step depends on: the running build and the demo. */
 export interface Capabilities {
   pdfAvailable: boolean;
+  /** The folder of the sample files. Null in a normal library. */
+  samplesDir: string | null;
 }
+
+/** The capabilities of this build. The demo folder comes from the settings. */
+export const buildCapabilities = async (): Promise<Pick<Capabilities, 'pdfAvailable'>> => ({
+  pdfAvailable: (await exportDefaults()).pdfAvailable,
+});
 
 const ready: Prepared = { ok: true };
 const missing = (...fallback: string[]): Prepared => ({ ok: false, fallback });
@@ -164,6 +173,32 @@ const step = (
   keys,
 });
 
+// The find bar and the library search have no fallback: an own library gets an empty field.
+const find = async ({ lang }: TourContext): Promise<Prepared> => {
+  await showScreen(lang, { essay: 'history', find: demoSet(lang)?.searchWord ?? '' });
+  return ready;
+};
+
+const search = async ({ lang }: TourContext): Promise<Prepared> => {
+  await showScreen(lang, { essay: 'history', search: demoSet(lang)?.searchWord ?? '' });
+  return ready;
+};
+
+// The versions and the guide of the essay can still load, so the steps read them themselves.
+const versions = inEssay({ essay: 'history', pane: 'history' }, async () =>
+  (await listVersions(get(current)!.id)).length ? ready : missing('save-version'),
+);
+
+const exporting = async ({ lang }: TourContext): Promise<Prepared> => {
+  await showScreen(lang, { essay: 'writing', exportOpen: true });
+  return get(current) ? ready : missing('sheet-list');
+};
+
+// The guide tab does not open the 006 intro during the tour.
+const guided = inEssay({ essay: 'guide', pane: 'guide' }, async () =>
+  (await getGuide(get(current)!.id)).enabled ? ready : missing('guide-toggle'),
+);
+
 export const steps: TourStep[] = [
   step('start.welcome', [], [], screen()),
   step('writing.library', ['library'], ['app.libraryPane', 'app.newGroup'], screen()),
@@ -196,20 +231,26 @@ export const steps: TourStep[] = [
   step('method.rewrite', ['rewrite-view'], ['editor.rewrite'], rewrite),
   step('method.reorder', ['reorder-view'], ['editor.reorder'], reorder),
   step('method.notes', ['method-pane'], ['editor.note', 'editor.saveForLater'], notes),
-  step('history.find', ['find-bar'], ['find.open', 'find.next']),
-  step('history.versions', ['method-pane'], ['history.pane', 'history.save']),
-  step('history.search', ['library-search'], ['app.search']),
-  step('transfer.export', ['export-dialog'], ['app.export']),
-  step('transfer.import', ['import-button'], ['app.import']),
-  step('guide.view', ['method-pane', 'guide-step'], ['app.guide', 'app.guideTab']),
-  step('end.control', ['tour-button']),
+  step('history.find', ['find-bar'], ['find.open', 'find.next'], find),
+  step('history.versions', ['method-pane'], ['history.pane', 'history.save'], versions),
+  step('history.search', ['library-search'], ['app.search'], search),
+  {
+    ...step('transfer.export', ['export-dialog'], ['app.export'], exporting),
+    variant: ({ pdfAvailable }) => (pdfAvailable ? null : 'noPdf'),
+  },
+  {
+    ...step('transfer.import', ['import-button'], ['app.import'], screen()),
+    variant: ({ samplesDir }) => (samplesDir === null ? 'own' : null),
+  },
+  step('guide.view', ['method-pane', 'guide-step'], ['app.guide', 'app.guideTab'], guided),
+  step('end.control', ['tour-button'], [], screen()),
 ];
 
 /** The message keys of the card (007 data-model.md "Text keys"). */
 export function stepTextKeys(
   step: TourStep,
   prepared: Prepared | null,
-  caps: Capabilities = { pdfAvailable: true },
+  caps: Capabilities = { pdfAvailable: true, samplesDir: null },
 ): { title: string; body: string } {
   const base = `tour.step.${step.id}`;
   const text = prepared && !prepared.ok ? 'missing' : (step.variant?.(caps) ?? 'body');
