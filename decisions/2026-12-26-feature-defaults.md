@@ -836,3 +836,8 @@ Resume rule: read D113 and D114 first. Take defaults, record them as "default (D
 5. Still open for the user: D78, D79, D14, D15. `nmcli networking off` approval (003 T069, 006 T072 network-off window checks). 006 T071 source page compare. 006 T076 Arabic text (167 strings). SC-001 and SC-002 with a person. The user review list above.
 6. Prompt notes: Node 16 is the default (`nvm use 22`); no plain `npx prettier --write`; do not commit `tools/audit/__pycache__/`; one window agent per Xephyr display (:97, :99).
 - User request (2026-12-27): the coordinator removed the worktrees of 003, 004, and 006 (all in main, no uncommitted changes). Their branches stay.
+
+## Run log (2026-12-27, new coordinator session)
+
+- The coordinator made worktree and branch `fix-narrow-800` (from main 1a5e951). It started an implementer for the 800x600 overflow (sheet list heading, five method pane tabs), window `:97`.
+- The coordinator started an implementer for 007 Phase 0 (T001-T006): merge main into `007-app-tour`, gate, target audit, K3 check, window `:99`.
