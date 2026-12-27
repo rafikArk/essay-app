@@ -947,3 +947,24 @@ Resume rule: the user asked (verbatim): "Every other manual test, check with a s
   - 005 SC-005 states: CANNOT from images. Pressed style is missing on list rows, Menu, Checkbox, Sidebar, OutlineRow, VersionCard, EssayHeader. `docs/design/components.md` contradicts itself on pressed. A person checks live hover and press, or `capture.py` gets live state captures.
 - Trufflehog scan (user request, 2026-12-27): `docker run --rm -v "$PWD:/repo:ro" trufflesecurity/trufflehog:latest git file:///repo --no-update --json`. Version 3.100.1, 5883 chunks, 6.0 MB: 0 verified and 0 unverified secrets. Output: /tmp/claude-1000/s/667823348265/scratchpad/checks/trufflehog/.
 - Commit email (user, verbatim, 2026-12-27): "Don't rewrite the email". The history keeps `rafik.younan@arkdev.net`. No rewrite before the first push.
+
+### D78 Release version — decided 2026-12-27
+- Answer (user, verbatim): "yes, use 0.1.0"
+- Effect: no code change. `internal/app/app.go:19` `Version = "0.1.0"` and `wails.json` `productVersion` already match. The package is `essayapp_0.1.0_amd64.deb`. The release tag is `v0.1.0` (D94: the workflow does not compare the tag with `app.Version`).
+
+## Next session (saved 2026-12-27, user review, coordinator context about 140K)
+
+Resume rule: the user asked (verbatim): "Every other manual test, check with a subagent to test and state only the ones that can't be tested by a subagent". All six check agents are done. No agent runs. The tree is clean after this commit. Nothing is pushed; remote `origin` is set.
+
+Decided this session: A1, A2, A3, D78 (`0.1.0`), D79 (MIT, maintainer), public repository, no email rewrite. Secret scans: none found.
+
+Give the user one decision list, one item at a time (print options in a plain reply, see memory "Decision tables must stay visible"):
+1. Step 7 drift (D43): the original counts as one of three versions, and "different" is missing in the text.
+2. C1: "missing" text in 8 steps. Proposed wording in the text review answer 7.
+3. C2 and the Arabic term clashes: `decisions/2026-12-27-text-review.md` answer 6. Then which of the 40 rows to apply.
+4. C3 and visuals: step 21 card place and ring at 800x600, `tour` icon dots, block type button label, "سجلّ" font test.
+5. `ref-ar` U+2067: remove the RLI in DOCX (agent test: fixes LibreOffice, keeps order).
+6. 005 pressed states: add a pressed style to list rows, Menu, Checkbox, and more, and fix `docs/design/components.md`; or keep.
+7. Small: `SheetList.test.ts` timeout 15 s; hold note correction plus a test for "tour: content change during hold"; guide intro advice (low).
+8. D92 library footer (app info, GitHub link, credits).
+Then: one amender or implementer per approved group, in a new branch. Person-only checks list: see the earlier "Next session" block, item 4.
