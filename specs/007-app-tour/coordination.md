@@ -146,3 +146,15 @@ T020-T022 are done. T019 is not ticked here: a spike agent does it. `make check`
 - For T024 and T025: the strings `tour.button`, `tour.resume`, `tour.startAgain`, `tour.offer`, and `tour.offer.start` exist. The close button uses `banner.dismiss`.
 
 Next: T023 (after the T019 result).
+
+## T019 top-layer spike (2026-12-27, done)
+
+A spike agent ran it in WebKitGTK 4.1 (version 2.52.6, Python GObject `WebKit2` 4.1) on Xephyr `:99` with real XTest keys.
+
+- Sequence: tour `showModal()`, app `showModal()`, tour `close()` plus `showModal()`. Tested in one task, in delayed steps, and from a `PageDown` keydown.
+- The tour was on top in all three. `Escape` with `preventDefault()` sent `cancel` only to the tour, and both dialogs stayed open.
+- Without `preventDefault()`, the first press closed only the tour.
+- Control without the re-open: the app dialog was on top. Thus the test can tell the orders apart.
+- The K1 action of plan.md is not necessary. T023 uses research R3 as written.
+- The tour `close()` queues a `close` event that arrives after the re-open. T023 must not treat `close` as tour exit.
+- Not checked: WebView2 (Windows build).

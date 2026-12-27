@@ -55,7 +55,7 @@
 
 **Runs**: 3a is T019 (window check). 3b is T020 to T026.
 
-- [ ] T019 [US1] Spike risk K1 in WebKitGTK 4.1: a modal `<dialog>`, then an app dialog, then `close()` and `showModal()` on the first. Check that the first one is on top and that `Escape` gives `cancel` only on it. Record the result in `specs/007-app-tour/coordination.md`. If it fails, record the K1 action of plan.md as the design of T023.
+- [x] T019 [US1] Spike risk K1 in WebKitGTK 4.1: a modal `<dialog>`, then an app dialog, then `close()` and `showModal()` on the first. Check that the first one is on top and that `Escape` gives `cancel` only on it. Record the result in `specs/007-app-tour/coordination.md`. If it fails, record the K1 action of plan.md as the design of T023.
 - [X] T020 [P] [US1] Add `--color-tour-scrim` (light and dark) and `--z-tour` to the token file of `frontend/src/lib/styles/` and `docs/design/tokens.md`. Add the `tour` icon to `frontend/src/lib/components/icons/` and `docs/design/icons.md` (contracts/tour-ui.md). Run `tools/audit/contrast.py`.
 - [X] T021 [US1] Add the area `tour` with `tour.next`, `tour.previous`, and `tour.exit` to `frontend/src/lib/shortcuts.ts` and `docs/design/ui-shortcuts.md`. Add the card, button, popover, banner, and section strings to `en.json` and `ar.json`.
 - [X] T022 [US1] Write `frontend/src/lib/tour/TourCard.svelte` and `TourCard.test.ts`: the order of `contracts/tour-ui.md` "Card content", Western digits, no Back on step 1, no "Skip section" in the last section, Finish on step 22, the language toggle, and focus on Next.
