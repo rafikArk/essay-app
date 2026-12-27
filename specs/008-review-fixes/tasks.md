@@ -48,8 +48,8 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## G7 English guide essay on a fresh install (branch `008-welcome`, user request 2026-12-27)
 
-- [ ] T043 Find how a new library is created on the first run (no library file yet).
-- [ ] T044 A new library gets one English essay that explains the writing guide, from `tools/demo/content/en/guide.md` or new original text. Do not name the guide author or the source brand. An existing library does not change. Add tests. `make check` passes.
+- [x] T043 Find how a new library is created on the first run (no library file yet).
+- [x] T044 A new library gets one English essay that explains the writing guide, from `tools/demo/content/en/guide.md` or new original text. Do not name the guide author or the source brand. An existing library does not change. Add tests. `make check` passes.
 
 ## G8 package check (user request 2026-12-27)
 
