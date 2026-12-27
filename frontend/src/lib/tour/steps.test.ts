@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { shortcuts } from '../shortcuts';
 import { sections, steps } from './steps';
+
+// The screens of the steps have their own test with the whole app.
+vi.mock('./screens', () => ({ showScreen: async () => undefined, demoSet: () => null }));
 
 /** contracts/tour-steps.md: the id, the targets, and the keys of each step. */
 const table: [string, string, string][] = [
@@ -55,8 +58,11 @@ describe('tour steps', () => {
     expect(steps.flatMap((s) => s.keys).filter((key) => !known.has(key))).toEqual([]);
   });
 
-  it('has a prepare that succeeds in each step', async () => {
+  it('shows the button for a new essay with no essay', async () => {
+    const withEssay = /header|editor|mixed|spelling|method/;
     for (const step of steps)
-      await expect(step.prepare({ lang: 'en' })).resolves.toEqual({ ok: true });
+      await expect(step.prepare({ lang: 'en' }), step.id).resolves.toEqual(
+        withEssay.test(step.id) ? { ok: false, fallback: ['new-essay'] } : { ok: true },
+      );
   });
 });

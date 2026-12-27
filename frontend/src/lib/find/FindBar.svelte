@@ -212,7 +212,7 @@
 {#if find?.open}
   <!-- The keys of the whole bar. Each control in it can have the focus. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div class="find-bar" role="search" aria-label={$t('find.bar')} onkeydown={keydown}>
+  <div class="find-bar" data-tour="find-bar" role="search" aria-label={$t('find.bar')} onkeydown={keydown}>
     <div class="row">
       <input
         bind:this={queryField}

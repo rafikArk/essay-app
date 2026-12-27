@@ -37,13 +37,18 @@ vi.mock('../stores/settings', async () => {
     },
   };
 });
+// The screens of the steps have their own test with the whole app.
+vi.mock('./screens', () => ({ showScreen: async () => undefined, demoSet: () => null }));
 vi.mock('../stores/saver', () => ({
   flushAll: async () => {
     calls.push('flush');
     await fake.flush;
   },
 }));
-vi.mock('../stores/library', () => ({ report: () => calls.push('report') }));
+vi.mock('../stores/library', () => ({
+  report: () => calls.push('report'),
+  keepLocal: () => {},
+}));
 vi.mock('./hold', async () => {
   const { holdOff } = await import('./held');
   return {

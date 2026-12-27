@@ -70,8 +70,8 @@
 
 **Independent test**: in a library with content, start the tour and go to step 22 (spec US1).
 
-- [ ] T027 [US1] Add the `data-tour` ids of `contracts/tour-steps.md` "New `data-tour` ids by file" to the components. Write `frontend/src/lib/tour/targets.test.ts`: each target id and fallback id renders.
-- [ ] T028 [US1] Write `frontend/src/lib/tour/screens.ts` and its test: one function that sets the full view for a step. It closes each dialog, mode, find bar, and search that the step does not use. Export an open function from a component where the Phase 0 audit says so. No function writes (research R22).
+- [x] T027 [US1] Add the `data-tour` ids of `contracts/tour-steps.md` "New `data-tour` ids by file" to the components. Write `frontend/src/lib/tour/targets.test.ts`: each target id and fallback id renders.
+- [x] T028 [US1] Write `frontend/src/lib/tour/screens.ts` and its test: one function that sets the full view for a step. It closes each dialog, mode, find bar, and search that the step does not use. Export an open function from a component where the Phase 0 audit says so. No function writes (research R22).
 - [ ] T029 [US1] Add `prepare`, fallback, and text (`title`, `body`, `missing`) of steps 1 to 10 to `steps.ts`, `en.json`, and `ar.json`. Follow "Rules for every step" and "Text rules". Write a plain Arabic value. Phase 7 makes it final.
 - [ ] T030 [US1] Do the same for steps 11 to 15. Test the own-library fallbacks of steps 11 to 15, and that step 13 opens Rewrite only for a `sentenceRef` with versions.
 - [ ] T031 [US1] Do the same for steps 16 to 22, with the `noPdf` variant of step 19 and the `own` variant of step 20. Test both variants. Step 21 never shows the 006 intro.

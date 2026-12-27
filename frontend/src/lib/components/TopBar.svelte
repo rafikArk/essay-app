@@ -31,6 +31,7 @@
 <div class={['top-bar', { scrolled }]}>
   <IconButton
     icon="library-pane"
+    data-tour="pane-buttons"
     label={$t(labelOf('app.libraryPane'))}
     shortcut="app.libraryPane"
     pressed={$panes.library}
@@ -38,6 +39,7 @@
   />
   <IconButton
     icon="sheet-list-pane"
+    data-tour="pane-buttons"
     label={$t(labelOf('app.sheetListPane'))}
     shortcut="app.sheetListPane"
     pressed={$panes.sheetList && !(method && $methodPane.open && $narrow)}
@@ -57,6 +59,7 @@
   {#if onrewrite}
     <IconButton
       icon="rewrite"
+      data-tour="rewrite-button"
       label={$t(labelOf('editor.rewrite'))}
       shortcut="editor.rewrite"
       onclick={onrewrite}

@@ -74,7 +74,7 @@
 
 <!-- The keys come from the controls inside. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<div class="method-pane" role="region" aria-label={$t('pane.method')} onkeydown={keydown}>
+<div class="method-pane" data-tour="method-pane" role="region" aria-label={$t('pane.method')} onkeydown={keydown}>
   <PaneHeader>
     <TabList
       {tabs}

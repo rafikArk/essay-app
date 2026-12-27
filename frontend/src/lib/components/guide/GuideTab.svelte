@@ -312,18 +312,20 @@
       />
     </div>
   {:else if $guide}
-    <EmptyState
-      icon="guide"
-      title={$t('empty.guide.title')}
-      reason={$t('empty.guide.reason')}
-      action={$guideReadOnly
-        ? undefined
-        : {
-            label: $t('empty.guide.action'),
-            shortcut: 'app.guide',
-            onclick: () => void changeGuide(turnOn),
-          }}
-    />
+    <div class="tour-target" data-tour="guide-toggle">
+      <EmptyState
+        icon="guide"
+        title={$t('empty.guide.title')}
+        reason={$t('empty.guide.reason')}
+        action={$guideReadOnly
+          ? undefined
+          : {
+              label: $t('empty.guide.action'),
+              shortcut: 'app.guide',
+              onclick: () => void changeGuide(turnOn),
+            }}
+      />
+    </div>
   {/if}
   {#if restarting}
     <ConfirmDialog
@@ -357,6 +359,14 @@
 </div>
 
 <style>
+  /* The box that the app tour points at. */
+  .tour-target {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
   .guide-tab {
     display: flex;
     flex: 1;

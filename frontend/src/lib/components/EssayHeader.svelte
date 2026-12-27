@@ -84,7 +84,7 @@
   }
 </script>
 
-<header class="essay-header">
+<header class="essay-header" data-tour="essay-header">
   <div class="language">
     <UiIcon name="language" />
     <select

@@ -220,3 +220,14 @@ T041, T042, and T044 are done. The coordinator ticks `tasks.md` at merge. `make 
 - The command needs both languages. It fails on this branch until the merge of `content/ar/`.
 
 Next: T045 and T046 (Phase 6b).
+
+## Checkpoint Phase 4 part 1, stopped at the context ceiling (2026-12-27)
+
+T027 and T028 are done. The `prepare` and fallback code of steps 1 to 15 is in `steps.ts`, with tests in `screens.test.ts`. Next: the texts of T029 and T030 in `en.json` and `ar.json`, then `make check`. `make check` and `npm run check` did not run. The tests of `src/lib/tour` pass.
+
+- default (D113): each step opens both panes and sets the scope "All". A sheet list filter is cleared. The exit puts them back.
+- default (D113): in the demo, a step with no essay of its own shows the `writing` essay.
+- default (D113): with no essay, steps 4 to 7 and 11 to 15 mark `new-essay`. Each `missing` text must also be correct with no essay.
+- default (D113): Rewrite opens only for a sentence with one `sentenceRef` id, so no ids are merged.
+- default (D113): `openReorder` takes an optional level. The `appDialog` store in `stores/ui.ts` opens Settings and the shortcut list.
+- For T031: the step 21 prepare must keep the 006 intro closed. `showScreen` already opens find, search, and the export dialog.

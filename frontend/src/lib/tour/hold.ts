@@ -37,7 +37,7 @@ export interface ViewSnapshot {
 }
 
 /** The scrolled part of the editor pane and its editor. A version preview hides the live essay. */
-function essay(): { scroller: HTMLElement | null; editor: Editor | undefined } {
+export function liveEssay(): { scroller: HTMLElement | null; editor: Editor | undefined } {
   const scroller = document.querySelector<HTMLElement>(
     '[data-pane="editor"] .scroll:not([hidden])',
   );
@@ -49,7 +49,7 @@ function essay(): { scroller: HTMLElement | null; editor: Editor | undefined } {
 }
 
 export function takeSnapshot(): ViewSnapshot {
-  const { scroller, editor } = essay();
+  const { scroller, editor } = liveEssay();
   const find = editor && findKey.getState(editor.state);
   return {
     sheetId: get(current)?.id ?? null,
@@ -101,7 +101,7 @@ export async function restoreSnapshot(snapshot: ViewSnapshot): Promise<void> {
   openedPlace.set(snapshot.search.openedPlace);
   await tick();
 
-  const { scroller, editor } = essay();
+  const { scroller, editor } = liveEssay();
   if (editor) {
     if (snapshot.selection) editor.commands.setTextSelection(snapshot.selection);
     const find = snapshot.find ?? { open: false };

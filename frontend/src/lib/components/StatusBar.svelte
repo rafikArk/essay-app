@@ -36,7 +36,7 @@
   $effect(() => watchStats(editor));
 </script>
 
-<footer aria-label={$t('status.label')}>
+<footer data-tour="status-bar" aria-label={$t('status.label')}>
   <StatusStepButton />
   <span class={['save', { failed: save.status === 'error' }]}>
     {#if label.icon}
@@ -71,7 +71,7 @@
     </div>
     <button
       type="button"
-      class="target"
+      class="target" data-tour="word-target"
       aria-haspopup="dialog"
       aria-expanded={targetOpen}
       aria-label={$stats.wordTarget === null

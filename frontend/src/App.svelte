@@ -87,6 +87,7 @@
   import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
   import {
+    appDialog,
     choiceNotice,
     editorMode,
     essayHidden,
@@ -119,8 +120,6 @@
   const doomedTitle = $derived(
     $current?.id === doomed ? $current?.title : $sheets?.find((s) => s.id === doomed)?.title,
   );
-  let settingsOpen = $state(false);
-  let shortcutsOpen = $state(false);
   // The first-start offer of the tour (007 FR-010).
   let tourOffer = $state(false);
   $effect(() => {
@@ -349,10 +348,10 @@
       if (!event.repeat) void startImport();
     } else if (isModCode(event, 'Comma', ',')) {
       event.preventDefault();
-      settingsOpen = true;
+      appDialog.set('settings');
     } else if (isModCode(event, 'Slash', '/')) {
       event.preventDefault();
-      shortcutsOpen = true;
+      appDialog.set('shortcuts');
     } else if (isModAltKey(event, 'g')) {
       event.preventDefault();
       if ($current) $targetPopover = true;
@@ -484,10 +483,10 @@
 
   {#if $sheets}
     <div class="panes">
-      <div class="pane library" data-pane="library" hidden={!$panes.library}>
+      <div class="pane library" data-pane="library" data-tour="library" hidden={!$panes.library}>
         <Sidebar />
       </div>
-      <div class="pane list" data-pane="sheetList" hidden={!$panes.sheetList || covered}>
+      <div class="pane list" data-pane="sheetList" data-tour="sheet-list" hidden={!$panes.sheetList || covered}>
         <SheetList
           sheets={$sheets}
           openId={$current?.id}
@@ -511,8 +510,8 @@
           onreorder={$current && !shown && $editorMode === 'write' && !$essayHidden
             ? () => editor && openReorder(editor)
             : undefined}
-          onsettings={() => (settingsOpen = true)}
-          onshortcuts={() => (shortcutsOpen = true)}
+          onsettings={() => appDialog.set('settings')}
+          onshortcuts={() => appDialog.set('shortcuts')}
         />
         {#if saving && $current && !$current.trashed && saveAnchor}
           <SaveVersionPopover opener={saveAnchor} onclose={closeSaveVersion} />
@@ -705,8 +704,8 @@
     onundo={() => editor && undo(editor.state, editor.view.dispatch)}
   />
 
-  {#if settingsOpen}
-    <Settings onclose={() => (settingsOpen = false)} />
+  {#if $appDialog === 'settings'}
+    <Settings onclose={() => appDialog.set(null)} />
   {/if}
 
   {#if $exportTarget}
@@ -721,8 +720,8 @@
     <ImportReport report={$importReport} onclose={closeImportReport} />
   {/if}
 
-  {#if shortcutsOpen}
-    <ShortcutList onclose={() => (shortcutsOpen = false)} />
+  {#if $appDialog === 'shortcuts'}
+    <ShortcutList onclose={() => appDialog.set(null)} />
   {/if}
 
   {#if doomed !== null}

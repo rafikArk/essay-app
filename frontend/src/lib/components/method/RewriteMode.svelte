@@ -264,6 +264,7 @@
 <!-- The keys come from the fields and the buttons inside. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section
+    data-tour="rewrite-view"
   class={['rewrite', { noticed: $choiceNotice }]}
   aria-label={$t('rewrite.label')}
   onkeydowncapture={keydown}
