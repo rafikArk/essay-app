@@ -33,8 +33,8 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## G5 small (branch `008-small`)
 
-- [ ] T024 Item 7a: set `{ timeout: 15_000 }` on the test "draws one page of rows" in `SheetList.test.ts`.
-- [ ] T025 Item 7b: correct the hold note at `specs/007-app-tour/coordination.md:122`. A held change is also lost at an essay change during the tour (`sheet.ts:144-149`, `saver.ts:98`, `saver.ts:210-211`). Add a test for the log line "tour: content change during hold" (`saver.ts:107`). `make check` passes.
+- [x] T024 Item 7a: set `{ timeout: 15_000 }` on the test "draws one page of rows" in `SheetList.test.ts`.
+- [x] T025 Item 7b: correct the hold note at `specs/007-app-tour/coordination.md:122`. A held change is also lost at an essay change during the tour (`sheet.ts:144-149`, `saver.ts:98`, `saver.ts:210-211`). Add a test for the log line "tour: content change during hold" (`saver.ts:107`). `make check` passes.
 
 ## Capture run (after all groups merge)
 

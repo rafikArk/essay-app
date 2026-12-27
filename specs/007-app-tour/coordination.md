@@ -119,7 +119,7 @@ Next: T016.
 
 T016-T018 are done. `make check` passes. Frontend: 139 test files, 2083 tests, svelte-check 0 errors. Go: 29 packages ok, no Go change.
 
-- default (D113): during the hold, a saver keeps a change and saves it when the hold ends. `flush()` does not reject for it. Thus a window close during the tour loses a change that only a fault can make.
+- default (D113): during the hold, a saver keeps a change and saves it when the hold ends. `flush()` does not reject for it. Only a fault can change an essay during the hold. A window close during the tour loses such a change. An essay change during the tour also loses it: `flush()` resolves (`saver.ts:98`), `show()` opens the next essay (`sheet.ts:144-149`), and `destroy()` drops the old saver (`saver.ts:210-211`). `closeSheet()` also destroys the saver.
 - default (D113): the same hold rule applies to a title or target change, and to the 006 reading list saver.
 - default (D113): a settings patch that is not a view patch (also `theme`) goes to Go during the hold. The view of the screen stays.
 - default (D113): at exit, the tour sends a `cancel` event to each open `dialog` without `data-tour-layer`. At start no dialog was open, so the tour opened them.

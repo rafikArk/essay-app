@@ -15,7 +15,7 @@ vi.mock('../../../wailsjs/go/settings/Service', () => ({
   Update: async () => ({ resolvedLanguage: 'en' }),
 }));
 
-it('draws one page of rows, and more on scroll', () => {
+it('draws one page of rows, and more on scroll', { timeout: 15_000 }, () => {
   const sheets = Array.from({ length: 250 }, (_, i) => ({
     id: i + 1,
     title: `Essay ${i}`,
