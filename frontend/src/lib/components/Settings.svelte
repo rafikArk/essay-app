@@ -1,6 +1,7 @@
 <!-- The interface language, the theme, and the facts about the app (FR-003, FR-005). -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { openLink } from '../editor/linkPolicy';
   import { getAppInfo, type AppInfo, type Settings, type SettingsPatch } from '../api';
   import { t } from '../i18n';
   import { report } from '../stores/library';
@@ -11,6 +12,8 @@
   import './field.css';
 
   let { onclose }: { onclose: () => void } = $props();
+
+  const REPOSITORY = 'https://github.com/rafikArk/essay-app';
 
   const id = $props.id();
   let info = $state.raw<AppInfo | null>(null);
@@ -72,6 +75,21 @@
     </dl>
   {/if}
 
+  <section aria-labelledby="{id}-about">
+    <h3 id="{id}-about">{$t('settings.about')}</h3>
+    <p>{$t('settings.about.license')}</p>
+    <p>
+      <Button variant="link" onclick={() => openLink(REPOSITORY)}>
+        {$t('settings.about.source')}
+      </Button>
+    </p>
+    <h4>{$t('settings.about.credits')}</h4>
+    <ul>
+      <li>{$t('settings.about.wails')}</li>
+      <li>{$t('settings.about.fonts')}</li>
+    </ul>
+  </section>
+
   <div class="actions">
     <Button onclick={onclose}>{$t('settings.close')}</Button>
   </div>
@@ -101,5 +119,28 @@
     margin-inline-start: 0;
     margin-block-end: var(--space-2);
     overflow-wrap: anywhere;
+  }
+
+  section {
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
+    line-height: var(--line-caption);
+  }
+
+  h3,
+  h4 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-ui);
+    line-height: var(--line-ui);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    margin-block: 0;
+    padding-inline-start: var(--space-4);
   }
 </style>
