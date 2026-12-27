@@ -56,6 +56,7 @@ describe('tour steps', () => {
   });
 
   it('has a prepare that succeeds in each step', async () => {
-    for (const step of steps) await expect(step.prepare({ lang: 'en' })).resolves.toEqual({ ok: true });
+    for (const step of steps)
+      await expect(step.prepare({ lang: 'en' })).resolves.toEqual({ ok: true });
   });
 });

@@ -172,7 +172,8 @@ export function newSheet(lang: Lang): Promise<void> {
   });
 }
 
-function close(): void {
+/** Shows no essay. The open essay must be saved first. */
+export function closeSheet(): void {
   turn++;
   saver?.destroy();
   saver = null;
@@ -195,7 +196,7 @@ async function sync(): Promise<void> {
   if (get(current)?.id !== open.id) return;
   if (!next || (next.trashed && !open.trashed)) {
     if (next) await updateSettings({ clearLastSheet: true });
-    close();
+    closeSheet();
     return;
   }
   const { groupId, starred, trashed } = next;
