@@ -30,6 +30,7 @@
   import { findShortcut } from './lib/find/keys';
   import { guardDrops } from './lib/dropGuard';
   import { guardArabicMarks } from './lib/text/arabicMarks';
+  import { guardFieldUndo } from './lib/text/fieldUndo';
   import { formatDate, formatNumber, language, t, type MessageKey } from './lib/i18n';
   import { turnOff, turnOn } from './lib/guide/transitions';
   import {
@@ -431,6 +432,7 @@
     const offMenu = blockNativeMenu(window);
     const offDrop = guardDrops(window);
     const offMarks = guardArabicMarks(window);
+    const offUndo = guardFieldUndo(window);
     const blockMenu = (event: Event) => openItemMenu((event as CustomEvent<string>).detail);
     window.addEventListener(BLOCK_MENU, blockMenu);
     const openNotes = (event: Event) => {
@@ -448,6 +450,7 @@
       offClose();
       offDrop();
       offMarks();
+      offUndo();
     };
   });
 </script>
