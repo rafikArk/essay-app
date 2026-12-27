@@ -119,3 +119,13 @@ Branch: `005-design-ux`. Worktree: `.claude/worktrees/agent-a1b77ea1938ae69b6`. 
 - 10c checkpoint: T099, T096 done. T095 open: only write the results in `audit/audit.md` and tick. Results: reduced motion pass (hover fill frames 5 to 11 with animations, 0 without); latency median/p95/max ms en 47/63/80, ar 55/71/111 (1 of 142 over 100); scale 200% pass for 01, 11, 12, 17, 22, 29 (en, ar) and 20 (ar), no new clip (08 and en 20 not driven at 200%); offline: strace shows AF_UNIX only, netns isolation not permitted (USER: real offline run); raw-value baseline now empty; USER: pressed states, SC-006, SC-007, felt latency, SC-010.
 - 10c checkpoint (2026-12-26): T100, T101, and T102 done. The D89 gray was the hover fill on disabled `primary` and `danger` buttons. The user must check the new images `30-*`, `31-*`, `32-*`, and `gallery-hover-*` in `audit/after/`. Then T098 can run. `make check` passes, 808 tests.
 - 10c checkpoint (2026-12-26): the user accepted the "after" set (SC-010). T098 is done. Merge `f937486` brings main (`502d4ac`) into `005-design-ux`. `make check` (808 tests) and `make windows` pass. 005 is ready to merge into main.
+
+## Fix narrow 800 (2026-12-27)
+
+- Commit: b118909 (`PaneHeader.svelte`, `docs/design/components.md`).
+- `make check` passes: 2022 frontend tests, all Go packages.
+- The fix is CSS only, so it has no new test. The tab list tests already check the name and the tooltip of icon-only tabs.
+- Window check: Xephyr `:97`, states `01-main` and `34-outline-items`, en and ar, light and dark, 800x600 and 1280x800. The result is pass.
+- Images: `/tmp/claude-1000/s/262335383522/scratchpad/narrow-after` (before: `narrow-before`).
+- default (D113): below a window width of 1024 px, the header icon buttons are `--size-target-min` wide. The height stays 32 px.
+- default (D113): all header buttons stay in the header. No button moves into a menu.
