@@ -51,3 +51,4 @@ Branch `008-review-fixes` (main checkout, 1cf1e06). All groups G1-G8 are merged.
 ## Next session (saved 2026-12-27, all 008 work done)
 
 Branch `008-review-fixes`, all tasks ticked, no agent, no worktree. Open for the user: merge into main (offered); title field Ctrl+Z after Backspace (old fault, decision); open the Outline pane for the guide essay at first start (offer); person-only checks (ledger item 4, live press, Arabic sign-off). Nothing is pushed.
+- 2026-12-27: user request (verbatim): "open the outline pane for the guide essay at first start". Added T047 (G10).
