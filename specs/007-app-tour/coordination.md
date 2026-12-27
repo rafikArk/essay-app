@@ -47,3 +47,9 @@ Then Phase 0 rebases `007-app-tour` on `main` and runs the target audit (plan "S
 - The `tour` icon shape.
 - The 176 tour captures (SC-003).
 - Default 8: old libraries see the offer banner one time after the update.
+
+## Phase 0 run (2026-12-27)
+
+- T001: 002, 003, 004, 005, and 006 are merged into `main` (head 1a5e951, last code merge e721391). The open items of 002 to 006 are person checks only. default (D113): they do not block 007.
+- T002: `main` merged into `007-app-tour` (285410f), no conflict. default (D113): a merge, not a rebase, as for 003 and 004.
+- T003: `make check` passes with no 007 code. Frontend: 133 test files, 2022 tests, svelte-check 0 errors. Go: 29 packages, 268 top-level tests pass (481 with subtests), 3 skip.
