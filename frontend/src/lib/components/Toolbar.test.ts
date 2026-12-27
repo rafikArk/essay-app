@@ -2,6 +2,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { expect, it } from 'vitest';
 import { createEditor, setEditable } from '../editor/createEditor';
 import Toolbar from './Toolbar.svelte';
+import source from './Toolbar.svelte?raw';
 
 it('marks the selection as a foreign term (FR-032)', () => {
   const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
@@ -150,4 +151,21 @@ it('mounts with a destroyed editor', () => {
     flushSync();
     unmount(toolbar);
   }).not.toThrow();
+});
+
+// jsdom applies no container query, so this test reads the style text too.
+it('has a short block type label for a narrow bar', () => {
+  const editor = createEditor({ lang: 'en', content: '<h2>word</h2>' });
+  const target = document.createElement('div');
+  const toolbar = mount(Toolbar, { target, props: { editor } });
+  flushSync();
+  const button = target.querySelector<HTMLButtonElement>('[aria-label^="Block type"]')!;
+  expect(button.querySelector('.short-text')!.textContent).toBe('H2');
+  expect(button.querySelector('.full-text')!.textContent).toBe('Heading 2');
+  expect(button.getAttribute('aria-label')).toBe('Block type: Heading 2');
+  expect(source).toMatch(
+    /@container \(inline-size < 248px\) \{[^@]*\.short-text\) \{\s*display: inline;/,
+  );
+  unmount(toolbar);
+  editor.destroy();
 });

@@ -29,6 +29,7 @@
   import SaveVersionPopover from './lib/history/SaveVersionPopover.svelte';
   import { findShortcut } from './lib/find/keys';
   import { guardDrops } from './lib/dropGuard';
+  import { guardArabicMarks } from './lib/text/arabicMarks';
   import { formatDate, formatNumber, language, t, type MessageKey } from './lib/i18n';
   import { turnOff, turnOn } from './lib/guide/transitions';
   import {
@@ -49,7 +50,7 @@
   import { closeImportReport, importReport, startImport } from './lib/stores/import';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
   import { failure, libraryEmpty, report, sheets, watchLibrary } from './lib/stores/library';
-  import { updateSettings } from './lib/stores/settings';
+  import { settings, updateSettings } from './lib/stores/settings';
   import {
     closePreview,
     historyNotice,
@@ -128,6 +129,8 @@
 
   /** After the settings and the last essay are there: the offer, or the tour of the demo. */
   async function welcome(): Promise<void> {
+    // The first start of a new library shows the outline of the guide essay.
+    if ($settings?.newLibrary && $current) openMethodPane('outline');
     if (shouldOffer()) {
       tourOffer = true;
       // The app offers the tour one time, so the offer counts when it shows.
@@ -427,6 +430,7 @@
     const offUi = watchUi();
     const offMenu = blockNativeMenu(window);
     const offDrop = guardDrops(window);
+    const offMarks = guardArabicMarks(window);
     const blockMenu = (event: Event) => openItemMenu((event as CustomEvent<string>).detail);
     window.addEventListener(BLOCK_MENU, blockMenu);
     const openNotes = (event: Event) => {
@@ -443,6 +447,7 @@
       offLibrary();
       offClose();
       offDrop();
+      offMarks();
     };
   });
 </script>

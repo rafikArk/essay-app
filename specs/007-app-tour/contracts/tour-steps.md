@@ -18,7 +18,7 @@ The 22 steps of the spec "Tour Steps", in order. `lib/tour/steps.ts` holds this 
 
 | # | Id | Targets (`data-tour`) | Component | `prepare` (demo / own) | Fallback when content is missing | Keys |
 |---|---|---|---|---|---|---|
-| 1 | `start.welcome` | none (whole window) | none | Opens the Writing essay / no change | none | none |
+| 1 | `start.welcome` | none (whole window) | none | Opens the Writing essay / no change | none | `tour.next`, `tour.previous`, `tour.exit` |
 | 2 | `writing.library` | `library` | `App.svelte` library pane (`data-pane="library"`) | Opens the library pane. Scope "All". | none | `app.libraryPane`, `app.newGroup` |
 | 3 | `writing.sheets` | `sheet-list` | `App.svelte` sheet list pane | Opens the sheet list pane | none | `app.sheetListPane`, `app.newEssay`, `library.filter` |
 | 4 | `writing.header` | `essay-header` | `EssayHeader.svelte` | Opens the Writing essay / open essay | No essay: marks `new-essay` (sheet list header button) | none |

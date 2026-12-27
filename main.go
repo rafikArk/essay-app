@@ -36,7 +36,8 @@ var assets embed.FS
 
 // icon is the window icon. tools/icons/make_icons.py makes it.
 //
-//go:embed build/appicon.png
+// GTK 3 drops a window icon over 256 px, so the window gets the 256 px icon.
+//go:embed docs/assets/icon/essayapp-256.png
 var icon []byte
 
 // fonts are the faces of the PDF export (004 research R3).
@@ -106,6 +107,10 @@ func main() {
 				stopWithError(ctx, err)
 			}
 			opened.Store(lib)
+			// A new library gets the welcome essay. The app can run without it.
+			if err := app.SeedWelcome(lib); err != nil {
+				log.Printf("welcome essay: %v", err)
+			}
 			emit := func(event string, payload any) { runtime.EventsEmit(ctx, event, payload) }
 			portal := theme.Watch(func(scheme string) {
 				emit("system:color-scheme", map[string]string{"scheme": scheme})

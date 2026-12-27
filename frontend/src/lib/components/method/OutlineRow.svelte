@@ -149,6 +149,10 @@
     background: var(--color-fill-hover);
   }
 
+  .outline-row:active {
+    background: var(--color-fill-pressed);
+  }
+
   .outline-row[aria-current] {
     background: var(--color-selected-inactive);
   }
@@ -192,6 +196,10 @@
   button.disclosure:hover:not(:disabled) {
     background: var(--color-fill-hover);
     color: var(--color-text);
+  }
+
+  button.disclosure:active:not(:disabled) {
+    background: var(--color-fill-pressed);
   }
 
   .grow {

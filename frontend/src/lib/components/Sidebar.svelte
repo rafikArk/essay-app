@@ -397,6 +397,10 @@
     color: var(--color-text-muted);
   }
 
+  .twisty:active {
+    background: var(--color-fill-pressed);
+  }
+
   /* The chevron column already gives space before the icon. */
   .list-row > .group {
     padding-inline-start: var(--space-1);
@@ -441,6 +445,10 @@
 
   .swatch:hover {
     background: var(--color-fill-hover);
+  }
+
+  .swatch:active {
+    background: var(--color-fill-pressed);
   }
 
   .swatch[aria-pressed='true'] {

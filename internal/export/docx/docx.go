@@ -107,7 +107,8 @@ type piece struct {
 }
 
 // flatten gives the runs of the inlines. The isolate characters go into the first and the
-// last text run of an isolate, so that they have the direction of its letters.
+// last text run of an isolate, so that they have the direction of its letters. A right-to-left
+// isolate gets no characters when its first run already has w:rtl (004 plan D5).
 func flatten(inlines []model.Inline, lang string) []piece {
 	var out []piece
 	for _, in := range inlines {
@@ -126,6 +127,11 @@ func flatten(inlines []model.Inline, lang string) []piece {
 		}
 		open := lri
 		if in.Dir == bidi.RTL {
+			// LibreOffice draws quote marks on top of letters when U+2067 and w:rtl are both there.
+			if first := inner[0]; first.kind == model.Text && hasRTL(first.text) {
+				out = append(out, inner...)
+				continue
+			}
 			open = rli
 		}
 		if first := inner[0]; first.kind == model.Text {
@@ -143,6 +149,9 @@ func flatten(inlines []model.Inline, lang string) []piece {
 	}
 	return out
 }
+
+// hasRTL reports whether the run of this text gets w:rtl.
+func hasRTL(s string) bool { return strings.IndexFunc(s, bidi.IsRTL) >= 0 }
 
 // runs gives the XML of the inlines. Runs of one link go into one hyperlink.
 func (b *builder) runs(inlines []model.Inline) string {
@@ -199,7 +208,7 @@ func run(p piece) string {
 	case model.FootnoteRef:
 		content.WriteString(`<w:footnoteReference w:id="` + itoa(p.note) + `"/>`)
 	default:
-		if strings.IndexFunc(p.text, bidi.IsRTL) >= 0 {
+		if hasRTL(p.text) {
 			rPr.WriteString(`<w:rtl/>`)
 		}
 		rPr.WriteString(langXML[p.lang])

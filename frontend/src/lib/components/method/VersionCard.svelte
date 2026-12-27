@@ -147,6 +147,10 @@
     background: var(--color-fill-hover);
   }
 
+  .version-card:active {
+    background: var(--color-fill-pressed);
+  }
+
   .version-card.chosen {
     background: var(--color-selected-inactive);
   }

@@ -76,6 +76,6 @@ Status: design reference for 005, and for 002 to 004 (FR-035, FR-040). Decision:
 | `replace` | Show or hide replace | yes | Find bar |
 | `guide` | Guide (signpost) | yes | Method pane tab, status bar step button |
 | `skip` | Skipped step (arrow over a line) | yes | Step row mark |
-| `tour` | App tour (flag on a pole over a dotted path) | yes | Editor top bar, before `settings` |
+| `tour` | App tour (flag on a pole) | yes | Editor top bar, before `settings` |
 
 A feature that adds an icon adds a row here with its mirror value.

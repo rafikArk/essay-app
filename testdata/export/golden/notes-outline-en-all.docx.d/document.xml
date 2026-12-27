@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="w14"><w:body>
 <w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>Attention and Practice</w:t></w:r></w:p>
-<w:p><w:r><w:t>Practice builds focus. The word “</w:t></w:r><w:r><w:rPr><w:rtl/></w:rPr><w:t xml:space="preserve">⁧قلم⁩</w:t></w:r><w:r><w:t>” means pen.</w:t></w:r></w:p>
+<w:p><w:r><w:t>Practice builds focus. The word “</w:t></w:r><w:r><w:rPr><w:rtl/></w:rPr><w:t>قلم</w:t></w:r><w:r><w:t>” means pen.</w:t></w:r></w:p>
 <w:p><w:r><w:t>Short sessions work better than long ones.</w:t></w:r></w:p>
 <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Topic and outline</w:t></w:r></w:p>
 <w:p><w:r><w:t>How a writer keeps attention</w:t></w:r></w:p>
@@ -18,7 +18,7 @@
 <w:p><w:r><w:t>Add an example here</w:t></w:r></w:p>
 <w:p><w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>Practice builds focus.</w:t></w:r></w:p>
 <w:p><w:r><w:t>Say what focus means</w:t></w:r></w:p>
-<w:p><w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>The word “</w:t></w:r><w:r><w:rPr><w:b/><w:bCs/><w:rtl/></w:rPr><w:t xml:space="preserve">⁧قلم⁩</w:t></w:r><w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>” means pen.</w:t></w:r></w:p>
+<w:p><w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>The word “</w:t></w:r><w:r><w:rPr><w:b/><w:bCs/><w:rtl/></w:rPr><w:t>قلم</w:t></w:r><w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>” means pen.</w:t></w:r></w:p>
 <w:p><w:r><w:t>Keep the Arabic word</w:t></w:r></w:p>
 <w:p><w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>Essay</w:t></w:r></w:p>
 <w:p><w:r><w:t>This item was deleted</w:t></w:r></w:p>

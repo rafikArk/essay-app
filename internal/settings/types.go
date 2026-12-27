@@ -12,6 +12,7 @@ type Settings struct {
 	Scope            Scope       `json:"scope"`
 	Sort             Sort        `json:"sort"`
 	Find             FindOptions `json:"find"`
+	NewLibrary       bool        `json:"newLibrary"`     // this run made the library file
 	GuideIntroSeen   bool        `json:"guideIntroSeen"` // the writer closed the guide note
 
 	TourPosition TourPosition `json:"tourPosition"`

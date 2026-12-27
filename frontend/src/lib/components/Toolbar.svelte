@@ -2,7 +2,7 @@
   import type { ChainedCommands, Editor } from '@tiptap/core';
   import { addFootnote } from '../editor/extensions/footnote';
   import { applyLink, LINK_REQUEST } from '../editor/linkPolicy';
-  import { t } from '../i18n';
+  import { t, type MessageKey } from '../i18n';
   import { keysOf, labelOf, type ShortcutId } from '../shortcuts';
   import IconButton from './IconButton.svelte';
   import type { IconName } from './icons/UiIcon.svelte';
@@ -46,11 +46,12 @@
     return () => dom.removeEventListener(LINK_REQUEST, openLinkDialog);
   });
 
-  // The block types of the block type menu.
-  const blocks: Command[] = [
-    { id: 'editor.paragraph', run: (chain) => chain.setParagraph().run(), mark: ['paragraph'] },
-    ...([1, 2, 3] as const).map((level): Command => ({
+  // The block types of the block type menu. A narrow bar shows the short label.
+  const blocks: (Command & { short: MessageKey })[] = [
+    { id: 'editor.paragraph', short: 'toolbar.paragraphShort', run: (chain) => chain.setParagraph().run(), mark: ['paragraph'] },
+    ...([1, 2, 3] as const).map((level): Command & { short: MessageKey } => ({
       id: `editor.heading${level}`,
+      short: `toolbar.heading${level}Short`,
       run: (chain) => chain.toggleHeading({ level }).run(),
       mark: ['heading', { level }],
     })),
@@ -173,6 +174,7 @@
           <Menu
             label={$t('toolbar.blockType')}
             text={$t(labelOf(current.id))}
+            shortText={$t(current.short)}
             items={blockItems}
             disabled={!editable}
           />
@@ -264,6 +266,29 @@
   .block-type :global([aria-haspopup='menu'] bdi) {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* With the full label, group 1 and "More" do not fit. The button then shows the short label.
+     This is the case below a window of about 900 px with both panes open. */
+  @container (inline-size < 248px) {
+    .block-type :global([aria-haspopup='menu']) {
+      inline-size: auto;
+    }
+
+    .block-type :global([aria-haspopup='menu'] .full-text) {
+      display: none;
+    }
+
+    .block-type :global([aria-haspopup='menu'] .short-text) {
+      display: inline;
+    }
+  }
+
+  /* At the smallest window, the chevron has no space. */
+  @container (inline-size < 96px) {
+    .block-type :global([aria-haspopup='menu'] svg) {
+      display: none;
+    }
   }
 
   /*
