@@ -65,4 +65,4 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 ## G11 title field undo (user request 2026-12-27)
 
-- [ ] T048 In the title field, Ctrl+Z after Backspace does not restore the deleted text (also Latin). Reproduce it, find the cause, and fix it so Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y) undo and redo typing and deletes in the title. Keep the G6 Arabic mark delete working with undo. Add tests. `make check` passes.
+- [x] T048 In the title field, Ctrl+Z after Backspace does not restore the deleted text (also Latin). Reproduce it, find the cause, and fix it so Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y) undo and redo typing and deletes in the title. Keep the G6 Arabic mark delete working with undo. Add tests. `make check` passes.

@@ -77,7 +77,7 @@
     const quote = quoteFor(input.value.slice(0, start).slice(-1), data, lang);
     if (quote === data) return;
     event.preventDefault();
-    // execCommand keeps the native undo of the field.
+    // execCommand sends the usual input events, so undo has the step.
     if (document.execCommand?.('insertText', false, quote)) return;
     input.setRangeText(quote, start, end, 'end');
     input.dispatchEvent(new Event('input', { bubbles: true }));
