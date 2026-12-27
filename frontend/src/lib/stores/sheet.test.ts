@@ -1,5 +1,6 @@
 import { get } from 'svelte/store';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { holdOff, holdOn } from '../tour/held';
 import { setScope, sheets } from './library';
 import {
   current,
@@ -241,4 +242,18 @@ it('gives one undo notice for the last move to the trash, and Undo restores it',
   await undoTrash();
   expect(state.calls).toEqual([]);
   state.trashed.clear();
+});
+
+it('loses a held change at an essay change, and logs it', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  await openSheet(1);
+  holdOn();
+  editContent(() => ({ docJson: '{}', wordCount: 0, charCount: 0, excerpt: '' }));
+  await openSheet(2);
+  holdOff();
+
+  expect(get(current)?.id).toBe(2);
+  expect(state.calls).not.toContain('save 1');
+  expect(log).toHaveBeenCalledWith('tour: content change during hold');
+  log.mockRestore();
 });
