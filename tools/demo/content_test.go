@@ -229,7 +229,7 @@ func TestContentHistoryAndSearch(t *testing.T) {
 	eachContent(t, func(t *testing.T, c content) {
 		for _, origin := range []string{"writer", "before_replace_all"} {
 			var n int
-			err := c.st.DB.QueryRow(`SELECT count(*) FROM versions WHERE sheet_id = ? AND origin = ?`,
+			err := c.st.DB.QueryRow(`SELECT count(*) FROM essay_versions WHERE sheet_id = ? AND origin = ?`,
 				c.ids["history"], origin).Scan(&n)
 			if err != nil || n != 1 {
 				t.Errorf("%d versions with the origin %s: %v", n, origin, err)

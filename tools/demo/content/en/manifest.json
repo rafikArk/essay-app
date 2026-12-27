@@ -1,0 +1,207 @@
+{
+  "lang": "en",
+  "searchWord": "harbor",
+  "groups": [
+    {
+      "key": "city",
+      "name": "City essays",
+      "color": "teal",
+      "icon": "globe",
+      "parent": null
+    },
+    {
+      "key": "walks",
+      "name": "Walks",
+      "color": "orange",
+      "icon": "leaf",
+      "parent": "city"
+    },
+    {
+      "key": "markets",
+      "name": "Markets",
+      "color": "purple",
+      "icon": "notebook",
+      "parent": "city"
+    }
+  ],
+  "essays": [
+    {
+      "key": "writing",
+      "file": "writing.md",
+      "group": "walks",
+      "topic": "What does a morning walk show about a port town?",
+      "starred": true,
+      "foreignTerms": [
+        {
+          "text": "سوق",
+          "lang": "ar"
+        },
+        {
+          "text": "ميناء",
+          "lang": "ar"
+        }
+      ]
+    },
+    {
+      "key": "method",
+      "file": "method.md",
+      "group": "markets",
+      "topic": "Why does a market stay where it is after the boats have gone?",
+      "target": 900,
+      "outline": [
+        {
+          "id": "mk00q7r2s8t4",
+          "text": "Goods stop at the water",
+          "level": 1,
+          "color": "blue"
+        },
+        {
+          "id": "mk01q7r2s8t4",
+          "text": "Carrying is costly",
+          "level": 2,
+          "paragraphs": [
+            0
+          ]
+        },
+        {
+          "id": "mk02q7r2s8t4",
+          "text": "The first stalls are planks",
+          "level": 2,
+          "paragraphs": [
+            1
+          ]
+        },
+        {
+          "id": "mk03q7r2s8t4",
+          "text": "The crowd becomes the reason",
+          "level": 1,
+          "color": "orange"
+        },
+        {
+          "id": "mk04q7r2s8t4",
+          "text": "Sellers follow buyers",
+          "level": 2,
+          "paragraphs": [
+            2
+          ]
+        },
+        {
+          "id": "mk05q7r2s8t4",
+          "text": "The place outlives its cause",
+          "level": 2,
+          "paragraphs": [
+            3
+          ]
+        },
+        {
+          "id": "mk06q7r2s8t4",
+          "text": "Stone fixes the choice",
+          "level": 1,
+          "color": "green"
+        },
+        {
+          "id": "mk07q7r2s8t4",
+          "text": "Rent, walls and a gate",
+          "level": 2,
+          "paragraphs": [
+            4
+          ]
+        },
+        {
+          "id": "mk08q7r2s8t4",
+          "text": "Cellars and drains",
+          "level": 2,
+          "paragraphs": [
+            5
+          ]
+        },
+        {
+          "id": "mk09q7r2s8t4",
+          "text": "The harbor empties and habit holds",
+          "level": 1,
+          "color": "purple",
+          "paragraphs": [
+            6,
+            7
+          ]
+        },
+        {
+          "id": "mk10q7r2s8t4",
+          "text": "Keep the address, change the traffic",
+          "level": 1,
+          "color": "teal",
+          "paragraphs": [
+            8
+          ]
+        },
+        {
+          "id": "mk11q7r2s8t4",
+          "text": "Objection: trucks cannot wait for night",
+          "level": 2
+        }
+      ],
+      "versions": [
+        {
+          "sentence": "A market begins where goods stop moving.",
+          "alternatives": [
+            "Where the goods come to rest, the selling starts.",
+            "The first market is the spot where the carrying ends."
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "target": "essay",
+          "text": "Open with the harbor at dawn? Decide after the second draft."
+        },
+        {
+          "target": "item:mk09q7r2s8t4",
+          "text": "Find the year when the cargo moved down the coast."
+        },
+        {
+          "target": "sentence:Stone makes the choice hard to undo.",
+          "text": "Too strong? Some towns did move their halls."
+        }
+      ],
+      "setAside": [
+        {
+          "text": "My grandmother bought her fish from the same family for most of her life, and she never once asked the price.",
+          "afterParagraph": 3
+        }
+      ]
+    },
+    {
+      "key": "history",
+      "file": "history.md",
+      "group": "city",
+      "topic": "What does a breakwater do for a town?",
+      "history": {
+        "name": "First draft",
+        "addParagraph": "Last January the sea came over the top. The harbor held, and the ferry sailed two hours late."
+      }
+    },
+    {
+      "key": "guide",
+      "file": "guide.md",
+      "group": "city",
+      "topic": "Should the old quay close to cars?",
+      "guide": {
+        "step": 5,
+        "states": "ddsdnnnnn",
+        "readingList": "Traffic counts for the quay, from the town office. Minutes of the shopkeepers' meeting in May. A report on the summer closure up the coast."
+      }
+    },
+    {
+      "key": "trash",
+      "file": "trash.md",
+      "group": null,
+      "topic": "Why is the number four bus late?",
+      "trashed": true
+    },
+    {
+      "key": "sample",
+      "file": "sample.md",
+      "sampleOnly": true
+    }
+  ]
+}
