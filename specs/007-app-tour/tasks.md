@@ -128,9 +128,9 @@
 - [X] T052 Add `--library demo` and the states `tour-01` to `tour-22` to `tools/audit/capture.py`, with the probe build and the cover check of `contracts/tour-ui.md` "Window checks".
 - [X] T053 Run the 176 captures in the background, one language and theme at a time, with a log in the scratchpad (SC-003). No command blocks more than 270 seconds.
 - [X] T054 Check the capture report and a sample of the images for each step. Fix each failed state and capture it again. Write the result in `specs/007-app-tour/walk-log.md`.
-- [ ] T055 Do quickstart "US1" and "US3" on `make demo`, with the Orca check and the time of one full tour (SC-002). Write each result in `walk-log.md`. Put a step that needs a person on the user review list.
-- [ ] T056 Do quickstart "Own library" and "Edge cases" 1 to 4. Compare `sheets`, `notes`, `versions`, and the guide tables with a copy (SC-004). Write each result in `walk-log.md`.
-- [ ] T057 [P] Check that the shortcut list shows the area "tour" after the 006 area. Add the section "Try the demo" to `README.md`.
+- [x] T055 Do quickstart "US1" and "US3" on `make demo`, with the Orca check and the time of one full tour (SC-002). Write each result in `walk-log.md`. Put a step that needs a person on the user review list.
+- [x] T056 Do quickstart "Own library" and "Edge cases" 1 to 4. Compare `sheets`, `notes`, `versions`, and the guide tables with a copy (SC-004). Write each result in `walk-log.md`.
+- [x] T057 [P] Check that the shortcut list shows the area "tour" after the 006 area. Add the section "Try the demo" to `README.md`.
 - [ ] T058 Run `make windows` and `make check`. Write the state, the user review list, and quickstart "Edge cases" step 5 (a Windows person check) in `specs/007-app-tour/coordination.md`. Commit.
 
 ## Dependencies
