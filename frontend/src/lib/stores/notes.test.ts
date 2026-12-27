@@ -15,6 +15,7 @@ import {
 import { current, flush, locked } from './sheet';
 import { failure } from './library';
 import { createCloseFlow } from './saver';
+import { holdOff, holdOn } from '../tour/held';
 
 const api = vi.hoisted(() => ({
   calls: [] as string[],
@@ -145,6 +146,20 @@ describe('notes store', () => {
     editNote(10, 'c', '');
     await flush();
     expect(saved().at(-1)).toBe('note 10 1 c');
+  });
+
+  it('keeps a note change unsaved during the tour hold', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await openNotes(1);
+    holdOn();
+    editNote(10, 'a', '');
+    await vi.advanceTimersByTimeAsync(10_000);
+    await flush();
+    expect(saved()).toEqual([]);
+    holdOff();
+    await flush();
+    expect(saved()).toEqual(['note 10 0 a']);
+    log.mockRestore();
   });
 
   it('cuts the excerpt at 120 characters', async () => {

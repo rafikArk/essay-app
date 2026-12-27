@@ -18,3 +18,16 @@ func TestDataDir(t *testing.T) {
 		}
 	}
 }
+
+// Windows ignores XDG_DATA_HOME, so the data folder stays the default folder.
+func TestInstanceIDWindowsPath(t *testing.T) {
+	const def = `C:\Users\w\AppData\Local\essayapp`
+	for _, dir := range []string{def, def + `\`, `C:/Users/w/AppData/Local/essayapp`} {
+		if got := InstanceID(dir, def); got != "essayapp" {
+			t.Errorf("%q: got %q", dir, got)
+		}
+	}
+	if got := InstanceID(`D:\demo\essayapp`, def); len(got) != len("essayapp-12345678") {
+		t.Errorf("other folder: got %q", got)
+	}
+}

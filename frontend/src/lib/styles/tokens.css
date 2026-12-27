@@ -24,6 +24,7 @@
   --size-dialog-confirm: 400px;
   --size-dialog-form: 480px;
   --size-dialog-list: 60vh;
+  --size-tour-card: 360px;
   --size-target-min: 24px;
   --size-footnote-popover: 18rem;
   --size-gap-cursor: 20px;
@@ -56,6 +57,7 @@
 
   --layer-bar: 1;
   --layer-toast: 10;
+  --z-tour: 20;
 }
 
 /* The type scale. `:lang(en)` gives an English part in an Arabic page the Latin values again. */

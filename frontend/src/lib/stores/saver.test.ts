@@ -1,5 +1,6 @@
 import { get } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdOff, holdOn } from '../tour/held';
 import { createCloseFlow, createSaver, flushAll, type SaverApi } from './saver';
 
 vi.mock('../api', () => ({}));
@@ -285,5 +286,52 @@ describe('flushAll', () => {
     saver.changeContent(content('a'));
     await flushAll();
     expect(saver.revision()).toBe(1);
+  });
+});
+
+describe('saver during the tour hold', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    holdOff();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('keeps a content change unsaved and logs it', async () => {
+    const { saver, api } = setup();
+    holdOn();
+    saver.changeContent(content('a'));
+    await vi.advanceTimersByTimeAsync(10_000);
+    await saver.flush();
+    await flushAll();
+
+    expect(api.saveContent).not.toHaveBeenCalled();
+    expect(get(saver.state).status).toBe('pending');
+    expect(console.error).toHaveBeenCalledWith('tour: content change during hold');
+  });
+
+  it('saves the change when the hold ends', async () => {
+    const { saver, api } = setup();
+    holdOn();
+    saver.changeContent(content('a'));
+    holdOff();
+    await saver.flush();
+
+    expect(sent(api)).toEqual(['a']);
+    expect(get(saver.state).status).toBe('idle');
+  });
+
+  it('saves nothing after its end', async () => {
+    const { saver, api } = setup();
+    holdOn();
+    saver.changeContent(content('a'));
+    saver.destroy();
+    holdOff();
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(api.saveContent).not.toHaveBeenCalled();
   });
 });

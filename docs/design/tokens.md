@@ -127,6 +127,7 @@ A 4 px grid. Only these steps exist.
 | `--size-dialog-confirm` | 400px | Width of a confirmation dialog |
 | `--size-dialog-form` | 480px | Width of a form dialog |
 | `--size-dialog-list` | 60vh | Height limit of the list in the shortcut list dialog |
+| `--size-tour-card` | 360px | Width of the card of the app tour (007) |
 | `--size-row` | 36px | Minimum height of a library row and a menu item |
 | `--size-target-min` | 24px | The smallest pointer target |
 | `--size-footnote-popover` | 18rem | Width of the footnote popover |
@@ -161,6 +162,8 @@ A 4 px grid. Only these steps exist.
 | Raised | `--shadow-raised` | `0 4px 16px rgb(40 34 24 / 12%), 0 0 0 1px rgb(40 34 24 / 8%)` | `0 4px 16px rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 8%)` | Menus, popovers, tooltips, toasts |
 | Dialog | `--shadow-dialog` | `0 12px 40px rgb(40 34 24 / 20%), 0 0 0 1px rgb(40 34 24 / 8%)` | `0 12px 40px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 10%)` | Modal dialogs |
 | Dialog backdrop | `--color-backdrop` | `rgb(36 34 30 / 24%)` | `rgb(0 0 0 / 50%)` | `dialog::backdrop` |
+| Tour dim | `--color-tour-scrim` | `rgb(36 34 30 / 45%)` | `rgb(0 0 0 / 65%)` | The dim around the ring of the app tour (007). The tour card keeps the text contrast of `surface-raised`. |
+| Tour ring | `--shadow-tour-ring` | `0 0 0 200vmax var(--color-tour-scrim)` | `0 0 0 200vmax var(--color-tour-scrim)` | The box shadow of the tour ring. It dims the rest of the window (007). |
 
 The shadows and the backdrop are theme values, so they live in `themes.css`.
 
@@ -181,5 +184,6 @@ Nothing inside the essay column animates. Motion must not delay input.
 |---|---|---|
 | `--layer-bar` | 1 | Editor top bar over the scroll area |
 | `--layer-toast` | 10 | Toast region |
+| `--z-tour` | 20 | Tour layer in the gallery, where it is not modal (007) |
 
 Menus, popovers, tooltips, and dialogs use the top layer (`popover`, `dialog`). They need no z-index.

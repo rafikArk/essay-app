@@ -24,7 +24,7 @@
   });
 </script>
 
-<Dialog width="form" aria-labelledby="{id}-title" oncancel={onclose}>
+<Dialog width="form" data-tour="settings-dialog" aria-labelledby="{id}-title" oncancel={onclose}>
   <h2 id="{id}-title">{$t('settings.title')}</h2>
 
   <label>

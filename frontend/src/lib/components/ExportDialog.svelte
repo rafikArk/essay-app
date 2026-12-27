@@ -91,7 +91,7 @@
 </script>
 
 {#if defaults}
-  <Dialog width="form" aria-labelledby="{id}-title" oncancel={onclose}>
+  <Dialog width="form" data-tour="export-dialog" aria-labelledby="{id}-title" oncancel={onclose}>
     <form
       onsubmit={(event) => {
         event.preventDefault();

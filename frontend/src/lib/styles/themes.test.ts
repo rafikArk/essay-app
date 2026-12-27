@@ -6,6 +6,12 @@ const variables = (selector: string) => {
   return [...block.matchAll(/(--[-a-z]+)\s*:/g)].map((match) => match[1]);
 };
 
+it('has a dim for the app tour, and it is not opaque (007 research R5)', () => {
+  const values = [...css.matchAll(/--color-tour-scrim:\s*rgb\([^)]*\/ (\d+)%\)/g)];
+  expect(values).toHaveLength(2);
+  for (const [, alpha] of values) expect(Number(alpha)).toBeLessThan(100);
+});
+
 it('gives each variable of the light theme a dark value (FR-003)', () => {
   const light = variables("[data-theme='light']");
   expect(light.length).toBeGreaterThan(10);

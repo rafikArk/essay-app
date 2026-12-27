@@ -12,7 +12,7 @@
   const listed = areas.filter((area) => shortcuts.some((entry) => entry.area === area));
 </script>
 
-<Dialog width="form" aria-labelledby="{id}-title" oncancel={onclose}>
+<Dialog width="form" data-tour="shortcut-list" aria-labelledby="{id}-title" oncancel={onclose}>
   <h2 id="{id}-title">{$t('shortcuts.open')}</h2>
 
   <!-- The list has the first focus, so that the arrow keys scroll it. -->

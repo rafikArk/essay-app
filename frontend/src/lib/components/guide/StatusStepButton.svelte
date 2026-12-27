@@ -31,6 +31,7 @@
 
 {#if step}
   <button
+    data-tour="guide-step"
     type="button"
     class={['guide-step', { finished }]}
     aria-expanded={$methodPane.open && $methodPane.tab === 'guide'}

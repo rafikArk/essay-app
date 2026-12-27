@@ -4,6 +4,7 @@
   import { t } from '../i18n';
   import { labelOf } from '../shortcuts';
   import { methodPane, narrow, panes, toggleMethodPane, togglePane } from '../stores/ui';
+  import TourButton from '../tour/TourButton.svelte';
   import IconButton from './IconButton.svelte';
   import Toolbar from './Toolbar.svelte';
 
@@ -30,6 +31,7 @@
 <div class={['top-bar', { scrolled }]}>
   <IconButton
     icon="library-pane"
+    data-tour="pane-buttons"
     label={$t(labelOf('app.libraryPane'))}
     shortcut="app.libraryPane"
     pressed={$panes.library}
@@ -37,6 +39,7 @@
   />
   <IconButton
     icon="sheet-list-pane"
+    data-tour="pane-buttons"
     label={$t(labelOf('app.sheetListPane'))}
     shortcut="app.sheetListPane"
     pressed={$panes.sheetList && !(method && $methodPane.open && $narrow)}
@@ -56,6 +59,7 @@
   {#if onrewrite}
     <IconButton
       icon="rewrite"
+      data-tour="rewrite-button"
       label={$t(labelOf('editor.rewrite'))}
       shortcut="editor.rewrite"
       onclick={onrewrite}
@@ -86,6 +90,7 @@
       onclick={onshortcuts}
     />
   {/if}
+  <TourButton />
   <IconButton
     icon="settings"
     label={$t(labelOf('app.settings'))}

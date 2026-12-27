@@ -92,18 +92,20 @@
     </div>
   {/if}
   {#if $versions && !$versions.length}
-    <EmptyState
-      icon="history"
-      title={$t('empty.history.title')}
-      reason={$t('empty.history.reason')}
-      action={readOnly
-        ? undefined
-        : {
-            label: $t('history.save'),
-            shortcut: 'history.save',
-            onclick: () => (opener = root.querySelector<HTMLElement>('.empty button')),
-          }}
-    />
+    <div class="tour-target" data-tour="save-version">
+      <EmptyState
+        icon="history"
+        title={$t('empty.history.title')}
+        reason={$t('empty.history.reason')}
+        action={readOnly
+          ? undefined
+          : {
+              label: $t('history.save'),
+              shortcut: 'history.save',
+              onclick: () => (opener = root.querySelector<HTMLElement>('.empty button')),
+            }}
+      />
+    </div>
   {:else if $versions}
     <div class="save">
       <Button
@@ -175,6 +177,14 @@
 {/if}
 
 <style>
+  /* The box that the app tour points at. */
+  .tour-target {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
   .history-tab {
     display: flex;
     flex: 1;

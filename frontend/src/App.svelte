@@ -48,7 +48,8 @@
   import RebuildOutlineView from './lib/components/guide/RebuildOutlineView.svelte';
   import { closeImportReport, importReport, startImport } from './lib/stores/import';
   import { dialogOpen, isModAltKey, isModCode, isModKey, stopsSelectAll } from './lib/shortcuts';
-  import { failure, libraryEmpty, sheets, watchLibrary } from './lib/stores/library';
+  import { failure, libraryEmpty, report, sheets, watchLibrary } from './lib/stores/library';
+  import { updateSettings } from './lib/stores/settings';
   import {
     closePreview,
     historyNotice,
@@ -74,6 +75,8 @@
     spellNotice,
     start,
   } from './lib/stores/sheet';
+  import { autoStart, shouldOffer, start as startTour, tour } from './lib/tour/tour';
+  import TourLayer from './lib/tour/TourLayer.svelte';
   import { BLOCK_MENU } from './lib/editor/extensions/drag-handle';
   import { NOTE_OPEN } from './lib/editor/extensions/note-marker';
   import { isLinkedType } from './lib/editor/extensions/outline-link';
@@ -84,6 +87,7 @@
   import { countDoc } from './lib/text/counts';
   import { isolate } from './lib/text/isolate';
   import {
+    appDialog,
     choiceNotice,
     editorMode,
     essayHidden,
@@ -116,8 +120,28 @@
   const doomedTitle = $derived(
     $current?.id === doomed ? $current?.title : $sheets?.find((s) => s.id === doomed)?.title,
   );
-  let settingsOpen = $state(false);
-  let shortcutsOpen = $state(false);
+  // The first-start offer of the tour (007 FR-010).
+  let tourOffer = $state(false);
+  $effect(() => {
+    if ($tour.phase !== 'idle') tourOffer = false;
+  });
+
+  /** After the settings and the last essay are there: the offer, or the tour of the demo. */
+  async function welcome(): Promise<void> {
+    if (shouldOffer()) {
+      tourOffer = true;
+      // The app offers the tour one time, so the offer counts when it shows.
+      await updateSettings({ tourOffered: true }).catch(report);
+    }
+    await autoStart();
+  }
+
+  // The exit of the tour puts the focus on the tour button, because the banner is gone then.
+  function takeOffer(): void {
+    document.querySelector<HTMLElement>('[data-tour="tour-button"]')?.focus();
+    void startTour();
+  }
+
   // The save version popover. `from` had the focus before it opened.
   let saving = $state.raw<{ from: HTMLElement | null } | null>(null);
   // The popover opens next to this box, under the top bar.
@@ -324,10 +348,10 @@
       if (!event.repeat) void startImport();
     } else if (isModCode(event, 'Comma', ',')) {
       event.preventDefault();
-      settingsOpen = true;
+      appDialog.set('settings');
     } else if (isModCode(event, 'Slash', '/')) {
       event.preventDefault();
-      shortcutsOpen = true;
+      appDialog.set('shortcuts');
     } else if (isModAltKey(event, 'g')) {
       event.preventDefault();
       if ($current) $targetPopover = true;
@@ -410,7 +434,7 @@
       noteFocus.set({ sentence: (event as CustomEvent<string>).detail });
     };
     window.addEventListener(NOTE_OPEN, openNotes);
-    void start();
+    void start().then(welcome);
     return () => {
       window.removeEventListener(BLOCK_MENU, blockMenu);
       window.removeEventListener(NOTE_OPEN, openNotes);
@@ -459,10 +483,10 @@
 
   {#if $sheets}
     <div class="panes">
-      <div class="pane library" data-pane="library" hidden={!$panes.library}>
+      <div class="pane library" data-pane="library" data-tour="library" hidden={!$panes.library}>
         <Sidebar />
       </div>
-      <div class="pane list" data-pane="sheetList" hidden={!$panes.sheetList || covered}>
+      <div class="pane list" data-pane="sheetList" data-tour="sheet-list" hidden={!$panes.sheetList || covered}>
         <SheetList
           sheets={$sheets}
           openId={$current?.id}
@@ -486,14 +510,22 @@
           onreorder={$current && !shown && $editorMode === 'write' && !$essayHidden
             ? () => editor && openReorder(editor)
             : undefined}
-          onsettings={() => (settingsOpen = true)}
-          onshortcuts={() => (shortcutsOpen = true)}
+          onsettings={() => appDialog.set('settings')}
+          onshortcuts={() => appDialog.set('shortcuts')}
         />
         {#if saving && $current && !$current.trashed && saveAnchor}
           <SaveVersionPopover opener={saveAnchor} onclose={closeSaveVersion} />
         {/if}
         <div bind:this={saveAnchor}></div>
         {@render messages()}
+        {#if tourOffer}
+          <Banner kind="info" onclose={() => thenEditor(() => (tourOffer = false))}>
+            {$t('tour.offer')}
+            {#snippet actions()}
+              <Button onclick={takeOffer}>{$t('tour.offer.start')}</Button>
+            {/snippet}
+          </Banner>
+        {/if}
         {#if $guideOffered}
           <OfferBanner
             onturnon={() => thenEditor(acceptOffer)}
@@ -672,8 +704,8 @@
     onundo={() => editor && undo(editor.state, editor.view.dispatch)}
   />
 
-  {#if settingsOpen}
-    <Settings onclose={() => (settingsOpen = false)} />
+  {#if $appDialog === 'settings'}
+    <Settings onclose={() => appDialog.set(null)} />
   {/if}
 
   {#if $exportTarget}
@@ -688,8 +720,8 @@
     <ImportReport report={$importReport} onclose={closeImportReport} />
   {/if}
 
-  {#if shortcutsOpen}
-    <ShortcutList onclose={() => (shortcutsOpen = false)} />
+  {#if $appDialog === 'shortcuts'}
+    <ShortcutList onclose={() => appDialog.set(null)} />
   {/if}
 
   {#if doomed !== null}
@@ -725,6 +757,8 @@
       oncancel={() => reply(false)}
     />
   {/if}
+
+  <TourLayer />
 </main>
 
 <style>

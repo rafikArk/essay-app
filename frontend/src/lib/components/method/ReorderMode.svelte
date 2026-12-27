@@ -9,6 +9,7 @@
   import { redo, undo } from '@tiptap/pm/history';
   import { TextSelection, type Transaction } from '@tiptap/pm/state';
   import { flushSync, onMount, tick, untrack } from 'svelte';
+  import { get } from 'svelte/store';
   import { formatNumber, language, t, type MessageKey } from '../../i18n';
   import { noteRefs, sentencePlaces } from '../../method/noteRefs';
   import { itemOfBlock, linkedBlocks, outlineItems, subtreeEnd } from '../../method/query';
@@ -17,6 +18,7 @@
   import { notes } from '../../stores/notes';
   import { editorMode } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
+  import { reorderLevel } from '../../method/modes';
   import Button from '../Button.svelte';
   import EmptyState from '../EmptyState.svelte';
   import ReorderRow from './ReorderRow.svelte';
@@ -58,7 +60,7 @@
   let doc = $state.raw(essay.state.doc);
   let readOnly = $state(!essay.isEditable);
   let paragraph = $state.raw(atCursor());
-  let level = $state<Level>(untrack(() => (paragraph ? 'sentences' : 'paragraphs')));
+  let level = $state<Level>(untrack(() => get(reorderLevel) ?? (paragraph ? 'sentences' : 'paragraphs')));
   let selected = $state(0);
   /** The row of the Sentences level while another level shows. */
   let sentence = 0;
@@ -349,6 +351,7 @@
 <!-- The keys come from the tabs, the rows, and the buttons inside. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section
+  data-tour="reorder-view"
   class="reorder"
   tabindex="-1"
   aria-label={$t('reorder.label')}

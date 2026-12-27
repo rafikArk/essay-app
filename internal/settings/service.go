@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"path/filepath"
+	"regexp"
 	"slices"
 
 	"essayapp/internal/apperr"
@@ -22,6 +24,15 @@ const (
 	keyFindMatchCase        = "find.matchCase"
 	keyFindIgnoreDiacritics = "find.ignoreDiacritics"
 	keyGuideIntroSeen       = "guide_intro_seen"
+
+	keyTourPosition = "tour.position"
+	keyTourOffered  = "tour.offered"
+	keyTourDemo     = "tour.demo"
+)
+
+var (
+	stepIDPattern    = regexp.MustCompile(`^[a-z0-9.-]{0,64}$`)
+	sentenceRefShape = regexp.MustCompile(`^[a-z0-9]{12}$`)
 )
 
 // Service is the bound settings API.
@@ -94,6 +105,12 @@ func (s *Service) Get() (Settings, error) {
 			read(value, &out.Find.IgnoreDiacritics, func(bool) bool { return true })
 		case keyGuideIntroSeen:
 			read(value, &out.GuideIntroSeen, func(bool) bool { return true })
+		case keyTourPosition:
+			read(value, &out.TourPosition, validTourPosition)
+		case keyTourOffered:
+			read(value, &out.TourOffered, func(bool) bool { return true })
+		case keyTourDemo:
+			read(value, &out.TourDemo, func(*DemoMap) bool { return true })
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -114,7 +131,15 @@ func (s *Service) Update(p SettingsPatch) (Settings, error) {
 	if err != nil {
 		return Settings{}, err
 	}
-	err = s.store.Tx(context.Background(), func(tx *sql.Tx) error {
+	if err := s.write(values); err != nil {
+		return Settings{}, err
+	}
+	return s.Get()
+}
+
+// write stores all the table rows in one transaction, or none.
+func (s *Service) write(values map[string]any) error {
+	err := s.store.Tx(context.Background(), func(tx *sql.Tx) error {
 		for key, value := range values {
 			data, err := json.Marshal(value)
 			if err != nil {
@@ -129,9 +154,19 @@ func (s *Service) Update(p SettingsPatch) (Settings, error) {
 		return nil
 	})
 	if err != nil {
-		return Settings{}, apperr.From(err)
+		return apperr.From(err)
 	}
-	return s.Get()
+	return nil
+}
+
+// SetDemo writes tour.demo. tools/demo calls it.
+// It is not a method, because Wails binds each exported method.
+func SetDemo(s *Service, m DemoMap) error {
+	<-s.ready
+	if !validDemo(m) {
+		return apperr.New(apperr.InvalidInput, "tourDemo")
+	}
+	return s.write(map[string]any{keyTourDemo: m})
 }
 
 // patchValues gives the table rows of a valid patch.
@@ -183,6 +218,19 @@ func patchValues(p SettingsPatch) (map[string]any, error) {
 	if p.GuideIntroSeen != nil {
 		values[keyGuideIntroSeen] = *p.GuideIntroSeen
 	}
+	if p.TourPosition != nil {
+		if !validTourPosition(*p.TourPosition) {
+			return invalid("tourPosition")
+		}
+		values[keyTourPosition] = *p.TourPosition
+	}
+	if p.TourOffered != nil {
+		// The offer cannot come back (007 FR-010).
+		if !*p.TourOffered {
+			return invalid("tourOffered")
+		}
+		values[keyTourOffered] = true
+	}
 	return values, nil
 }
 
@@ -209,4 +257,23 @@ func validScope(v Scope) bool {
 func validSort(v Sort) bool {
 	return slices.Contains([]string{"updated", "created", "name"}, v.Field) &&
 		slices.Contains([]string{"asc", "desc"}, v.Order)
+}
+
+// Only a saved step can be finished.
+func validTourPosition(v TourPosition) bool {
+	return stepIDPattern.MatchString(v.StepID) && (!v.Finished || v.StepID != "")
+}
+
+func validDemo(m DemoMap) bool {
+	if !filepath.IsAbs(m.SamplesDir) || len(m.Langs) != 2 {
+		return false
+	}
+	for _, lang := range []string{"en", "ar"} {
+		set, ok := m.Langs[lang]
+		if !ok || min(set.Writing, set.Method, set.History, set.Guide) <= 0 ||
+			!sentenceRefShape.MatchString(set.RewriteRef) || set.SearchWord == "" {
+			return false
+		}
+	}
+	return true
 }

@@ -197,6 +197,7 @@
 <nav
   bind:this={pane}
   class="sheet-list list-pane"
+  data-tour={$searchOpen ? 'library-search' : undefined}
   aria-label={$t($searchOpen ? 'search.title' : 'list.label')}
   onkeydown={listKey}
 >
@@ -215,13 +216,20 @@
       <Menu icon="sort" label={$t('list.sort')} items={sortItems} />
       <IconButton
         icon="import"
+        data-tour="import-button"
         label={$t('import.command')}
         shortcut="app.import"
         aria-busy={$importing}
         aria-disabled={$importing}
         onclick={startImport}
       />
-      <IconButton icon="new-essay" label={$t('list.new')} shortcut="app.newEssay" onclick={onnew} />
+      <IconButton
+        icon="new-essay"
+        data-tour="new-essay"
+        label={$t('list.new')}
+        shortcut="app.newEssay"
+        onclick={onnew}
+      />
     </PaneHeader>
     <div class="search-box">
       <UiIcon name="search" />

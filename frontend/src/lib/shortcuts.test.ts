@@ -58,6 +58,7 @@ describe('the shortcut registry', () => {
       'find',
       'history',
       'guide',
+      'tour',
     ]);
     for (const area of areas) {
       expect(en[`shortcuts.area.${area}`], area).toBeTruthy();
@@ -89,7 +90,7 @@ describe('the shortcut registry', () => {
     expect(clashes([next, entry('find.other', 'Enter', 'find')])).toEqual(['find.next find.other']);
   });
 
-  it('shows the guide area last, with the keys of the guide (006)', () => {
+  it('shows the guide area before the tour area, with the keys of the guide (006)', () => {
     // The list shows the areas in this order, and only the areas with a key.
     const shown = areas.filter((area) => shortcuts.some((entry) => entry.area === area));
     expect(shown.slice(shown.indexOf('method-pane'))).toEqual([
@@ -100,6 +101,7 @@ describe('the shortcut registry', () => {
       'find',
       'history',
       'guide',
+      'tour',
     ]);
     const guide = shortcuts.filter((entry) => entry.area === 'guide').map((entry) => entry.keys);
     expect(guide).toEqual(['Alt+PageUp', 'Alt+PageDown', 'ArrowUp', 'ArrowDown', 'Enter']);
@@ -113,6 +115,16 @@ describe('the shortcut registry', () => {
     ]) {
       expect(listed.filter((other) => other === keys), keys).toHaveLength(1);
     }
+  });
+
+  it('has the three tour keys in the last area (007 contracts/tour-ui.md)', () => {
+    expect(
+      shortcuts.filter((entry) => entry.area === 'tour').map(({ id, keys }) => [id, keys]),
+    ).toEqual([
+      ['tour.next', 'PageDown'],
+      ['tour.previous', 'PageUp'],
+      ['tour.exit', 'Escape'],
+    ]);
   });
 
   it('gives the keys of an id, and their display form', () => {

@@ -165,7 +165,7 @@
   );
 </script>
 
-<div class="toolbar" role="toolbar" aria-label={$t('toolbar.label')}>
+<div class="toolbar" data-tour="toolbar" role="toolbar" aria-label={$t('toolbar.label')}>
   {#each groups as group, index (index)}
     <div class="group" role="group" data-group={index + 1}>
       {#if index === 0}

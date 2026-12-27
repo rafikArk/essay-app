@@ -96,7 +96,7 @@
 </script>
 
 <!-- The essay editor stays while a mode shows, because the mode changes its document. -->
-<div class="essay-editor" hidden={mode !== 'write' || $essayHidden} bind:this={element}></div>
+<div class="essay-editor" data-tour="editor" hidden={mode !== 'write' || $essayHidden} bind:this={element}></div>
 {#if mode === 'rewrite'}
   <RewriteMode editor={editor!} {topic} lang={shownLang} />
 {:else if mode === 'reorder'}

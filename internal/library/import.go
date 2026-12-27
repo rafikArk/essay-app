@@ -34,7 +34,7 @@ func CreateImported(tx *sql.Tx, groupID *int64, lang, title, docJSON string) (in
 	if err != nil {
 		return 0, err
 	}
-	words, chars, err := countDoc(clean)
+	words, chars, err := CountDoc(clean)
 	if err != nil {
 		return 0, err
 	}

@@ -11,6 +11,9 @@ import { current, undoNotice, undoTrash } from './sheet';
 
 type Scheme = 'light' | 'dark';
 
+/** The open app dialog. The tour opens it too (007 contracts/tour-steps.md). */
+export const appDialog = writable<'settings' | 'shortcuts' | null>(null);
+
 /** The essay of the open export dialog. */
 export const exportTarget = writable<{ id: number; title: string } | null>(null);
 

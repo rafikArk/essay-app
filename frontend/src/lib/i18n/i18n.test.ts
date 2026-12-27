@@ -88,3 +88,21 @@ it('has a message for each import code of the 004 data model', () => {
     expect(keys.filter((key) => !messages[key])).toEqual([]);
   }
 });
+
+it('has the texts of the tour card and control (007 contracts/tour-ui.md)', () => {
+  const sectionNames = 'start writing comfort method history transfer guide end';
+  const keys = [
+    ...'button resume startAgain offer offer.start position announce back skipSection next finish exit language'.split(
+      ' ',
+    ),
+    ...sectionNames.split(' ').map((section) => `section.${section}`),
+  ].map((key) => `tour.${key}`);
+  for (const messages of [en, ar] as Record<string, string>[]) {
+    expect(keys.filter((key) => !messages[key])).toEqual([]);
+  }
+  // The language toggle names the other language in that language (FR-016).
+  expect([en, ar].map((m) => (m as Record<string, string>)['tour.language'])).toEqual([
+    'العربية',
+    'English',
+  ]);
+});

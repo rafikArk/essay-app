@@ -37,6 +37,16 @@ The keys come from [006 screens.md](../../specs/006-guided-mode/contracts/screen
 | `Enter` (focus in the step list) | Open the step | Guide | 006 FR-004 |
 | `F6`, `Shift+F6` | Also reach the Guide tab with the method pane | App | 006 FR-037 |
 
+## App tour (007)
+
+The keys come from [007 tour-ui.md](../../specs/007-app-tour/contracts/tour-ui.md). The shortcut list shows the `tour` area last. These keys act only while the tour is open.
+
+| Shortcut | Command | Scope | Requirement |
+|---|---|---|---|
+| `PageDown` | Open the next tour step | Tour | 007 FR-006, FR-011 |
+| `PageUp` | Open the previous tour step | Tour | 007 FR-006, FR-011 |
+| `Escape` | Exit the tour | Tour | 007 FR-007 |
+
 ## Registry
 
 All shortcuts of 001 and 005 move into one typed list in `frontend/src/lib/shortcuts.ts`.
@@ -45,7 +55,7 @@ All shortcuts of 001 and 005 move into one typed list in `frontend/src/lib/short
 |---|---|---|
 | `id` | string | `editor.bold` |
 | `keys` | string, `aria-keyshortcuts` syntax | `Control+B` |
-| `area` | `app`, `library`, `editor-text`, `editor-blocks`, `method-pane`, `set-aside`, `rewrite`, `reorder`, `find`, `history`, `guide` | `editor-text` |
+| `area` | `app`, `library`, `editor-text`, `editor-blocks`, `method-pane`, `set-aside`, `rewrite`, `reorder`, `find`, `history`, `guide`, `tour` | `editor-text` |
 | `label` | message key | `toolbar.bold` |
 
 - The tooltip action, `aria-keyshortcuts`, and the shortcut list dialog read this list (research R16).

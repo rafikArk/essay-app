@@ -44,6 +44,33 @@ export interface Settings {
   sort: Sort;
   find: FoldOptions;
   guideIntroSeen: boolean;
+  tourPosition: TourPosition;
+  /** The first-start banner of the tour showed. */
+  tourOffered: boolean;
+  /** Null in a normal library. */
+  tourDemo: DemoMap | null;
+}
+
+/** The place of the writer in the app tour. An empty step id means no saved position. */
+export interface TourPosition {
+  stepId: string;
+  finished: boolean;
+}
+
+/** Where the demo content is. */
+export interface DemoMap {
+  samplesDir: string;
+  langs: Record<Lang, DemoSet>;
+}
+
+/** The demo essays of one language. */
+export interface DemoSet {
+  writing: number;
+  method: number;
+  history: number;
+  guide: number;
+  rewriteRef: string;
+  searchWord: string;
 }
 
 /** A change to the settings. An absent field stays unchanged. */
@@ -57,6 +84,8 @@ export interface SettingsPatch {
   sort?: Sort;
   find?: FoldOptions;
   guideIntroSeen?: boolean;
+  tourPosition?: TourPosition;
+  tourOffered?: true;
 }
 
 export interface SpellStatus {

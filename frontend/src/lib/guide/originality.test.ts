@@ -1,7 +1,8 @@
-// The guide text is original (FR-016, SC-008). The banned names stay in this file only.
+// The guide text is original (FR-016, SC-008). The banned names stay in banned.json only.
 import { describe, expect, it } from 'vitest';
 import ar from '../i18n/ar.json';
 import en from '../i18n/en.json';
+import list from './banned.json';
 
 // The guide components and the guide modules. Test files are out.
 const sources = import.meta.glob<string>(
@@ -10,14 +11,11 @@ const sources = import.meta.glob<string>(
 );
 
 // The author of the method and the brand of the source page.
-const banned: [name: string, pattern: RegExp][] = [
-  ['the brand', /essay[\s._-]*(\.|dot)[\s._-]*app/i],
-  ['the address of the brand', /write\.essay/i],
-  ['the first name of the author', /\bjordan\b/i],
-  ['the family name of the author', /peterson/i],
-  ['the author in Arabic, first name', /[جچ]ورد[اـ]?ن/],
-  ['the author in Arabic, family name', /ب[يی]تر?سون|ب[يی]ترسن/],
-];
+// tools/demo/originality_test.go reads the same list.
+const banned: [name: string, pattern: RegExp][] = list.map(({ name, pattern, flags }) => [
+  name,
+  new RegExp(pattern, flags),
+]);
 
 // The Arabic vowel marks and the long line must not hide a name.
 const plain = (text: string) => text.replace(/[\u064B-\u065F\u0640]/g, '');

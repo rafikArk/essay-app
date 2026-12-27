@@ -67,6 +67,7 @@
     replace: flips('M2 2h5v4H2zM9 10h5v4H9zM9 4h3v4M10.500 6.500L12 8l1.500-1.500M7 12H4V8M2.500 9.500L4 8l1.500 1.500'),
     guide: flips('M8 2v12M5.500 14h5M3 3.500h8l2.500 2.250L11 8H3z'),
     skip: flips('M2 13h12M3 9.500c1-6 8.500-6.500 10-1M13 4.500v4H9'),
+    tour: flips('M4 2v8M4 2.500h8l-2.500 2.250L12 7H4M2 13.500h.01M5.500 13.500h.01M9 13.500h.01M12.500 13.500h.01'),
   } satisfies Record<string, Icon>;
 
   export type IconName = keyof typeof icons;
