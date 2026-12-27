@@ -105,4 +105,25 @@ describe('placeCard', () => {
     const small = { width: 300, height: 150 };
     expect(placeCard(null, card, small, 'ltr')).toEqual({ left: 8, top: 8, side: 'middle' });
   });
+
+  it.each([
+    ['at the inline start of the top', box(8, 8, 80, 30), 'below'],
+    ['in the middle of the top', box(360, 8, 80, 30), 'below'],
+    ['at the inline end of the top', box(712, 8, 80, 30), 'below'],
+    ['at the inline start of the bottom', box(8, 560, 80, 30), 'above'],
+    ['at the inline end of the bottom', box(712, 560, 80, 30), 'above'],
+    ['as a pane at the inline start', box(0, 40, 200, 560), 'inline-end'],
+    ['as a pane at the inline end', box(600, 40, 200, 560), 'inline-start'],
+    ['as a large area', box(0, 40, 800, 560), 'inside'],
+    ['as a large area with a small margin', box(160, 60, 480, 500), 'inside'],
+  ] as const)('mirrors the place in rtl for a target %s', (_, target, side) => {
+    const mirrored = (left: number, width: number) => window_.width - left - width;
+    const ltr = placeCard(target, card, window_, 'ltr');
+    const flipped = { ...target, left: mirrored(target.left, target.width) };
+    expect(ltr.side).toBe(side);
+    expect(placeCard(flipped, card, window_, 'rtl')).toEqual({
+      ...ltr,
+      left: mirrored(ltr.left, card.width),
+    });
+  });
 });

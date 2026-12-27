@@ -10,6 +10,7 @@ import { holdOff, holdOn } from './held';
 import { essay, library, plainDoc, REF, reset } from './mockApp';
 import { showScreen } from './screens';
 import { steps, type Prepared } from './steps';
+import { exit, setTourLanguage, start, tour } from './tour';
 
 const set = {
   writing: 1,
@@ -125,6 +126,27 @@ describe('showScreen', () => {
     panes.set({ library: false, sheetList: false });
     await showScreen('en');
     expect(get(panes)).toEqual({ library: true, sheetList: true });
+  });
+});
+
+describe('the language toggle in the demo', () => {
+  it('keeps the step and opens the essay of the new language (FR-016)', async () => {
+    await useDemo(demo);
+    library.settings.resolvedLanguage = 'en';
+    await updateSettings({});
+    const step = () => steps[get(tour).index].id;
+
+    await start('method.target');
+    await settle();
+    expect(get(current)?.id).toBe(demo.langs.en.method);
+
+    for (const lang of ['ar', 'en'] as const) {
+      await setTourLanguage(lang);
+      await settle();
+      expect(step()).toBe('method.target');
+      expect(get(current)?.id).toBe(demo.langs[lang].method);
+    }
+    await exit();
   });
 });
 

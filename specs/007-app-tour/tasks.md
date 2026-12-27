@@ -113,10 +113,10 @@
 
 **Independent test**: set the interface to Arabic and take the full tour (spec US3).
 
-- [ ] T047 [US3] Rewrite each `tour.*` value in `frontend/src/lib/i18n/ar.json` as natural Arabic (risk K5). Keep the slots and the keys of `en.json`.
-- [ ] T048 [P] [US3] Test in `frontend/src/lib/tour/TourCard.test.ts`: the search word and the folder path are in `BidiText`, and the Arabic card mirrors its buttons and toggle.
-- [ ] T049 [P] [US3] Test in `frontend/src/lib/tour/tour.test.ts`: the language toggle keeps the step, runs `prepare` again, and opens the demo essays of the new language (FR-016).
-- [ ] T050 [P] [US3] Add mirror cases to `frontend/src/lib/tour/placeCard.test.ts` for each target position in `rtl`.
+- [X] T047 [US3] Rewrite each `tour.*` value in `frontend/src/lib/i18n/ar.json` as natural Arabic (risk K5). Keep the slots and the keys of `en.json`.
+- [X] T048 [P] [US3] Test in `frontend/src/lib/tour/TourCard.test.ts`: the search word and the folder path are in `BidiText`, and the Arabic card mirrors its buttons and toggle.
+- [X] T049 [P] [US3] Test in `frontend/src/lib/tour/tour.test.ts`: the language toggle keeps the step, runs `prepare` again, and opens the demo essays of the new language (FR-016).
+- [X] T050 [P] [US3] Add mirror cases to `frontend/src/lib/tour/placeCard.test.ts` for each target position in `rtl`.
 - [ ] T051 [US3] Check the Arabic gallery states of the three tour components in a window. Fix what you find. Run `make check` and commit.
 
 ## Phase 8: Window checks and polish

@@ -199,6 +199,22 @@ describe('tour transitions', () => {
     expect(id()).toBe('writing.library');
   });
 
+  it('keeps the step of the demo at each change of the language (FR-016)', async () => {
+    load({ tourDemo: { samplesDir: '/samples', langs: {} } });
+    await start('method.rewrite');
+    calls.length = 0;
+    await setTourLanguage('ar');
+    await setTourLanguage('en');
+
+    expect(calls).toEqual([
+      'settings {"language":"ar"}',
+      'prepare method.rewrite ar',
+      'settings {"language":"en"}',
+      'prepare method.rewrite en',
+    ]);
+    expect(id()).toBe('method.rewrite');
+  });
+
   it('keeps the position at exit and puts the view back', async () => {
     await start();
     await next();

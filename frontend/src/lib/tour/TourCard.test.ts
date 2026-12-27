@@ -134,4 +134,41 @@ describe('TourCard', () => {
     show(16, { body: 'ابحث عن water في المقال.' });
     expect(document.querySelector('#card-body bdi')!.textContent).toBe('water');
   });
+
+  it('keeps the search word and the folder path in an isolate, in each language (FR-015)', () => {
+    const folder = '/home/writer/demo/samples/ar';
+    for (const [lang, body, word] of [
+      ['ar', ar['tour.step.transfer.import.body'] + ' ميناء harbor', 'harbor'],
+      ['en', en['tour.step.transfer.import.body'] + ' harbor ميناء', 'ميناء'],
+    ] as const) {
+      setLanguage(lang);
+      show(20, { body, folder });
+      const isolates = [...document.querySelectorAll('#card-body bdi')];
+      const path = isolates.find((bdi) => bdi.textContent === folder)!;
+      expect(path.getAttribute('dir'), lang).toBe('ltr');
+      expect(
+        isolates.map((bdi) => bdi.textContent),
+        lang,
+      ).toContain(word);
+      for (const view of views.splice(0)) unmount(view);
+      document.body.innerHTML = '';
+    }
+  });
+
+  it('mirrors the buttons and the toggle in Arabic (FR-015)', () => {
+    setLanguage('ar');
+    show(13);
+    expect(document.documentElement.dir).toBe('rtl');
+    // The order in the document does not change. The direction of the window mirrors it.
+    expect(names()).toEqual([
+      ar['tour.back'],
+      ar['tour.skipSection'],
+      ar['tour.next'],
+      ar['tour.exit'],
+      'English',
+    ]);
+    for (const row of document.querySelectorAll('.actions, .footer')) {
+      expect(row.closest('[dir]')).toBe(document.documentElement);
+    }
+  });
 });
