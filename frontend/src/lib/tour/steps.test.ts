@@ -1,9 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
+import ar from '../i18n/ar.json';
+import en from '../i18n/en.json';
 import { shortcuts } from '../shortcuts';
 import { sections, steps } from './steps';
 
 // The screens of the steps have their own test with the whole app.
-vi.mock('./screens', () => ({ showScreen: async () => undefined, demoSet: () => null }));
+vi.mock('./screens', () => ({
+  showScreen: async () => undefined,
+  demoSet: () => null,
+}));
 
 /** contracts/tour-steps.md: the id, the targets, and the keys of each step. */
 const table: [string, string, string][] = [
@@ -64,5 +69,17 @@ describe('tour steps', () => {
       await expect(step.prepare({ lang: 'en' }), step.id).resolves.toEqual(
         withEssay.test(step.id) ? { ok: false, fallback: ['new-essay'] } : { ok: true },
       );
+  });
+
+  it('has the text of steps 1 to 15 in both languages, with the keys of the step', () => {
+    const fallback = /header|editor|mixed|spelling|method/;
+    for (const step of steps.slice(0, 15))
+      for (const messages of [en, ar] as Record<string, string>[]) {
+        const text = (name: string) => messages[`tour.step.${step.id}.${name}`];
+        expect(text('title'), step.id).toBeTruthy();
+        expect(Boolean(text('missing')), step.id).toBe(fallback.test(step.id));
+        const slots = [...text('body').matchAll(/\{key:([^}]*)\}/g)].map((slot) => slot[1]);
+        expect(new Set(slots), step.id).toEqual(new Set(step.keys));
+      }
   });
 });

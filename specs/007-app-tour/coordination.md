@@ -231,3 +231,12 @@ T027 and T028 are done. The `prepare` and fallback code of steps 1 to 15 is in `
 - default (D113): Rewrite opens only for a sentence with one `sentenceRef` id, so no ids are merged.
 - default (D113): `openReorder` takes an optional level. The `appDialog` store in `stores/ui.ts` opens Settings and the shortcut list.
 - For T031: the step 21 prepare must keep the 006 intro closed. `showScreen` already opens find, search, and the export dialog.
+
+## Checkpoint Phase 4 part 1 (2026-12-27, done)
+
+T029 and T030 are done. `npm run check` and `make check` pass. Next: T031 to T033.
+
+- default (D113): steps 1 to 15 have `title` and `body`. Only steps with a fallback have `missing`.
+- default (D113): step 1 names `PageDown`, `PageUp`, and `Escape` as plain text, because it has no key ids.
+- default (D113): the repository has no prettier config. Changed files use `--single-quote --print-width 100`.
+- User review: the English and Arabic texts of steps 1 to 15. Phase 7 makes the Arabic text final.

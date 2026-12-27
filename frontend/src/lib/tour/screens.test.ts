@@ -11,8 +11,18 @@ import { essay, library, plainDoc, REF, reset } from './mockApp';
 import { showScreen } from './screens';
 import { steps, type Prepared } from './steps';
 
-const set = { writing: 1, method: 2, history: 3, guide: 4, rewriteRef: REF, searchWord: 'harbor' };
-const demo = { samplesDir: '/samples', langs: { en: set, ar: { ...set, writing: 5, method: 6 } } };
+const set = {
+  writing: 1,
+  method: 2,
+  history: 3,
+  guide: 4,
+  rewriteRef: REF,
+  searchWord: 'harbor',
+};
+const demo = {
+  samplesDir: '/samples',
+  langs: { en: set, ar: { ...set, writing: 5, method: 6 } },
+};
 
 let close: () => Promise<void>;
 
@@ -25,6 +35,10 @@ beforeAll(async () => {
     essay(5),
     essay(6, undefined, { wordTarget: 500 }),
     essay(7, plainDoc),
+    essay(8, {
+      type: 'doc',
+      content: [{ type: 'heading', attrs: { level: 1 } }],
+    }),
   ]);
   library.notes = [2, 6].map((sheetId) => ({
     id: sheetId,
@@ -74,12 +88,25 @@ describe('showScreen', () => {
 
   it('closes each dialog, mode, find bar, and search that the screen does not use', async () => {
     await openSheet(1);
-    await showScreen('en', { search: 'harbor', exportOpen: true, dialog: 'settings' });
+    await showScreen('en', {
+      search: 'harbor',
+      exportOpen: true,
+      dialog: 'settings',
+    });
     await settle();
-    expect(view()).toMatchObject({ search: true, dialog: 'settings', export: { id: 1 } });
+    expect(view()).toMatchObject({
+      search: true,
+      dialog: 'settings',
+      export: { id: 1 },
+    });
     await showScreen('en', { find: 'harbor', pane: 'notes' });
     await settle();
-    expect(view()).toMatchObject({ find: 1, pane: 'notes', dialog: null, search: false });
+    expect(view()).toMatchObject({
+      find: 1,
+      pane: 'notes',
+      dialog: null,
+      search: false,
+    });
     expect(view().export).toBeNull();
 
     await showScreen('en');
@@ -183,6 +210,18 @@ describe('steps 1 to 15 in an own library', () => {
     expect(writes()).toEqual([]);
   });
 
+  it('marks the editor for Reorder with no paragraph', async () => {
+    await openSheet(8);
+    library.writes.length = 0;
+    expect(await show('method.reorder')).toEqual({
+      ok: false,
+      fallback: ['editor'],
+    });
+    expect(view().mode).toBe('write');
+    expect(shown('editor')).not.toEqual([]);
+    expect(writes()).toEqual([]);
+  });
+
   it('opens Rewrite only for a sentence that has versions', async () => {
     await openSheet(3);
     expect(await show('method.rewrite')).toEqual({ ok: true });
@@ -196,7 +235,10 @@ describe('steps 1 to 15 in an own library', () => {
     closeSheet();
     await reload();
     for (const id of ids.filter((id) => /header|editor|mixed|spelling|method/.test(id))) {
-      expect(await show(id), id).toEqual({ ok: false, fallback: ['new-essay'] });
+      expect(await show(id), id).toEqual({
+        ok: false,
+        fallback: ['new-essay'],
+      });
       expect(shown('new-essay'), id).toHaveLength(1);
     }
   });
