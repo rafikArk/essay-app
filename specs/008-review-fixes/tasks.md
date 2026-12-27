@@ -54,3 +54,7 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 ## G8 package check (user request 2026-12-27)
 
 - [ ] T045 Build the `.deb`, install it in a clean `ubuntu:24.04` container, and check the desktop entry, the icon at each hicolor size, the window icon, and the app name. Report each fault with an image.
+
+## G9 shortcut direction in Arabic (found by T030)
+
+- [ ] T046 In Arabic, a shortcut that ends with a symbol shows the symbol first (",Ctrl+", "/Ctrl+"; tour-09 and tour-10 ar). Put each shortcut in `<bdi dir="ltr">` or wrap it in LRI and PDI. Add a test. `make check` passes.

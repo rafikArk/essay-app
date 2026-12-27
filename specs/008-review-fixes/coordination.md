@@ -36,3 +36,12 @@ Branch `008-review-fixes` (main checkout). Merged: G1, G2, G3, G4 (4g), G5. Not 
 3. Then a second capture run (T030 again) covers the G6-G8 changes and the welcome essay.
 4. Then tell the user: G1 agent choices (see above), the 4g mark cost, the title Ctrl+Z fault (new decision), person-only checks (ledger item 4, live press, Arabic sign-off). Offer to merge `008-review-fixes` into main. Nothing is pushed.
 - 2026-12-27: G7 rework done (3dc3e51 on `008-welcome`). Title "Essay writing guide", 3-sentence intro, "Read the full guide" link, 14 outline items in the app outline (`welcome-outline.txt`). The method pane is closed at start; the intro says to press Ctrl+3 and select Outline. Not checked in the app window. Not merged yet.
+- 2026-12-27: T030 capture agent stopped at its 150K limit. 176 of 176 pass. Report: /tmp/claude-1000/s/399824286348/scratchpad/checks/capture/REPORT.md. Not viewed: sheets ar-light-1280, ar-dark-1280, en-dark-1280. Possible repaint fault: tour-22_ar_dark_800x600.png (gray patch, doubled text), retake needed. Old fault: Arabic shortcuts that end with a symbol show it first (new task T046, G9). capture.py stopped once on an X `BadWindow` error at case 78.
+- 2026-12-27: merged G6 (ef1353f), G7 (70eee4c), G8 icon fix (1cf1e06). No worktree is open.
+
+## Next session (saved 2026-12-27 after the G6-G8 merge, coordinator context about 170K)
+
+Branch `008-review-fixes` (main checkout, 1cf1e06). All groups G1-G8 are merged. No agent runs. No worktree is open. For Xephyr runs: `GDK_BACKEND=x11`, unset `WAYLAND_DISPLAY`, never display :1.
+1. G9 (T046) Arabic shortcut direction: one implementer in a new worktree `008-bidi`. Merge it.
+2. Second capture run (T030 again), one agent: all 176 cases on the merged branch; view all contact sheets (ar light and dark, en dark at 1280 too); retake tour-22 ar dark 800x600; check `_NET_WM_ICON` on the app window (G8 fix); open a NEW library and check the "Essay writing guide" essay, its outline (Ctrl+3, Outline), and the link. Tick T030 if clean.
+3. Then tell the user: G1 agent choices, the 4g mark cost, the title Ctrl+Z fault (new decision), the welcome essay pane note (Outline pane closed at start; offer to open it), person-only checks (ledger item 4, live press, Arabic sign-off). Offer to merge `008-review-fixes` into main. Nothing is pushed.
