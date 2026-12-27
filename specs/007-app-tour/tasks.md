@@ -25,7 +25,7 @@
 - [x] T003 Run `make check` in the worktree with no 007 code (log in the scratchpad). Record the Go and frontend test counts in `specs/007-app-tour/coordination.md`. If it fails, stop.
 - [x] T004 Run the target audit on `specs/007-app-tour/contracts/tour-steps.md`. For each row, find the component file, the place for each `data-tour` id, the open function for `prepare`, and each "Phase 0" key id (and `app.import`) in `frontend/src/lib/shortcuts.ts`. Correct the table. If a step names a key that does not exist, remove the key from the row.
 - [x] T005 [P] Find the 006 originality list (`frontend/src/lib/guide/originality.test.ts`) and the 002, 003, 006, and 004 Go APIs that `contracts/demo.md` names. Record paths and signatures under "Phase 0 findings" in `specs/007-app-tour/coordination.md`. Correct `contracts/demo.md` if an API differs.
-- [ ] T006 Check risk K3. Build the app and run it on a scratch `XDG_DATA_HOME`. Make one essay of each kind (001 text, 002 method data, 003 with a version, 006 guide on). Open each one and compare `revision` and `updated_at` with `sqlite3`. Record the result in `specs/007-app-tour/coordination.md`. Commit.
+- [x] T006 Check risk K3. Build the app and run it on a scratch `XDG_DATA_HOME`. Make one essay of each kind (001 text, 002 method data, 003 with a version, 006 guide on). Open each one and compare `revision` and `updated_at` with `sqlite3`. Record the result in `specs/007-app-tour/coordination.md`. Commit.
 
 ## Phase 1: Go foundation
 

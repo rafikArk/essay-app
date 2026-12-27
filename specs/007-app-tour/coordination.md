@@ -75,3 +75,17 @@ Paths are below `internal/`.
 | Versions (003) | `history.New()`, `Attach(s, st, sheets)`, `Save(SaveVersionRequest{SheetID, BaseRevision, Name, Origin})`; origin `writer` or `before_replace_all` |
 | Guide (006) | `guide.New()`, `Attach(s, st)`, `Save(sheetID, StatePatch{Enabled, CurrentStep, StepStates})`, `SaveReadingList(sheetID, text)` |
 | Settings | `settings.NewService(getenv)`, `Attach(s, st)`, `Update(SettingsPatch{Language, GuideIntroSeen})`; `SetDemo` does not exist yet (Phase 1) |
+
+### Risk K3: does an open make a save? (T006)
+
+No. Four essays opened in the built app on Xephyr `:99`, with a scratch `XDG_DATA_HOME`, one start for each essay, 12 s each:
+
+- 001 text (made by the 004 MD importer), 002 method data (outline, `sentenceRef`, versions, target, note), 003 with a named version, 006 with the guide on.
+- For each one, `revision`, `updated_at`, and the hash of `doc_json` did not change. The screenshots show each essay loaded.
+- The first start filled `search_sheets` and `search_rows`. These are the derived search index of 003, not writer data. Phase 8 must leave them out of the SC-004 diff.
+- The check covers an open only. It does not cover the method pane tabs, Rewrite, or Reorder.
+- default (D113): the check used Python `sqlite3`, because the `sqlite3` command is not installed.
+
+## Checkpoint Phase 0 (2026-12-27, done)
+
+T001-T006 are done. Next: Phase 1 (T007). Only spec files changed after the `make check` of T003.
