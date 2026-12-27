@@ -821,3 +821,17 @@ Resume rule: read D113 and D114 first. The user is away or returns soon. Take de
 - Add to the user review list (006): during a rebuild, the sheet list rows still show essay excerpts, also for the essay under rebuild (FR-029 scope).
 - The coordinator merged 003 into main (no conflict). A waiter runs the gate on main. Next: merge main into the 004 worktree, then 004 into main, then 007.
 - No separate gate run on main: main's code equals the 003 tip (6e58c62..4102eb1), which passed `make check`. The coordinator started an agent to merge main into the 004 worktree (conflicts, migration order, gate, window look on :99).
+- 004 merged with main in its worktree (cca2188): 15 conflict files, both sides kept. No new migration; order 0001_init, 0002_method, 0003_guide, 0004_history_search. 004 capture states 52-54 are now 94-96. Gate passes: 2022 frontend tests, 481 Go PASS lines, `TestDOCXRoundTrip` (ref-en, ref-ar) and `pdfit` pass. Window en and ar: all states pass. Defaults (D113): export has no saved versions, guide state, drafts, or set-aside material (FR-022); outline and notes only if selected. Import creates none of them; search indexes imports at the next search. Mod-O and Mod-Shift-E stay active during a history preview and a rebuild outline.
+- The coordinator merged 004 into main (e721391, no conflict). Main code equals the 004 tip (gate passed).
+- Add to the user review list: at 800x600 the sheet list heading is cut ("All e...", four header buttons). The method pane's five tabs overflow at 800x600. Mod-O and Mod-Shift-E during a rebuild.
+
+## Next session (saved 2026-12-27, autonomous run under D113 and D114, coordinator context at 165K)
+
+Resume rule: read D113 and D114 first. Take defaults, record them as "default (D113)", and go on. No agent runs at save.
+
+1. DONE: 002, 003, 004, 005, 006 are all merged into main (last e721391). Main code equals the 004 tip; `make check` passes there (2022 frontend tests).
+2. Next A: fix the 800x600 overflow on main, in a new worktree and branch (for example `fix-narrow-800`): the sheet list heading is cut by four header buttons, and the five method pane tabs overflow. Use the 005 tokens and the icon-only tab rule (003 T068 in `specs/002-method-tools/contracts/screens.md`). Window check en and ar, both themes. Then merge into main.
+3. Next B: 007 (worktree `007-app-tour`, 58 tasks). Phase 0 is the rebase gate: merge main into 007 first. 007 is the in-app tour (D114), over the real screens, on the `make demo` library (en and ar, each feature). The tour must cover 003 History and search, 004 import and export, and 006 guided mode.
+4. Worktrees 003, 004, 006 can be removed (their branches are in main). Do it only when the user agrees.
+5. Still open for the user: D78, D79, D14, D15. `nmcli networking off` approval (003 T069, 006 T072 network-off window checks). 006 T071 source page compare. 006 T076 Arabic text (167 strings). SC-001 and SC-002 with a person. The user review list above.
+6. Prompt notes: Node 16 is the default (`nvm use 22`); no plain `npx prettier --write`; do not commit `tools/audit/__pycache__/`; one window agent per Xephyr display (:97, :99).
