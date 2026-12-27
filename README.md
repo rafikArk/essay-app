@@ -42,6 +42,18 @@ The program is `build/bin/essayapp`. To run it with live reload, use `make dev`.
 
 `make windows` builds `build/bin/essayapp.exe` for Windows 10 and 11 on x64. You can run it on Linux.
 
+## Try the demo
+
+The demo opens a sample library and starts the app tour. It does not change your own library.
+It runs on Linux only.
+
+```sh
+make demo DEMO_LANG=en   # English
+make demo DEMO_LANG=ar   # Arabic
+```
+
+Each run makes a new demo library in `build/demo/`. Close the demo window before the next run.
+
 ## Package and install (Ubuntu 24.04)
 
 `make package` builds the app, then writes these files in `build/release/`:
