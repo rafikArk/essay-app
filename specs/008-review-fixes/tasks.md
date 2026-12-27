@@ -12,7 +12,7 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 - [x] T004 Item 3: apply rows 1-37 of the text review (en and ar). Row 33 moves the welcome step key names to key slots (code in `frontend/src/lib/tour/`).
 - [x] T005 Item 3: apply rows 38-40 to the Arabic demo essays and `manifest.json` (row 40: tanween), and row 35 to `build/linux/essayapp.desktop`.
 - [x] T006 Item 3: apply the 13 small items of the text review.
-- [ ] T007 Update the tests that assert changed text. `make check` passes.
+- [x] T007 Update the tests that assert changed text. `make check` passes.
 
 ## G2 UI (branch `008-ui`, after G1)
 
