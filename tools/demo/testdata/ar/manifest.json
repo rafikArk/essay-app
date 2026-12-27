@@ -1,0 +1,124 @@
+{
+  "lang": "ar",
+  "searchWord": "الميناء",
+  "groups": [
+    {
+      "key": "city",
+      "name": "مقالات المدينة",
+      "color": "teal",
+      "icon": "globe",
+      "parent": null
+    },
+    {
+      "key": "walks",
+      "name": "جولات",
+      "color": "orange",
+      "icon": "leaf",
+      "parent": "city"
+    }
+  ],
+  "essays": [
+    {
+      "key": "writing",
+      "file": "writing.md",
+      "group": "walks",
+      "topic": "لماذا يرسم الميناء الشوارع؟",
+      "starred": true,
+      "foreignTerms": [
+        {
+          "text": "harbor",
+          "lang": "en"
+        }
+      ]
+    },
+    {
+      "key": "method",
+      "file": "method.md",
+      "group": "city",
+      "topic": "لماذا يرسم الميناء الشوارع؟",
+      "target": 900,
+      "outline": [
+        {
+          "id": "a1b2c3d4e5f6",
+          "text": "الميناء يرسم المدينة",
+          "level": 1,
+          "color": "blue",
+          "paragraphs": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "b1b2c3d4e5f6",
+          "text": "الشوارع تتبع الماء",
+          "level": 2,
+          "paragraphs": [
+            2
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "sentence": "امتد الشارع الأول إلى الماء.",
+          "alternatives": [
+            "قاد أقدم شارع إلى البحر.",
+            "جذب البحر أول شارع."
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "target": "essay",
+          "text": "أضف خريطة."
+        },
+        {
+          "target": "item:a1b2c3d4e5f6",
+          "text": "اذكر اسم الرصيف."
+        },
+        {
+          "target": "sentence:كل زقاق ينحني نحو الرصيف.",
+          "text": "هل يصح هذا على كل زقاق؟"
+        }
+      ],
+      "setAside": [
+        {
+          "text": "جملة لوقت لاحق.",
+          "afterParagraph": 1
+        }
+      ]
+    },
+    {
+      "key": "history",
+      "file": "history.md",
+      "group": "city",
+      "topic": "لماذا يرسم الميناء الشوارع؟",
+      "history": {
+        "name": "المسودة الأولى",
+        "addParagraph": "الميناء هادئ عند الظهر."
+      }
+    },
+    {
+      "key": "guide",
+      "file": "guide.md",
+      "group": null,
+      "topic": "لماذا يرسم الميناء الشوارع؟",
+      "guide": {
+        "step": 5,
+        "states": "ddsdnnnnn",
+        "readingList": "خرائط الميناء القديم"
+      }
+    },
+    {
+      "key": "trash",
+      "file": "trash.md",
+      "group": null,
+      "topic": "لماذا يرسم الميناء الشوارع؟",
+      "trashed": true
+    },
+    {
+      "key": "sample",
+      "file": "sample.md",
+      "sampleOnly": true
+    }
+  ]
+}
