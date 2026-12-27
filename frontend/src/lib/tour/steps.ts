@@ -200,7 +200,7 @@ const guided = inEssay({ essay: 'guide', pane: 'guide' }, async () =>
 );
 
 export const steps: TourStep[] = [
-  step('start.welcome', [], [], screen()),
+  step('start.welcome', [], ['tour.next', 'tour.previous', 'tour.exit'], screen()),
   step('writing.library', ['library'], ['app.libraryPane', 'app.newGroup'], screen()),
   step(
     'writing.sheets',
