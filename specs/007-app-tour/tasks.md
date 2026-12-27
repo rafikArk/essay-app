@@ -46,8 +46,8 @@
 - [x] T014 [P] [US1] Write `frontend/src/lib/tour/keySlots.ts` and `keySlots.test.ts`: `{key:<registry id>}` slots filled with `labelOf` (research R17).
 - [x] T015 [US1] Write `frontend/src/lib/tour/hold.ts` and `hold.test.ts`: the hold flag, `takeSnapshot()`, and `restoreSnapshot()` for the `ViewSnapshot` of `data-model.md`. The hold ends before the restore.
 - [x] T016 [US1] Add the hold rules of `data-model.md` "Hold" to `frontend/src/lib/stores/settings.ts`, `stores/saver.ts`, and the 002 note saver. Tests first: a view patch calls no `settings.Update`, a language or `tour.*` patch does, and a content change stays unsaved.
-- [ ] T017 [US1] Write `frontend/src/lib/tour/tour.ts` and `tour.test.ts`: the transitions of `data-model.md` (start, next, back, skip section, language, exit, finish), saver flush and no `dialog[open]` before the start, `tour.position` writes, and focus return.
-- [ ] T018 [US1] Add the start choices to `frontend/src/lib/tour/tour.ts`: resume or start again, the unknown id, the demo auto start at step 1 (`tourDemo` set), and `shouldOffer()` (not offered and no `tourDemo`). Tests first. Run `make check` and commit.
+- [x] T017 [US1] Write `frontend/src/lib/tour/tour.ts` and `tour.test.ts`: the transitions of `data-model.md` (start, next, back, skip section, language, exit, finish), saver flush and no `dialog[open]` before the start, `tour.position` writes, and focus return.
+- [x] T018 [US1] Add the start choices to `frontend/src/lib/tour/tour.ts`: resume or start again, the unknown id, the demo auto start at step 1 (`tourDemo` set), and `shouldOffer()` (not offered and no `tourDemo`). Tests first. Run `make check` and commit.
 
 ## Phase 3: Tour screens (US1)
 

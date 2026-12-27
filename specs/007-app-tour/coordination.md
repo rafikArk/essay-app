@@ -114,3 +114,18 @@ T012-T015 are done. `main` (ef36bdd) is merged, no conflict. `make check` passes
 - `lib/api/index.ts` still has no `tourPosition`, `tourOffered`, or `tourDemo`. T016 must add them for its `tour.*` patch test.
 
 Next: T016.
+
+## Checkpoint Phase 2 part 2 (2026-12-27, done)
+
+T016-T018 are done. `make check` passes. Frontend: 139 test files, 2083 tests, svelte-check 0 errors. Go: 29 packages ok, no Go change.
+
+- default (D113): during the hold, a saver keeps a change and saves it when the hold ends. `flush()` does not reject for it. Thus a window close during the tour loses a change that only a fault can make.
+- default (D113): the same hold rule applies to a title or target change, and to the 006 reading list saver.
+- default (D113): a settings patch that is not a view patch (also `theme`) goes to Go during the hold. The view of the screen stays.
+- default (D113): at exit, the tour sends a `cancel` event to each open `dialog` without `data-tour-layer`. At start no dialog was open, so the tour opened them.
+- default (D113): a failed save at start stops the start. A failed `prepare` shows the step in the middle of the window.
+- For Phase 3: `TourLayer` must put `data-tour-layer` on its dialog, and must open it only for `phase` `showing` and `exiting`.
+- For Phase 3: call `autoStart()` after `loadSettings()`. The tour control reads `startChoice()`. The offer banner reads `shouldOffer()`.
+- For Phase 3: if the opener is gone at exit, the focus goes to `[data-tour="tour-button"]`.
+
+Next: Phase 3.
