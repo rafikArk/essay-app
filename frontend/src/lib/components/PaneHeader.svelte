@@ -35,4 +35,17 @@
     font-size: var(--text-ui);
     line-height: var(--line-ui);
   }
+
+  /* Below this window width, the panes are too narrow for the gaps: the name or a tab is cut. */
+  @media (max-width: 1023px) {
+    .pane-header {
+      gap: 0;
+      padding-inline: var(--space-2) var(--space-1);
+    }
+
+    /* The buttons keep their height. */
+    .pane-header :global(.icon-button) {
+      inline-size: var(--size-target-min);
+    }
+  }
 </style>
