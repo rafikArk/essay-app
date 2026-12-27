@@ -8,6 +8,8 @@ const codes = [
   'conflict',
   'storage_full',
   'storage',
+  'export_write',
+  'export_pdf',
 ] as const;
 
 export type ErrorCode = (typeof codes)[number] | 'unknown';
@@ -35,5 +37,5 @@ export function parseError(raw: unknown): AppError {
 export function errorText(raw: unknown): string {
   const { code, detail } = parseError(raw);
   const key: MessageKey = `error.${code}`;
-  return translate(key, { detail });
+  return translate(key, { detail, reason: detail });
 }

@@ -1,6 +1,8 @@
 build/bin/
-frontend/node_modules/
+node_modules/
 frontend/dist/
 frontend/wailsjs/
 *.log
 frontend/package.json.md5
+build/release/
+build/docker-test.*/

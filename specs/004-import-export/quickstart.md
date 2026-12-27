@@ -81,6 +81,7 @@ Expected:
    - `ref-ar`: the text aligns right. `«` opens at the right of the term and `»` closes at its left. `iPhone 15` stays in one piece. Lists and quotes start at the right.
    - `ref-en`: the Arabic term reads right to left, and the period follows the closing quote.
    - A page number at the bottom center of each page. Black text on a white page.
+   - `ref-ar`: page, list, and footnote numbers use ٠ to ٩. `ref-en`: they use 0 to 9 (plan D9).
 5. Export the same essay with the dark theme and 150% zoom. The PDF looks the same (US1 scenario 5).
 6. Open the PDF in the default document viewer. Search for one Arabic word and one English word. Each search finds its word (FR-016, risk K4).
 

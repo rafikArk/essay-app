@@ -75,3 +75,10 @@ it('goes away with its control', () => {
   action.destroy();
   expect(tip()).toBeNull();
 });
+
+it('wraps a long user text (002 D105)', () => {
+  action.update({ label: 'A long topic sentence.', wrap: true });
+  send('pointerenter');
+  vi.advanceTimersByTime(500);
+  expect(tip()!.classList.contains('wrap')).toBe(true);
+});

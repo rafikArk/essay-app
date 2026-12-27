@@ -1,10 +1,16 @@
-import { flushSync, mount, unmount } from 'svelte';
+import { flushSync, mount, tick, unmount } from 'svelte';
 import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import type { SheetSummary } from '../api';
+import { importing } from '../stores/import';
 import { filter, libraryEmpty, scope, setFilter, sort } from '../stores/library';
 import SheetList from './SheetList.svelte';
 
+let starts = 0;
+vi.mock('../stores/import', async (original) => ({
+  ...(await original<typeof import('../stores/import')>()),
+  startImport: async () => void starts++,
+}));
 vi.mock('../../../wailsjs/go/settings/Service', () => ({
   Update: async () => ({ resolvedLanguage: 'en' }),
 }));
@@ -59,7 +65,7 @@ it('keeps each row action in the menu of the row', async () => {
     [...target.querySelectorAll('[role^="menuitem"]')].map((item) => item.textContent!.trim());
 
   open(1);
-  expect(items()).toEqual(['Duplicate', 'Top level', 'Move to trash']);
+  expect(items()).toEqual(['Duplicate', 'Export…', 'Top level', 'Move to trash']);
   expect(target.querySelector('[role="group"]')!.getAttribute('aria-label')).toBe('Move to');
   expect(target.querySelector('[role="menuitemradio"]')!.getAttribute('aria-checked')).toBe('true');
   open(1);
@@ -177,6 +183,55 @@ it('shows the reason and the next action of an empty list', () => {
   expect(target.querySelector('.none')!.textContent).toBe('No essays');
   libraryEmpty.set(false);
   scope.set({ kind: 'all', groupId: null });
+  unmount(view);
+  target.remove();
+});
+
+it('shows the library search in place of the filter and the list, and goes back', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const none = () => {};
+  const view = mount(SheetList, {
+    target,
+    props: { sheets: [], onopen: none, onnew: none, ondeleteforever: none },
+  });
+  flushSync();
+  const button = () => target.querySelector<HTMLElement>('header [aria-label="Search all essays"]')!;
+  button().click();
+  flushSync();
+  await tick();
+  expect(target.querySelector('header h2')!.textContent!.trim()).toBe('Search all essays');
+  expect(target.querySelector('[aria-label="Filter by name"]')).toBeNull();
+  expect(target.querySelector('ul')).toBeNull();
+  target.querySelector<HTMLElement>('[aria-label="Close search"]')!.click();
+  await new Promise((done) => setTimeout(done));
+  flushSync();
+  expect(target.querySelector('[aria-label="Filter by name"]')).not.toBeNull();
+  expect(document.activeElement).toBe(button());
+  unmount(view);
+  target.remove();
+});
+
+it('has the import button in its header, busy while an import runs', () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const none = () => {};
+  const view = mount(SheetList, {
+    target,
+    props: { sheets: [], onopen: none, onnew: none, ondeleteforever: none },
+  });
+  flushSync();
+  const button = () => target.querySelector<HTMLElement>('header [aria-label="Import…"]')!;
+  expect(button().getAttribute('aria-keyshortcuts')).toBe('Control+O');
+  expect(button().getAttribute('aria-busy')).toBe('false');
+  button().click();
+  flushSync();
+  expect(starts).toBe(1);
+  importing.set(true);
+  flushSync();
+  expect(button().getAttribute('aria-busy')).toBe('true');
+  expect(button().getAttribute('aria-disabled')).toBe('true');
+  button().click();
+  expect(starts).toBe(1);
+  importing.set(false);
   unmount(view);
   target.remove();
 });

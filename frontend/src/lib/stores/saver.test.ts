@@ -1,8 +1,12 @@
 import { get } from 'svelte/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCloseFlow, createSaver, type SaverApi } from './saver';
+import { createCloseFlow, createSaver, flushAll, type SaverApi } from './saver';
 
 vi.mock('../api', () => ({}));
+
+// flushAll reads each saver with changes, so no saver can stay after its test.
+const made: ReturnType<typeof createSaver>[] = [];
+afterEach(() => made.splice(0).forEach((saver) => saver.destroy()));
 
 const content = (text: string) => () => ({
   docJson: text,
@@ -24,6 +28,7 @@ function setup(overrides: Partial<SaverApi> = {}) {
   Object.assign(api, overrides);
   const onContent = vi.fn();
   const saver = createSaver({ id: 1, revision: 0, api, onContent });
+  made.push(saver);
   return { saver, api, onContent };
 }
 
@@ -55,6 +60,20 @@ describe('saver', () => {
       await vi.advanceTimersByTimeAsync(200);
     }
     expect(sent(api)).toEqual(['v5']);
+  });
+
+  it('sends only the newer of a new target and a removed target', async () => {
+    const { saver, api } = setup();
+    saver.changeMeta({ wordTarget: 5 });
+    saver.changeMeta({ clearWordTarget: true });
+    await saver.flush();
+    saver.changeMeta({ clearWordTarget: true });
+    saver.changeMeta({ wordTarget: 9 });
+    await saver.flush();
+    expect(api.updateMeta.mock.calls.map(([, patch]) => patch)).toEqual([
+      { clearWordTarget: true },
+      { wordTarget: 9 },
+    ]);
   });
 
   it('keeps one save in flight', async () => {
@@ -225,5 +244,46 @@ describe('close flow', () => {
     void request();
     await vi.advanceTimersByTimeAsync(4000);
     expect(calls).toEqual(['cancel', 'ask', 'close']);
+  });
+});
+
+describe('flushAll', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('saves the changes of each saver at once', async () => {
+    const sheet = setup();
+    const note = setup();
+    sheet.saver.changeContent(content('sheet'));
+    note.saver.changeContent(content('note'));
+    await flushAll();
+    expect(sent(sheet.api)).toEqual(['sheet']);
+    expect(sent(note.api)).toEqual(['note']);
+  });
+
+  it('skips a destroyed saver', async () => {
+    const { saver, api } = setup();
+    saver.changeContent(content('a'));
+    saver.destroy();
+    await flushAll();
+    expect(api.saveContent).not.toHaveBeenCalled();
+  });
+
+  it('rejects when a save fails, and tries again the next time', async () => {
+    const { saver, api } = setup();
+    api.saveContent.mockRejectedValueOnce('ESSAY:storage_full:disk');
+    saver.changeContent(content('a'));
+    await expect(flushAll()).rejects.toEqual({ code: 'storage_full', detail: 'disk' });
+    await flushAll();
+    expect(sent(api)).toEqual(['a', 'a']);
+    await flushAll();
+    expect(api.saveContent).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives the revision of the last save', async () => {
+    const { saver } = setup();
+    saver.changeContent(content('a'));
+    await flushAll();
+    expect(saver.revision()).toBe(1);
   });
 });

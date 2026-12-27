@@ -32,9 +32,16 @@
   --shape-check: polygon(15% 52%, 27% 40%, 41% 54%, 73% 22%, 85% 34%, 41% 78%);
   --pane-library-width: clamp(176px, 18vw, 240px);
   --pane-sheet-list-width: clamp(216px, 24vw, 320px);
+  --pane-method-width: clamp(240px, 24vw, 320px);
   /* The title, the toolbar, and the text use this column. A font-relative unit is not correct here. */
   --editor-measure: 40rem;
   --column-padding: var(--space-6);
+  /* The inline-start margin of the column. `cqi` is the width of the `.essay-editor` box. */
+  --link-label-width: calc(
+    max(0px, (100cqi - var(--editor-measure)) / 2) + var(--column-padding)
+  );
+  /* A tooltip with a long user text wraps at this width. */
+  --tooltip-wrap-width: 20rem;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --selected-bar-width: 3px;

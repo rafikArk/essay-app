@@ -1,14 +1,15 @@
 <!-- All shortcuts of the app, by area (FR-031). It reads the one registry (research R16). -->
 <script lang="ts">
   import { t } from '../i18n';
-  import { displayKeys, shortcuts } from '../shortcuts';
+  import { areas, displayKeys, shortcuts } from '../shortcuts';
   import Button from './Button.svelte';
   import Dialog from './Dialog.svelte';
 
   let { onclose }: { onclose: () => void } = $props();
 
   const id = $props.id();
-  const areas = ['app', 'library', 'editor-text', 'editor-blocks'] as const;
+  // A method tool adds its keys with its command. An area with no key does not show.
+  const listed = areas.filter((area) => shortcuts.some((entry) => entry.area === area));
 </script>
 
 <Dialog width="form" aria-labelledby="{id}-title" oncancel={onclose}>
@@ -17,7 +18,7 @@
   <!-- The list has the first focus, so that the arrow keys scroll it. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div class="list" role="region" aria-labelledby="{id}-title" tabindex="0" data-autofocus>
-    {#each areas as area (area)}
+    {#each listed as area (area)}
       <h3>{$t(`shortcuts.area.${area}`)}</h3>
       <dl>
         {#each shortcuts.filter((entry) => entry.area === area) as entry (entry.id)}

@@ -1,7 +1,8 @@
-<!-- The undo notice after a move to the trash (docs/design/components.md "Toast"). -->
+<!-- The notice after an action, with Undo after a move to the trash (docs/design/components.md
+     "Toast"). -->
 <script lang="ts">
   import type { Writable } from 'svelte/store';
-  import { t } from '../i18n';
+  import { t, type MessageKey } from '../i18n';
   import { undoNotice, undoTrash } from '../stores/sheet';
   import { isolate } from '../text/isolate';
   import { setPaused, tick, type UndoNotice } from '../ui/undoNotice';
@@ -12,11 +13,21 @@
     store = undoNotice,
     onundo = () => void undoTrash(),
     inline = false,
+    message = 'toast.trashed',
+    notes = [],
+    values = {},
   }: {
     store?: Writable<UndoNotice | null>;
-    onundo?: () => void;
+    /** Null gives a toast with no Undo button. */
+    onundo?: (() => void) | null;
     /** For the gallery: the toast is in the page, not above the status bar. */
     inline?: boolean;
+    /** The text of the notice. It has the parameter `title`. */
+    message?: MessageKey;
+    /** More lines below the message. */
+    notes?: MessageKey[];
+    /** More parameters of the message. */
+    values?: Record<string, string>;
   } = $props();
 
   const STEP = 200;
@@ -30,8 +41,11 @@
   const shown = $derived($store !== null);
   // The last notice stays in the box while it fades out.
   let last = $state.raw<UndoNotice | null>(null);
+  let lastNotes = $state.raw<MessageKey[]>([]);
   $effect(() => {
-    if ($store) last = $store;
+    if (!$store) return;
+    last = $store;
+    lastNotes = notes;
   });
 
   $effect(() => {
@@ -67,7 +81,7 @@
 
   function undo(): void {
     giveBack();
-    onundo();
+    onundo?.();
   }
 
   function close(): void {
@@ -87,8 +101,13 @@
   onfocusout={focusout}
 >
   {#if last}
-    <p>{$t('toast.trashed', { title: isolate(last.title.trim() || $t('list.untitled')) })}</p>
-    <Button variant="link" onclick={undo}>{$t('toast.undo')}</Button>
+    <div class="text">
+      <p>{$t(message, { title: isolate(last.title.trim() || $t('list.untitled')), ...values })}</p>
+      {#each lastNotes as note (note)}<p>{$t(note)}</p>{/each}
+    </div>
+    {#if onundo}
+      <Button variant="link" onclick={undo}>{$t('toast.undo')}</Button>
+    {/if}
     <IconButton icon="close" label={$t('banner.dismiss')} onclick={close} />
   {/if}
 </div>
@@ -127,6 +146,10 @@
 
   .inline {
     position: static;
+  }
+
+  .text {
+    min-inline-size: 0;
   }
 
   p {

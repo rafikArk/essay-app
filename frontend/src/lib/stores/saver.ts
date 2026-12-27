@@ -40,7 +40,23 @@ export interface SaverOptions {
 
 export type Saver = ReturnType<typeof createSaver>;
 
-/** One saver for one open essay. */
+/** Joins two meta changes. A new target and a removed target replace each other. */
+function merge(older: MetaPatch, newer: MetaPatch): MetaPatch {
+  const joined = { ...older, ...newer };
+  if (newer.wordTarget !== undefined) delete joined.clearWordTarget;
+  if (newer.clearWordTarget) delete joined.wordTarget;
+  return joined;
+}
+
+// The flush of each saver that has changes with no save.
+const unsaved = new Set<() => Promise<void>>();
+
+/** Saves all changes of each saver: the essay and the notes. Rejects when a save fails. */
+export async function flushAll(): Promise<void> {
+  await Promise.all([...unsaved].map((flush) => flush()));
+}
+
+/** One saver for one open essay or one note. */
 export function createSaver(options: SaverOptions) {
   const { id } = options;
   const api = options.api ?? { saveContent, updateMeta, getSheet };
@@ -70,7 +86,15 @@ export function createSaver(options: SaverOptions) {
     idleTimer = maxTimer = retryTimer = undefined;
   }
 
+  /** Resolves when all changes are saved. Rejects with the AppError of a failed save. */
+  async function flush(): Promise<void> {
+    while (running || dirty()) {
+      if (!(await (running ?? run()))) throw failed;
+    }
+  }
+
   function changed(): void {
+    unsaved.add(flush);
     // After a failure, the retry timer saves all changes.
     if (failed) return;
     clearTimeout(idleTimer);
@@ -113,7 +137,7 @@ export function createSaver(options: SaverOptions) {
       return true;
     } catch (error) {
       // Keep the changes. A newer value wins.
-      if (patch) meta = { ...patch, ...(meta as MetaPatch | null) };
+      if (patch) meta = merge(patch, meta ?? {});
       content ??= read;
       failed = parseError(error);
       return false;
@@ -134,6 +158,8 @@ export function createSaver(options: SaverOptions) {
       } else if (dirty()) {
         // No timer exists for a change that arrives during a retry.
         void run();
+      } else {
+        unsaved.delete(flush);
       }
       publish();
       return passed;
@@ -152,18 +178,19 @@ export function createSaver(options: SaverOptions) {
     },
 
     changeMeta(patch: MetaPatch): void {
-      meta = { ...meta, ...patch };
+      meta = merge(meta ?? {}, patch);
       changed();
     },
 
-    /** Resolves when all changes are saved. Rejects with the AppError of a failed save. */
-    async flush(): Promise<void> {
-      while (running || dirty()) {
-        if (!(await (running ?? run()))) throw failed;
-      }
-    },
+    flush,
 
-    destroy: clearTimers,
+    /** The revision of the last save. */
+    revision: () => revision,
+
+    destroy(): void {
+      clearTimers();
+      unsaved.delete(flush);
+    },
   };
 }
 

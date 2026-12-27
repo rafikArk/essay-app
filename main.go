@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"embed"
+	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
@@ -17,10 +18,16 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"essayapp/internal/app"
+	exporter "essayapp/internal/export"
+	"essayapp/internal/guide"
+	"essayapp/internal/history"
+	"essayapp/internal/importer"
 	"essayapp/internal/library"
+	"essayapp/internal/notes"
 	"essayapp/internal/platform/locale"
 	"essayapp/internal/platform/spell"
 	"essayapp/internal/platform/theme"
+	"essayapp/internal/search"
 	"essayapp/internal/settings"
 )
 
@@ -32,6 +39,11 @@ var assets embed.FS
 //go:embed build/appicon.png
 var icon []byte
 
+// fonts are the faces of the PDF export (004 research R3).
+//
+//go:embed frontend/src/assets/fonts/*.ttf frontend/src/assets/fonts/OFL.txt
+var fonts embed.FS
+
 func main() {
 	dataDir, err := app.DataDir(os.Getenv)
 	if err != nil {
@@ -42,6 +54,21 @@ func main() {
 	sheets := library.NewSheets()
 	groups := library.NewGroups()
 	speller := spell.NewService(os.Getenv)
+	notebook := notes.New()
+	versions := history.New()
+	finder := search.New()
+	library.OnDuplicate(sheets, notes.CopyNotes)
+	guides := guide.New()
+	library.OnDuplicate(sheets, guide.CopyGuide)
+	exportService := exporter.NewService(sheets, func(id int64) ([]notes.Note, error) {
+		return notes.Read(notebook, id)
+	})
+	importService := importer.NewService()
+	faces, err := fs.Sub(fonts, "frontend/src/assets/fonts")
+	if err != nil {
+		log.Fatal(err)
+	}
+	exporter.SetFonts(exportService, faces)
 	var opened atomic.Pointer[app.Library]
 
 	err = wails.Run(&options.App{
@@ -80,8 +107,15 @@ func main() {
 			settings.Attach(prefs, lib.Store)
 			library.EmitSheets(sheets, emit)
 			library.EmitGroups(groups, emit)
+			// Attach adds a save listener, so it comes before the sheets can save.
+			search.Attach(finder, lib.Store, sheets)
 			library.AttachSheets(sheets, lib.Store)
 			library.AttachGroups(groups, lib.Store)
+			notes.Attach(notebook, lib.Store)
+			exporter.Attach(exportService, saveDialog(ctx))
+			importer.Attach(importService, lib.Store, sheets, openDialog(ctx))
+			history.Attach(versions, lib.Store, sheets)
+			guide.Attach(guides, lib.Store)
 		},
 		// The frontend saves before the window closes.
 		OnBeforeClose: func(context.Context) bool {
@@ -97,10 +131,34 @@ func main() {
 		Linux: &linux.Options{Icon: icon},
 		// With no path, WebView2 makes a profile folder in %APPDATA%.
 		Windows: &windows.Options{WebviewUserDataPath: filepath.Join(dataDir, "webview2")},
-		Bind:    []interface{}{application, prefs, sheets, groups, speller},
+		Bind: []interface{}{application, prefs, sheets, groups, speller, notebook, guides, versions, finder,
+			exportService, importService},
 	})
 	if err != nil {
 		log.Fatal(err)
+	}
+}
+
+// saveDialog asks for an export file with the GTK or Windows dialog.
+func saveDialog(ctx context.Context) exporter.SaveDialog {
+	return func(o exporter.SaveOptions) (string, error) {
+		return runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
+			DefaultDirectory: o.Folder,
+			DefaultFilename:  o.Name,
+			Filters:          []runtime.FileFilter{{DisplayName: "*." + o.Format, Pattern: "*." + o.Format}},
+		})
+	}
+}
+
+// openDialog asks for the files of an import.
+func openDialog(ctx context.Context) importer.OpenDialog {
+	return func() ([]string, error) {
+		return runtime.OpenMultipleFilesDialog(ctx, runtime.OpenDialogOptions{
+			Filters: []runtime.FileFilter{{
+				DisplayName: "*.md *.markdown *.txt *.docx",
+				Pattern:     "*.md;*.markdown;*.txt;*.docx",
+			}},
+		})
 	}
 }
 

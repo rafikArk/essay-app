@@ -1,0 +1,42 @@
+{
+  "title": "plain-ar",
+  "lang": "ar",
+  "dropped": [],
+  "doc": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "ملاحظات عن القراءة"
+          },
+          {
+            "type": "hardBreak"
+          },
+          {
+            "type": "text",
+            "text": "# ليس عنوانًا"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "1. ليست قائمة"
+          },
+          {
+            "type": "hardBreak"
+          },
+          {
+            "type": "text",
+            "text": "> ليس اقتباسًا"
+          }
+        ]
+      }
+    ]
+  }
+}

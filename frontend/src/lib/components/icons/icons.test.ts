@@ -1,9 +1,13 @@
+// @ts-expect-error The project has no Node types.
+import { readFileSync } from 'node:fs';
 import { flushSync, mount, unmount } from 'svelte';
 import { describe, expect, it } from 'vitest';
-import contract from '../../../../../docs/design/icons.md?raw';
 import styles from '../../../../../internal/library/styles.go?raw';
 import { groupIcons } from './groupIcons';
 import UiIcon, { icons, type IconName } from './UiIcon.svelte';
+
+// Vitest refuses a `?raw` import of a larger file outside `frontend/`. It runs in `frontend/`.
+const contract: string = readFileSync('../docs/design/icons.md', 'utf8');
 
 const goList = (name: RegExp) =>
   [
@@ -28,6 +32,11 @@ describe('UI icons', () => {
     expect(Object.entries(icons).map(([name, icon]) => [name, icon.mirror])).toEqual(rows);
   });
 
+  it('have the icons of 003, and only replace mirrors', () => {
+    const added = ['history', 'match-case', 'ignore-diacritics', 'chevron-up', 'replace'] as const;
+    expect(added.map((name) => icons[name]?.mirror)).toEqual([false, false, false, false, true]);
+  });
+
   it('have their own drawings', () => {
     // The two stars are one shape, with and without a fill.
     const paths = Object.entries(icons)
@@ -40,6 +49,8 @@ describe('UI icons', () => {
   it.each<[IconName, boolean]>([
     ['undo', true],
     ['bold', false],
+    ['guide', true],
+    ['skip', true],
   ])('draw %s with the mirror class only on request', (name, mirrored) => {
     const target = document.createElement('div');
     const view = mount(UiIcon, { target, props: { name } });

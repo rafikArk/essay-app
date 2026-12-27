@@ -1,0 +1,111 @@
+lang=en dir=ltr
+title "Deep Work and Books"
+
+heading 1 lead=ltr
+  text "Deep work"
+paragraph lead=ltr
+  text "He wrote “"
+  isolate rtl
+    text "كتاب"
+  text "”. The word "
+  isolate rtl lang=ar
+    text "قلم"
+  text " means pen."
+paragraph lead=ltr
+  text "Some "
+  text "bold" [bold]
+  text ", "
+  text "italic" [italic]
+  text ", "
+  text "struck" [strike]
+  text ", and "
+  text "marked" [highlight]
+  text " words, with "
+  text "both" [bold] [italic]
+  text "."
+paragraph lead=ltr
+  text "Read "
+  text "the guide" <https://example.org/guide>
+  text " about "
+  isolate rtl
+    text "مكتبة"
+  footnoteRef 1 1
+  text ", then "
+  isolate rtl
+    text "دفتر" <https://example.org/a(b)>
+  footnoteRef 2 2
+  text "."
+paragraph lead=ltr
+  text "She said “"
+  isolate ltr
+    text "the word ‘"
+    isolate rtl
+      text "كتاب"
+    text "’ is old"
+  text "” and left."
+heading 2 lead=ltr
+  text "Special characters"
+paragraph lead=ltr
+  text "2 * 3 # tag < more _under_ [bracket]"
+  break
+  text "# not a heading, 2019 iPhone 15."
+heading 3 lead=ltr
+  text "Lists"
+bullet
+  item
+    paragraph lead=ltr
+      text "First item with "
+      isolate rtl
+        text "قلم"
+  item
+    paragraph lead=ltr
+      text "Second item"
+    ordered start=1
+      item
+        paragraph lead=ltr
+          text "Nested one"
+      item
+        paragraph lead=ltr
+          text "Nested two"
+ordered start=3
+  item
+    paragraph lead=ltr
+      text "Third step"
+  item
+    paragraph lead=ltr
+      text "Fourth step"
+task
+  item checked
+    paragraph lead=ltr
+      text "Done task"
+  item
+    paragraph lead=ltr
+      text "Open task: "
+      isolate rtl
+        text "اقرأ"
+quote
+  paragraph lead=ltr
+    text "A quoted paragraph with “"
+    isolate rtl
+      text "كتاب جديد"
+    text "”."
+  quote
+    paragraph lead=ltr
+      text "A nested quote."
+paragraph
+paragraph lead=ltr
+  text "The end."
+
+footnote 1
+  paragraph lead=ltr
+    text "The word "
+    isolate rtl
+      text "مكتبة"
+    text " means library."
+
+footnote 2
+  paragraph lead=ltr
+    text "See “"
+    isolate rtl
+      text "كتاب"
+    text "” on page 12."

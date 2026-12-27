@@ -116,8 +116,8 @@ it('adds a link from the dialog, and refuses another scheme (FR-024)', () => {
   target.remove();
 });
 
-// The container queries hide a group in the bar. The same commands must be in "More".
-it('has each command of groups 2 to 4 in the "More" menu, with no title attribute', () => {
+// The container queries hide commands in the bar. The same commands must be in "More".
+it('has each command of the bar in the "More" menu, with no title attribute', () => {
   const editor = createEditor({ lang: 'en', content: '<p>word</p>' });
   const target = document.body.appendChild(document.createElement('div'));
   const toolbar = mount(Toolbar, { target, props: { editor } });
@@ -128,10 +128,11 @@ it('has each command of groups 2 to 4 in the "More" menu, with no title attribut
     );
   target.querySelector<HTMLButtonElement>('[aria-label="More formatting"]')!.click();
   flushSync();
-  for (const group of [2, 3, 4]) {
+  for (const group of [1, 2, 3, 4]) {
     const items = [...target.querySelectorAll(`[role^="menuitem"][data-priority="${group}"]`)];
+    // Group 1 also has the block type button, with no keys.
     expect(items.map((item) => item.getAttribute('aria-keyshortcuts'))).toEqual(inBar(group));
-    expect(inBar(group)).toHaveLength(4);
+    expect(inBar(group)).toHaveLength(group === 1 ? 3 : 4);
   }
   expect(target.querySelector('[title]')).toBeNull();
   unmount(toolbar);

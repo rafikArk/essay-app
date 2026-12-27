@@ -51,6 +51,22 @@
     error: same('M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0M8 4.500V9M8 11.500h.01'),
     sort: same('M5 3v10M2.500 10.500L5 13l2.500-2.500M11 13V3M8.500 5.500L11 3l2.500 2.500'),
     language: same('M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0M2 8h12M8 2c-4 3.500-4 8.500 0 12 4-3.500 4-8.500 0-12'),
+    outline: flips('M2 3.500h12M5 8h9M8 12.500h6'),
+    note: same('M3 2h7l3 3v9H3zM10 2v3h3'),
+    'set-aside': same('M2 9v5h12V9M2 9h3l1 2h4l1-2h3M8 2v6M5.500 5.500L8 8l2.500-2.500'),
+    rewrite: same('M2 3h12M2 6.500h8M2 10h4M13 8l1.500 1.500-5 5H8V13z'),
+    reorder: same('M5 5.500l3-3 3 3M3 8h10M5 10.500l3 3 3-3'),
+    target: same('M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0M5 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8 8h.01'),
+    grip: same('M6 4h.01M6 8h.01M6 12h.01M10 4h.01M10 8h.01M10 12h.01'),
+    'method-pane': flips('M2 3h12v10H2zM10 3v10M11.500 5.500h1M11.500 7.500h1'),
+    import: same('M8 2v9M4.500 7.500L8 11l3.500-3.500M2 10v4h12v-4'),
+    history: same('M2 8a6 6 0 1 0 2-4.500M2 2v3h3M8 5v3.500l2.500 1.500'),
+    'match-case': same('M2 12l3-8 3 8M3 9.500h4M14 7.500V12M9 10a2.500 2 0 1 0 5 0a2.500 2 0 1 0-5 0'),
+    'ignore-diacritics': same('M2 8c0 3 2 4 6 4s6-1 6-4M8 14.500h.01M6 2l4 4M10 2L6 6'),
+    'chevron-up': same('M4 10l4-4 4 4'),
+    replace: flips('M2 2h5v4H2zM9 10h5v4H9zM9 4h3v4M10.500 6.500L12 8l1.500-1.500M7 12H4V8M2.500 9.500L4 8l1.500 1.500'),
+    guide: flips('M8 2v12M5.500 14h5M3 3.500h8l2.500 2.250L11 8H3z'),
+    skip: flips('M2 13h12M3 9.500c1-6 8.500-6.500 10-1M13 4.500v4H9'),
   } satisfies Record<string, Icon>;
 
   export type IconName = keyof typeof icons;

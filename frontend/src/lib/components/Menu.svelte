@@ -92,7 +92,7 @@
   }
 
   function onkeydown(event: KeyboardEvent & { currentTarget: HTMLElement }): void {
-    if (event.key === 'Tab') {
+    if (event.key === 'Tab' || event.code === 'Tab') {
       // The browser then moves the focus on from the button.
       opener().focus();
       close();

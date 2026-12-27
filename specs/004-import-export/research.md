@@ -49,8 +49,8 @@ Constitution references: I (offline), II (Arabic and English equal), IV (test-fi
 - The code reads the last `xref` table and the trailer, finds each `/Type /Page` object, and counts them against `/Count` of the page tree.
 - For each page it appends one content stream that draws the number as vector paths at the bottom center, 12 mm from the page edge, in black.
 - It appends a new revision of each page object with `/Contents [old new]`. It appends a new `xref` section and a trailer with `/Prev`. The original bytes do not change.
-- The digit outlines 0 to 9 come from `NotoSans-Regular.ttf`. A generator `tools/pdfdigits/gen.py` (fontTools 4.46, dev time only) writes `digits_gen.go`. The page needs no font resource.
-- Page numbers use the digits 0 to 9 in both languages (D9 in plan.md).
+- A generator `tools/pdfdigits/gen.py` (fontTools 4.46, dev time only) writes `digits_gen.go`. The file holds two sets of digit outlines. The page needs no font resource.
+- An Arabic essay gets ٠ to ٩ (U+0660 to U+0669) from `NotoNaskhArabic-Regular.ttf`. An English essay gets 0 to 9 from `NotoSans-Regular.ttf` (D9 in plan.md). The stamper takes the essay language. It draws a number of two or more digits left to right.
 - If the file has an `xref` stream or object streams, the stamper returns an error. A golden test on a real WebKit PDF catches a change of the WebKit output.
 
 **Reason**: The spike showed that WebKitGTK ignores `@page { @bottom-center { content: counter(page) } }`. WebKit has no CSS page margin boxes and no header or footer option. A Skia PDF has a plain structure, so a small stamper (about 250 lines) is enough.
@@ -112,7 +112,7 @@ Constitution references: I (offline), II (Arabic and English equal), IV (test-fi
    - A `foreignTerm` range wins. A run that crosses it is cut at its edge. A quote contains its runs.
    - The result is a set of nested intervals with no crossing. Marks and links split at isolate edges.
 3. Every writer reads this model. No writer calls the bidi code itself.
-4. Generated numbers (list markers, footnote numbers, page numbers) use the digits 0 to 9. The editor shows the same digits (decimal lists).
+4. In an Arabic essay, generated numbers (list markers, footnote numbers, page numbers) use the digits ٠ to ٩. In an English essay, they use 0 to 9. The editor shows the same digits. The model has one function for these digits, and the text writers call it. MD and DOCX are the exceptions and keep 0 to 9 (plan D9). DOCX sets `decimal` in both languages (D99), and Word or LibreOffice makes the digits. The reason: OOXML has no Arabic-Indic value, and LibreOffice 24.2.7 shows `hindiNumbers`, a rejected option, as 0 to 9.
 
 **Reason**: One model gives the same isolation in all five formats (SC-002). The shared vectors keep Go and the editor in step (IV).
 

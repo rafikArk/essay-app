@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"essayapp/internal/app"
+	"essayapp/internal/guide"
+	"essayapp/internal/history"
 	"essayapp/internal/library"
 	"essayapp/internal/settings"
 )
@@ -110,7 +112,26 @@ func longDoc(lang string) node {
 		}
 		blocks = append(blocks, para(lang, body[i%len(body)]))
 	}
-	return node{Type: "doc", Content: blocks}
+	// The two lead paragraphs and one body paragraph have an item (002 FR-008).
+	for block, n := range map[int]int{0: 0, 1: 4, 3: 6} {
+		blocks[block].Attrs = map[string]any{"outlineItem": itemID(n)}
+	}
+	return node{Type: "doc", Attrs: map[string]any{"outline": outlineOf(lang)}, Content: blocks}
+}
+
+func itemID(n int) string { return fmt.Sprintf("audititem%03d", n) }
+
+func outlineOf(lang string) []map[string]any {
+	var out []map[string]any
+	for i, it := range items[lang] {
+		var color any
+		if it.color != "" {
+			color = it.color
+		}
+		out = append(out, map[string]any{
+			"id": itemID(i), "text": it.text, "level": it.level, "color": color, "collapsed": false})
+	}
+	return out
 }
 
 func count(n node) (words, chars int) {
@@ -128,6 +149,10 @@ type seeder struct {
 	groups *library.Groups
 	ids    map[string]int64
 	clock  time.Time
+	noted  bool             // the long essays get notes
+	past   *history.Service // nil: the long essays get no versions
+	guide  string           // the guide seed of the long essays; "" is off
+	guides *guide.Service
 }
 
 func (s *seeder) add(e essay, topic string, doc node) (int64, error) {
@@ -140,7 +165,11 @@ func (s *seeder) add(e essay, topic string, doc node) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	if _, err := s.sheets.UpdateMeta(sheet.ID, library.MetaPatch{Title: &e.title, Topic: &topic}); err != nil {
+	patch := library.MetaPatch{Title: &e.title, Topic: &topic}
+	if e.target > 0 {
+		patch.WordTarget = &e.target
+	}
+	if _, err := s.sheets.UpdateMeta(sheet.ID, patch); err != nil {
 		return 0, err
 	}
 	data, err := json.Marshal(doc)
@@ -200,14 +229,109 @@ func (s *seeder) content(variant string) error {
 		}
 	}
 	for _, long := range []struct{ lang, title, topic string }{{"ar", arTitle, arTopic}, {"en", enTitle, enTopic}} {
-		id, err := s.add(essay{lang: long.lang, title: long.title, group: "heat", starred: variant != "bare"},
-			long.topic, longDoc(long.lang))
+		doc := longDoc(long.lang)
+		if s.noted {
+			doc = withNotes(long.lang, doc)
+		}
+		id, err := s.add(essay{lang: long.lang, title: long.title, group: "heat", starred: variant != "bare", target: 2000},
+			long.topic, doc)
 		if err != nil {
 			return err
+		}
+		if s.noted {
+			if err := s.notes(long.lang, id); err != nil {
+				return err
+			}
+		}
+		if s.past != nil {
+			if err := s.versions(long.lang, id); err != nil {
+				return err
+			}
+		}
+		if s.guide != "" {
+			if err := s.turnGuideOn(id, long.lang); err != nil {
+				return err
+			}
 		}
 		s.ids["long-"+long.lang] = id
 	}
 	return nil
+}
+
+// versions gives the essay one version of each origin, and one with no name.
+func (s *seeder) versions(lang string, id int64) error {
+	sheet, err := s.sheets.Get(id)
+	if err != nil {
+		return err
+	}
+	var first int64
+	for i, v := range []history.SaveVersionRequest{
+		{Name: map[string]string{"en": "First draft", "ar": "المسودة الأولى"}[lang], Origin: "writer"},
+		{Origin: "before_replace_all"},
+		{Origin: "writer"},
+	} {
+		v.SheetID, v.BaseRevision = id, sheet.Revision
+		made, err := s.past.Save(v)
+		if err != nil {
+			return err
+		}
+		if i == 0 {
+			first = made.ID
+		}
+	}
+	// A restore makes the "before_restore" version.
+	if _, err := s.past.Restore(history.RestoreRequest{VersionID: first, BaseRevision: sheet.Revision}); err != nil {
+		return err
+	}
+	// Fixed dates, one hour apart. The essay keeps its own date.
+	if _, err := s.lib.Store.DB.Exec(`UPDATE essay_versions SET created_at = ? + id * 3600000 WHERE sheet_id = ?`,
+		s.clock.UnixMilli(), id); err != nil {
+		return err
+	}
+	_, err = s.lib.Store.DB.Exec(`UPDATE sheets SET updated_at = ? WHERE id = ?`, s.clock.UnixMilli(), id)
+	return err
+}
+
+// The guide seeds after "on": the current step and the step marks. "steps" has done and skipped
+// steps. "lapsed" has done marks on steps with conditions that are not met.
+var guideSteps = map[string]struct {
+	current int
+	states  string
+}{
+	"steps":  {4, "ddsnnnnnn"},
+	"step3":  {3, "ddnnnnnnn"},
+	"step4":  {4, "ddsnnnnnn"},
+	"step5":  {5, "ddssnnnnn"},
+	"step6":  {6, "ddsssnnnn"},
+	"step7":  {7, "ddssssnnn"},
+	"step8":  {8, "dddddddnn"}, // step 7 becomes done at the seed time, so the wait is 0 days
+	"step9":  {9, "ddddddddn"},
+	"lapsed": {5, "dddddnnnn"},
+}
+
+// The reading list of the "step3" seed. It has fewer entries than the range asks.
+var readingLists = map[string]string{
+	"en": "Jane Jacobs, The Death and Life of Great American Cities\nحسن فتحي، عمارة الفقراء\nStation records, 2019 to 2024",
+	"ar": "حسن فتحي، عمارة الفقراء\nJane Jacobs, The Death and Life of Great American Cities\nسجلات محطات الرصد من 2019 إلى 2024",
+}
+
+// turnGuideOn gives an essay a guide.
+func (s *seeder) turnGuideOn(sheetID int64, lang string) error {
+	on := true
+	patch := guide.StatePatch{Enabled: &on}
+	if step, ok := guideSteps[s.guide]; ok {
+		patch.CurrentStep, patch.StepStates = &step.current, &step.states
+	} else if s.guide != "on" {
+		return fmt.Errorf("unknown guide seed %q", s.guide)
+	}
+	if _, err := s.guides.Save(sheetID, patch); err != nil {
+		return err
+	}
+	if s.guide != "step3" {
+		return nil
+	}
+	_, err := s.guides.SaveReadingList(sheetID, readingLists[lang])
+	return err
 }
 
 // target gives the data folder. It refuses the real library of the user.
@@ -229,6 +353,8 @@ func target() (string, error) {
 
 type options struct {
 	ui, theme, variant, open, scope, panes string
+	guide                                  string
+	notes, history, intro                  bool
 }
 
 func run(o options) error {
@@ -242,9 +368,14 @@ func run(o options) error {
 	}
 	defer lib.Close()
 	s := &seeder{lib: lib, sheets: library.NewSheets(), groups: library.NewGroups(),
-		ids: map[string]int64{}, clock: time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
+		noted: o.notes, guide: o.guide, guides: guide.New(), ids: map[string]int64{}, clock: time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
 	library.AttachSheets(s.sheets, lib.Store)
 	library.AttachGroups(s.groups, lib.Store)
+	if o.history {
+		s.past = history.New()
+		history.Attach(s.past, lib.Store, s.sheets)
+	}
+	guide.Attach(s.guides, lib.Store)
 
 	old, err := s.sheets.List(library.SheetQuery{Scope: "all", Sort: "created", Order: "asc"})
 	if err != nil {
@@ -273,6 +404,9 @@ func run(o options) error {
 	} else {
 		patch.ClearLastSheet = true
 	}
+	// The "Before you start" note of the guide shows only in the state that asks for it.
+	seen := !o.intro
+	patch.GuideIntroSeen = &seen
 	prefs := settings.NewService(os.Getenv)
 	settings.Attach(prefs, lib.Store)
 	_, err = prefs.Update(patch)
@@ -287,6 +421,10 @@ func main() {
 	flag.StringVar(&o.open, "open", "long", "open essay: long, other (the other language), or none")
 	flag.StringVar(&o.scope, "scope", "all", "all, starred, trash, or group (the empty group)")
 	flag.StringVar(&o.panes, "panes", "both", "both or none")
+	flag.BoolVar(&o.notes, "notes", false, "give the long essays sentence ids, set-aside material, and notes")
+	flag.BoolVar(&o.history, "history", false, "give the long essays versions")
+	flag.StringVar(&o.guide, "guide", "", "guide of the long essays: empty (off), on, steps, step3 to step9, or lapsed")
+	flag.BoolVar(&o.intro, "intro", false, "show the note that comes before the first guide step")
 	flag.Parse()
 	if err := run(o); err != nil {
 		log.Fatal(err)

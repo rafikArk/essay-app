@@ -19,8 +19,16 @@ describe('message files', () => {
 
   it('use the same placeholders in both languages', () => {
     for (const [key, value] of Object.entries(en)) {
+      // Arabic says zero, one, and two with words, not with a number.
+      if (/\.count\.(zero|one|two)$/.test(key)) continue;
       expect(placeholders(files.ar[key] ?? ''), key).toEqual(placeholders(value));
     }
+  });
+
+  it('have the six Arabic forms of the version count', () => {
+    const forms = new Intl.PluralRules('ar').resolvedOptions().pluralCategories;
+    expect(forms).toHaveLength(6);
+    for (const form of forms) expect(files.ar[`rewrite.count.${form}`], form).toBeTruthy();
   });
 
   it('use Western digits only', () => {
@@ -61,4 +69,22 @@ describe('i18n module', () => {
     expect(formatNumber(1234567)).toMatch(/^[0-9,.\u066B\u066C\s]+$/);
     expect(formatDate(Date.UTC(2026, 0, 15, 12))).toContain('2026');
   });
+});
+
+it('has a message for each import code of the 004 data model', () => {
+  const dropped = 'images tables comments tracked_changes html code text_boxes charts equations';
+  const errors =
+    'not_found unreadable empty too_large unsupported_type not_docx protected_or_old damaged ' +
+    'unsupported_encoding storage storage_full';
+  const keys = [
+    'import.command',
+    'import.done',
+    'import.report.title',
+    'import.dropped',
+    ...dropped.split(' ').map((code) => `import.dropped.${code}`),
+    ...errors.split(' ').map((code) => `import.error.${code}`),
+  ];
+  for (const messages of [en, ar] as Record<string, string>[]) {
+    expect(keys.filter((key) => !messages[key])).toEqual([]);
+  }
 });

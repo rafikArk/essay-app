@@ -60,5 +60,21 @@ Status: design reference for 005, and for 002 to 004 (FR-035, FR-040). Decision:
 | `error` | Error (circle with a mark) | no | Save failure banner, status bar |
 | `sort` | Sort order | no | Sheet list header |
 | `language` | Essay language (globe) | no | Essay header |
+| `outline` | Outline (lines with indents) | yes | Method pane tab, top bar |
+| `note` | Note (page with a folded corner) | no | Method pane tab, sentence marker, item row |
+| `set-aside` | Set aside (tray with an arrow into it) | no | Method pane tab |
+| `rewrite` | Rewrite (stacked lines with a pencil) | no | Top bar |
+| `reorder` | Reorder (two arrows up and down) | no | Top bar |
+| `target` | Word target (concentric circles) | no | Status bar, popover |
+| `grip` | Drag grip (two columns of dots) | no | Reorder rows |
+| `method-pane` | Show or hide the method pane | yes | Editor top bar, at the end before `keyboard` |
+| `import` | Import files (tray with an arrow that points into it) | no | Sheet list header |
+| `history` | Version history (clock with a back arrow) | no | History tab, "Save version" button |
+| `match-case` | Match case (Latin Aa shape) | no | Find bar |
+| `ignore-diacritics` | Ignore diacritics (Arabic letter with a crossed mark) | no | Find bar |
+| `chevron-up` | Previous match | no | Find bar |
+| `replace` | Show or hide replace | yes | Find bar |
+| `guide` | Guide (signpost) | yes | Method pane tab, status bar step button |
+| `skip` | Skipped step (arrow over a line) | yes | Step row mark |
 
 A feature that adds an icon adds a row here with its mirror value.

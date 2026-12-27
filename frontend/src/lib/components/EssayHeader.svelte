@@ -13,6 +13,7 @@
     topic,
     lang,
     readOnly = false,
+    preview = false,
     onchange,
     onenter,
   }: {
@@ -20,6 +21,8 @@
     topic: string;
     lang: Lang;
     readOnly?: boolean;
+    /** The header of a version. It is view-only, and the window keeps the essay title. */
+    preview?: boolean;
     onchange: (patch: MetaPatch) => void;
     /** `Enter` in the last field moves the writer to the essay text. */
     onenter?: () => void;
@@ -33,7 +36,10 @@
 
   const dir = $derived(lang === 'ar' ? 'rtl' : 'ltr');
 
+  const viewOnly = $derived(readOnly || preview);
+
   $effect(() => {
+    if (preview) return;
     const shown = titleText.trim() || $t('app.name');
     setWindowTitle(shown).catch((error) => console.error(error));
   });
@@ -84,7 +90,7 @@
     <select
       aria-label={$t('header.lang')}
       value={lang}
-      disabled={readOnly}
+      disabled={viewOnly}
       onchange={(event) => onchange({ lang: event.currentTarget.value as Lang })}
     >
       <option value="en" lang="en">{$t('lang.en')}</option>
@@ -99,7 +105,7 @@
       {dir}
       {lang}
       maxlength="500"
-      readonly={readOnly}
+      readonly={viewOnly}
       spellcheck="true"
       placeholder={isolate($t('header.title'))}
       aria-label={$t('header.title')}
@@ -108,7 +114,7 @@
       onkeydown={(event) => enter(event, 'title')}
       oninput={(event) => changed('title', event.currentTarget)}></textarea>
   </div>
-  {#if !readOnly || topicText}
+  {#if !viewOnly || topicText}
     <div class="grow topic-box" data-value={topicText || isolate($t('header.topic'))} {dir} {lang}>
       <textarea
         bind:this={topicField}
@@ -117,7 +123,7 @@
         {dir}
         {lang}
         maxlength="1000"
-        readonly={readOnly}
+        readonly={viewOnly}
         spellcheck="true"
         placeholder={isolate($t('header.topic'))}
         aria-label={$t('header.topic')}

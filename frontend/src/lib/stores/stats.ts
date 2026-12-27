@@ -1,55 +1,37 @@
-// Live counts of the essay and of the selection (research R4).
+// Live counts of the essay and of the selection (research R4), and the word target.
 import type { Editor } from '@tiptap/core';
-import type { Node as ProseNode } from '@tiptap/pm/model';
-import { writable } from 'svelte/store';
+import { derived, writable } from 'svelte/store';
 import { essayLangKey } from '../editor/essayLang';
-import type { EssayLang } from '../text/bidi';
-import { countText, textOfBlock, type Counts } from '../text/counts';
+import { draftTarget } from '../method/goals';
+import { methodCounts } from '../method/query';
+
+type MethodCounts = ReturnType<typeof methodCounts>;
 
 export interface Stats {
-  essay: Counts;
+  essay: MethodCounts;
   /** Null when no text is selected. */
-  selection: Counts | null;
+  selection: MethodCounts | null;
+  /** Null when the essay has no target. */
+  wordTarget: number | null;
+  draftTarget: number | null;
 }
 
-const none: Counts = { words: 0, chars: 0 };
+const none: MethodCounts = { words: 0, characters: 0, sentences: 0, paragraphs: 0 };
 const INTERVAL = 150;
 
-export const stats = writable<Stats>({ essay: none, selection: null });
+/** The target of the open essay. `stores/sheet.ts` sets it. */
+export const wordTarget = writable<number | null>(null);
 
-// A node never changes, so an edit counts only the changed blocks.
-const cache = { en: new WeakMap<ProseNode, Counts>(), ar: new WeakMap<ProseNode, Counts>() };
+const counts = writable<Pick<Stats, 'essay' | 'selection'>>({ essay: none, selection: null });
 
-/** The counts of the whole body, or of a range of it. Blocks join with one space. */
-export function countDoc(doc: ProseNode, lang: EssayLang, from = 0, to = doc.content.size): Counts {
-  let words = 0;
-  let chars = 0;
-  let blocks = 0;
-  doc.nodesBetween(from, to, (node, pos) => {
-    if (!node.isTextblock) return true;
-    const start = pos + 1;
-    const first = Math.max(from - start, 0);
-    const last = Math.min(to - start, node.content.size);
-    let counts: Counts | undefined;
-    if (first === 0 && last === node.content.size) {
-      counts = cache[lang].get(node);
-      if (!counts) {
-        counts = countText(textOfBlock(node), lang);
-        cache[lang].set(node, counts);
-      }
-    } else {
-      counts = countText(textOfBlock(node, first, Math.max(first, last)), lang);
-    }
-    // An empty block adds no space. The editor keeps an empty paragraph after a list.
-    if (counts.chars > 0) {
-      words += counts.words;
-      chars += counts.chars;
-      blocks++;
-    }
-    return false;
-  });
-  return { words, chars: chars + Math.max(blocks - 1, 0) };
-}
+export const stats = derived(
+  [counts, wordTarget],
+  ([$counts, target]): Stats => ({
+    ...$counts,
+    wordTarget: target,
+    draftTarget: target === null ? null : draftTarget(target),
+  }),
+);
 
 /**
  * Keeps `stats` current for one editor: at idle time, and at most each 150 ms.
@@ -67,9 +49,9 @@ export function watchStats(editor: Editor): () => void {
     last = Date.now();
     const { doc, selection } = editor.state;
     const lang = essayLangKey.getState(editor.state)!;
-    stats.set({
-      essay: countDoc(doc, lang),
-      selection: selection.empty ? null : countDoc(doc, lang, selection.from, selection.to),
+    counts.set({
+      essay: methodCounts(doc, lang),
+      selection: selection.empty ? null : methodCounts(doc, lang, selection.from, selection.to),
     });
   }
 

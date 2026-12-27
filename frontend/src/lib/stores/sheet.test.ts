@@ -89,6 +89,7 @@ vi.mock('./settings', () => ({
     lastSheetId: 1,
     scope: { kind: 'all' },
     sort: { field: 'updated', order: 'desc' },
+    find: { matchCase: false, ignoreDiacritics: true },
   }),
   updateSettings: async (patch: { lastSheetId?: number; clearLastSheet?: boolean }) => {
     if (patch.lastSheetId) state.calls.push(`last ${patch.lastSheetId}`);

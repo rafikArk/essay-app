@@ -1,9 +1,26 @@
 import { get } from 'svelte/store';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { showNotice } from '../ui/undoNotice';
 import { loadSettings } from './settings';
-import { undoNotice } from './sheet';
-import { focusPane, paneKey, panes, resolveTheme, restoreFocus, watchUi } from './ui';
+import { current, undoNotice } from './sheet';
+import {
+  closeMethodPane,
+  editorMode,
+  fileNotice,
+  findRequest,
+  openFind,
+  focusPane,
+  methodPane,
+  openMethodPane,
+  paneKey,
+  panes,
+  resolveTheme,
+  restoreFocus,
+  togglePane,
+  showExported,
+  showImported,
+  watchUi,
+} from './ui';
 
 const state = vi.hoisted(() => ({
   updates: [] as unknown[],
@@ -167,6 +184,17 @@ it('reaches the toast with F6 while it shows', () => {
   document.body.innerHTML = '';
 });
 
+it('reaches the preview editor and not the hidden live editor with F6', () => {
+  document.body.innerHTML = `
+    <div data-pane="editor">
+      <div><div class="essay-editor"><div class="ProseMirror" tabindex="0" id="preview"></div></div></div>
+      <div hidden><div class="essay-editor"><div class="ProseMirror" contenteditable="true" tabindex="0" id="live"></div></div></div>
+    </div>`;
+  focusPane(1);
+  expect(document.activeElement?.id).toBe('preview');
+  document.body.innerHTML = '';
+});
+
 it('gives the focus back to a pane when the focused part is gone', () => {
   document.body.innerHTML =
     '<div data-pane="sheetList"><button id="head"></button><button class="row"></button></div>' +
@@ -183,4 +211,109 @@ it('gives the focus back to a pane when the focused part is gone', () => {
   panes.set({ library: true, sheetList: false });
   restoreFocus('sheetList');
   expect(at()!.id).toBe('bar');
+});
+
+describe('the method pane (plan D5, D17)', () => {
+  const width = (value: number) => {
+    vi.stubGlobal('innerWidth', value);
+    return watchUi();
+  };
+  const saved = () => state.updates.length;
+  let stop = () => {};
+
+  beforeEach(() => {
+    panes.set({ library: true, sheetList: true });
+    methodPane.set({ open: false, tab: 'outline' });
+  });
+  afterEach(() => stop());
+
+  it('does not change the saved panes when it opens or closes', () => {
+    stop = width(800);
+    openMethodPane('notes');
+    expect(get(methodPane)).toEqual({ open: true, tab: 'notes' });
+    closeMethodPane();
+    expect(get(methodPane)).toEqual({ open: false, tab: 'notes' });
+    expect(saved()).toBe(0);
+  });
+
+  it('closes on the sheet list button in a narrow window, and the list stays open', () => {
+    stop = width(800);
+    openMethodPane();
+    togglePane('sheetList');
+    expect(get(methodPane).open).toBe(false);
+    expect(get(panes).sheetList).toBe(true);
+    expect(saved()).toBe(0);
+  });
+
+  it('closes on Mod-0 in a narrow window', () => {
+    stop = width(800);
+    openMethodPane();
+    paneKey(key('0', 'Digit0'));
+    expect(get(methodPane).open).toBe(false);
+  });
+
+  it('stays open on the sheet list key and on Mod-0 in a wide window', () => {
+    stop = width(1600);
+    openMethodPane();
+    paneKey(key('2', 'Digit2'));
+    paneKey(key('0', 'Digit0'));
+    expect(get(methodPane).open).toBe(true);
+    expect(get(panes).sheetList).toBe(true);
+  });
+});
+
+describe('the editor mode', () => {
+  const sheet = (id: number) => ({ id, wordTarget: null }) as never;
+
+  it('starts in write and is not saved', () => {
+    expect(get(editorMode)).toBe('write');
+    editorMode.set('rewrite');
+    expect(state.updates).toEqual([]);
+    editorMode.set('write');
+  });
+
+  it('goes back to write at a change of essay', () => {
+    current.set(sheet(1));
+    editorMode.set('rewrite');
+    // A change of the open essay, for example of its title, keeps the mode.
+    current.set(sheet(1));
+    expect(get(editorMode)).toBe('rewrite');
+    current.set(sheet(2));
+    expect(get(editorMode)).toBe('write');
+    editorMode.set('reorder');
+    current.set(null);
+    expect(get(editorMode)).toBe('write');
+  });
+});
+
+describe('find', () => {
+  it.each(['rewrite', 'reorder'] as const)('closes %s first, then asks for the bar', (mode) => {
+    editorMode.set(mode);
+    findRequest.set(null);
+    const seen: string[] = [];
+    const off = findRequest.subscribe((request) => {
+      if (request) seen.push(get(editorMode));
+    });
+    openFind(false);
+    expect(get(findRequest)).toEqual({ replace: false, query: undefined });
+    expect(seen).toEqual(['write']);
+    off();
+  });
+
+  it('gives the replace row and the query', () => {
+    openFind(true, 'cat');
+    expect(get(findRequest)).toEqual({ replace: true, query: 'cat' });
+  });
+});
+
+it('shows the notice of an export or an import for 8 seconds', () => {
+  vi.useFakeTimers();
+  showExported('a.docx');
+  vi.advanceTimersByTime(7000);
+  showImported('b.md');
+  vi.advanceTimersByTime(7999);
+  expect(get(fileNotice)).toEqual({ key: 'import.done', file: 'b.md' });
+  vi.advanceTimersByTime(1);
+  expect(get(fileNotice)).toBeNull();
+  vi.useRealTimers();
 });

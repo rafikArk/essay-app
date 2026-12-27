@@ -20,3 +20,9 @@
 .tooltip bdi {
   color: var(--color-text-muted);
 }
+
+.tooltip.wrap {
+  max-inline-size: var(--tooltip-wrap-width);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

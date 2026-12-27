@@ -13,9 +13,11 @@
     /** Set this for a toggle button. */
     pressed?: boolean;
     shortcut?: ShortcutId;
+    /** The tooltip text when it is not the name, for example the reason of a disabled state. */
+    tip?: string;
   }
 
-  let { icon, label, pressed, shortcut, onclick, class: extra, ...rest }: Props = $props();
+  let { icon, label, pressed, shortcut, tip, onclick, class: extra, ...rest }: Props = $props();
 
   const keys = $derived(shortcut && keysOf(shortcut));
   const off = $derived(rest['aria-disabled'] === true || rest['aria-disabled'] === 'true');
@@ -26,10 +28,11 @@
   {...rest}
   class={['icon-button', extra]}
   aria-label={label}
+  {...tip ? { 'aria-description': tip } : {}}
   aria-pressed={pressed}
   aria-keyshortcuts={keys}
   onclick={off ? undefined : onclick}
-  {@attach fromAction(tooltip, () => ({ label, keys }))}
+  {@attach fromAction(tooltip, () => ({ label: tip ?? label, keys }))}
 >
   <UiIcon name={icon} />
 </button>

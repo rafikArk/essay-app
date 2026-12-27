@@ -3,6 +3,8 @@ import { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import editorCss from '../../styles/editor.css?raw';
 import { createEditor } from '../createEditor';
+import { essayLangKey } from '../essayLang';
+import { setFind, type FindState } from '../../find/plugin';
 import { press, type } from './test-helpers';
 
 // jsdom has no layout. ProseMirror asks for it when it scrolls to the caret.
@@ -178,6 +180,83 @@ describe('popover', () => {
   });
 });
 
+describe('a current find match in a footnote', async () => {
+  // A new node view shows the marks after a microtask.
+  const find = async (patch: Partial<FindState>) => {
+    editor.view.dispatch(setFind(editor.state.tr, patch));
+    await Promise.resolve();
+  };
+  const marked = (name: string) =>
+    [...popover()!.querySelectorAll(name)].map((e) => e.textContent);
+  const elsewhere = () => document.body.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+  const open = async (before = 'cat ') => {
+    start([paragraph(word(before), note('a', 'a cat and a cat'))]);
+    await find({ open: true, query: 'cat' });
+  };
+
+  it('opens the popover with the match marked, and keeps the focus', async () => {
+    await open();
+    // The first match is in the essay text.
+    expect(popover()).toBeNull();
+    await find({ current: 1 });
+    expect(marked('.find-match-current')).toEqual(['cat']);
+    expect(marked('.find-match')).toEqual(['cat', 'cat']);
+    expect(popover()!.contains(document.activeElement)).toBe(false);
+    // The focus of the find bar does not close it.
+    elsewhere();
+    expect(popover()).not.toBeNull();
+    await find({ current: 2 });
+    expect(marked('.find-match-current')).toEqual(['cat']);
+  });
+
+  it('closes the popover when the match is not current, and when find closes', async () => {
+    await open();
+    await find({ current: 1 });
+    await find({ current: 0 });
+    expect(popover()).toBeNull();
+    await find({ current: 2 });
+    await find({ open: false });
+    expect(popover()).toBeNull();
+  });
+
+  it('closes on a press in the essay, and stays closed for the same match', async () => {
+    await open();
+    await find({ current: 1 });
+    editor.view.dom.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(popover()).toBeNull();
+    await find({ matches: [] });
+    expect(popover()).toBeNull();
+    await find({ current: 2 });
+    expect(popover()).not.toBeNull();
+  });
+
+  it('keeps a popover that the writer uses', async () => {
+    await open('x ');
+    console.log('A', !!popover());
+    markers()[0].click();
+    console.log('B', !!popover());
+    await find({ open: false });
+    console.log('C', !!popover());
+    expect(popover()).not.toBeNull();
+    expect(marked('.find-match, .find-match-current')).toEqual([]);
+    elsewhere();
+    expect(popover()).toBeNull();
+  });
+
+  it('opens the popover when a new query finds the footnote first', async () => {
+    await open('dog ');
+    expect(marked('.find-match-current')).toEqual(['cat']);
+  });
+
+  it('marks the new text after a change of the footnote', async () => {
+    await open();
+    await find({ current: 1 });
+    type(inner(), ' cat');
+    await find({ matches: [] });
+    expect(marked('.find-match')).toHaveLength(3);
+  });
+});
+
 describe('a pasted footnote', () => {
   it.each(['a', 'ب', '𝄞'])('has 2,000 characters at most (%s)', (char) => {
     start();
@@ -194,5 +273,43 @@ describe('footnote styles', () => {
     const marker = rules.filter(([, selector]) => /footnote\]|\.footnote\b/.test(selector));
     expect(marker.length).toBeGreaterThan(0);
     for (const [, , body] of marker) expect(body).not.toContain('unicode-bidi');
+  });
+});
+
+// Generated numbers follow the essay language, not the interface language (004 plan D9).
+describe('digits of the essay language', () => {
+  const eleven = () => Array.from({ length: 11 }, (_, i) => note(`n${i}`, `${i}`));
+  const shown = () => markers().map((m) => m.textContent);
+
+  it('are 0 to 9 in an English essay', () => {
+    start([paragraph(...eleven())], 'en');
+    expect(shown().slice(9)).toEqual(['10', '11']);
+  });
+
+  it('are ٠ to ٩ in an Arabic essay', () => {
+    start([paragraph(...eleven())], 'ar');
+    expect(shown()[0]).toBe('١');
+    expect(shown().slice(9)).toEqual(['١٠', '١١']);
+  });
+
+  it('change when the essay language changes', () => {
+    start([paragraph(word('ab'), note('a', 'A'))], 'en');
+    editor.view.dispatch(editor.state.tr.setMeta(essayLangKey, 'ar'));
+    expect(shown()).toEqual(['١']);
+    editor.view.dispatch(editor.state.tr.setMeta(essayLangKey, 'en'));
+    expect(shown()).toEqual(['1']);
+  });
+
+  it('leave the digits of the text as typed', () => {
+    start([paragraph(word('سعره 3 آلاف و٤'), note('a', 'صفحة 12'))], 'ar');
+    expect(editor.state.doc.textContent).toBe('سعره 3 آلاف و٤');
+    expect(footnotes()).toEqual([{ id: 'a', text: 'صفحة 12' }]);
+  });
+
+  // jsdom draws no list markers, so the test reads the rule and the attribute that it needs.
+  it('are the list markers of an Arabic essay only', () => {
+    start([paragraph(word('نص'))], 'ar');
+    expect(editor.view.dom.getAttribute('lang')).toBe('ar');
+    expect(editorCss).toMatch(/\.ProseMirror\[lang='ar'\] ol \{\s*list-style-type: arabic-indic;/);
   });
 });

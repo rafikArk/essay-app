@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setLanguage } from '../i18n';
 import ar from '../i18n/ar.json';
 import en from '../i18n/en.json';
-import { displayKeys, shortcuts } from '../shortcuts';
+import { areas, displayKeys, shortcuts } from '../shortcuts';
 import ShortcutList from './ShortcutList.svelte';
 
 function open() {
@@ -29,9 +29,7 @@ describe('ShortcutList', () => {
     setLanguage(lang);
     const { list } = open();
     expect(texts('h3')).toEqual(
-      (['app', 'library', 'editor-text', 'editor-blocks'] as const).map(
-        (area) => messages[`shortcuts.area.${area}`],
-      ),
+      areas.map((area) => messages[`shortcuts.area.${area}`]),
     );
     expect(texts('dt')).toEqual(shortcuts.map((entry) => messages[entry.label]));
     unmount(list);

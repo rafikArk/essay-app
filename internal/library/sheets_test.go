@@ -1,8 +1,10 @@
 package library
 
 import (
+	"database/sql"
 	"errors"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -269,5 +271,102 @@ func TestSaveListener(t *testing.T) {
 	wantCode(t, err, apperr.Conflict)
 	if len(seen) != 1 || seen[0] != sheet.ID || revision != 1 {
 		t.Errorf("seen = %v, revision = %d", seen, revision)
+	}
+}
+
+func wantTarget(t *testing.T, got *int, want int) {
+	t.Helper()
+	if want == 0 && got != nil || want != 0 && (got == nil || *got != want) {
+		t.Errorf("wordTarget = %v, want %d (0 is none)", got, want)
+	}
+}
+
+func TestWordTarget(t *testing.T) {
+	s, st := newSheets(t)
+	sheet := create(t, s, "en")
+	wantTarget(t, sheet.WordTarget, 0)
+
+	for _, target := range []int{1, 1_000_000, 1000} {
+		sum, err := s.UpdateMeta(sheet.ID, MetaPatch{WordTarget: ptr(target)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		wantTarget(t, sum.WordTarget, target)
+	}
+	for name, patch := range map[string]MetaPatch{
+		"zero":            {WordTarget: ptr(0)},
+		"too large":       {WordTarget: ptr(1_000_001)},
+		"value and clear": {WordTarget: ptr(5), ClearWordTarget: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := s.UpdateMeta(sheet.ID, patch)
+			wantCode(t, err, apperr.InvalidInput)
+		})
+	}
+
+	// Another change keeps the target.
+	if _, err := s.UpdateMeta(sheet.ID, MetaPatch{Title: ptr("T")}); err != nil {
+		t.Fatal(err)
+	}
+	wantTarget(t, get(t, s, sheet.ID).WordTarget, 1000)
+	list, err := s.List(SheetQuery{Scope: "all", Sort: "updated", Order: "desc"})
+	if err != nil || len(list) != 1 {
+		t.Fatalf("list = %+v, %v", list, err)
+	}
+	wantTarget(t, list[0].WordTarget, 1000)
+	copied, err := s.Duplicate(sheet.ID, "copy")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantTarget(t, copied.WordTarget, 1000)
+
+	sum, err := s.UpdateMeta(sheet.ID, MetaPatch{ClearWordTarget: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantTarget(t, sum.WordTarget, 0)
+	wantTarget(t, get(t, s, sheet.ID).WordTarget, 0)
+
+	trash(t, st, sheet.ID)
+	_, err = s.UpdateMeta(sheet.ID, MetaPatch{WordTarget: ptr(5)})
+	wantCode(t, err, apperr.ReadOnly)
+}
+
+func TestDuplicateHook(t *testing.T) {
+	s, st := newSheets(t)
+	sheet := create(t, s, "en")
+	var calls [][2]int64
+	fail := false
+	for range 2 {
+		OnDuplicate(s, func(tx *sql.Tx, fromID, toID int64) error {
+			calls = append(calls, [2]int64{fromID, toID})
+			// The new row is visible only in the transaction of the copy.
+			if _, err := tx.Exec(`UPDATE sheets SET topic = topic || 'h' WHERE id = ?`, toID); err != nil {
+				return err
+			}
+			if fail {
+				return apperr.New(apperr.ReadOnly, "stop")
+			}
+			return nil
+		})
+	}
+	copied, err := s.Duplicate(sheet.ID, "copy")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := [][2]int64{{sheet.ID, copied.ID}, {sheet.ID, copied.ID}}
+	if !slices.Equal(calls, want) || copied.Topic != "hh" {
+		t.Errorf("calls = %v, topic = %q", calls, copied.Topic)
+	}
+
+	fail = true
+	_, err = s.Duplicate(sheet.ID, "copy")
+	wantCode(t, err, apperr.ReadOnly)
+	var n int
+	if err := st.DB.QueryRow(`SELECT count(*) FROM sheets`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n != 2 {
+		t.Errorf("sheets = %d, want 2", n)
 	}
 }

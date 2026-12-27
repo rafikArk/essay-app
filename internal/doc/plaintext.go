@@ -9,8 +9,14 @@ func PlainText(docJSON string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	return NodeText(root), nil
+}
+
+// NodeText returns the text of n, one line for each paragraph or heading in it.
+// It does not include the footnote text.
+func NodeText(n *Node) string {
 	var lines []string
-	Walk(root, func(n *Node) bool {
+	Walk(n, func(n *Node) bool {
 		if n.Type != "paragraph" && n.Type != "heading" {
 			return true
 		}
@@ -29,5 +35,5 @@ func PlainText(docJSON string) (string, error) {
 		}
 		return false
 	})
-	return strings.Join(lines, "\n"), nil
+	return strings.Join(lines, "\n")
 }

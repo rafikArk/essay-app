@@ -1,5 +1,6 @@
 import { Editor, Extension, type Content } from '@tiptap/core';
 import { Fragment, Slice, type Node as ProseNode } from '@tiptap/pm/model';
+import { findPlugin } from '../find/plugin';
 import type { EssayLang } from '../text/bidi';
 import { stripBidiControls } from '../text/sanitize';
 import { essayLangKey, essayLanguage } from './essayLang';
@@ -8,7 +9,11 @@ import { fixBlockIds } from './extensions/block-ids';
 import { BlockMove } from './extensions/block-move';
 import { BlockDragHandle } from './extensions/drag-handle';
 import { LogicalArrows } from './extensions/logical-arrows';
+import { NoteMarker } from './extensions/note-marker';
+import { OutlineLink } from './extensions/outline-link';
+import { cleanVersions } from './extensions/sentence-ref';
 import { SmartTypography } from './extensions/smart-typography';
+import { TrialLabel } from './extensions/trial-label';
 import { essayExtensions } from './schema';
 
 export interface EditorOptions {
@@ -16,10 +21,15 @@ export interface EditorOptions {
   element?: HTMLElement;
   content?: Content;
   lang: EssayLang;
+  /** The paste rule keeps the block ids of each essay through the app session. */
+  essayId?: number;
   readOnly?: boolean;
   /** Called after each change of the document. */
   onUpdate?: (editor: Editor) => void;
 }
+
+// The find bar reads and writes the state of this plugin.
+const Find = Extension.create({ name: 'find', addProseMirrorPlugins: () => [findPlugin()] });
 
 /** Changes the direction and the language. The document does not change. */
 export function setEssayLang(editor: Editor, lang: EssayLang): void {
@@ -35,7 +45,7 @@ export function setEditable(editor: Editor, editable: boolean): void {
 }
 
 // contracts/ui-shortcuts.md: strikethrough is Mod-Shift-X.
-const EssayShortcuts = Extension.create({
+export const EssayShortcuts = Extension.create({
   name: 'essayShortcuts',
   addKeyboardShortcuts() {
     return { 'Mod-Shift-x': () => this.editor.commands.toggleStrike() };
@@ -85,34 +95,45 @@ function textOfUnsupported(html: string): string {
   return parsed.body.innerHTML;
 }
 
+/** The paste hooks of each essay text editor. They remove hidden direction controls. */
+export const essayPasteProps = {
+  transformPastedText: stripBidiControls,
+  transformPastedHTML: (html: string) => textOfUnsupported(stripBidiControls(html)),
+  transformPasted: (slice: Slice) =>
+    new Slice(stripFragment(slice.content), slice.openStart, slice.openEnd),
+};
+
 export function createEditor(options: EditorOptions): Editor {
   const editor = new Editor({
     element: options.element ?? document.createElement('div'),
     extensions: [
-      ...essayExtensions,
+      ...essayExtensions.map((extension) =>
+        extension === OutlineLink ? OutlineLink.configure({ essayId: options.essayId }) : extension,
+      ),
       essayLanguage(options.lang),
       SmartTypography,
       BidiIsolation.configure({ lang: options.lang }),
       LogicalArrows,
       BlockMove,
       BlockDragHandle,
+      NoteMarker,
+  TrialLabel,
       EssayShortcuts,
+      Find,
     ],
     content: options.content,
     editable: !options.readOnly,
     // The CSP blocks inline style elements. The rules are in styles/editor.css.
     injectCSS: false,
-    editorProps: {
-      transformPastedText: stripBidiControls,
-      transformPastedHTML: (html) => textOfUnsupported(stripBidiControls(html)),
-      transformPasted: (slice) =>
-        new Slice(stripFragment(slice.content), slice.openStart, slice.openEnd),
-    },
+    // A view-only essay, for example a preview, must also take the keyboard focus (FR-034).
+    coreExtensionOptions: { tabindex: { value: '0' } },
+    editorProps: essayPasteProps,
     onUpdate: ({ editor }) => options.onUpdate?.(editor),
   });
 
-  // A loaded document can have blocks with no id. This is not an edit by the writer.
-  const tr = fixBlockIds(editor.state.tr);
+  // A loaded document can have blocks with no id and unused versions. These changes are not
+  // edits by the writer.
+  const tr = cleanVersions(fixBlockIds(editor.state.tr));
   if (tr.docChanged) {
     editor.view.dispatch(tr.setMeta('addToHistory', false).setMeta('preventUpdate', true));
   }

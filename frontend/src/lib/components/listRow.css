@@ -52,6 +52,15 @@
   text-align: start;
 }
 
+/* A disabled row has muted text and no hover fill (docs/design/components.md). */
+.list-row > .row-main[aria-disabled='true'] {
+  color: var(--color-text-muted);
+}
+
+.list-row:has(> [aria-disabled='true']:not([aria-current='true'])):hover {
+  background: none;
+}
+
 /* A scroll list clips an outside focus ring. */
 .list-row :focus-visible {
   outline-offset: calc(-1 * var(--focus-ring-width));

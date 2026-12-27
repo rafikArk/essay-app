@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ar from './i18n/ar.json';
 import en from './i18n/en.json';
-import { displayKeys, keysOf, shortcuts, stopsSelectAll } from './shortcuts';
+import { areas, displayKeys, isModAltKey, keysOf, shortcuts, stopsSelectAll } from './shortcuts';
 
 const sources = import.meta.glob<string>('/src/**/*.svelte', {
   query: '?raw',
@@ -10,6 +10,28 @@ const sources = import.meta.glob<string>('/src/**/*.svelte', {
 });
 
 const listed: string[] = shortcuts.flatMap((entry) => entry.keys.split(' '));
+
+/** Two controls of one area that never have the focus together. */
+const apart = ['find.next find.replaceOne', 'history.confirmSave history.preview'];
+
+/** The pairs of commands that claim one key in one place of the focus. */
+function clashes(entries: readonly { id: string; keys: string; area: string }[]): string[] {
+  const found: string[] = [];
+  entries.forEach((one, at) => {
+    for (const other of entries.slice(at + 1)) {
+      // An app key works in all places, so no other command has it.
+      if (one.area !== other.area && one.area !== 'app' && other.area !== 'app') continue;
+      const shared = one.keys
+        .split(' ')
+        .filter((keys) => other.keys.split(' ').includes(keys))
+        // In the library and in the text, one area has one command for each of these.
+        .filter((keys) => keys !== 'Escape' && keys !== 'Control+Z');
+      if (shared.length > 0 && !apart.includes(`${one.id} ${other.id}`))
+        found.push(`${one.id} ${other.id}`);
+    }
+  });
+  return found;
+}
 
 describe('the shortcut registry', () => {
   it('holds each literal aria-keyshortcuts value of the components', () => {
@@ -27,16 +49,70 @@ describe('the shortcut registry', () => {
     }
   });
 
+  it('has the areas of the method tools after the editor blocks', () => {
+    expect(areas.slice(areas.indexOf('editor-blocks') + 1)).toEqual([
+      'method-pane',
+      'set-aside',
+      'rewrite',
+      'reorder',
+      'find',
+      'history',
+      'guide',
+    ]);
+    for (const area of areas) {
+      expect(en[`shortcuts.area.${area}`], area).toBeTruthy();
+      expect(ar[`shortcuts.area.${area}`], area).toBeTruthy();
+    }
+  });
+
   it('gives each id and each key to one command', () => {
     const ids = shortcuts.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
-    // Escape and Mod-Z have one command for each place of the focus.
-    const global = listed.filter((keys) => keys !== 'Escape' && keys !== 'Control+Z');
-    expect(new Set(global).size).toBe(global.length);
+    expect(clashes(shortcuts)).toEqual([]);
   });
 
-  it('keeps Ctrl+Enter free for feature 002', () => {
-    expect(listed).not.toContain('Control+Enter');
+  // `Mod-F` is in the library and in find, because these places never have the focus together.
+  it('lets one key be in two places of the focus, and no other duplicate', () => {
+    const entry = (id: string, keys: string, area: string) => ({ id, keys, area });
+    const filter = entry('library.filter', 'Control+F', 'library');
+    expect(clashes([filter, entry('find.open', 'Control+F', 'find')])).toEqual([]);
+    expect(clashes([filter, entry('library.other', 'Control+F', 'library')])).toEqual([
+      'library.filter library.other',
+    ]);
+    const app = entry('app.search', 'Control+Shift+F', 'app');
+    expect(clashes([app, entry('find.open', 'Control+Shift+F', 'find')])).toEqual([
+      'app.search find.open',
+    ]);
+    // Two fields of one area can share a key only when the list below names the two ids.
+    const next = entry('find.next', 'F3 Enter', 'find');
+    expect(clashes([next, entry('find.replaceOne', 'Enter', 'find')])).toEqual([]);
+    expect(clashes([next, entry('find.other', 'Enter', 'find')])).toEqual(['find.next find.other']);
+  });
+
+  it('shows the guide area last, with the keys of the guide (006)', () => {
+    // The list shows the areas in this order, and only the areas with a key.
+    const shown = areas.filter((area) => shortcuts.some((entry) => entry.area === area));
+    expect(shown.slice(shown.indexOf('method-pane'))).toEqual([
+      'method-pane',
+      'set-aside',
+      'rewrite',
+      'reorder',
+      'find',
+      'history',
+      'guide',
+    ]);
+    const guide = shortcuts.filter((entry) => entry.area === 'guide').map((entry) => entry.keys);
+    expect(guide).toEqual(['Alt+PageUp', 'Alt+PageDown', 'ArrowUp', 'ArrowDown', 'Enter']);
+    expect(new Set(guide).size).toBe(guide.length);
+    // The two step keys and the two app keys of the guide have no other command.
+    for (const keys of [
+      'Alt+PageUp',
+      'Alt+PageDown',
+      keysOf('app.guide'),
+      keysOf('app.guideTab'),
+    ]) {
+      expect(listed.filter((other) => other === keys), keys).toHaveLength(1);
+    }
   });
 
   it('gives the keys of an id, and their display form', () => {
@@ -71,5 +147,58 @@ describe('stopsSelectAll (FR-033)', () => {
     expect(press('<div class="ProseMirror" data-at></div>')).toBe(false);
     expect(press('<div contenteditable="true"><p data-at></p></div>')).toBe(false);
     expect(press('<button data-at></button>', { key: 'a' })).toBe(false);
+  });
+});
+
+describe('the word target key', () => {
+  const event = (init: KeyboardEventInit) => new KeyboardEvent('keydown', init);
+
+  it('is Mod-Alt-G, with each keyboard layout', () => {
+    expect(keysOf('app.wordTarget')).toBe('Control+Alt+G');
+    expect(isModAltKey(event({ key: 'g', ctrlKey: true, altKey: true }), 'g')).toBe(true);
+    expect(isModAltKey(event({ key: '\u0644', code: 'KeyG', ctrlKey: true, altKey: true }), 'g')).toBe(
+      true,
+    );
+    expect(isModAltKey(event({ key: 'g', ctrlKey: true }), 'g')).toBe(false);
+  });
+});
+
+describe('Save for Later (FR-035)', () => {
+  it('is Mod-Alt-S in the essay text', () => {
+    const entry = shortcuts.find(({ id }) => id === 'editor.saveForLater');
+    expect(entry).toMatchObject({ keys: 'Control+Alt+S', area: 'editor-text' });
+  });
+});
+
+describe('the keys of find, history, and search (003 contracts/ui-shortcuts.md)', () => {
+  it.each([
+    ['app.search', 'Control+Shift+F', 'app'],
+    ['find.open', 'Control+F', 'find'],
+    ['find.openReplace', 'Control+H', 'find'],
+    ['find.next', 'F3 Enter', 'find'],
+    ['find.previous', 'Shift+F3 Shift+Enter', 'find'],
+    ['find.replaceOne', 'Enter', 'find'],
+    ['find.replaceAll', 'Control+Enter', 'find'],
+    ['find.matchCase', 'Alt+C', 'find'],
+    ['find.diacritics', 'Alt+D', 'find'],
+    ['find.move', 'Tab Shift+Tab', 'find'],
+    ['find.close', 'Escape', 'find'],
+    ['history.save', 'Control+S', 'history'],
+    ['history.pane', 'Control+5', 'history'],
+    ['history.confirmSave', 'Enter', 'history'],
+    ['history.cancelSave', 'Escape', 'history'],
+    ['history.previous', 'ArrowUp', 'history'],
+    ['history.next', 'ArrowDown', 'history'],
+    ['history.preview', 'Enter', 'history'],
+    ['history.rename', 'F2', 'history'],
+    ['history.delete', 'Delete', 'history'],
+    ['history.closePreview', 'Escape', 'history'],
+    ['search.previous', 'ArrowUp', 'library'],
+    ['search.next', 'ArrowDown', 'library'],
+    ['search.open', 'Enter', 'library'],
+    ['search.clear', 'Escape', 'library'],
+    ['search.close', 'Escape', 'library'],
+  ])('%s is %s in %s', (id, keys, area) => {
+    expect(shortcuts.find((entry) => entry.id === id)).toMatchObject({ keys, area });
   });
 });

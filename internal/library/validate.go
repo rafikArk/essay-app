@@ -16,9 +16,19 @@ const (
 	excerptLen = 120
 )
 
+const maxWordTarget = 1_000_000
+
 func checkLang(lang string) error {
 	if lang != "en" && lang != "ar" {
 		return apperr.New(apperr.InvalidInput, "lang")
+	}
+	return nil
+}
+
+// checkTarget checks the word target of a patch.
+func checkTarget(p MetaPatch) error {
+	if p.WordTarget != nil && (p.ClearWordTarget || *p.WordTarget < 1 || *p.WordTarget > maxWordTarget) {
+		return apperr.New(apperr.InvalidInput, "wordTarget")
 	}
 	return nil
 }
@@ -33,15 +43,17 @@ func cleanText(name, value string, limit int) (string, error) {
 }
 
 // excerptOf gives the first characters of the body text.
-func excerptOf(plain string) string {
-	n := 0
-	for i := range plain {
-		if n == excerptLen {
-			return plain[:i]
+func excerptOf(plain string) string { return cutRunes(plain, excerptLen) }
+
+// cutRunes returns the first n characters (code points) of s.
+func cutRunes(s string, n int) string {
+	for i := range s {
+		if n == 0 {
+			return s[:i]
 		}
-		n++
+		n--
 	}
-	return plain
+	return s
 }
 
 // nameFold folds the display name: the title, else the topic, else the excerpt.
