@@ -8,7 +8,7 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 
 - [x] T001 Item 1: add "different" to `guide.step.rewrite.do.1` in en and ar. The original still counts as one version (D43).
 - [x] T002 Item 2: end the 8 `tour.step.*.missing` keys (steps 6, 11-15, 17, 21) with the conditional sentence (en and ar) from the ledger. Apply text review row 9 to step 6.
-- [ ] T003 Item 3: apply the 18 term choices of answer 6 in `ar.json` (C2: لوحة for pane).
+- [x] T003 Item 3: apply the 18 term choices of answer 6 in `ar.json` (C2: لوحة for pane).
 - [ ] T004 Item 3: apply rows 1-37 of the text review (en and ar). Row 33 moves the welcome step key names to key slots (code in `frontend/src/lib/tour/`).
 - [ ] T005 Item 3: apply rows 38-40 to the Arabic demo essays and `manifest.json` (row 40: tanween), and row 35 to `build/linux/essayapp.desktop`.
 - [ ] T006 Item 3: apply the 13 small items of the text review.
