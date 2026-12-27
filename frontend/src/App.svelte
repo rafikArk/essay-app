@@ -361,6 +361,8 @@
       if ($current) goToItem();
     } else if (isModKey(event, 'f', true)) {
       event.preventDefault();
+      // A rebuild turns the search off, so the method pane stays (006 FR-029).
+      if ($essayHidden) return;
       // In a narrow window, this also closes the method pane that covers the list (FR-025).
       showPane('sheetList');
       openSearch();

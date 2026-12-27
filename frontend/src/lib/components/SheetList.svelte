@@ -18,6 +18,7 @@
     sort,
   } from '../stores/library';
   import { duplicate, move, restore, star, trash } from '../stores/sheet';
+  import { essayHidden } from '../stores/ui';
   import EmptyState from './EmptyState.svelte';
   import './field.css';
   import IconButton from './IconButton.svelte';
@@ -178,6 +179,13 @@
     await tick();
     pane.querySelector<HTMLElement>('[data-search-open]')?.focus();
   }
+
+  // A rebuild hides the essay text, so an open search must close (006 FR-029).
+  $effect(() => {
+    if (!$essayHidden || !$searchOpen) return;
+    if (pane.contains(document.activeElement)) void leaveSearch();
+    else closeSearch();
+  });
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Mod-F works from each control) -->
@@ -196,6 +204,7 @@
         label={$t('search.title')}
         shortcut="app.search"
         data-search-open
+        aria-disabled={$essayHidden}
         onclick={openSearch}
       />
       <Menu icon="sort" label={$t('list.sort')} items={sortItems} />

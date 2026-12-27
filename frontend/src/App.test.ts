@@ -1008,3 +1008,59 @@ it('opens the library search with Ctrl+Shift+F, over the method pane cover too (
   target.remove();
   window.innerWidth = width;
 });
+
+it('closes and disables the library search in the outline phase (006 FR-029, D113)', async () => {
+  const { target, press, startRebuild, end } = await atRebuild(45);
+  const list = () => target.querySelector<HTMLElement>('[data-pane="sheetList"]')!;
+  const button = () => list().querySelector<HTMLButtonElement>('[data-search-open]');
+  const field = () => list().querySelector('input[aria-label="' + ar['search.title'] + '"]');
+  const keys = { key: 'F', code: 'KeyF', ctrlKey: true, shiftKey: true };
+  await press(keys);
+  expect(field()).not.toBeNull();
+
+  // In this window, the search closes the method pane.
+  methodPane.set({ open: true, tab: 'guide' });
+  await settle();
+  await startRebuild();
+  expect(field()).toBeNull();
+  expect(button()!.getAttribute('aria-disabled')).toBe('true');
+  await press(keys);
+  button()!.click();
+  await settle();
+  expect(field()).toBeNull();
+
+  await changeGuide(turnOff);
+  await settle();
+  expect(button()!.getAttribute('aria-disabled')).not.toBe('true');
+  await press(keys);
+  expect(field()).not.toBeNull();
+  closeSearch();
+  end();
+});
+
+it('closes the preview and hides the find bar at a rebuild (003 FR-017, D113)', async () => {
+  // The versions of the mock are of essay 1.
+  const { target, press, startRebuild, end } = await atRebuild(1);
+  const find = () => target.querySelector(`[data-pane="editor"] [aria-label="${ar['find.bar']}"]`);
+  await startRebuild();
+  await changeGuide(turnOff);
+  await settle();
+
+  await press({ code: 'Digit5', key: '5', ctrlKey: true });
+  target.querySelector<HTMLButtonElement>('[data-version="5"] .row-main')!.click();
+  await settle();
+  const text = target.querySelector<HTMLElement>('.preview-banner ~ .scroll .ProseMirror')!;
+  await press({ code: 'KeyF', key: 'f', ctrlKey: true }, text);
+  expect(target.querySelector('.preview-banner')).not.toBeNull();
+  expect(target.querySelector('.find-bar')).not.toBeNull();
+  expect(find()).not.toBeNull();
+
+  // The stored phase comes back with the guide.
+  await changeGuide(turnOn);
+  await settle();
+  expect(target.querySelector('.rebuild-view')).not.toBeNull();
+  expect(target.querySelector('.preview-banner')).toBeNull();
+  expect(target.querySelector('.find-bar')).toBeNull();
+  expect(find()).toBeNull();
+  end();
+});

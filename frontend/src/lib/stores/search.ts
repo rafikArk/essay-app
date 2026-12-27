@@ -9,6 +9,7 @@ import { flushAll } from "./saver";
 import { current, openSheet } from "./sheet";
 import {
   editorMode,
+  essayHidden,
   openFindAt,
   openNote,
   openOutline,
@@ -37,6 +38,8 @@ export const openedPlace = writable<Place | null>(null);
 
 /** Shows the search, or goes to its field. An old text runs again, on the newest text (FR-031). */
 export function openSearch(): void {
+  // The snippets show essay text, which a rebuild hides (006 FR-029).
+  if (get(essayHidden)) return;
   if (!get(searchOpen)) {
     searchOpen.set(true);
     const text = get(query);
