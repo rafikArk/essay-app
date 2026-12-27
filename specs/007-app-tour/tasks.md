@@ -84,13 +84,13 @@
 
 **Note**: tests use a small fixture in `tools/demo/testdata/`. The real content comes in Phase 6.
 
-- [ ] T034 [US2] Write `tools/demo/manifest.go` and `manifest_test.go`: the JSON of `contracts/demo.md` and each rule under "Rules" (paragraph index, sentence one time, outline ids, guide states and step).
-- [ ] T035 [US2] Write `tools/demo/main.go` and `seed.go`: flags `-out` and `-ui`, the fail-if-exists rule, XDG variables, library open, groups, and essays through the 004 importer with topic, star, and trash. Tests in `seed_test.go`.
-- [ ] T036 [US2] Add the method data to `tools/demo/seed.go`: outline, links, `sentenceRef` marks, sentence versions, set-aside material, word target, and notes of the three targets. Test that `doc.Sanitize` keeps them.
-- [ ] T037 [US2] Add to `tools/demo/seed.go`: one named version (origin `writer`), a content change, one automatic version (origin `before_replace_all`), the guide state, and the reading list. Tests first.
-- [ ] T038 [P] [US2] Write `tools/demo/samples.go` and `samples_test.go`: MD, TXT, and DOCX of the `sample` essay in `DIR/samples/<lang>/` through the 004 writers. The sample essay is not in the library. Each file imports back with no failure.
-- [ ] T039 [US2] Write `tour.demo` with `settings.SetDemo`, `ui.language` from `-ui`, and `guideIntroSeen` true. Print the exit line of `contracts/demo.md`. Test each `DemoMap` field.
-- [ ] T040 [US2] Write an end-to-end test in `tools/demo/main_test.go` on the fixture: run the command, open the library, and check groups, essays, method data, versions, guide, and settings. Run `make check` and commit.
+- [x] T034 [US2] Write `tools/demo/manifest.go` and `manifest_test.go`: the JSON of `contracts/demo.md` and each rule under "Rules" (paragraph index, sentence one time, outline ids, guide states and step).
+- [x] T035 [US2] Write `tools/demo/main.go` and `seed.go`: flags `-out` and `-ui`, the fail-if-exists rule, XDG variables, library open, groups, and essays through the 004 importer with topic, star, and trash. Tests in `seed_test.go`.
+- [x] T036 [US2] Add the method data to `tools/demo/seed.go`: outline, links, `sentenceRef` marks, sentence versions, set-aside material, word target, and notes of the three targets. Test that `doc.Sanitize` keeps them.
+- [x] T037 [US2] Add to `tools/demo/seed.go`: one named version (origin `writer`), a content change, one automatic version (origin `before_replace_all`), the guide state, and the reading list. Tests first.
+- [x] T038 [P] [US2] Write `tools/demo/samples.go` and `samples_test.go`: MD, TXT, and DOCX of the `sample` essay in `DIR/samples/<lang>/` through the 004 writers. The sample essay is not in the library. Each file imports back with no failure.
+- [x] T039 [US2] Write `tour.demo` with `settings.SetDemo`, `ui.language` from `-ui`, and `guideIntroSeen` true. Print the exit line of `contracts/demo.md`. Test each `DemoMap` field.
+- [x] T040 [US2] Write an end-to-end test in `tools/demo/main_test.go` on the fixture: run the command, open the library, and check groups, essays, method data, versions, guide, and settings. Run `make check` and commit.
 
 ## Phase 6: Demo content and command (US2)
 
@@ -100,10 +100,10 @@
 
 **Runs**: 6a is T041 to T044. 6b is T045 and T046.
 
-- [ ] T041 [US2] Write `tools/demo/content_test.go`: the content checklist of `contracts/demo.md` for each language, plus: the `history` essay holds `searchWord`.
-- [ ] T042 [P] [US2] Write the English essays and `manifest.json` in `tools/demo/content/en/`. Original text about cities, harbors, walks, and markets (FR-020).
-- [ ] T043 [P] [US2] Write the Arabic essays and `manifest.json` in `tools/demo/content/ar/`. Write in Arabic. Do not translate word by word (risk K5).
-- [ ] T044 [US2] Write `tools/demo/originality_test.go` with the 006 list. If the list is in a TypeScript test only, move it to a JSON file that both tests read.
+- [x] T041 [US2] Write `tools/demo/content_test.go`: the content checklist of `contracts/demo.md` for each language, plus: the `history` essay holds `searchWord`.
+- [x] T042 [P] [US2] Write the English essays and `manifest.json` in `tools/demo/content/en/`. Original text about cities, harbors, walks, and markets (FR-020).
+- [x] T043 [P] [US2] Write the Arabic essays and `manifest.json` in `tools/demo/content/ar/`. Write in Arabic. Do not translate word by word (risk K5).
+- [x] T044 [US2] Write `tools/demo/originality_test.go` with the 006 list. If the list is in a TypeScript test only, move it to a JSON file that both tests read.
 - [ ] T045 [US2] Write `tools/demo/run.sh` (contracts/demo.md, with the open-window check), add the `demo` target and `.PHONY` word to `Makefile`, and add `build/demo/` to `.gitignore`.
 - [ ] T046 [US2] Run `make demo DEMO_LANG=en` and `DEMO_LANG=ar` (quickstart "US2" steps 1 to 9). Record the results in `specs/007-app-tour/coordination.md`. Run `make check` and commit.
 
