@@ -1028,3 +1028,9 @@ Person-only checks: see the earlier "Next session" block, item 4, plus live pres
 - Answer (user, verbatim): "A"
 - Why a second try: 4f A (no GPOS) shows the shadda, but "سجلّ", "كلّ", "قرأ" still sit high and "يَوْمٍ" sits low. WebKitGTK moves a word for any vertical mark offset, and HarfBuzz makes its own offsets without GPOS.
 - Effect: ship the 2 Naskh files with an empty GPOS table (words on the line, the shadda shows, marks lose exact horizontal place). Same branch `008-font`. A fully vowelled line in the app window still needs a check.
+
+### G7 guide essay content — decided 2026-12-27
+- Request (user, verbatim): "The guide article must be only the text under this page \"https://essay.app/guide/\" starting from \"Why bother writing an essay?\" with outline and title \"Essay writing guide\""
+- Finding: the site terms (sections 5 and 6) reserve copyright and bar republication and distribution. No reuse license.
+- Answer (user, verbatim): "B"
+- Effect: the seeded essay is titled "Essay writing guide". It holds a short original text, an outline of the page sections in our own words, and a link to https://essay.app/guide/ that opens in the browser. No copied page text. Exception to the no-brand rule: only this essay names and links the source site.
