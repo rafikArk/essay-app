@@ -1,5 +1,6 @@
 <!-- The layer of the app tour (007 contracts/tour-ui.md "Places"). A modal dialog covers the
-     window, so the app takes no input. It holds the ring around the targets and the card. -->
+     window, so the app takes no input. It holds the ring around the targets and the card. The
+     gallery gives a `sample`: then the layer is not modal and fills its parent. -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { formatNumber, language, t, type MessageKey } from '../i18n';
@@ -7,7 +8,7 @@
   import { stopsSelectAll } from '../shortcuts';
   import type { Box } from '../ui/place';
   import { placeCard } from './placeCard';
-  import { steps, stepTextKeys } from './steps';
+  import { steps, stepTextKeys, type Prepared } from './steps';
   import { back, exit, finish, next, setTourLanguage, skipSection, tour } from './tour';
   import TourCard from './TourCard.svelte';
 
@@ -21,15 +22,18 @@
   const titleId = `${id}-title`;
   const bodyId = `${id}-body`;
 
-  const visible = $derived($tour.phase === 'showing' || $tour.phase === 'exiting');
-  const step = $derived(steps[$tour.index]);
-  const keys = $derived(stepTextKeys(step, $tour.prepared));
-  const number = $derived($tour.index + 1);
+  let { sample }: { sample?: { index: number; prepared: Prepared } } = $props();
+
+  const now = $derived(sample ?? $tour);
+  const visible = $derived(!!sample || $tour.phase === 'showing' || $tour.phase === 'exiting');
+  const step = $derived(steps[now.index]);
+  const keys = $derived(stepTextKeys(step, now.prepared));
+  const number = $derived(now.index + 1);
 
   // A step with no text shows its key.
   const say = $derived((key: string) => (key in en ? $t(key as MessageKey) : key));
 
-  let layer: HTMLDialogElement | undefined = $state();
+  let layer: HTMLElement | undefined = $state();
   let ring: HTMLElement | undefined = $state();
   let ringed = $state(false);
   /** True after the first place, so that only a later move has a transition. */
@@ -42,7 +46,7 @@
   const card = () => layer?.querySelector<HTMLElement>('.tour-card');
 
   function targets(): Element[] {
-    const { prepared } = $tour;
+    const { prepared } = now;
     if (prepared?.ok && prepared.elements) return prepared.elements;
     const ids = prepared && !prepared.ok ? prepared.fallback : step.targets;
     return ids.flatMap((name) => [...document.querySelectorAll(`[data-tour="${name}"]`)]);
@@ -121,7 +125,7 @@
   // The last `showModal()` is on top. So the layer opens again over an app dialog
   // (007 research R3). The `close` event of this `close()` is not an exit.
   function raise(): void {
-    if ($tour.phase !== 'showing' || !layer?.open) return;
+    if ($tour.phase !== 'showing' || !(layer instanceof HTMLDialogElement) || !layer.open) return;
     if (!document.querySelector('dialog[open]:not([data-tour-layer])')) return;
     const focused = document.activeElement;
     layer.close?.();
@@ -129,14 +133,17 @@
     focusCard(focused);
   }
 
-  function open(dialog: HTMLDialogElement) {
+  function open(element: HTMLElement) {
     return untrack(() => {
-      layer = dialog;
-      showLayer(dialog);
-      focusCard();
+      layer = element;
+      const dialog = element instanceof HTMLDialogElement ? element : null;
+      if (dialog) {
+        showLayer(dialog);
+        focusCard();
+      }
       resize = globalThis.ResizeObserver && new ResizeObserver(move);
       const changes = new MutationObserver((records) => {
-        const outside = records.filter((record) => !dialog.contains(record.target));
+        const outside = records.filter((record) => !element.contains(record.target));
         if (!outside.length) return;
         const opened = outside.some(
           ({ attributeName, target }) =>
@@ -145,7 +152,8 @@
         if (opened) raise();
         watch();
       });
-      changes.observe(document.body, {
+      // A sample in the gallery does not watch the other samples.
+      changes.observe(dialog ? document.body : element, {
         subtree: true,
         childList: true,
         attributes: true,
@@ -162,7 +170,7 @@
         frame = 0;
         placed = false;
         // A modal dialog that is still open blocks the focus.
-        dialog.close?.();
+        dialog?.close?.();
         layer = undefined;
       };
     });
@@ -170,7 +178,7 @@
 
   // Each step and each language has other targets, texts, and direction.
   $effect(() => {
-    void [$tour.index, $tour.prepared, $language, layer];
+    void [now.index, now.prepared, $language, layer];
     void tick().then(() =>
       untrack(() => {
         raise();
@@ -200,13 +208,16 @@
 </script>
 
 {#if visible}
-  <dialog
-    class={['tour-layer', { dim: !ringed, placed }]}
-    data-tour-layer
+  <!-- A dialog element has the role. The gallery sample has no key handler. -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <svelte:element
+    this={sample ? 'div' : 'dialog'}
+    class={['tour-layer', { dim: !ringed, placed, sample }]}
+    data-tour-layer={sample ? undefined : ''}
     aria-labelledby={titleId}
     aria-describedby={bodyId}
-    onkeydown={keydown}
-    oncancel={(event) => {
+    onkeydown={sample ? undefined : keydown}
+    oncancel={(event: Event) => {
       event.preventDefault();
       void exit();
     }}
@@ -227,6 +238,7 @@
       onexit={exit}
       onfinish={finish}
       onlanguage={setTourLanguage}
+      takesFocus={!sample}
     />
     <p class="hidden-text" role="status">
       {$t('tour.announce', {
@@ -238,7 +250,7 @@
     {#if probing}
       <p class="hidden-text probe">{probe}</p>
     {/if}
-  </dialog>
+  </svelte:element>
 {/if}
 
 <style>
@@ -261,6 +273,11 @@
     background: transparent;
   }
 
+  .tour-layer.sample {
+    position: absolute;
+    z-index: var(--z-tour);
+  }
+
   .dim {
     background: var(--color-tour-scrim);
   }
@@ -269,8 +286,8 @@
     position: absolute;
     box-sizing: border-box;
     border-radius: var(--radius-medium);
-    outline: 2px solid var(--color-focus);
-    box-shadow: 0 0 0 100vmax var(--color-tour-scrim);
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    box-shadow: var(--shadow-tour-ring);
   }
 
   .ring[hidden] {

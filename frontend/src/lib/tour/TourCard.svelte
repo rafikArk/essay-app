@@ -24,6 +24,8 @@
     onexit: () => void;
     onfinish: () => void;
     onlanguage: (lang: Lang) => void;
+    /** The gallery shows cards that must not take the focus. */
+    takesFocus?: boolean;
   }
 
   let {
@@ -40,6 +42,7 @@
     onexit,
     onfinish,
     onlanguage,
+    takesFocus = true,
   }: Props = $props();
 
   let card: HTMLElement;
@@ -50,7 +53,7 @@
   // Each step takes the focus (FR-011). A change of the language keeps it on the toggle.
   $effect(() => {
     void number;
-    card.querySelector<HTMLElement>('[data-autofocus]')!.focus();
+    if (takesFocus) card.querySelector<HTMLElement>('[data-autofocus]')!.focus();
   });
 </script>
 

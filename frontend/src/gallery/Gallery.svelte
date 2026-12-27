@@ -52,6 +52,10 @@
   import { keysOf } from '../lib/shortcuts';
   import { loadSettings } from '../lib/stores/settings';
   import { watchUi } from '../lib/stores/ui';
+  import { steps } from '../lib/tour/steps';
+  import TourButton from '../lib/tour/TourButton.svelte';
+  import TourCard from '../lib/tour/TourCard.svelte';
+  import TourLayer from '../lib/tour/TourLayer.svelte';
 
   const variants: [NonNullable<Parameters<typeof Button>[1]['variant']>, MessageKey][] = [
     ['primary', 'list.new'],
@@ -62,6 +66,23 @@
   ];
 
   const none = () => {};
+
+  // The number, the title, and the body of each card sample.
+  const tourCards = $derived([
+    { number: 1, title: $t('tour.button'), body: $t('tour.offer') },
+    { number: 12, title: $t('tour.button'), body: $t('tour.offer') },
+    { number: steps.length, title: $t('tour.button'), body: $t('tour.offer') },
+    { number: 9, title: 'جولة طويلة في كل أجزاء التطبيق من المكتبة إلى التصدير', body: $t('tour.offer') },
+    { number: 2, title: $t('tour.button'), body: '{key:app.libraryPane} {key:app.newGroup}' },
+  ]);
+  // The targets of the layer samples. A sample with no target shows the middle fallback.
+  let tourTargets = $state<HTMLElement[]>([]);
+  const tourSamples = [
+    { index: 0, target: false },
+    { index: 1, target: true },
+    { index: steps.length - 1, target: false },
+    { index: 2, target: false },
+  ];
   const tabs = $derived<Tab[]>([
     { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
     { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
@@ -475,6 +496,40 @@
     {/each}
   </section>
 
+  <section>
+    <h2 dir="ltr">TourCard: first, middle, last, long Arabic title, key labels</h2>
+    {#each tourCards as card, index (index)}
+      <TourCard
+        {...card}
+        section={steps[card.number - 1].section}
+        total={steps.length}
+        titleId="tour-card-title-{index}"
+        bodyId="tour-card-body-{index}"
+        takesFocus={false}
+        onnext={none}
+        onback={none}
+        onskip={none}
+        onexit={none}
+        onfinish={none}
+        onlanguage={none}
+      />
+    {/each}
+  </section>
+
+  <section class="wide">
+    <h2 dir="ltr">TourLayer: step 1, a step with a ring, the last step, the middle fallback</h2>
+    {#each tourSamples as { index, target }, at (at)}
+      <div class="tour-frame">
+        <span class="tour-target" bind:this={tourTargets[at]}><UiIcon name="tour" /></span>
+        {#if tourTargets[at]}
+          <TourLayer
+            sample={{ index, prepared: { ok: true, elements: target ? [tourTargets[at]] : [] } }}
+          />
+        {/if}
+      </div>
+    {/each}
+  </section>
+
   <section class="wide">
     <h2 dir="ltr">TopBar</h2>
     <TopBar {editor} scrolled onsettings={none} />
@@ -525,6 +580,12 @@
   </section>
 
   <div class="samples" bind:this={samples}>
+    <section>
+      <h2 dir="ltr">TourButton: rest, resume popover</h2>
+      <TourButton />
+      <TourButton sample={{ kind: 'resume', stepId: steps[11].id, number: 12, total: steps.length }} />
+    </section>
+
     <section>
       <h2 dir="ltr">EmptyState</h2>
       <EmptyState
@@ -731,6 +792,19 @@
 
   .wide {
     grid-column: 1 / -1;
+  }
+
+  .tour-frame {
+    position: relative;
+    block-size: calc(var(--space-12) * 10);
+    margin-block-end: var(--space-3);
+    overflow: hidden;
+    border: 1px solid var(--color-separator);
+  }
+
+  .tour-target {
+    display: inline-flex;
+    margin: var(--space-6);
   }
 
   .small {

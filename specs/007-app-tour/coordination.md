@@ -158,3 +158,18 @@ A spike agent ran it in WebKitGTK 4.1 (version 2.52.6, Python GObject `WebKit2` 
 - The K1 action of plan.md is not necessary. T023 uses research R3 as written.
 - The tour `close()` queues a `close` event that arrives after the re-open. T023 must not treat `close` as tour exit.
 - Not checked: WebView2 (Windows build).
+
+## Checkpoint Phase 3 part 2 (2026-12-27, done)
+
+T019 and T023-T026 are done. Phase 3 is done. `make check` passes. Frontend: 142 test files, 2121 tests, svelte-check 0 errors. Go: 29 packages ok, no Go change. Next: Phase 4 (T027).
+
+- K4 (top bar at 800x600, `en` and `ar`): all buttons stay in one row. Nothing wraps or hides. The block type button of the toolbar is cut to "P...".
+- default (D113): no change for K4. The shortcut list button stays in the top bar.
+- default (D113): the probe writes `ring=0,0,0,0` when the step has no ring.
+- default (D113): the layer stops each key at its dialog, so no app handler gets a key during the tour.
+- default (D113): the layer also places again when an element is added to the page, so a target that renders late gets its ring.
+- default (D113): no change to the close question. During the hold, `flush()` does not reject, so the question cannot open under the tour.
+- default (D113): new token `--shadow-tour-ring`, because a box shadow must be one token.
+- For T029-T031: a step with no text shows its message key. `stepTextKeys()` in `steps.ts` picks `body`, `missing`, or the variant.
+- For T031: `TourLayer` passes no `Capabilities` to `stepTextKeys()`. Add `pdfAvailable` from the exporter defaults.
+- For T052: a window check of the real tour layer did not run. Only the gallery samples ran in a window (`en`, light).
