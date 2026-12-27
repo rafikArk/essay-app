@@ -12,6 +12,7 @@ Copyright: 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
  2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 License: OFL-1.1
  The Noto fonts are inside the program file /usr/bin/essayapp.
+ The two Noto Naskh Arabic files have no GPOS table (changed for essayApp).
  .
  This Font Software is licensed under the SIL Open Font License, Version 1.1.
  The full text is in /usr/share/doc/essayapp/OFL.txt.
