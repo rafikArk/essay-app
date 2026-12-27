@@ -70,6 +70,7 @@ func (s *Service) Get() (Settings, error) {
 		Scope:        Scope{Kind: "all"},
 		Sort:         Sort{Field: "updated", Order: "desc"},
 		Find:         FindOptions{IgnoreDiacritics: true},
+		NewLibrary:   s.store.Created,
 	}
 
 	if s.scheme != nil {

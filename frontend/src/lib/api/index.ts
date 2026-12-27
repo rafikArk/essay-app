@@ -43,6 +43,8 @@ export interface Settings {
   scope: Scope;
   sort: Sort;
   find: FoldOptions;
+  /** This run made the library, so this is its first start. */
+  newLibrary: boolean;
   guideIntroSeen: boolean;
   tourPosition: TourPosition;
   /** The first-start banner of the tour showed. */
