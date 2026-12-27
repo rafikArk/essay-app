@@ -13,6 +13,32 @@ type Settings struct {
 	Sort             Sort        `json:"sort"`
 	Find             FindOptions `json:"find"`
 	GuideIntroSeen   bool        `json:"guideIntroSeen"` // the writer closed the guide note
+
+	TourPosition TourPosition `json:"tourPosition"`
+	TourOffered  bool         `json:"tourOffered"` // the first-start banner showed
+	TourDemo     *DemoMap     `json:"tourDemo"`    // nil in a normal library
+}
+
+// TourPosition is the place of the writer in the app tour.
+type TourPosition struct {
+	StepID   string `json:"stepId"`   // "" means no saved position
+	Finished bool   `json:"finished"` // true after Finish
+}
+
+// DemoMap tells the tour where the demo content is. Only tools/demo writes it.
+type DemoMap struct {
+	SamplesDir string             `json:"samplesDir"` // absolute path of build/demo/samples
+	Langs      map[string]DemoSet `json:"langs"`      // keys "en" and "ar"
+}
+
+// DemoSet names the demo essays of one language.
+type DemoSet struct {
+	Writing    int64  `json:"writing"`    // the 001 essay (all blocks, marks, footnotes)
+	Method     int64  `json:"method"`     // the 002 essay (outline, target, versions, notes, set-aside)
+	History    int64  `json:"history"`    // the 003 essay with two versions
+	Guide      int64  `json:"guide"`      // the 006 essay with the guide on
+	RewriteRef string `json:"rewriteRef"` // a sentenceRef id in Method that has versions
+	SearchWord string `json:"searchWord"` // the word that find and library search match
 }
 
 // Panes tells which side panes are open.
@@ -50,4 +76,7 @@ type SettingsPatch struct {
 	Sort           *Sort        `json:"sort"`
 	Find           *FindOptions `json:"find"`
 	GuideIntroSeen *bool        `json:"guideIntroSeen"`
+
+	TourPosition *TourPosition `json:"tourPosition"`
+	TourOffered  *bool         `json:"tourOffered"` // only true
 }
