@@ -6,3 +6,4 @@ frontend/wailsjs/
 frontend/package.json.md5
 build/release/
 build/docker-test.*/
+build/demo/

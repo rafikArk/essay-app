@@ -6,7 +6,7 @@ export GOTOOLCHAIN := local
 NODE := source "$$HOME/.nvm/nvm.sh" && nvm use 22 >/dev/null
 TAGS := webkit2_41
 
-.PHONY: deps build test check dev windows sample-library package pdf-check
+.PHONY: deps build test check dev windows sample-library package pdf-check demo
 
 deps:
 	$(NODE) && cd frontend && npm ci
@@ -42,3 +42,10 @@ package: build
 # The automatic PDF checks of the reference essays. It needs a DISPLAY.
 pdf-check:
 	tools/package/pdf-check.sh
+
+# The demo: a new library in build/demo/, then the app on it with the tour.
+# DEMO_LANG=en or DEMO_LANG=ar sets the interface language. The default follows the system.
+DEMO_LANG ?= system
+
+demo:
+	tools/demo/run.sh $(DEMO_LANG)
