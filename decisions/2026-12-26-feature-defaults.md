@@ -1023,3 +1023,8 @@ All 8 items and 4f are decided (see "User review, decision list" above). No agen
 - G4 font: 4f (Naskh without GPOS), with an app window and PDF check.
 - G5 small: 7a timeout, 7b hold note and log line test.
 Person-only checks: see the earlier "Next session" block, item 4, plus live press (item 6).
+
+### Item 4g: font fix, second try — decided 2026-12-27
+- Answer (user, verbatim): "A"
+- Why a second try: 4f A (no GPOS) shows the shadda, but "سجلّ", "كلّ", "قرأ" still sit high and "يَوْمٍ" sits low. WebKitGTK moves a word for any vertical mark offset, and HarfBuzz makes its own offsets without GPOS.
+- Effect: ship the 2 Naskh files with an empty GPOS table (words on the line, the shadda shows, marks lose exact horizontal place). Same branch `008-font`. A fully vowelled line in the app window still needs a check.
