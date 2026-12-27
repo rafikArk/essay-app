@@ -14,6 +14,7 @@ export const areas = [
   'find',
   'history',
   'guide',
+  'tour',
 ] as const;
 
 export interface Shortcut {
@@ -227,6 +228,10 @@ export const shortcuts = [
   { id: 'guide.previousRow', keys: 'ArrowUp', area: 'guide', label: 'shortcuts.previousStepRow' },
   { id: 'guide.nextRow', keys: 'ArrowDown', area: 'guide', label: 'shortcuts.nextStepRow' },
   { id: 'guide.openStep', keys: 'Enter', area: 'guide', label: 'shortcuts.openStep' },
+  // These keys act only while the tour layer is open (007 research R10).
+  { id: 'tour.next', keys: 'PageDown', area: 'tour', label: 'shortcuts.tourNext' },
+  { id: 'tour.previous', keys: 'PageUp', area: 'tour', label: 'shortcuts.tourPrevious' },
+  { id: 'tour.exit', keys: 'Escape', area: 'tour', label: 'shortcuts.tourExit' },
 ] as const satisfies readonly Shortcut[];
 
 export type ShortcutId = (typeof shortcuts)[number]['id'];
