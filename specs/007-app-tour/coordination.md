@@ -302,3 +302,15 @@ T045 and T046 are done. The coordinator ticks `tasks.md` and copies these notes 
 
 - Arabic `method` essay: WebKit draws the word "سجلّ" (paragraph 2) above the line of the other words. The content has the usual letters and a shadda.
 - `SheetList.test.ts` "draws one page of rows" hit the 5 s timeout one time under load. It passed alone, and in the second `make check`.
+
+## Checkpoint Phase 8a (2026-12-27, done)
+
+T052, T053, and T054 are done. The captures pass: 176 of 176. See `walk-log.md` "Phase 8a captures". No app file changed. Next: Phase 8b (T055, T056).
+
+- default (D113): a state also fails if the card is not inside the window, or if a step with targets has no ring.
+- default (D113): the cover check counts only the part of the ring box that is in the window.
+- default (D113): `capture.py` sets the theme of the demo library with SQL, because `tools/demo` has no theme flag.
+- default (D113): `capture.py` reads the step list from `steps.ts`. It stops if it does not find 22 steps.
+- default (D113): no change for the step 21 ring and card, because the contract check passes.
+- User review: step 21. The ring also holds the editor, and at 800x600 the card covers the step button of the status bar.
+- User review: step 19 at 800x600. The card covers the button "Export" of the export dialog.
