@@ -1,14 +1,16 @@
 // Typed wrappers over the bound Go methods. No component imports wailsjs.
 // A failed call rejects with an AppError.
 import * as App from '../../../wailsjs/go/app/App';
+import * as Guide from '../../../wailsjs/go/guide/Service';
 import * as Groups from '../../../wailsjs/go/library/Groups';
 import * as Sheets from '../../../wailsjs/go/library/Sheets';
 import * as Notes from '../../../wailsjs/go/notes/Service';
-import type { library, notes, settings as models } from '../../../wailsjs/go/models';
+import type { guide, library, notes, settings as models } from '../../../wailsjs/go/models';
 import * as SettingsService from '../../../wailsjs/go/settings/Service';
 import * as Spell from '../../../wailsjs/go/spell/Service';
 import { BrowserOpenURL } from '../../../wailsjs/runtime/runtime';
 import type { Lang } from '../i18n';
+import type { FoldOptions } from '../text/fold';
 import { parseError } from './errors';
 import { registerEvents } from './events';
 
@@ -40,6 +42,8 @@ export interface Settings {
   lastSheetId: number | null;
   scope: Scope;
   sort: Sort;
+  find: FoldOptions;
+  guideIntroSeen: boolean;
 }
 
 /** A change to the settings. An absent field stays unchanged. */
@@ -51,6 +55,8 @@ export interface SettingsPatch {
   clearLastSheet?: boolean;
   scope?: Scope;
   sort?: Sort;
+  find?: FoldOptions;
+  guideIntroSeen?: boolean;
 }
 
 export interface SpellStatus {
@@ -157,6 +163,59 @@ export interface NoteSave {
   docJson: string;
 }
 
+/** A sentence or paragraph that the writer tries to make better. */
+export interface Trial {
+  kind: 'sentence' | 'paragraph';
+  ref?: string;
+  originalBlockId?: string;
+  trialBlockId?: string;
+  startedAt: number;
+}
+
+/** The guide of one essay. */
+export interface GuideState {
+  sheetId: number;
+  enabled: boolean;
+  currentStep: number;
+  stepStates: string;
+  step7DoneAt: number | null;
+  finishedAt: number | null;
+  rebuildPhase: 'outline' | 'place' | null;
+  trial: Trial | null;
+  readingList: string;
+  updatedAt: number;
+}
+
+/** A change to the guide state. An absent field stays unchanged. */
+export interface StatePatch {
+  enabled?: boolean;
+  currentStep?: number;
+  stepStates?: string;
+  finishedAt?: number;
+  clearFinished?: boolean;
+  rebuildPhase?: 'outline' | 'place';
+  clearRebuild?: boolean;
+  trial?: Trial;
+  clearTrial?: boolean;
+  restart?: boolean;
+}
+
+export interface RebuildSummary {
+  id: number;
+  sheetId: number;
+  createdAt: number;
+  wordCount: number;
+}
+
+/** The read-only copy of an essay at the start of a rebuild. */
+export interface Rebuild extends RebuildSummary {
+  title: string;
+  topic: string;
+  lang: Lang;
+  docJson: string;
+}
+
+/** Runs a bound call. The other modules of `api/` use it also. */
 export async function call<T>(bound: () => Promise<unknown>): Promise<T> {
   registerEvents();
   try {
@@ -237,6 +296,22 @@ export const retargetNote = (id: number, target: NoteTarget) =>
   call<Note>(() => Notes.Retarget(id, target as unknown as notes.Target));
 
 export const deleteNote = (id: number) => call<void>(() => Notes.Delete(id));
+
+export const getGuide = (sheetId: number) => call<GuideState>(() => Guide.Get(sheetId));
+
+// The generated type is a class. Go reads the plain object.
+export const saveGuide = (sheetId: number, patch: StatePatch) =>
+  call<GuideState>(() => Guide.Save(sheetId, patch as unknown as guide.StatePatch));
+
+export const saveReadingList = (sheetId: number, text: string) =>
+  call<number>(() => Guide.SaveReadingList(sheetId, text));
+
+export const startRebuild = (sheetId: number) => call<Rebuild>(() => Guide.StartRebuild(sheetId));
+
+export const listRebuilds = (sheetId: number) =>
+  call<RebuildSummary[]>(() => Guide.ListRebuilds(sheetId));
+
+export const getRebuild = (id: number) => call<Rebuild>(() => Guide.GetRebuild(id));
 
 // The answers to the app:flush-request event.
 export const closeNow = () => call<void>(() => App.CloseNow());

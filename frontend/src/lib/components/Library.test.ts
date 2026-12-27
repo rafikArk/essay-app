@@ -24,6 +24,7 @@ vi.mock('../../../wailsjs/go/settings/Service', () => ({
     lastSheetId: 1,
     scope: { kind: 'all' },
     sort: { field: 'updated', order: 'desc' },
+    find: { matchCase: false, ignoreDiacritics: true },
   }),
   Update: async () => ({ resolvedLanguage: 'en' }),
 }));

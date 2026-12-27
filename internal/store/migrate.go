@@ -14,6 +14,7 @@ var migrations embed.FS
 
 // migrate applies each migration with a number higher than user_version.
 // The file name starts with the number: 0001_init.sql.
+// It also applies 0003 to a library that reached version 4 without it.
 func (s *Store) migrate(ctx context.Context) error {
 	var current int
 	if err := s.DB.QueryRowContext(ctx, "PRAGMA user_version").Scan(&current); err != nil {
@@ -24,13 +25,20 @@ func (s *Store) migrate(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	// A development build of 003 alone set version 4, and it had no 0003_guide.sql.
+	var guides int
+	if err := s.DB.QueryRowContext(ctx,
+		"SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = 'guides'").Scan(&guides); err != nil {
+		return err
+	}
+	skippedGuide := current == 4 && guides == 0
 	latest := 0
 	for _, f := range files {
 		number, _, _ := strings.Cut(f.Name(), "_")
 		if latest, err = strconv.Atoi(number); err != nil {
 			return fmt.Errorf("migration %s: %w", f.Name(), err)
 		}
-		if latest <= current {
+		if latest <= current && !(latest == 3 && skippedGuide) {
 			continue
 		}
 		script, err := migrations.ReadFile("migrations/" + f.Name())
@@ -41,7 +49,7 @@ func (s *Store) migrate(ctx context.Context) error {
 			if _, err := tx.ExecContext(ctx, string(script)); err != nil {
 				return err
 			}
-			_, err := tx.ExecContext(ctx, fmt.Sprintf("PRAGMA user_version = %d", latest))
+			_, err := tx.ExecContext(ctx, fmt.Sprintf("PRAGMA user_version = %d", max(latest, current)))
 			return err
 		})
 		if err != nil {

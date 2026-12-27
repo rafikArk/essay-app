@@ -132,6 +132,8 @@ export function createVersionEditor(options: VersionEditorOptions): Editor {
     content: docOf(options.content),
     editable: !options.readOnly,
     injectCSS: false,
+    // View-only text must also take the keyboard focus (FR-034).
+    coreExtensionOptions: { tabindex: { value: '0' } },
     editorProps: {
       ...essayPasteProps,
       attributes: {

@@ -2,9 +2,21 @@
 <script lang="ts">
   import type { Editor } from '@tiptap/core';
   import { tick } from 'svelte';
+  import type { EssayVersion } from '../../api/history';
+  import HistoryTab from '../../history/HistoryTab.svelte';
   import { t } from '../../i18n';
-  import { closeMethodPane, methodPane, type MethodTab } from '../../stores/ui';
+  import { openPreview } from '../../stores/history';
+  import { guide } from '../../stores/guide';
+  import {
+    closeMethodPane,
+    essayHidden,
+    methodPane,
+    tabHidden,
+    type MethodTab,
+  } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
+  import GuideStrip from '../guide/GuideStrip.svelte';
+  import GuideTab from '../guide/GuideTab.svelte';
   import IconButton from '../IconButton.svelte';
   import PaneHeader from '../PaneHeader.svelte';
   import NotesTab from './NotesTab.svelte';
@@ -12,15 +24,37 @@
   import SetAsideTab from './SetAsideTab.svelte';
   import TabList, { type Tab } from './TabList.svelte';
 
-  let { editor, topic, lang }: { editor: Editor; topic: string; lang: EssayLang } = $props();
+  interface Props {
+    editor: Editor;
+    topic: string;
+    lang: EssayLang;
+    /** The editor holds this version, view-only. The tools show its data. */
+    version?: EssayVersion;
+    /** The language of the open essay, for the version list. */
+    essayLang?: EssayLang;
+  }
+
+  let { editor, topic, lang, version, essayLang = lang }: Props = $props();
 
   const id = $props.id();
-  const tabs = $derived<(Tab & { id: MethodTab })[]>([
-    { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
-    { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
-    { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
-  ]);
+  const tabs = $derived<(Tab & { id: MethodTab })[]>(
+    (
+      [
+        { id: 'guide', name: $t('guide.title'), icon: 'guide' },
+        { id: 'outline', name: $t('method.tab.outline'), icon: 'outline' },
+        { id: 'notes', name: $t('method.tab.notes'), icon: 'note' },
+        { id: 'setAside', name: $t('method.tab.setAside'), icon: 'set-aside' },
+        { id: 'history', name: $t('history.tab'), icon: 'history' },
+      ] as const
+    ).map((tab) => ({ ...tab, disabled: tabHidden(tab.id, $essayHidden) })),
+  );
   const select = (tab: string) => methodPane.set({ open: true, tab: tab as MethodTab });
+
+  // The strip goes away with its button, so the tab takes the focus first.
+  function showGuide(): void {
+    document.getElementById(`${id}-tab-guide`)?.focus();
+    select('guide');
+  }
 
   // `Ctrl+PageUp` and `Ctrl+PageDown` go to the tab before and after (FR-042).
   async function keydown(event: KeyboardEvent): Promise<void> {
@@ -28,8 +62,9 @@
     const step = { PageUp: -1, PageDown: 1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    const at = tabs.findIndex((tab) => tab.id === $methodPane.tab);
-    const next = tabs[(at + step + tabs.length) % tabs.length].id;
+    const enabled = tabs.filter((tab) => !tab.disabled);
+    const at = enabled.findIndex((tab) => tab.id === $methodPane.tab);
+    const next = enabled[(at + step + enabled.length) % enabled.length].id;
     // The focused field goes away with its panel, so the tab takes the focus first.
     document.getElementById(`${id}-tab-${next}`)?.focus();
     select(next);
@@ -50,6 +85,9 @@
     />
     <IconButton icon="close" label={$t('method.close')} onclick={closeMethodPane} />
   </PaneHeader>
+  {#if $methodPane.tab !== 'guide' && $guide?.enabled}
+    <GuideStrip onopen={showGuide} />
+  {/if}
   {#each tabs as tab (tab.id)}
     <div
       class="panel"
@@ -58,12 +96,16 @@
       aria-labelledby="{id}-tab-{tab.id}"
       hidden={$methodPane.tab !== tab.id}
     >
-      {#if tab.id === 'outline' && $methodPane.tab === 'outline'}
-        <OutlineTab {editor} {topic} {lang} />
+      {#if tab.id === 'guide' && $methodPane.tab === 'guide'}
+        <GuideTab {editor} />
+      {:else if tab.id === 'outline' && $methodPane.tab === 'outline'}
+        <OutlineTab {editor} {topic} {lang} {version} />
       {:else if tab.id === 'notes' && $methodPane.tab === 'notes'}
-        <NotesTab {editor} {lang} />
+        <NotesTab {editor} {lang} {version} />
       {:else if tab.id === 'setAside' && $methodPane.tab === 'setAside'}
-        <SetAsideTab {editor} {lang} />
+        <SetAsideTab {editor} {lang} {version} />
+      {:else if tab.id === 'history' && $methodPane.tab === 'history'}
+        <HistoryTab lang={essayLang} onpreview={(picked) => void openPreview(picked.id)} />
       {/if}
     </div>
   {/each}

@@ -1,4 +1,4 @@
-import { flushSync, mount, unmount } from 'svelte';
+import { flushSync, mount, tick, unmount } from 'svelte';
 import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import type { SheetSummary } from '../api';
@@ -183,6 +183,30 @@ it('shows the reason and the next action of an empty list', () => {
   expect(target.querySelector('.none')!.textContent).toBe('No essays');
   libraryEmpty.set(false);
   scope.set({ kind: 'all', groupId: null });
+  unmount(view);
+  target.remove();
+});
+
+it('shows the library search in place of the filter and the list, and goes back', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const none = () => {};
+  const view = mount(SheetList, {
+    target,
+    props: { sheets: [], onopen: none, onnew: none, ondeleteforever: none },
+  });
+  flushSync();
+  const button = () => target.querySelector<HTMLElement>('header [aria-label="Search all essays"]')!;
+  button().click();
+  flushSync();
+  await tick();
+  expect(target.querySelector('header h2')!.textContent!.trim()).toBe('Search all essays');
+  expect(target.querySelector('[aria-label="Filter by name"]')).toBeNull();
+  expect(target.querySelector('ul')).toBeNull();
+  target.querySelector<HTMLElement>('[aria-label="Close search"]')!.click();
+  await new Promise((done) => setTimeout(done));
+  flushSync();
+  expect(target.querySelector('[aria-label="Filter by name"]')).not.toBeNull();
+  expect(document.activeElement).toBe(button());
   unmount(view);
   target.remove();
 });

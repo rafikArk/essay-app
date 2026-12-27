@@ -4,8 +4,9 @@
 import { Editor, Extension, mergeAttributes, Node } from '@tiptap/core';
 import { closeHistory, redo, undo } from '@tiptap/pm/history';
 import type { Node as ProseNode } from '@tiptap/pm/model';
-import { NodeSelection, Plugin, TextSelection } from '@tiptap/pm/state';
+import { NodeSelection, Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type NodeView } from '@tiptap/pm/view';
+import type { FootnoteMarks } from '../../find/plugin';
 import { translate } from '../../i18n';
 import type { EssayLang } from '../../text/bidi';
 import { essayNumber } from '../../text/digits';
@@ -17,11 +18,26 @@ import { newId } from './block-ids';
 import { SmartTypography } from './smart-typography';
 
 /** data-model.md: the limit of the footnote text. */
-const MAX_LENGTH = 2000;
+export const FOOTNOTE_MAX_LENGTH = 2000;
 // The marker asks its node view to open the popover.
 const OPEN = 'footnote-open';
 // The history plugin does not export its key.
 const CLOSE_HISTORY = 'closeHistory$';
+
+// The popover shows the find matches of its footnote.
+const MARKS = new PluginKey<DecorationSet>('footnoteMarks');
+
+function marksOf(doc: ProseNode, marks: FootnoteMarks): DecorationSet {
+  return DecorationSet.create(
+    doc,
+    marks.ranges.map(({ from, to }) =>
+      // The text starts after the start of its paragraph.
+      Decoration.inline(from + 1, to + 1, {
+        class: from === marks.current?.from ? 'find-match find-match-current' : 'find-match',
+      }),
+    ),
+  );
+}
 
 const clean = (text: string) => stripBidiControls(text.replace(/\r\n?|\n/g, ' '));
 const length = (text: string) => [...text].length;
@@ -57,9 +73,18 @@ function popoverEditor(outer: Editor, element: HTMLElement, text: string, close:
       'Mod-y': history(redo),
     }),
     addProseMirrorPlugins: () => [
+      new Plugin<DecorationSet>({
+        key: MARKS,
+        state: {
+          init: () => DecorationSet.empty,
+          apply: (tr, set) => tr.getMeta(MARKS) ?? set.map(tr.mapping, tr.doc),
+        },
+        props: { decorations: (state) => MARKS.getState(state) },
+      }),
       new Plugin({
         filterTransaction: (tr, state) =>
-          length(tr.doc.textContent) <= Math.max(MAX_LENGTH, length(state.doc.textContent)),
+          length(tr.doc.textContent) <=
+          Math.max(FOOTNOTE_MAX_LENGTH, length(state.doc.textContent)),
       }),
     ],
   });
@@ -77,14 +102,17 @@ function popoverEditor(outer: Editor, element: HTMLElement, text: string, close:
     editable: outer.isEditable,
     injectCSS: false,
     editorProps: {
-      attributes: { 'aria-label': translate('footnote.label'), spellcheck: 'true' },
+      attributes: {
+        'aria-label': translate('footnote.label'),
+        spellcheck: 'true',
+      },
       // A paste is plain text, cut to the space that remains.
       handlePaste: (view, _event, slice) => {
         const { state } = view;
         const { from, to } = state.selection;
         const used = length(state.doc.textContent) - length(state.doc.textBetween(from, to));
         const pasted = clean(slice.content.textBetween(0, slice.content.size, ' '));
-        const fits = [...pasted].slice(0, Math.max(0, MAX_LENGTH - used)).join('');
+        const fits = [...pasted].slice(0, Math.max(0, FOOTNOTE_MAX_LENGTH - used)).join('');
         if (fits) view.dispatch(state.tr.insertText(fits).scrollIntoView());
         return true;
       },
@@ -102,6 +130,10 @@ function footnoteView(
   let node = initial;
   let inner: Editor | undefined;
   let popover: HTMLElement | undefined;
+  /** Find opened the popover, and the writer does not use it. */
+  let peeking = false;
+  /** The current match that find showed last. A dismissed popover stays closed for it. */
+  let shown: string | undefined;
 
   const dom = document.createElement('span');
   dom.className = 'footnote';
@@ -115,9 +147,10 @@ function footnoteView(
     marker.dataset.text = node.attrs.text;
   }
 
-  // Focus in another place closes the popover.
+  // Focus in another place closes the popover. A popover of find stays until the writer uses it.
   function onFocusIn(event: FocusEvent): void {
-    if (!popover?.contains(event.target as globalThis.Node)) close();
+    if (popover?.contains(event.target as globalThis.Node)) peeking = false;
+    else if (!peeking) close();
   }
 
   function close(): void {
@@ -196,13 +229,14 @@ function footnoteView(
     popover.style.top = `${at.top}px`;
   }
 
-  // A click outside closes the popover.
+  // A click outside closes the popover. A popover of find ignores the find bar.
   function onPointerDown(event: PointerEvent): void {
     const target = event.target as globalThis.Node;
-    if (!popover?.contains(target) && !dom.contains(target)) close();
+    if (popover?.contains(target) || dom.contains(target)) return;
+    if (!peeking || outer.view.dom.contains(target)) close();
   }
 
-  function open(): void {
+  function show(): void {
     if (!popover) {
       popover = dom.appendChild(document.createElement('span'));
       popover.className = 'footnote-popover';
@@ -223,21 +257,48 @@ function footnoteView(
       marker.scrollIntoView?.({ block: 'nearest' });
       position();
     }
+  }
+
+  /** Opens the popover for the writer, with the caret at the end. */
+  function open(): void {
+    show();
+    peeking = false;
     const { state, view } = inner!;
     view.dispatch(state.tr.setSelection(TextSelection.atEnd(state.doc)));
     view.focus();
+  }
+
+  /** Shows the find matches. A current match opens the popover, and the focus does not move. */
+  function markMatches(found: readonly Decoration[]): void {
+    const marks: FootnoteMarks | undefined = found.find((d) => d.spec.findMarks)?.spec.findMarks;
+    const current = marks?.current && `${marks.current.from}`;
+    if (current && current !== shown && !popover) {
+      show();
+      peeking = true;
+    } else if (!current && peeking) close();
+    shown = current;
+    if (!inner) return;
+    const { state, view } = inner;
+    const set = marks ? marksOf(state.doc, marks) : DecorationSet.empty;
+    view.dispatch(state.tr.setMeta(MARKS, set));
   }
 
   dom.addEventListener(OPEN, open);
   marker.addEventListener('mousedown', (event) => event.preventDefault());
   marker.addEventListener('click', open);
   render(decorations);
+  // A change of the marks near the marker can make a new view. It gets no `update` call.
+  let latest = decorations;
+  if (decorations.some((d) => d.spec.findMarks)) {
+    queueMicrotask(() => dom.isConnected && markMatches(latest));
+  }
 
   return {
     dom,
     update(updated, found) {
       if (updated.type !== node.type || updated.attrs.id !== node.attrs.id) return false;
       node = updated;
+      latest = found;
       render(found);
       // Undo and redo change the text of the node.
       const text: string = node.attrs.text;
@@ -250,6 +311,7 @@ function footnoteView(
         const at = Math.min(selection.from, tr.doc.content.size - 1);
         inner.view.dispatch(tr.setSelection(TextSelection.create(tr.doc, at)));
       }
+      markMatches(found);
       return true;
     },
     stopEvent: () => true,
@@ -312,7 +374,9 @@ export const Footnote = Node.create({
         default: '',
         // Pasted HTML can hold a text above the limit.
         parseHTML: (element) =>
-          [...clean(element.getAttribute('data-text') ?? '')].slice(0, MAX_LENGTH).join(''),
+          [...clean(element.getAttribute('data-text') ?? '')]
+            .slice(0, FOOTNOTE_MAX_LENGTH)
+            .join(''),
         renderHTML: ({ text }) => ({ 'data-text': text }),
       },
     };

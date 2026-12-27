@@ -6,17 +6,27 @@
   import type { Editor } from '@tiptap/core';
   import { redo, undo } from '@tiptap/pm/history';
   import { onMount, tick, untrack } from 'svelte';
+  import type { EssayVersion } from '../../api/history';
   import { t } from '../../i18n';
   import { deleteSetAside, putBack } from '../../method/commands';
   import { outlineItems, setAsideEntries, setAsideText } from '../../method/query';
   import { isolate } from '../../text/isolate';
   import type { EssayLang } from '../../text/bidi';
+  import { setAsideFocus } from '../../stores/ui';
   import { rowDate } from '../../ui/rowDate';
+  import BidiText from '../BidiText.svelte';
   import ConfirmDialog from '../ConfirmDialog.svelte';
   import EmptyState from '../EmptyState.svelte';
   import SetAsideRow from './SetAsideRow.svelte';
 
-  let { editor, lang }: { editor: Editor; lang: EssayLang } = $props();
+  interface Props {
+    editor: Editor;
+    lang: EssayLang;
+    /** The editor holds this version. Each entry then shows its whole text, to copy. */
+    version?: EssayVersion;
+  }
+
+  let { editor, lang, version }: Props = $props();
 
   /** The length of the material that the delete dialog shows. */
   const NAMED = 80;
@@ -70,6 +80,25 @@
     await focusNear(at);
   }
 
+  // A search result asks for one entry.
+  $effect(() => {
+    const request = $setAsideFocus;
+    if (!request) return;
+    untrack(() => {
+      setAsideFocus.set(null);
+      void reveal(request.id);
+    });
+  });
+
+  async function reveal(id: string): Promise<void> {
+    await tick();
+    selected = id;
+    const at = entries.findIndex((entry) => entry.id === id);
+    const row = root.querySelectorAll<HTMLElement>('.set-aside-row .row-main')[at];
+    row?.focus();
+    row?.scrollIntoView?.({ block: 'nearest' });
+  }
+
   // Undo and redo use the essay history from each place of the tab (research R14).
   function keydown(event: KeyboardEvent): void {
     if (!event.ctrlKey || event.altKey || event.metaKey || readOnly) return;
@@ -93,6 +122,22 @@
       title={$t('empty.setAside.title')}
       reason={$t('empty.setAside.reason')}
     />
+  {:else if version}
+    <ul>
+      {#each entries as entry (entry.id)}
+        <li class="copy">
+          <div class="copy-text" dir={lang === 'ar' ? 'rtl' : 'ltr'} {lang}>
+            <BidiText text={setAsideText(entry)} {lang} />
+          </div>
+          <div class="copy-meta">
+            <bdi>{rowDate(entry.savedAt, Date.now(), $t('list.yesterday'))}</bdi>
+            {#if originLabel(entry.origin.outlineItem) !== null}
+              <BidiText text={originLabel(entry.origin.outlineItem)!} {lang} />
+            {/if}
+          </div>
+        </li>
+      {/each}
+    </ul>
   {:else}
     <ul>
       {#each entries as entry (entry.id)}
@@ -144,5 +189,28 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .copy {
+    padding-block: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+
+  .copy-text {
+    font-family: var(--font-text);
+    text-align: start;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    unicode-bidi: isolate;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .copy-meta {
+    display: flex;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
+    line-height: var(--line-caption);
   }
 </style>

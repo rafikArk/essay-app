@@ -32,6 +32,11 @@ describe('UI icons', () => {
     expect(Object.entries(icons).map(([name, icon]) => [name, icon.mirror])).toEqual(rows);
   });
 
+  it('have the icons of 003, and only replace mirrors', () => {
+    const added = ['history', 'match-case', 'ignore-diacritics', 'chevron-up', 'replace'] as const;
+    expect(added.map((name) => icons[name]?.mirror)).toEqual([false, false, false, false, true]);
+  });
+
   it('have their own drawings', () => {
     // The two stars are one shape, with and without a fill.
     const paths = Object.entries(icons)
@@ -44,6 +49,8 @@ describe('UI icons', () => {
   it.each<[IconName, boolean]>([
     ['undo', true],
     ['bold', false],
+    ['guide', true],
+    ['skip', true],
   ])('draw %s with the mirror class only on request', (name, mirrored) => {
     const target = document.createElement('div');
     const view = mount(UiIcon, { target, props: { name } });

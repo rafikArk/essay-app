@@ -390,3 +390,28 @@ Fixed in Phase 8: the export error text named a temporary file, and the desktop 
 - The reason in the export error stays in English in the Arabic interface, for example "permission denied".
 - default (D113): T071 did not repeat "US3". It uses the T058 run.
 
+
+## Merge of main into 004 (2026-12-27)
+
+`main` at e3d107f (002, 003, 005, 006) is now merged into `004-import-export`.
+
+- Gate: `make check` passes. It ran 2022 frontend tests and svelte-check with no warnings.
+- Go: 481 PASS lines, no FAIL. `TestDOCXRoundTrip` passes for `ref-en` and `ref-ar`. The `pdfit` test passes.
+- Migrations: 004 adds none. The order stays `0001_init`, `0002_method`, `0003_guide`, `0004_history_search`.
+- Capture states 52, 53, and 54 of 004 are now 94, 95, and 96. 006 owns 52-69.
+- `footnote.ts` on `main` had Prettier default quotes. The merge gives it single quotes again. Other 003 files still have double quotes.
+- `main.go` binds `guides`, `versions`, `finder`, `exportService`, and `importService`.
+- Sheet list header: search, sort, import, new essay.
+- Window look on Xephyr :99, `en` and `ar`: entry points, row menu, export dialog, export error, import report, guide, history. All states pass.
+
+Defaults (D113):
+
+- default (D113): export holds no saved versions, guide state, rebuild drafts, or set-aside material (FR-022).
+- default (D113): export holds the outline and notes only if the writer selects them (FR-020). An import makes no notes, versions, or guide state.
+- default (D113): the search index takes an imported essay at the next search. No new code.
+- default (D113): Mod-O and Mod-Shift-E stay active during a history preview and a rebuild outline. Export writes the stored essay.
+
+For the user review list:
+
+- At 800x600, the sheet list heading is cut ("All e..."). The header now has four buttons.
+- At 800x600, the method pane has five tabs, and the pane edge cuts the last one. This comes from `main`.

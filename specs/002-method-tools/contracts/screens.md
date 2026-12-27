@@ -8,10 +8,14 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 
 | Part | Place | Surface | Rules |
 |---|---|---|---|
-| Method pane | Inline-end of the editor pane, after the essay column. The Arabic interface mirrors it to the left. In a narrow window, see "Narrow windows". | `--color-surface-pane` | Width `--pane-method-width`. 005 pane header with a tab list (Outline, Notes, Set aside) and `close` at the inline-end. A 1px `--color-separator` line at most. The tab list must accept added tabs: Guide (006) first, the 002 tabs next, History (003) fifth. When five names do not fit, the tabs show icons only, each with a tooltip and an `aria-label`. 002 does not build the 003 or 006 tabs. |
+| Method pane | Inline-end of the editor pane, after the essay column. The Arabic interface mirrors it to the left. In a narrow window, see "Narrow windows". | `--color-surface-pane` | Width `--pane-method-width`. 005 pane header with a tab list (Guide, Outline, Notes, Set aside; 006 adds Guide) and `close` at the inline-end. A 1px `--color-separator` line at most. The tab list must accept added tabs: Guide (006) first, the 002 tabs next, History (003) fifth. When five names do not fit, the tabs show icons only, each with a tooltip and an `aria-label`. 002 does not build the 003 or 006 tabs. 003 adds the History tab (`history` icon) as the last tab: see [003 screens.md](../../003-history-search/contracts/screens.md). |
 | Rewrite mode | The editor pane, in place of the essay column | `--color-surface-page` | Same column width (`--editor-measure`). Topic at the top, on the 005 essay header rules (FR-001). Then the paragraph with the sentence marked, then the version list. |
 | Reorder mode | The editor pane, in place of the essay column | `--color-surface-page` | Topic at the top (FR-001). A tab list for the level: Sentences, Paragraphs, Sections. Then the row list. |
 | Word target | Status bar, inline-end, after the counts | status bar | A quiet text button "1,250 / 1,000" or "Set target". It opens the target popover. |
+
+**Guide strip** (006): when the guide is on, the Outline, Notes, and Set aside tabs show one strip at the top of the pane. It has the step name, the main count, and a link button "Guide". The Guide tab has no strip. Rules: `specs/006-guided-mode/contracts/screens.md`.
+
+**Disabled tabs** (006): during the outline phase of a rebuild, the essay is hidden. Then the Outline, Notes, and Set aside tabs are disabled, and only the Guide tab opens. A disabled tab follows the 005 disabled rule. `Ctrl+PageUp` and `Ctrl+PageDown` skip it. If the open tab becomes disabled, the pane shows the Guide tab.
 
 **Narrow windows** (spec edge case "small window", 005 FR-003 and plan Q1): 002 does not hide or close a pane on its own.
 
@@ -41,6 +45,8 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 - Under the list: "12 items (10 to 15 advised)" in `--text-caption`. Outside the range, the text says the count and the advice. It never blocks (FR-006).
 - `more` menu: Write paragraph or Go to text, Link current block here, Section color (level 1), Add note, Delete.
 - Item text is in the essay language and direction, in a bidi isolate. The row frame follows the interface direction.
+
+**Outline in the essay column** (006): the outline component has the prop `place`, with the values `pane` (default) and `essay`. With `essay`, the outline takes the place of the essay column, with the essay column width. It shows no essay text. The rebuild outline view of 006 uses it.
 
 ### Links in the essay (US1)
 
@@ -108,7 +114,7 @@ Each key has an Arabic text of the same meaning in `ar.json`. The user checks th
 
 | Component | Based on | States |
 |---|---|---|
-| Tab list | 005 toggle button rules, `role="tablist"` | rest, hover, selected, focus-visible, disabled |
+| Tab list | 005 toggle button rules, `role="tablist"` | rest, hover, selected, focus-visible, disabled, icon-only (003) |
 | Outline row | 005 list row and text field | rest, hover, selected, focus-visible (field), collapsed, written, view-only |
 | Version card | 005 list row | rest, hover, chosen, focus-visible, view-only |
 | Reorder row | 005 list row with a grip | rest, hover, selected, dragging, drop target, focus-visible |

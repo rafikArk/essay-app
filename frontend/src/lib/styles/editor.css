@@ -371,6 +371,16 @@
   background: var(--color-text-selection);
 }
 
+/* The label of a trial paragraph. It is a decoration, not a part of the text. */
+.essay-editor [data-trial-label]::before {
+  content: attr(data-trial-label);
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  line-height: var(--line-caption);
+  unicode-bidi: isolate;
+}
+
 /* The note marker of a sentence. It is a decoration, not a part of the text. */
 .essay-editor .note-marker {
   display: inline-flex;

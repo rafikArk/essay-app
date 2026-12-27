@@ -9,6 +9,7 @@
   import { TextSelection, type Transaction } from '@tiptap/pm/state';
   import { flushSync, onMount, tick, untrack } from 'svelte';
   import { writable } from 'svelte/store';
+  import type { EssayVersion } from '../../api/history';
   import { isLinkedType } from '../../editor/extensions/outline-link';
   import { t } from '../../i18n';
   import { addNote } from '../../method/addNote';
@@ -35,6 +36,7 @@
   import { isModAltKey } from '../../shortcuts';
   import { linkHover } from '../../stores/linkHover';
   import { notes } from '../../stores/notes';
+  import { previewNotes } from '../../stores/preview';
   import { editorMode, outlineFocus } from '../../stores/ui';
   import type { EssayLang } from '../../text/bidi';
   import { showNotice, type UndoNotice } from '../../ui/undoNotice';
@@ -44,7 +46,24 @@
   import Toast from '../Toast.svelte';
   import OutlineRow from './OutlineRow.svelte';
 
-  let { editor, topic, lang }: { editor: Editor; topic: string; lang: EssayLang } = $props();
+  let {
+    editor,
+    topic,
+    lang,
+    place = 'pane',
+    version,
+  }: {
+    editor: Editor;
+    topic: string;
+    lang: EssayLang;
+    /** `essay`: the outline takes the place of the essay column, and shows no essay text. */
+    place?: 'pane' | 'essay';
+    /** The editor holds this version, so its notes mark the items. */
+    version?: EssayVersion;
+  } = $props();
+
+  // The rebuild hides the essay (006 FR-029, plan D6).
+  const essay = $derived(place === 'essay');
 
   const COLORS: (SectionColor | null)[] = [
     null,
@@ -80,7 +99,11 @@
   const items = $derived(outlineItems(doc));
   const count = $derived(outlineStats(doc).topLevel);
   const noted = $derived(
-    new Set(($notes ?? []).flatMap((n) => (n.target.kind === 'item' ? [n.target.ref] : []))),
+    new Set(
+      (version ? previewNotes(version) : ($notes ?? [])).flatMap((n) =>
+        n.target.kind === 'item' ? [n.target.ref] : [],
+      ),
+    ),
   );
   const current = $derived(doc.maybeChild(cursorBlock)?.attrs.outlineItem as string | undefined);
   // The items that show, with the number and the color of their section.
@@ -173,7 +196,9 @@
     if (run(command())) void focusField(id, at);
   }
 
+  // A view-only essay keeps its items. Collapse still works.
   function add(after: string | null, level: OutlineItem['level']): void {
+    if (readOnly) return;
     const tr = addItem(editor.state, after, '', level);
     if (!tr) return;
     editor.view.dispatch(tr);
@@ -182,6 +207,7 @@
 
   /** The item moves among the items with the same parent. */
   function move(id: string, step: 1 | -1): void {
+    if (readOnly) return;
     const at = items.findIndex((item) => item.id === id);
     let parent = at - 1;
     while (parent >= 0 && items[parent].level >= items[at].level) parent--;
@@ -192,6 +218,7 @@
   }
 
   function remove(id: string): void {
+    if (readOnly) return;
     const at = rows.findIndex((row) => row.item.id === id);
     const title = rows[at].item.text;
     const next = rows[at - 1]?.item.id;
@@ -231,7 +258,7 @@
   function menuOf(item: OutlineItem): MenuItem[] {
     const block = doc.maybeChild(cursorBlock);
     const hasText = linkedBlocks(doc, item.id, false).length > 0;
-    return [
+    const textActions: MenuItem[] = [
       {
         label: $t(hasText ? 'outline.goToText' : 'outline.write'),
         keys: 'Alt+Enter',
@@ -243,6 +270,15 @@
         onselect: () => void run(linkBlock(editor.state, block!.attrs.id, item.id)),
         disabled: readOnly || !block || !isLinkedType(block.type.name),
       },
+    ];
+    const noteAction: MenuItem = {
+      label: $t('note.add'),
+      keys: 'Control+Alt+N',
+      disabled: readOnly,
+      onselect: () => void addNote({ kind: 'item', ref: item.id }),
+    };
+    return [
+      ...(essay ? [] : textActions),
       ...(item.level !== 1 || readOnly
         ? []
         : COLORS.map((color) => ({
@@ -253,12 +289,7 @@
             checked: item.color === color,
             onselect: () => void run(setSectionColor(editor.state, item.id, color)),
           }))),
-      {
-        label: $t('note.add'),
-        keys: 'Control+Alt+N',
-        disabled: readOnly,
-        onselect: () => void addNote({ kind: 'item', ref: item.id }),
-      },
+      ...(essay ? [] : [noteAction]),
       {
         label: $t('outline.delete'),
         keys: 'Control+Shift+Backspace',
@@ -296,7 +327,7 @@
     const plain = !ctrl && !shift && !alt;
     const at = rows.findIndex((row) => row.item.id === id);
     let action: () => void;
-    if (isModAltKey(event, 'n')) {
+    if (!essay && isModAltKey(event, 'n')) {
       action = () => {
         commit(id, true);
         void addNote({ kind: 'item', ref: id });
@@ -306,7 +337,7 @@
         commit(id, true);
         add(id, item.level);
       };
-    } else if (key === 'Enter' && alt && !ctrl && !shift) {
+    } else if (!essay && key === 'Enter' && alt && !ctrl && !shift) {
       action = () => {
         commit(id, true);
         goToText(id);
@@ -319,7 +350,9 @@
     } else if ((key === 'ArrowUp' || key === 'ArrowDown') && alt && shift && !ctrl) {
       action = () => move(id, key === 'ArrowUp' ? -1 : 1);
     } else if (key === 'Tab' && !ctrl && !alt) {
-      action = () => keep(id, () => (shift ? outdentItem : indentItem)(editor.state, id));
+      action = () => {
+        if (!readOnly) keep(id, () => (shift ? outdentItem : indentItem)(editor.state, id));
+      };
     } else if (ctrl && !alt && !shift && (key === '.' || event.code === 'Period')) {
       action = () => keep(id, () => toggleCollapsed(editor.state, id));
     } else if (ctrl && shift && !alt && key === 'Backspace') {
@@ -387,7 +420,7 @@
   }
 </script>
 
-<div class="outline-tab" role="presentation" bind:this={root} onkeydown={tabKey}>
+<div class={['outline-tab', { essay }]} role="presentation" bind:this={root} onkeydown={tabKey}>
   {#if topic}
     <p class="topic" dir={lang === 'ar' ? 'rtl' : 'ltr'} {lang}>
       <BidiText text={topic} {lang} />
@@ -408,10 +441,10 @@
             {lang}
             collapsed={row.item.collapsed}
             hasChildren={row.hasChildren}
-            written={written.has(row.item.id)}
-            noted={noted.has(row.item.id)}
-            current={current === row.item.id}
-            highlighted={$linkHover === row.item.id}
+            written={!essay && written.has(row.item.id)}
+            noted={!essay && noted.has(row.item.id)}
+            current={!essay && current === row.item.id}
+            highlighted={!essay && $linkHover === row.item.id}
             {readOnly}
             menu={menuOf(row.item)}
             ontoggle={() => keep(row.item.id, () => toggleCollapsed(editor.state, row.item.id))}
@@ -463,6 +496,24 @@
     text-align: start;
     overflow-wrap: anywhere;
     unicode-bidi: isolate;
+  }
+
+  /* The width of the essay column. The view around it scrolls. */
+  .essay {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: 100%;
+    max-inline-size: var(--editor-measure);
+    margin-inline: auto;
+    overflow: visible;
+    padding-inline: var(--column-padding);
+  }
+
+  /* The topic looks as in the essay header. */
+  .essay .topic {
+    padding-inline: 0;
+    font-size: var(--text-body);
+    line-height: var(--line-body);
   }
 
   ul {

@@ -42,7 +42,7 @@ export function resolveTheme(
 /** The open side panes. */
 export const panes = writable<Panes>({ library: true, sheetList: true });
 
-export type MethodTab = 'outline' | 'notes' | 'setAside';
+export type MethodTab = 'guide' | 'outline' | 'notes' | 'setAside' | 'history';
 
 /** The method pane. It is not saved: each start has it closed (plan D5). */
 export const methodPane = writable<{ open: boolean; tab: MethodTab }>({
@@ -50,13 +50,49 @@ export const methodPane = writable<{ open: boolean; tab: MethodTab }>({
   tab: 'outline',
 });
 
-export type EditorMode = 'write' | 'rewrite' | 'reorder';
+// `draft` shows a read-only copy from before a rebuild (006 FR-028).
+export type EditorMode = 'write' | 'rewrite' | 'reorder' | 'draft';
 
 /** What the editor pane shows in place of the essay column. It is not saved. */
 export const editorMode = writable<EditorMode>('write');
 
+/** True while a rebuild hides the essay text and the old material (006 FR-029). */
+export const essayHidden = writable(false);
+
+/** The method pane tabs other than the guide show the old material. */
+export const tabHidden = (tab: MethodTab, hidden: boolean): boolean => hidden && tab !== 'guide';
+
 /** The toast after a chosen version (FR-025). Its title is the number of the version. */
 export const choiceNotice = writable<(UndoNotice & { notes: VersionNotice[] }) | null>(null);
+
+/** The toast after "replace all". */
+export const replaceNotice = writable<(UndoNotice & { count: number }) | null>(null);
+
+/** A block or a footnote of the essay, by its id. */
+export interface FindPlace {
+  kind: 'block' | 'footnote';
+  ref: string;
+}
+
+/**
+ * A request to open the find bar. The bar takes it. A query replaces the old one.
+ * With `at`, the first match of that place becomes current, and the bar ignores diacritics.
+ */
+export const findRequest = writable<{ replace: boolean; query?: string; at?: FindPlace } | null>(
+  null,
+);
+
+/** Find needs the essay column, so Rewrite and Reorder close first (003 research R9). */
+export function openFind(replace: boolean, query?: string): void {
+  editorMode.set('write');
+  findRequest.set({ replace, query });
+}
+
+/** Opens the find bar at the place of a search result (003 research R21). */
+export function openFindAt(query: string, at: FindPlace): void {
+  editorMode.set('write');
+  findRequest.set({ replace: false, query, at });
+}
 
 // A different essay starts in the essay text.
 let shownEssay: number | undefined;
@@ -65,6 +101,8 @@ current.subscribe((sheet) => {
   shownEssay = sheet?.id;
   editorMode.set('write');
   choiceNotice.set(null);
+  replaceNotice.set(null);
+  findRequest.set(null);
 });
 
 const windowWidth = writable(globalThis.innerWidth ?? 1280);
@@ -76,14 +114,24 @@ export const narrow = derived([windowWidth, panes], ([$width, $panes]) =>
 
 const covers = () => get(methodPane).open && get(narrow);
 
+essayHidden.subscribe((hidden) => {
+  if (!hidden) return;
+  editorMode.set('write');
+  choiceNotice.set(null);
+  methodPane.update((pane) => (tabHidden(pane.tab, true) ? { ...pane, tab: 'guide' } : pane));
+});
+
 /** A request to show one note in its editor, or the notes of one sentence. */
 export const noteFocus = writable<{ note: number } | { sentence: string } | null>(null);
+
+/** True when the word target popover of the status bar is open. Guide step 2 opens it, too. */
+export const targetPopover = writable(false);
 
 /** A request to focus one outline item. A null id asks for the current item. */
 export const outlineFocus = writable<{ id: string | null } | null>(null);
 
 export function openMethodPane(tab: MethodTab = get(methodPane).tab): void {
-  methodPane.set({ open: true, tab });
+  methodPane.set({ open: true, tab: tabHidden(tab, get(essayHidden)) ? 'guide' : tab });
   // The sheet list goes away under the pane, so it must not keep the focus.
   if (get(narrow) && paneNode('sheetList')?.contains(document.activeElement)) {
     const editor = paneNode('editor');
@@ -104,10 +152,33 @@ export function toggleMethodPane(): void {
   else openMethodPane();
 }
 
+/** Shows the Guide tab, or closes the pane when the tab already shows (006 FR-010). */
+export function toggleGuideTab(): void {
+  const { open, tab } = get(methodPane);
+  if (open && tab === 'guide') closeMethodPane();
+  else openMethodPane('guide');
+}
+
 /** Opens the outline tab and focuses the item. A null id asks for the current item. */
 export function openOutline(id: string | null = null): void {
-  openMethodPane('outline');
+  // During a rebuild, the outline is in the essay column, not in the pane.
+  if (!get(essayHidden)) openMethodPane('outline');
   outlineFocus.set({ id });
+}
+
+/** A request to select one set-aside entry. */
+export const setAsideFocus = writable<{ id: string } | null>(null);
+
+/** Opens the notes tab with this note in its editor. */
+export function openNote(note: number): void {
+  openMethodPane('notes');
+  noteFocus.set({ note });
+}
+
+/** Opens the set-aside tab and selects the entry. */
+export function openSetAside(id: string): void {
+  openMethodPane('setAside');
+  setAsideFocus.set({ id });
 }
 
 /**
@@ -120,13 +191,16 @@ const paneNode = (name: string) => document.querySelector<HTMLElement>(`[data-pa
 
 function focusInto(pane: HTMLElement): void {
   // Rewrite hides the essay text. A hidden element cannot take the focus.
-  const essay = '.essay-editor:not([hidden]) > .ProseMirror';
+  const essay = '.essay-editor > .ProseMirror';
+  // A preview hides the live essay. Only a part that shows can take the focus.
+  const find = (selector: string) =>
+    [...pane.querySelectorAll<HTMLElement>(selector)].find((node) => !node.closest('[hidden]'));
   const target =
-    pane.querySelector<HTMLElement>('[aria-current="true"]') ??
-    pane.querySelector<HTMLElement>(`${essay}[contenteditable="true"]`) ??
-    pane.querySelector<HTMLElement>(`${essay}[tabindex]`) ??
-    pane.querySelector<HTMLElement>('.version-card .ProseMirror') ??
-    pane.querySelector<HTMLElement>('button, input, select, [tabindex="0"]');
+    find('[aria-current="true"]') ??
+    find(`${essay}[contenteditable="true"]`) ??
+    find(`${essay}[tabindex]`) ??
+    find('.version-card .ProseMirror') ??
+    find('button, input, select, [tabindex="0"]');
   target?.focus();
 }
 

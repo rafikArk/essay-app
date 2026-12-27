@@ -1,5 +1,5 @@
 // The open essay, its saver, and the actions on essays.
-import { get, writable } from 'svelte/store';
+import { get, writable } from "svelte/store";
 import {
   createSheet,
   deleteForever,
@@ -12,10 +12,10 @@ import {
   setStarred,
   setWindowTitle,
   trashSheet,
-} from '../api';
-import type { Lang, MetaPatch, Sheet, SpellStatus } from '../api';
-import { parseError } from '../api/errors';
-import { translate } from '../i18n';
+} from "../api";
+import type { Lang, MetaPatch, Sheet, SpellStatus } from "../api";
+import { parseError } from "../api/errors";
+import { translate } from "../i18n";
 import {
   filter,
   keepLocal,
@@ -27,15 +27,20 @@ import {
   setScope,
   sheets,
   updateRow,
-} from './library';
-import { showNotice, type UndoNotice } from '../ui/undoNotice';
-import { createSaver, type ContentSnapshot, type Saver, type SaveState } from './saver';
-import { loadSettings, updateSettings } from './settings';
-import { wordTarget } from './stats';
+} from "./library";
+import { showNotice, type UndoNotice } from "../ui/undoNotice";
+import {
+  createSaver,
+  type ContentSnapshot,
+  type Saver,
+  type SaveState,
+} from "./saver";
+import { loadSettings, updateSettings } from "./settings";
+import { wordTarget } from "./stats";
 
 /** The open essay. Its docJson is the text at the time of the open. */
 export const current = writable<Sheet | null>(null);
-export const saveState = writable<SaveState>({ status: 'idle' });
+export const saveState = writable<SaveState>({ status: "idle" });
 /** True while a call can trash the open essay. A save cannot keep text typed then. */
 export const locked = writable(false);
 /** The missing dictionary that the writer must see, or null. */
@@ -80,6 +85,11 @@ export async function flush(): Promise<void> {
   await Promise.all([saver?.flush(), ...flushers.map((extra) => extra())]);
 }
 
+/** The revision that the library holds for the open essay, after a flush. */
+export function openRevision(): number {
+  return saver?.revision() ?? get(current)?.revision ?? 0;
+}
+
 export function editContent(read: () => ContentSnapshot): void {
   saver?.changeContent(read);
 }
@@ -113,6 +123,21 @@ function use(sheet: Sheet): void {
   checkSpelling(sheet.lang);
 }
 
+/** The count of the new opens of one essay. Each one needs a new editor. */
+export const reopens = writable(0);
+
+/**
+ * Opens the open essay again, after a change of its stored data. The notes, the method tools,
+ * and the undo history start again (003 research R25). The old text must be saved first.
+ */
+export function reopen(sheet: Sheet): void {
+  if (get(current)?.id !== sheet.id) return;
+  // The stores of the essay read its data again only after a different essay.
+  current.set(null);
+  reopens.update((count) => count + 1);
+  use(sheet);
+}
+
 async function show(load: () => Promise<Sheet>): Promise<void> {
   const mine = ++turn;
   try {
@@ -126,7 +151,7 @@ async function show(load: () => Promise<Sheet>): Promise<void> {
     if (!sheet.trashed) await updateSettings({ lastSheetId: sheet.id });
   } catch (error) {
     // The banner already shows a save error.
-    if (get(saveState).status !== 'error') report(error);
+    if (get(saveState).status !== "error") report(error);
   }
 }
 
@@ -139,9 +164,9 @@ export function newSheet(lang: Lang): Promise<void> {
   return show(async () => {
     const sheet = await createSheet(selectedGroupId(), lang);
     // The new essay must be in the list.
-    filter.set('');
+    filter.set("");
     const { kind } = get(scope);
-    if (kind === 'starred' || kind === 'trash') await setScope({ kind: 'all' });
+    if (kind === "starred" || kind === "trash") await setScope({ kind: "all" });
     else await reload();
     return sheet;
   });
@@ -152,9 +177,9 @@ function close(): void {
   saver?.destroy();
   saver = null;
   unsubscribe();
-  saveState.set({ status: 'idle' });
+  saveState.set({ status: "idle" });
   current.set(null);
-  setWindowTitle(translate('app.name')).catch(report);
+  setWindowTitle(translate("app.name")).catch(report);
 }
 
 // Makes the open essay agree with the library after a change.
@@ -165,7 +190,7 @@ async function sync(): Promise<void> {
   try {
     next = await getSheet(open.id);
   } catch (error) {
-    if (parseError(error).code !== 'not_found') throw error;
+    if (parseError(error).code !== "not_found") throw error;
   }
   if (get(current)?.id !== open.id) return;
   if (!next || (next.trashed && !open.trashed)) {
@@ -180,7 +205,10 @@ async function sync(): Promise<void> {
 
 // Saves the open essay, changes the library, then updates the editor and the list.
 // Set "lock" when the change can trash the open essay.
-async function act(change: () => Promise<unknown>, lock = false): Promise<void> {
+async function act(
+  change: () => Promise<unknown>,
+  lock = false,
+): Promise<void> {
   try {
     // This comes before the flush, so no text arrives after the last save.
     if (lock) locked.set(true);
@@ -189,7 +217,7 @@ async function act(change: () => Promise<unknown>, lock = false): Promise<void> 
     await sync();
     await reload();
   } catch (error) {
-    if (get(saveState).status !== 'error') report(error);
+    if (get(saveState).status !== "error") report(error);
   } finally {
     if (lock) locked.set(false);
   }
@@ -200,7 +228,9 @@ export const undoNotice = writable<UndoNotice | null>(null);
 
 export async function trash(id: number): Promise<void> {
   const open = get(current);
-  const title = (open?.id === id ? open : get(sheets)?.find((row) => row.id === id))?.title ?? '';
+  const title =
+    (open?.id === id ? open : get(sheets)?.find((row) => row.id === id))
+      ?.title ?? "";
   let moved = false;
   await act(async () => {
     await trashSheet(id);
@@ -224,9 +254,11 @@ export const remove = (ids: number[]) => act(() => deleteForever(ids));
 
 export const removeGroup = (id: number) => act(() => deleteGroup(id), true);
 
-export const move = (id: number, groupId: number | null) => act(() => moveSheet(id, groupId));
+export const move = (id: number, groupId: number | null) =>
+  act(() => moveSheet(id, groupId));
 
-export const star = (id: number, starred: boolean) => act(() => setStarred(id, starred));
+export const star = (id: number, starred: boolean) =>
+  act(() => setStarred(id, starred));
 
 export async function duplicate(id: number, title: string): Promise<void> {
   let copy: number | undefined;

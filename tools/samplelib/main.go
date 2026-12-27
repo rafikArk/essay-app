@@ -1,6 +1,7 @@
 // Command samplelib writes the sample library for the performance checks (SC-005, SC-006).
 // It writes 1,000 essays and one 20,000-word essay under XDG_DATA_HOME.
 // The long essay has sentence versions, an outline, and notes (002 SC-005).
+// With -versions, the long essay also has that many named versions (003 SC-005).
 package main
 
 import (
@@ -14,7 +15,9 @@ import (
 	"strings"
 
 	"essayapp/internal/app"
+	"essayapp/internal/history"
 	"essayapp/internal/library"
+	"essayapp/internal/store"
 )
 
 const (
@@ -128,7 +131,7 @@ func target() (string, error) {
 	return filepath.Join(base, "essayapp"), nil
 }
 
-func run(longLang string) error {
+func run(longLang string, versions int) error {
 	if words[longLang] == nil {
 		return errors.New("-long must be en or ar")
 	}
@@ -168,14 +171,38 @@ func run(longLang string) error {
 	if err := writeNotes(lib.Store, id, longLang); err != nil {
 		return err
 	}
+	if err := writeVersions(lib.Store, s, id, versions); err != nil {
+		return err
+	}
 	fmt.Printf("wrote %d essays and one %d-word essay in %s\n", essays, longWords, dir)
+	return nil
+}
+
+// writeVersions saves n named versions of the essay.
+func writeVersions(st *store.Store, sheets *library.Sheets, id int64, n int) error {
+	sheet, err := sheets.Get(id)
+	if err != nil {
+		return err
+	}
+	h := history.New()
+	history.Attach(h, st, sheets)
+	for i := 1; i <= n; i++ {
+		_, err := h.Save(history.SaveVersionRequest{
+			SheetID: id, BaseRevision: sheet.Revision,
+			Name: fmt.Sprintf("Version %03d", i), Origin: "writer",
+		})
+		if err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
 func main() {
 	long := flag.String("long", "ar", "language of the 20,000-word essay: en or ar")
+	versions := flag.Int("versions", 0, "number of named versions of the long essay")
 	flag.Parse()
-	if err := run(*long); err != nil {
+	if err := run(*long, *versions); err != nil {
 		log.Fatal(err)
 	}
 }

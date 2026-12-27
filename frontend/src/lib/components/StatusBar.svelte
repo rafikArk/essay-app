@@ -9,6 +9,7 @@
   import { fileNotice } from '../stores/ui';
   import { isolate } from '../text/isolate';
   import { saveLabel } from '../ui/saveLabel';
+  import StatusStepButton from './guide/StatusStepButton.svelte';
   import UiIcon from './icons/UiIcon.svelte';
   import TargetPopover from './method/TargetPopover.svelte';
   import { tooltip } from './Tooltip';
@@ -36,6 +37,7 @@
 </script>
 
 <footer aria-label={$t('status.label')}>
+  <StatusStepButton />
   <span class={['save', { failed: save.status === 'error' }]}>
     {#if label.icon}
       <UiIcon name={label.icon} />

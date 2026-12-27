@@ -234,6 +234,14 @@
     border-inline-start: 1px solid var(--color-separator);
   }
 
+  /* With no space for both menu buttons, the block type gets short, so "More" stays in view. */
+  [data-group='1'],
+  .block-type,
+  .block-type :global([aria-haspopup='menu']) {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
   .more {
     display: none;
     margin-inline-start: var(--space-1);

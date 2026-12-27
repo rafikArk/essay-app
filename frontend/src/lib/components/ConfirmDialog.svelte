@@ -1,4 +1,5 @@
-<!-- A modal question before a destructive action. Escape and the first focus keep the state. -->
+<!-- A modal question before an action. Escape and the first focus keep the state. An action that
+     deletes nothing uses the `primary` variant. -->
 <script lang="ts">
   import Button from './Button.svelte';
   import Dialog from './Dialog.svelte';
@@ -10,6 +11,7 @@
     cancelLabel,
     onconfirm,
     oncancel,
+    variant = 'danger',
   }: {
     title: string;
     message: string;
@@ -17,6 +19,7 @@
     cancelLabel: string;
     onconfirm: () => void;
     oncancel: () => void;
+    variant?: 'danger' | 'primary';
   } = $props();
 
   const id = $props.id();
@@ -33,7 +36,7 @@
   <p id="{id}-message">{message}</p>
   <div class="actions">
     <Button data-autofocus onclick={oncancel}>{cancelLabel}</Button>
-    <Button variant="danger" onclick={onconfirm}>{confirmLabel}</Button>
+    <Button {variant} onclick={onconfirm}>{confirmLabel}</Button>
   </div>
 </Dialog>
 

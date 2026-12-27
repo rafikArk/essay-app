@@ -61,6 +61,10 @@ const pairs: [string[], string[], number][] = [
     4.5,
   ],
   [['text'], ['accent-subtle'], 4.5],
+  // Find (003): a match keeps its text color. The current match takes the page color.
+  [['text', 'text-muted', 'accent'], ['find-match'], 4.5],
+  [['surface-page'], ['find-current'], 4.5],
+  [['find-current'], ['find-match'], 3],
   [['text-on-accent'], ['accent', 'accent-hover'], 4.5],
   [['text-on-danger'], ['danger', 'danger-hover'], 4.5],
   [['text', 'danger'], ['danger-subtle'], 4.5],

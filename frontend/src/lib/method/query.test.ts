@@ -15,6 +15,7 @@ import {
   paragraphs,
   sectionOf,
   sentenceAt,
+  sentenceById,
   writtenItems,
 } from './query';
 import { items } from './test-helpers';
@@ -201,6 +202,32 @@ describe('sentenceAt', () => {
   it('gives the first id to a sentence with the end of a version and a second id', () => {
     const content = [inline(text('One. Two ', A), text('joined.', B))];
     expect(at(content, 7)).toMatchObject({ id: A, range: { from: 0, to: 16 } });
+  });
+});
+
+describe.each([
+  ['en', 'One. ', 'Two. ', 'Three.'],
+  ['ar', 'واحد. ', 'اثنان. ', 'ثلاثة.'],
+] as const)('sentenceById (%s)', (lang, one, two, three) => {
+  const ID = 'ref00000000a';
+  const content = () => [
+    paragraph(one),
+    wrap('blockquote', wrap('paragraph', text(two), text(three, ID))),
+  ];
+
+  it('gives the sentence that owns the id', () => {
+    const { doc } = open(lang, content()).state;
+    const from = two.length;
+    expect(sentenceById(doc, lang, ID)).toEqual({
+      blockPos: doc.child(0).nodeSize + 1,
+      index: 1,
+      range: { from, to: from + three.length },
+    });
+  });
+
+  it('gives null for an unknown id', () => {
+    const { doc } = open(lang, content()).state;
+    expect(sentenceById(doc, lang, 'ref00000000z')).toBeNull();
   });
 });
 

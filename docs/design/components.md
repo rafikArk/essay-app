@@ -127,6 +127,7 @@ Row padding: `--space-3` block, `--space-4` inline. Gap between rows: `--space-1
 
 - Height `--size-bar`, `--color-surface-page`, a `--color-separator` line at the block-end only when the text scrolls under it.
 - Order in the inline direction: `library-pane`, `sheet-list-pane`, separator, format toolbar, then at the end `keyboard` and `settings` (FR-022).
+- With an open essay, the `search` button ("Find in the essay") is first in the end group (003 FR-001, D112).
 - The format toolbar groups, by priority (1 stays longest):
   1. Block type menu, `bold`, `italic`, `link`
   2. `bullet-list`, `numbered-list`, `checklist`, `quote`
@@ -194,6 +195,19 @@ A lasting message at the top of the editor pane, under the top bar, inside the t
 - Used in the export dialog (004). The box looks like the "Checklist checkbox (editor)" box. The label is at the inline-end and is a part of the target.
 - Hover: `--color-text-muted` boundary. Focus: the common focus ring. Disabled: `--color-text-muted` label and check, no fill.
 
+## Guided mode components (006)
+
+Layout and text: `specs/006-guided-mode/contracts/screens.md`. In a view-only essay, a component stays visible and does not act.
+
+| Component | Based on | States |
+|---|---|---|
+| Step row | List row | rest, hover, current, focus-visible, done, skipped, met, no longer met, view-only |
+| Step view section | Text styles | rest, met, view-only |
+| Progress list row | List row | rest, hover, focus-visible, view-only |
+| Reading list field | Text field, multi-line | rest, focus-visible, view-only, `en` and `ar` direction |
+| Trial compare block | List row, essay text styles | rest, kept, view-only |
+| Status bar step button | Status bar text button | rest, hover, focus-visible, finished |
+
 ## Gallery
 
-Each component of this file has a section in the dev-only gallery (`frontend/src/gallery/`, research R19). A new component of 002 to 004 adds its section.
+Each component of this file has a section in the dev-only gallery (`frontend/src/gallery/`, research R19). A new component of 002 to 004, or of 006, adds its section.

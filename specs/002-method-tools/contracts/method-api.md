@@ -47,6 +47,9 @@ export function paragraphs(doc: ProseNode, lang: EssayLang): Array<{
 export function sentenceAt(state: EditorState): {
   blockPos: number; index: number; range: Sentence; id: string | null;
 } | null;
+export function sentenceById(doc: ProseNode, lang: EssayLang, id: string): {
+  blockPos: number; index: number; range: Sentence;
+} | null;                                                           // the sentence that owns the id (006)
 export function sentenceIds(doc: ProseNode, blockPos: number, range: Sentence, lang: EssayLang): string[];
                                                                     // the ids that the sentence owns
 export function versionsOf(doc: ProseNode): Versions;               // {} for none
