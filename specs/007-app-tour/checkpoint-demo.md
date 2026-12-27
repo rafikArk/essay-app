@@ -31,3 +31,15 @@ T038-T040 are done. The coordinator ticks `tasks.md` at merge. `contracts/demo.m
 - `tools/demo/main_test.go` runs the test binary as the command. No Go export changed in part 2.
 
 Open: Phase 6 must make `tools/demo/content/`. It also must add `run.sh` and `make demo`.
+
+## Checkpoint Phase 6a English (2026-12-27, done)
+
+T041, T042, and T044 are done. The coordinator ticks `tasks.md` at merge. `make check` passes. T043 (Arabic) is on branch `007-demo-ar`. With `8b20ff2` in a scratch clone, all `tools/demo` tests pass.
+
+- default (D113): the banned list is now `frontend/src/lib/guide/banned.json`. The TypeScript test and the Go test read it.
+- default (D113): the content test seeds each language into its own scratch library. It skips Arabic if `content/ar/` is absent.
+- default (D113): the speller check runs `enchant-2`. It skips if `enchant-2` or the dictionary is absent. The English typo is "recieve".
+- default (D113): the English content has a third group, "Markets", under "City essays".
+- The command needs both languages. It fails on this branch until the merge of `content/ar/`.
+
+Next: T045 and T046 (Phase 6b).
