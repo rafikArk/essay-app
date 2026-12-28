@@ -15,7 +15,7 @@ demo=$PWD/build/demo
 
 # Build only when a source file is newer than the program (007 research R19).
 if [[ ! -x $binary ]] ||
-	[[ -n $(find main.go go.mod internal frontend/src frontend/package.json -type f -newer "$binary" -print -quit) ]]; then
+	[[ -n $(find *.go go.mod internal frontend/src frontend/package.json -type f -newer "$binary" -print -quit) ]]; then
 	make build
 fi
 
