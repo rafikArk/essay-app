@@ -7,6 +7,7 @@ import en from '../i18n/en.json';
 import { failure } from '../stores/library';
 import { openingNotice, panes, switcherOpen } from '../stores/ui';
 import LibrarySwitcher from './LibrarySwitcher.svelte';
+import source from './LibrarySwitcher.svelte?raw';
 
 const calls = vi.hoisted(() => [] as unknown[][]);
 const state = vi.hoisted(() => ({ openError: '', recent: [] as object[], picked: '', kind: 'library' }));
@@ -286,4 +287,11 @@ describe('LibrarySwitcher gallery sample', () => {
     expect(named('Sample')).toBeTruthy();
     expect(get(switcherOpen)).toBe(false);
   });
+});
+
+it('keeps the name of the button at the start of the menu', () => {
+  // jsdom does no layout, so the test reads the style rules. An auto margin on the name would
+  // follow the direction of the name. The chevron takes the free space instead.
+  expect(source).toMatch(/> button > svg:last-child\) \{[^}]*margin-inline-start: auto;/);
+  expect(source).not.toMatch(/\.full-text\) \{[^}]*margin-inline/);
 });

@@ -230,11 +230,15 @@
   .switcher :global(.menu-root > button > .full-text) {
     overflow: hidden;
     min-inline-size: 0;
-    margin-inline-end: auto;
     text-overflow: ellipsis;
   }
 
   .switcher :global(.menu-root > button > svg) {
     flex: none;
+  }
+
+  /* The chevron takes the free space. A margin on the name would follow the direction of the name. */
+  .switcher :global(.menu-root > button > svg:last-child) {
+    margin-inline-start: auto;
   }
 </style>
