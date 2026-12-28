@@ -66,3 +66,25 @@ Run order: G1 and G3 in parallel. Then G4 and G5 in parallel. Then G2 (after G1,
 ## G11 title field undo (user request 2026-12-27)
 
 - [x] T048 In the title field, Ctrl+Z after Backspace does not restore the deleted text (also Latin). Reproduce it, find the cause, and fix it so Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y) undo and redo typing and deletes in the title. Keep the G6 Arabic mark delete working with undo. Add tests. `make check` passes.
+
+## G12 outline controls (user request 2026-12-28)
+
+Branch `fix-outline-controls`, from `main`. Rules: 002 `spec.md` FR-046 and FR-047, and `contracts/screens.md` "Outline tab". All controls also work with `place === 'essay'`, because step 8 builds a new outline.
+
+### Phase A: Add item button and menu entries
+
+- [ ] T049 Write failing tests first in `OutlineTab` tests: the button, the five menu entries, each disabled case, the view-only essay, and `place="essay"`.
+- [ ] T050 Add `outline.add`, `outline.addBelow`, `outline.moveUp`, `outline.moveDown`, `outline.indent`, and `outline.outdent` to `en.json` and `ar.json`. Write the Arabic text in the existing style.
+- [ ] T051 In `OutlineTab.svelte`, add the "Add item" button under the list, above the count. It calls `add(null, 1)`. Its tooltip shows the keys of `outline.addItem`. Hide it in a view-only essay and in an empty outline.
+- [ ] T052 In `menuOf`, add "Add item below" (`Control+Enter`), "Move up" (`Alt+Shift+ArrowUp`), "Move down" (`Alt+Shift+ArrowDown`), "Indent" (`Tab`), and "Outdent" (`Shift+Tab`). Put them after the text entries and before the section colors. Each entry calls the same path as its key, and commits typed text first.
+- [ ] T053 Disable each entry that cannot apply: first sibling (up), last sibling (down), `indentItem` returns `null` (indent), level 1 (outdent). Disable all five in a view-only essay.
+- [ ] T054 Check the longest menu at 800x600, in English and in Arabic. If the menu is taller than the window, make `Menu.svelte` scroll.
+- [ ] T055 Add tests. `make check` passes.
+
+### Phase B: drag grip
+
+- [ ] T056 Write failing tests first: a drag moves the item, its sub-items, and their linked text among siblings. Other places give no drop line. `Escape` cancels. One undo reverses. A view-only essay has no grip.
+- [ ] T057 Add the grip to `OutlineRow.svelte` with the `grip` icon, `aria-hidden`, for a pointer only (pattern: `ReorderRow.svelte`).
+- [ ] T058 Add the pointer drag and drop line to `OutlineTab.svelte` (pattern: `ReorderMode.svelte`, with edge scroll). Offer only places among items with the same parent. The drop calls `moveItem`. Commit typed text before the move.
+- [ ] T059 Check the grip and the drop line in the pane and in `place="essay"`, in both directions. Add the `dragging` and `drop target` states of the outline row to the 005 gallery.
+- [ ] T060 Add tests. `make check` passes.

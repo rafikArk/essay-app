@@ -58,6 +58,7 @@ A writer has a topic question. The writer lists topic sentences as a tree, gives
 6. **Given** an item with linked paragraphs, **When** the writer deletes the item, **Then** the paragraphs stay in the essay without a link.
 7. **Given** items with linked paragraphs, **When** the writer moves an item in the outline, **Then** the paragraphs of the item and its sub-items move too, and one undo reverses all.
 8. **Given** a linked paragraph, **When** the writer copies and pastes it, **Then** the copy has no link.
+9. **Given** an outline with items, **When** the writer uses only a pointer, **Then** the writer can add, move, indent, and outdent items.
 
 ---
 
@@ -163,6 +164,8 @@ A writer attaches notes to the essay, an outline item, or a sentence. The writer
 - **FR-005**: Each top-level item starts a section. The writer MUST be able to give a section a color from a supplied set. Its sub-items take that color.
 - **FR-006**: The outline MUST show the count of top-level items and advise 10 to 15. It MUST NOT block a shorter or longer outline.
 - **FR-007**: A delete of an item MUST delete its sub-items. It MUST NOT delete essay text, and one undo MUST restore items and links.
+- **FR-046**: Add, move, indent, and outdent MUST have a visible pointer control. An outline with items MUST show an "Add item" button under the list. The item menu MUST show the entries with their keys, and MUST disable each entry that cannot apply. In a view-only essay, the button MUST be hidden and these entries disabled.
+- **FR-047**: A drag grip on an item row MUST move the item, its sub-items, and their linked text (FR-013) among the items with the same parent. No other drop place is offered. A view-only essay MUST show no grip.
 
 **Link between outline and text**
 

@@ -42,6 +42,8 @@ The user decided these keys on 2026-12-26 (plan, decision D6).
 | `Escape` | Leave the field; focus goes to the item row, and `Tab` then leaves the outline | FR-042 |
 | `Mod-Z`, `Mod-Shift-Z`, `Mod-Y` | Undo and redo in the essay history (research R14) | FR-007 |
 
+The "Add item" button and the item menu give add, move, indent, and outdent to a pointer (FR-046). During a grip drag, `Escape` cancels the drag (FR-047).
+
 ## Rewrite mode
 
 | Shortcut | Command | Requirement |
