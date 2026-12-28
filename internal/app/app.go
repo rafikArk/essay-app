@@ -48,8 +48,10 @@ func (l *Library) Close() error {
 
 // Info is the data of the About dialog.
 type Info struct {
-	Version     string `json:"version"`
-	LibraryPath string `json:"libraryPath"`
+	Version       string `json:"version"`
+	LibraryPath   string `json:"libraryPath"` // the database file
+	LibraryName   string `json:"libraryName"`
+	LibraryFolder string `json:"libraryFolder"`
 }
 
 // App is the bound application API.
@@ -96,14 +98,25 @@ func Focus(a *App) {
 	}
 }
 
-// Info gives the version and the library path.
+// Info gives the version and the library of this window.
 func (a *App) Info() Info {
-	return Info{Version: Version, LibraryPath: filepath.Join(a.dataDir, databaseName)}
+	return Info{
+		Version:       Version,
+		LibraryPath:   filepath.Join(a.dataDir, databaseName),
+		LibraryName:   a.libraryName(),
+		LibraryFolder: a.dataDir,
+	}
 }
 
-// SetWindowTitle sets the title of the window.
+// libraryName is the name of the library folder.
+func (a *App) libraryName() string { return filepath.Base(a.dataDir) }
+
+// isolate keeps the direction of one part from the text around it (FSI and PDI).
+func isolate(part string) string { return "\u2068" + part + "\u2069" }
+
+// SetWindowTitle sets the title of the window: the title and then the library name.
 func (a *App) SetWindowTitle(title string) {
 	if ctx := a.ctx.Load(); ctx != nil {
-		a.setTitle(*ctx, title)
+		a.setTitle(*ctx, isolate(title)+" — "+isolate(a.libraryName()))
 	}
 }

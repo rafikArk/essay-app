@@ -7,7 +7,7 @@ import (
 )
 
 // StartErrorText gives the dialog text for a library that does not open.
-// The library holds the language setting, so lang comes from the system locale.
+// lang comes from the app record, or from the system locale.
 func StartErrorText(err error, lang string) (title, message string) {
 	locked := errors.Is(err, lock.ErrLocked)
 	unsupported := errors.Is(err, lock.ErrUnsupported)
@@ -25,4 +25,13 @@ func StartErrorText(err error, lang string) (title, message string) {
 	default:
 		return "essayApp", "essayApp cannot open the library.\n" + err.Error()
 	}
+}
+
+// CreateQuestionText gives the dialog text before the app makes a library in folder
+// (009 research R13).
+func CreateQuestionText(folder, lang string) (title, message string) {
+	if lang == "ar" {
+		return "essayApp", "لا توجد مكتبة في هذا المجلد. هل تريد إنشاء مكتبة جديدة فيه؟\n" + isolate(folder)
+	}
+	return "essayApp", "This folder has no library. Make a new library in it?\n" + isolate(folder)
 }

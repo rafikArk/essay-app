@@ -21,3 +21,18 @@ func TestStartErrorTextUnsupported(t *testing.T) {
 		t.Errorf("ar = %q", ar)
 	}
 }
+
+// The question before the app makes a library shows the folder (009 research R13).
+func TestCreateQuestionText(t *testing.T) {
+	folder := "/media/usb/Novel"
+	_, en := CreateQuestionText(folder, "en")
+	_, ar := CreateQuestionText(folder, "ar")
+	for _, text := range []string{en, ar} {
+		if !strings.Contains(text, "\u2068"+folder+"\u2069") {
+			t.Errorf("no isolated folder: %q", text)
+		}
+	}
+	if !strings.Contains(en, "Make a new library") || !strings.Contains(ar, "مكتبة جديدة") {
+		t.Errorf("en = %q, ar = %q", en, ar)
+	}
+}
