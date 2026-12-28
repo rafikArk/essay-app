@@ -1,7 +1,7 @@
 name: windows
 
-# A push to main builds and tests. A manual start also keeps essayapp.exe.
-# A v* tag also makes a GitHub Release with essayapp.exe.
+# A push to main builds and tests on Windows and Linux. A manual start also keeps the build files.
+# A v* tag also makes a GitHub Release with essayapp.exe, the .deb, the Linux program, and SHA256SUMS.
 on:
   push:
     branches: [main]
@@ -68,19 +68,83 @@ jobs:
           path: build/bin/essayapp.exe
           if-no-files-found: error
 
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # D94: a v* tag must equal app.Version. If not, the build and the release stop.
+      - name: Compare the tag with app.Version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          app_version=$(sed -n 's/^const Version = "\(.*\)"$/\1/p' internal/app/app.go)
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [ "$tag_version" != "$app_version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match app.Version $app_version."
+            exit 1
+          fi
+
+      # The .deb depends on WebKitGTK 4.1 >= 2.44 and the two hunspell dictionaries.
+      - name: Install the system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev hunspell-en-us hunspell-ar xvfb
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.2'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # The CLI version must match the Wails library version in go.mod.
+      - name: Install the Wails CLI
+        run: |
+          version=$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
+          go install "github.com/wailsapp/wails/v2/cmd/wails@$version"
+
+      - name: Install the frontend packages
+        working-directory: frontend
+        run: npm ci
+
+      # Keep these commands the same as the "build" and "check" targets of the Makefile.
+      - name: Build
+        run: wails build -tags webkit2_41
+
+      - name: Check the frontend
+        working-directory: frontend
+        run: |
+          npm run check
+          npm run test
+
+      - name: Test
+        run: xvfb-run -a go test -tags webkit2_41 ./...
+
+      # Keep this command the same as the "package" target of the Makefile.
+      - name: Make the package
+        run: tools/package/build-deb.sh
+
+      - if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: essayapp-linux
+          path: build/release/*
+          if-no-files-found: error
+
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: windows-latest
+    needs: [build, linux]
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      # Each artifact downloads into a folder with its own name.
       - uses: actions/download-artifact@v4
-        with:
-          name: essayapp
 
       - name: Make the release
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" essayapp.exe --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" essayapp/essayapp.exe essayapp-linux/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --verify-tag
