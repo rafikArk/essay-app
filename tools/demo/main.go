@@ -63,6 +63,11 @@ func run(args []string, stdout, stderr io.Writer) (res Result, err error) {
 	if err := os.Setenv("XDG_CONFIG_HOME", filepath.Join(dir, "config")); err != nil {
 		return res, err
 	}
+	// On Windows the app reads LOCALAPPDATA, not XDG_DATA_HOME. Without this line the demo
+	// library goes into the real %LOCALAPPDATA%\essayapp of the user.
+	if err := os.Setenv("LOCALAPPDATA", filepath.Join(dir, "data")); err != nil {
+		return res, err
+	}
 	dataDir, err := app.DataDir(os.Getenv)
 	if err != nil {
 		return res, err
