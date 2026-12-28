@@ -112,9 +112,9 @@ description: "Tasks for 009 libraries"
 
 **Needs**: as Phase 8.
 
-- [ ] T050 Run quickstart rows 1 to 7, 9 to 18, 20, 21, and 23 with the interface in Arabic, and the "Arabic rows" text. Record the results in `specs/009-libraries/coordination.md`.
+- [X] T050 Run quickstart rows 1 to 7, 9 to 18, 20, 21, and 23 with the interface in Arabic, and the "Arabic rows" text. Record the results in `specs/009-libraries/coordination.md`.
 - [X] T051 [US5] Run quickstart row 19: build the `v0.1.1` tag in a scratch `git worktree`, set Arabic and dark, then start the new build. Record the result in `specs/009-libraries/coordination.md`.
-- [ ] T052 Fix each failed row, with a test first where logic is at fault. Then run `make check`.
+- [X] T052 Fix each failed row, with a test first where logic is at fault. Then run `make check`.
 
 ## Phase 10: Windows and hardware checks
 
