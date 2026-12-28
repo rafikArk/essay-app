@@ -64,3 +64,8 @@ Branch `008-review-fixes`, all tasks ticked, no agent, no worktree. Open for the
 - 2026-12-28: review done: no high defect, make check pass. 1 medium (release outside the list still moves) and 4 low. Added phase C T061-T065; implementer started.
 - 2026-12-28: phase C done (4669bc0, 2287 tests, make check pass). T064 fault was real, fixed. Indent now expands a collapsed previous sibling in indentItem (one undo). All G12 tasks ticked. Open: merge into main (ask the user); the user checks the Arabic labels and the feel of the drag.
 - 2026-12-28: merged `fix-outline-controls` into main (b1b7199) at the user's request. Version 0.1.1 (app.Version, wails.json). `make check` on main passes. User request (verbatim): "Merge into main and release new version". Tag v0.1.1 pushed for the release.
+- 2026-12-28: release v0.1.1 done. Tag run 52362688665 passed (Windows, Linux, release). Main push run 52362687319 passed. Release https://github.com/rafikArk/essay-app/releases/tag/v0.1.1 has `essayapp-0.1.1-windows-amd64.exe`, `essayapp_0.1.1_amd64.deb`, `essayapp-0.1.1-linux-amd64`, `SHA256SUMS`.
+
+## Next session (saved 2026-12-28, coordinator context at 121K)
+
+Branch main, pushed, clean. No agent, no worktree. G12 done and released as v0.1.1. Open for the user: check the Arabic text of the 6 new outline labels (`outline.add`, `outline.addBelow`, `outline.moveUp`, `outline.moveDown`, `outline.indent`, `outline.outdent`); check the drag feel in the real app; Windows spell check and dictionary test (still untested).
