@@ -94,6 +94,8 @@
     editorMode,
     essayHidden,
     methodPane,
+    openingNotice,
+    switcherOpen,
     targetPopover,
     narrow,
     noteFocus,
@@ -337,6 +339,13 @@
     target.closest('.essay-editor > .ProseMirror') !== null &&
     target.closest('.footnote-popover') === null;
 
+  /** `Mod-Alt-O`. A closed library pane opens first, and it stays open (009 research R14). */
+  async function openSwitcher(): Promise<void> {
+    showPane('library');
+    await tick();
+    switcherOpen.set(true);
+  }
+
   function keydown(event: KeyboardEvent): void {
     if (stopsSelectAll(event)) event.preventDefault();
     if (answer || dialogOpen()) return;
@@ -350,6 +359,9 @@
     } else if (isModKey(event, 'o')) {
       event.preventDefault();
       if (!event.repeat) void startImport();
+    } else if (isModAltKey(event, 'o')) {
+      event.preventDefault();
+      if (!event.repeat) void openSwitcher();
     } else if (isModCode(event, 'Comma', ',')) {
       event.preventDefault();
       appDialog.set('settings');
@@ -700,6 +712,8 @@
     notes={$choiceNotice?.notes.map((note) => `rewrite.${note}` as const)}
     onundo={() => editor && undo(editor.state, editor.view.dispatch)}
   />
+
+  <Toast store={openingNotice} message="libraries.opening" onundo={null} />
 
   <Toast store={historyNotice} message="history.saved" onundo={null} />
 

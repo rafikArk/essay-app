@@ -29,6 +29,12 @@ vi.mock('../../../wailsjs/go/settings/Service', () => ({
   Update: async () => ({ resolvedLanguage: 'en' }),
 }));
 vi.mock('../../../wailsjs/go/app/App', () => ({ SetWindowTitle: async () => {} }));
+vi.mock('../../../wailsjs/go/libraries/Service', () => {
+  const current = { folder: '/data/essayapp', name: 'essayapp', isDefault: true };
+  return {
+    List: async () => ({ current, default: { ...current, state: 'open' }, recent: [] }),
+  };
+});
 vi.mock('../../../wailsjs/go/library/Groups', () => ({
   List: async () => [
     { id: 4, parentId: null, name: 'Outer', color: 'red', icon: 'book', position: 0 },

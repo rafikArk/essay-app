@@ -222,10 +222,9 @@
               {#if item.detailIsText}
                 <bdi class="detail" dir="auto">{item.detail}</bdi>
               {:else}
-                {@const at = pathEnd(item.detail)}
                 <bdi class="detail path" dir="ltr"
-                  ><span class="detail-start">{item.detail.slice(0, at)}</span><span
-                    class="detail-end">{item.detail.slice(at)}</span
+                  ><span class="detail-start">{item.detail.slice(0, pathEnd(item.detail))}</span><span
+                    class="detail-end">{item.detail.slice(pathEnd(item.detail))}</span
                   ></bdi
                 >
               {/if}

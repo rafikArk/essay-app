@@ -214,3 +214,14 @@ describe('the keys of find, history, and search (003 contracts/ui-shortcuts.md)'
     expect(shortcuts.find((entry) => entry.id === id)).toMatchObject({ keys, area });
   });
 });
+
+describe('the library switcher key (009 research R14)', () => {
+  it('is Mod-Alt-O in all places', () => {
+    const entry = shortcuts.find(({ id }) => id === 'app.librarySwitcher');
+    expect(entry).toMatchObject({
+      keys: 'Control+Alt+O',
+      area: 'app',
+      label: 'libraries.switcher',
+    });
+  });
+});

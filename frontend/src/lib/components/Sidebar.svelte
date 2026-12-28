@@ -34,6 +34,7 @@
   import GroupIcon from './icons/GroupIcon.svelte';
   import { groupIcons } from './icons/groupIcons';
   import UiIcon from './icons/UiIcon.svelte';
+  import LibrarySwitcher from './LibrarySwitcher.svelte';
   import './listRow.css';
   import Name from './Name.svelte';
   import PaneHeader from './PaneHeader.svelte';
@@ -342,6 +343,8 @@
       </Popover>
     {/each}
   {/if}
+
+  <LibrarySwitcher />
 </nav>
 
 {#if doomed}

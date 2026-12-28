@@ -187,6 +187,12 @@ vi.mock('../wailsjs/go/history/Service', () => ({
     return { sheet, before: version };
   },
 }));
+vi.mock('../wailsjs/go/libraries/Service', () => {
+  const current = { folder: '/data/essayapp', name: 'essayapp', isDefault: true };
+  return {
+    List: async () => ({ current, default: { ...current, state: 'open' }, recent: [] }),
+  };
+});
 vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
 vi.mock('../wailsjs/go/library/Sheets', () => ({
   List: async () => [],
@@ -1200,5 +1206,47 @@ it('imports with Mod-O, and shows the report', async () => {
   await settle();
   expect(title()).toBeUndefined();
   unmount(app);
+  target.remove();
+});
+
+it('opens the library switcher with Mod-Alt-O, and the pane first (009 FR-023)', async () => {
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  const settled = async () => {
+    await vi.waitFor(() => new Promise((resolve) => setTimeout(resolve)));
+    flushSync();
+  };
+  await settled();
+  const pane = () => target.querySelector<HTMLElement>('[data-pane="library"]')!;
+  const menu = () => pane().querySelector('[role="menu"]');
+  const press = async (init: KeyboardEventInit, from: EventTarget = window) => {
+    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+    from.dispatchEvent(event);
+    flushSync();
+    await settled();
+    return event;
+  };
+  // An Arabic keyboard layout gives no Latin letter.
+  const keys = { key: '\u062e', code: 'KeyO', ctrlKey: true, altKey: true };
+
+  await press({ key: '1', code: 'Digit1', ctrlKey: true });
+  expect(pane().hidden).toBe(true);
+  expect((await press(keys)).defaultPrevented).toBe(true);
+  expect(pane().hidden).toBe(false);
+  expect(menu()).not.toBeNull();
+  expect(document.activeElement!.getAttribute('aria-checked')).toBe('true');
+
+  // The pane stays open after the menu closes.
+  await press({ key: 'Escape' }, document.activeElement!);
+  expect(menu()).toBeNull();
+  expect(pane().hidden).toBe(false);
+  expect(document.activeElement!.getAttribute('aria-keyshortcuts')).toBe('Control+Alt+O');
+
+  // A dialog that is open keeps the keys.
+  await press({ key: ',', code: 'Comma', ctrlKey: true });
+  await press(keys);
+  expect(menu()).toBeNull();
+  await unmount(app);
   target.remove();
 });
