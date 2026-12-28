@@ -48,7 +48,7 @@ description: "Tasks for 009 libraries"
 
 **Goal**: `main` picks the library before the window opens (research R7, contracts/cli.md). US2 and `--library` of US3 work.
 
-- [ ] T016 [P] [US2] Add `ParseArgs`, `ResolveStart`, `Start`, and `StartNotice` in `internal/libraries/start.go` (contracts/cli.md, research R19). The default library always gets `create` true. If `last` is the default library, there is no notice. Add `NoticeArgs` and `ParseNotice` (contracts/cli.md "Notice hand-off"), with a round-trip test. Write one test for each table row first in `internal/libraries/start_test.go`.
+- [X] T016 [P] [US2] Add `ParseArgs`, `ResolveStart`, `Start`, and `StartNotice` in `internal/libraries/start.go` (contracts/cli.md, research R19). The default library always gets `create` true. If `last` is the default library, there is no notice. Add `NoticeArgs` and `ParseNotice` (contracts/cli.md "Notice hand-off"), with a round-trip test. Write one test for each table row first in `internal/libraries/start_test.go`.
 - [ ] T017 [P] [US1] Add `Launch(args)` in `internal/app/launch.go`, `internal/app/launch_unix.go`, and `internal/app/launch_windows.go` (contracts/cli.md "Process start"). Cut the ` (deleted)` suffix. Test the argument list first in `internal/app/launch_test.go`.
 - [ ] T018 [P] Add `WebviewSlot(appDir)` in `internal/app/webview_windows.go` (research R11). Test in `internal/app/webview_windows_test.go`: slot 1 when slot 0 is held. The test runs only on Windows.
 - [ ] T019 [P] Add `libraryName` and `libraryFolder` to `Info`, and the isolated library name to `SetWindowTitle`, in `internal/app/app.go` (research R18). Update the tests in `internal/app/app_test.go` first.
