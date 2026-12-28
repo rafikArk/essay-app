@@ -52,9 +52,9 @@ description: "Tasks for 009 libraries"
 - [X] T017 [P] [US1] Add `Launch(args)` in `internal/app/launch.go`, `internal/app/launch_unix.go`, and `internal/app/launch_windows.go` (contracts/cli.md "Process start"). Cut the ` (deleted)` suffix. Test the argument list first in `internal/app/launch_test.go`.
 - [X] T018 [P] Add `WebviewSlot(appDir)` in `internal/app/webview_windows.go` (research R11). Test in `internal/app/webview_windows_test.go`: slot 1 when slot 0 is held. The test runs only on Windows.
 - [X] T019 [P] Add `libraryName` and `libraryFolder` to `Info`, and the isolated library name to `SetWindowTitle`, in `internal/app/app.go` (research R18). Update the tests in `internal/app/app_test.go` first.
-- [ ] T020 Change `main.go` to the order of contracts/go-bindings.md "`main.go` order", steps 1 to 8, without the `Libraries` service. Keep two default folders: the folder of `app.DataDir` (the default library) and the folder without `XDG_DATA_HOME` (only for `InstanceID`). Give canonical paths. `Touch` only after success and not on a fallback. `settings.SetShared` comes before `settings.Attach`. On a fallback, append `libraries.NoticeArgs` to `os.Args` before `wails.Run`. Windows uses `app.WebviewSlot`.
-- [ ] T021 [US3] Make `stopWithError` use the record language in `main.go`. Add the create question (research R13) in `main.go`. Put its English and Arabic text in `internal/app/starterror.go`, with a test in `internal/app/starterror_test.go`. "No" exits with code 0.
-- [ ] T022 Check: `make check`, then `GOOS=windows GOARCH=amd64 go vet . ./internal/app`.
+- [X] T020 Change `main.go` to the order of contracts/go-bindings.md "`main.go` order", steps 1 to 8, without the `Libraries` service. Keep two default folders: the folder of `app.DataDir` (the default library) and the folder without `XDG_DATA_HOME` (only for `InstanceID`). Give canonical paths. `Touch` only after success and not on a fallback. `settings.SetShared` comes before `settings.Attach`. On a fallback, append `libraries.NoticeArgs` to `os.Args` before `wails.Run`. Windows uses `app.WebviewSlot`.
+- [X] T021 [US3] Make `stopWithError` use the record language in `main.go`. Add the create question (research R13) in `main.go`. Put its English and Arabic text in `internal/app/starterror.go`, with a test in `internal/app/starterror_test.go`. "No" exits with code 0.
+- [X] T022 Check: `make check`, then `GOOS=windows GOARCH=amd64 go vet . ./internal/app`.
 
 ## Phase 4: Libraries service (Go)
 

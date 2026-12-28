@@ -4,11 +4,13 @@ package main
 import (
 	"context"
 	"embed"
+	"errors"
 	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
 	"sync/atomic"
+	"time"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -22,9 +24,11 @@ import (
 	"essayapp/internal/guide"
 	"essayapp/internal/history"
 	"essayapp/internal/importer"
+	"essayapp/internal/libraries"
 	"essayapp/internal/library"
 	"essayapp/internal/notes"
 	"essayapp/internal/platform/locale"
+	"essayapp/internal/platform/lock"
 	"essayapp/internal/platform/spell"
 	"essayapp/internal/platform/theme"
 	"essayapp/internal/search"
@@ -46,19 +50,50 @@ var icon []byte
 var fonts embed.FS
 
 func main() {
+	// dataDir is the folder of the default library.
 	dataDir, err := app.DataDir(os.Getenv)
 	if err != nil {
 		log.Fatal(err)
 	}
-	// A second data folder, as in the demo, gets its own running copy (007 research R12).
+	dataDir = canonical(dataDir)
+	appDir, err := app.AppDir(os.Getenv)
+	if err != nil {
+		log.Fatal(err)
+	}
+	// The default folder without the override is only for the instance id: a second data
+	// folder, as in the demo, gets its own running copy (007 research R12).
 	// With no default folder, the id has the suffix of dataDir.
-	defaultDir, _ := app.DataDir(func(key string) string {
+	plainDir, _ := app.DataDir(func(key string) string {
 		if key == "XDG_DATA_HOME" {
 			return ""
 		}
 		return os.Getenv(key)
 	})
-	application := app.New(dataDir)
+	if plainDir != "" {
+		plainDir = canonical(plainDir)
+	}
+	args, err := libraries.ParseArgs(os.Args[1:])
+	if err != nil {
+		log.Print(err)
+		os.Exit(2)
+	}
+	chosen := opening{start: libraries.Start{Folder: dataDir}}
+	var webview string
+	if !generatingBindings {
+		chosen = openStart(args, dataDir, appDir)
+		var release func()
+		webview, release = webviewPath(appDir)
+		defer release()
+		// Another window can have the default library open. The single-instance check then
+		// passes these arguments to it (009 research R19).
+		if notice := chosen.start.Notice; notice.Kind != "" {
+			log.Printf("last library %s: %s %s", notice.Folder, notice.Kind, notice.Reason)
+			os.Args = append(os.Args, libraries.NoticeArgs(notice)...)
+		}
+	}
+	rec, folder := chosen.record, chosen.start.Folder
+
+	application := app.New(folder)
 	prefs := settings.NewService(locale.Getenv)
 	sheets := library.NewSheets()
 	groups := library.NewGroups()
@@ -92,7 +127,7 @@ func main() {
 		AssetServer:              &assetserver.Options{Assets: assets},
 		EnableDefaultContextMenu: true,
 		SingleInstanceLock: &options.SingleInstanceLock{
-			UniqueId: app.InstanceID(dataDir, defaultDir),
+			UniqueId: app.InstanceID(folder, plainDir),
 			OnSecondInstanceLaunch: func(options.SecondInstanceData) {
 				app.Focus(application)
 			},
@@ -102,21 +137,26 @@ func main() {
 		// The library lock keeps the database closed in each other case.
 		OnStartup: func(ctx context.Context) {
 			app.Startup(application, ctx)
-			lib, err := app.OpenLibrary(dataDir)
-			if err != nil {
-				stopWithError(ctx, err)
-			}
+			lib := chosen.open(ctx)
 			opened.Store(lib)
 			// A new library gets the welcome essay. The app can run without it.
 			if err := app.SeedWelcome(lib); err != nil {
 				log.Printf("welcome essay: %v", err)
 			}
+			// A fallback keeps the last library of the record (009 spec FR-016).
+			if rec != nil && chosen.start.Notice.Kind == "" {
+				// The record logs its errors, and the library works without it.
+				_ = rec.Touch(folder, time.Now())
+			}
 			emit := func(event string, payload any) { runtime.EventsEmit(ctx, event, payload) }
 			portal := theme.Watch(func(scheme string) {
 				emit("system:color-scheme", map[string]string{"scheme": scheme})
 			})
-			// Attach lets Get run, so the reader comes first.
+			// Attach lets Get run, so the readers come first.
 			settings.SetSystemScheme(prefs, portal.Scheme)
+			if rec != nil {
+				settings.SetShared(prefs, rec)
+			}
 			settings.Attach(prefs, lib.Store)
 			library.EmitSheets(sheets, emit)
 			library.EmitGroups(groups, emit)
@@ -142,8 +182,7 @@ func main() {
 			}
 		},
 		Linux: &linux.Options{Icon: icon},
-		// With no path, WebView2 makes a profile folder in %APPDATA%.
-		Windows: &windows.Options{WebviewUserDataPath: filepath.Join(dataDir, "webview2")},
+		Windows: &windows.Options{WebviewUserDataPath: webview},
 		Bind: []interface{}{application, prefs, sheets, groups, speller, notebook, guides, versions, finder,
 			exportService, importService},
 	})
@@ -175,10 +214,100 @@ func openDialog(ctx context.Context) importer.OpenDialog {
 	}
 }
 
+// opening is the choice of a start, and the library when main opened it.
+type opening struct {
+	record *libraries.Record // nil when app.json cannot be read
+	start  libraries.Start
+	lib    *app.Library
+	err    error
+}
+
+// openStart picks the library before the window opens, because the instance id comes from
+// its folder (009 research R7). It makes no library: open does that in OnStartup.
+func openStart(args libraries.Args, defaultDir, appDir string) opening {
+	rec, err := libraries.Load(appDir)
+	if err != nil {
+		// The app runs without the record. It then writes nothing to it.
+		log.Printf("app record: %v", err)
+		rec = nil
+	} else if err := libraries.CarryOver(rec, filepath.Join(defaultDir, "library.db")); err != nil {
+		log.Printf("carry-over of language and theme: %v", err)
+	}
+	out := opening{record: rec, start: libraries.ResolveStart(args, rec, defaultDir, libraries.HasLibrary)}
+	if out.err = out.start.Err; out.err != nil || !libraries.HasLibrary(out.start.Folder) {
+		return out
+	}
+	out.lib, out.err = app.OpenLibrary(out.start.Folder)
+	// With a held lock, the single-instance check looks for the window that has the library.
+	if out.err == nil || errors.Is(out.err, lock.ErrLocked) {
+		return out
+	}
+	fallback, ok := out.start.Fallback(defaultDir, out.err)
+	if !ok {
+		return out
+	}
+	log.Print(out.err)
+	out.start, out.err = fallback, nil
+	if libraries.HasLibrary(fallback.Folder) {
+		out.lib, out.err = app.OpenLibrary(fallback.Folder)
+	}
+	return out
+}
+
+// open gives the library of the window. It asks or stops with a dialog when it must.
+func (o opening) open(ctx context.Context) *app.Library {
+	if o.err != nil {
+		stopWithError(ctx, o.err, language(o.record))
+	}
+	if o.lib != nil {
+		return o.lib
+	}
+	if o.start.Ask && !confirmCreate(ctx, o.start.Folder, language(o.record)) {
+		os.Exit(0)
+	}
+	lib, err := app.OpenLibrary(o.start.Folder)
+	if err != nil {
+		stopWithError(ctx, err, language(o.record))
+	}
+	return lib
+}
+
+// canonical gives the one path of a folder. A path that cannot be resolved stays clean.
+func canonical(folder string) string {
+	if path, err := libraries.Canonical(folder); err == nil {
+		return path
+	}
+	return filepath.Clean(folder)
+}
+
+// language gives the language of the dialogs: from the app record, else from the system.
+func language(rec *libraries.Record) string {
+	if rec != nil {
+		if shared, _ := rec.Shared(); shared != "system" {
+			return shared
+		}
+	}
+	return settings.ResolveLocale(locale.Getenv)
+}
+
+// confirmCreate asks before the app makes a library in folder (009 research R13).
+func confirmCreate(ctx context.Context, folder, lang string) bool {
+	title, message := app.CreateQuestionText(folder, lang)
+	answer, err := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
+		Type:    runtime.QuestionDialog,
+		Title:   title,
+		Message: message,
+	})
+	if err != nil {
+		log.Print(err)
+	}
+	return answer == "Yes"
+}
+
 // stopWithError shows the reason and ends the process.
-func stopWithError(ctx context.Context, cause error) {
+func stopWithError(ctx context.Context, cause error, lang string) {
 	log.Print(cause)
-	title, message := app.StartErrorText(cause, settings.ResolveLocale(locale.Getenv))
+	title, message := app.StartErrorText(cause, lang)
 	_, err := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
 		Type:    runtime.ErrorDialog,
 		Title:   title,
