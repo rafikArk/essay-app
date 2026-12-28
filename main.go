@@ -41,6 +41,7 @@ var assets embed.FS
 // icon is the window icon. tools/icons/make_icons.py makes it.
 //
 // GTK 3 drops a window icon over 256 px, so the window gets the 256 px icon.
+//
 //go:embed docs/assets/icon/essayapp-256.png
 var icon []byte
 
@@ -114,6 +115,9 @@ func main() {
 	}
 	exporter.SetFonts(exportService, faces)
 	var opened atomic.Pointer[app.Library]
+	current := libraries.LibraryRef{Folder: folder, Name: filepath.Base(folder), IsDefault: folder == dataDir}
+	switcher := libraries.New(rec, current, dataDir, app.Launch, chosen.start.Notice)
+	libraries.SetOpener(switcher, app.OpenPath)
 
 	err = wails.Run(&options.App{
 		Title:  "essayApp",
@@ -128,8 +132,9 @@ func main() {
 		EnableDefaultContextMenu: true,
 		SingleInstanceLock: &options.SingleInstanceLock{
 			UniqueId: app.InstanceID(folder, plainDir),
-			OnSecondInstanceLaunch: func(options.SecondInstanceData) {
+			OnSecondInstanceLaunch: func(data options.SecondInstanceData) {
 				app.Focus(application)
+				libraries.ShowNotice(switcher, libraries.ParseNotice(data.Args))
 			},
 		},
 		// Wails runs OnStartup at the same time as the single-instance check.
@@ -169,6 +174,8 @@ func main() {
 			importer.Attach(importService, lib.Store, sheets, openDialog(ctx))
 			history.Attach(versions, lib.Store, sheets)
 			guide.Attach(guides, lib.Store)
+			// It comes last, so that the list has the Touch of this library.
+			libraries.Attach(switcher, ctx)
 		},
 		// The frontend saves before the window closes.
 		OnBeforeClose: func(context.Context) bool {
@@ -181,10 +188,10 @@ func main() {
 				}
 			}
 		},
-		Linux: &linux.Options{Icon: icon},
+		Linux:   &linux.Options{Icon: icon},
 		Windows: &windows.Options{WebviewUserDataPath: webview},
 		Bind: []interface{}{application, prefs, sheets, groups, speller, notebook, guides, versions, finder,
-			exportService, importService},
+			exportService, importService, switcher},
 	})
 	if err != nil {
 		log.Fatal(err)

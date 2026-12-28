@@ -65,8 +65,8 @@ description: "Tasks for 009 libraries"
 - [x] T025 [US3] Add `Inspect` and `ChooseFolder` to `internal/libraries/service.go`. `ChooseFolder("")` starts in the user home folder. Test the three kinds and the current folder first in `internal/libraries/service_test.go`.
 - [x] T026 [US1] Add `Create` and `Open` to `internal/libraries/service.go`, with a fake launcher in the tests. Test first: name errors, `conflict`, `not_found`, removal of the made folder after a start failure, `--create` only after a confirmation. `Open` of the default library always passes `--create`.
 - [x] T027 [US4] Add `Remove` and `ShowInFileManager` to `internal/libraries/service.go`. Test first: no file change, default and current library refused with `invalid_input`.
-- [ ] T028 Make and bind the service in `main.go`. Give it the launcher `app.Launch` and the opener `app.OpenPath`. Call `libraries.Attach` last. In `OnSecondInstanceLaunch`, call `libraries.ShowNotice` with `libraries.ParseNotice(data.Args)` after `app.Focus`. Run `make build` to make `frontend/wailsjs/go/libraries/`.
-- [ ] T029 Check: `make check`.
+- [x] T028 Make and bind the service in `main.go`. Give it the launcher `app.Launch` and the opener `app.OpenPath`. Call `libraries.Attach` last. In `OnSecondInstanceLaunch`, call `libraries.ShowNotice` with `libraries.ParseNotice(data.Args)` after `app.Focus`. Run `make build` to make `frontend/wailsjs/go/libraries/`.
+- [x] T029 Check: `make check`.
 
 ## Phase 5: Switcher menu (frontend)
 
