@@ -30,3 +30,10 @@ Branch `009-libraries` (main checkout), head after cc22d42. Phases 1-7 done and 
 3. Phase 9: Arabic, RTL, and upgrade from v0.1.1 (language and theme carry-over).
 4. Phase 10: Windows and USB. T053 needs a push to run the Windows CI job: ask the user first. `TestWebviewSlot` has never run.
 5. At the end, tell the user: the five specifier defaults (spec), the agent choices in checkpoint-phase2..7, and the person-only checks. Run the `speckit-lean:usage` skill. Offer to merge `009-libraries` into main.
+
+## Next session (saved 2026-12-29, after Phases 8 and 9)
+
+Head bf8a875 on `009-libraries`. Phases 1-9 done; `make check` passes (2339 tests). Nothing is pushed or merged. No agent runs. The extra essay in Phase 9 was a test-script fault (`drive9.py` reused `i`), not an app fault.
+1. Phase 10 (Windows and USB): T053 needs a push of `009-libraries` to run the Windows CI job. Ask the user first. `TestWebviewSlot` has never run. Window raise on Wayland is a known limit (research R10).
+2. Faults seen in Phase 9, older than 009, not fixed: cut list heading "المميزة بنج..."; white flash when a new dark window opens; raw `ESSAY:storage:` text in the start error dialog. Ask the user whether to add them as tasks.
+3. At the end: report the five specifier defaults and the agent choices in checkpoint-phase2..9. Run the `speckit-lean:usage` skill. Offer to merge `009-libraries` into main.
