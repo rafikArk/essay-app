@@ -1,6 +1,7 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Menu, { type MenuItem } from './Menu.svelte';
+import source from './Menu.svelte?raw';
 
 const chosen = vi.fn();
 const item = (label: string, more: Partial<MenuItem> = {}): MenuItem => ({
@@ -174,4 +175,9 @@ it('shows a second line, with a path left to right and cut in the middle', () =>
   expect(text.textContent).toBe('Not found');
   // The focus goes to the checked item.
   expect(document.activeElement).toBe(items()[1]);
+});
+
+it('aligns the name line and the second line to the start of the menu', () => {
+  // jsdom does no layout, so the test reads the style rule. A name keeps its own direction.
+  expect(source).toMatch(/\.lines > bdi \{[^}]*text-align: match-parent;/);
 });

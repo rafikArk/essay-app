@@ -317,12 +317,15 @@
     padding-block: var(--space-1);
   }
 
+  /* Each line starts where the menu starts. A name and a path keep their own direction. */
+  .lines > bdi {
+    text-align: match-parent;
+  }
+
   .detail {
     color: var(--color-text-muted);
     font-size: var(--text-caption);
     line-height: var(--line-caption);
-    /* The line starts where the label starts, also in a right-to-left menu. */
-    text-align: match-parent;
   }
 
   .path {
