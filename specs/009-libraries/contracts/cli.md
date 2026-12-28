@@ -8,6 +8,8 @@
 | `--library <folder>` | Open this folder as the library (FR-017). A relative path uses the working folder. `--library=<folder>` also works. |
 | `--create` | Only with `--library`. The writer already confirmed: make a library in the folder if it has none. The app passes it after New library and after the confirm of Open library. |
 
+The notice arguments are internal. See "Notice hand-off".
+
 Other arguments are ignored, so a desktop launcher that adds arguments does not stop the app.
 `--create` without `--library` is ignored.
 
@@ -31,6 +33,20 @@ Other arguments are ignored, so a desktop launcher that adds arguments does not 
 The default library always starts with the create flag, also as the fallback. It belongs to the app, so no question shows. If `last` is the default library, there is no notice.
 
 A successful open (not the fallback) adds the folder to `recent` and sets `last`.
+
+## Notice hand-off (FR-016)
+
+Another window can have the default library open at a fallback. The single-instance check then ends the starting process. So that process passes the notice to the running window.
+
+| Argument | Meaning |
+|---|---|
+| `--notice-missing <folder>` | Notice `lastMissing` for this folder. |
+| `--notice-failed <folder>` | Notice `lastFailed` for this folder. |
+| `--notice-reason <text>` | The reason for `--notice-failed`. |
+
+On each fallback, the starting process appends these arguments to `os.Args` before `wails.Run`. Wails v2 sends `os.Args[1:]` as `SecondInstanceData.Args`.
+The running default window reads them with `libraries.ParseNotice`. The name is the last part of the folder. It then shows the banner.
+`ParseArgs` ignores these arguments.
 
 ## Process start from a window (`app.Launch`)
 

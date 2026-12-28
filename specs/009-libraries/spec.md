@@ -87,7 +87,7 @@ The writer removes an old entry from the recent list, or shows a library folder 
 
 **Acceptance Scenarios**:
 
-1. **Given** an entry in the recent list, **When** the writer removes it, **Then** the entry goes away and all files of that library stay.
+1. **Given** an entry in the recent list, **When** the writer removes it, **Then** the entry goes away and all files of that library stay. If the entry is the last library, the next start opens the default library with no notice.
 2. **Given** an open library, **When** the writer selects Show in file manager, **Then** the file manager shows the library folder.
 3. **Given** an entry whose folder is gone, **When** the writer opens the switcher, **Then** the entry shows as not found. The writer can remove it.
 
@@ -156,7 +156,7 @@ The writer chose Arabic and the dark theme. Each library that the writer opens o
 **Start**
 
 - **FR-015**: At start without `--library`, the app MUST open the last opened library. With no last library, it MUST open the default library.
-- **FR-016**: If the last library is missing or cannot open, the app MUST open the default library and show a notice with its name and location. The app MUST NOT create a library at the missing location. It MUST keep the missing library as the last library until the writer opens another.
+- **FR-016**: If the last library is missing or cannot open, the app MUST open the default library and show a notice with its name and location. The app MUST NOT create a library at the missing location. It MUST keep the missing library as the last library until the writer opens another or removes it from the recent list. If another window has the default library open, that window MUST come to the front and show the notice.
 - **FR-017**: `--library <folder>` MUST open that folder as the library, and the app MUST add it to the recent list as the last library.
 - **FR-018**: With the `XDG_DATA_HOME` override, the default library and the record of known libraries MUST both be inside the override location. A run with the override MUST NOT read or change the record of the writer.
 

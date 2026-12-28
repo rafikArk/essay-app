@@ -70,11 +70,11 @@ The default library is never `notFound`. It is `open` or `available`, and an ope
 |---|---|---|---|
 | A library opens with success (any way except the fallback) | the entry moves to the top with a new `openedAt`. The 21st entry goes. | the folder | no change |
 | Start fallback to the default library (FR-016) | no change | no change | no change |
-| Remove from list | the entry goes | no change, also when it was `last` | no change |
+| Remove from list | the entry goes | absent when it was `last`, else no change | no change |
 | Language or theme change in Settings | no change | no change | the new value |
 | Record missing or damaged at start | empty | absent | carry-over from the default library ([R5](research.md)) |
 
-Remove from list does not clear `last`: FR-011 forbids any library change, and the next open of another library replaces `last`.
+Remove from list clears `last` when the entry is `last` (FR-016). Then the next start opens the default library with no notice. This changes only the record, not a library (FR-011).
 The default library is in `recent` only after it opens. `Libraries.List` always returns it separately (FR-009).
 
 ## Validation rules

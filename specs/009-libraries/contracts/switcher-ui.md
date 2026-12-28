@@ -66,7 +66,7 @@ Set 2, section label `libraries.commands` (visually a separator):
 
 ## Start notice
 
-After the first render, if `getStartNotice().kind` is not empty, a `Banner` shows at the top of the editor area:
+After the first render, and at each `libraries:notice` event, if `getStartNotice().kind` is not empty, a `Banner` shows at the top of the editor area:
 
 - `lastMissing`: `libraries.noticeMissing` — "The library “<name>” was not found at <folder>. The default library is open."
 - `lastFailed`: `libraries.noticeFailed` — "The library “<name>” at <folder> did not open: <reason>. The default library is open."

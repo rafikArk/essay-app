@@ -191,6 +191,7 @@ The eight user decisions in the spec "Clarifications" are fixed. No entry reopen
 ## R19 Start notice
 
 - **Decision**: a bound `Libraries.StartNotice()` returns the notice of this run: kind `lastMissing` or `lastFailed`, the name, the location, and a reason. The frontend shows it in the present `Banner` after the first render. The notice has a Close button.
+- **Hand-off**: if another window has the default library, the notice goes to that window in `SecondInstanceData.Args` ([contracts/cli.md](contracts/cli.md) "Notice hand-off"). The window emits `libraries:notice`.
 - **Reason**: FR-016 asks for a notice with the name and the location. A banner does not block the writer. The default library is already open and works.
 - **Rejected**:
   - A native dialog before the window: it shows before the window, with no mirrored layout.

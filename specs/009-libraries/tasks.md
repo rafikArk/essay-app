@@ -38,7 +38,7 @@ description: "Tasks for 009 libraries"
 
 - [ ] T009 Write the record tests in `internal/libraries/record_test.go`: round trip, missing, damaged, `version` 2 is read-only, unknown keys stay, bad entries drop.
 - [ ] T010 Add `Load`, `Fresh`, `ReadOnly`, `Shared`, `SetShared`, and the locked write through `exporter.WriteFile` in `internal/libraries/record.go`. `Shared` reads `app.json` again at each call.
-- [ ] T011 Add `Touch` and `Remove` to `internal/libraries/record.go`. Test first in `internal/libraries/record_test.go`: order, cap of 20, dedupe through a link, `Remove` keeps `last`, two goroutines lose no entry.
+- [ ] T011 Add `Touch` and `Remove` to `internal/libraries/record.go`. Test first in `internal/libraries/record_test.go`: order, cap of 20, dedupe through a link, `Remove` of the `last` entry clears `last` (a new load then has no `last`), `Remove` of another entry keeps it, two goroutines lose no entry.
 - [ ] T012 [P] [US5] Add `CarryOver(rec, defaultDB)` in `internal/libraries/carryover.go` (research R5). Under the record lock, write only if the record is still fresh. Test first in `internal/libraries/carryover_test.go`: `ar` and `dark`, bad values, no library, library file unchanged.
 - [ ] T013 [P] [US5] Add the `Shared` interface and `SetShared(s, rec)` to `internal/settings/service.go` (research R6). `Get` and `Update` use the record for `language` and `theme`. All present tests must pass without a record.
 - [ ] T014 [US5] Test in `internal/settings/service_test.go`: with a record, shared keys go to the record and other keys to the library. A patch with both kinds and a record failure returns `storage` and writes nothing to the library. Change `internal/settings/service.go` until the test passes.
@@ -48,11 +48,11 @@ description: "Tasks for 009 libraries"
 
 **Goal**: `main` picks the library before the window opens (research R7, contracts/cli.md). US2 and `--library` of US3 work.
 
-- [ ] T016 [P] [US2] Add `ParseArgs`, `ResolveStart`, `Start`, and `StartNotice` in `internal/libraries/start.go` (contracts/cli.md, research R19). The default library always gets `create` true. If `last` is the default library, there is no notice. Write one test for each table row first in `internal/libraries/start_test.go`.
+- [ ] T016 [P] [US2] Add `ParseArgs`, `ResolveStart`, `Start`, and `StartNotice` in `internal/libraries/start.go` (contracts/cli.md, research R19). The default library always gets `create` true. If `last` is the default library, there is no notice. Add `NoticeArgs` and `ParseNotice` (contracts/cli.md "Notice hand-off"), with a round-trip test. Write one test for each table row first in `internal/libraries/start_test.go`.
 - [ ] T017 [P] [US1] Add `Launch(args)` in `internal/app/launch.go`, `internal/app/launch_unix.go`, and `internal/app/launch_windows.go` (contracts/cli.md "Process start"). Cut the ` (deleted)` suffix. Test the argument list first in `internal/app/launch_test.go`.
 - [ ] T018 [P] Add `WebviewSlot(appDir)` in `internal/app/webview_windows.go` (research R11). Test in `internal/app/webview_windows_test.go`: slot 1 when slot 0 is held. The test runs only on Windows.
 - [ ] T019 [P] Add `libraryName` and `libraryFolder` to `Info`, and the isolated library name to `SetWindowTitle`, in `internal/app/app.go` (research R18). Update the tests in `internal/app/app_test.go` first.
-- [ ] T020 Change `main.go` to the order of contracts/go-bindings.md "`main.go` order", steps 1 to 8, without the `Libraries` service. Keep two default folders: the folder of `app.DataDir` (the default library) and the folder without `XDG_DATA_HOME` (only for `InstanceID`). Give canonical paths. `Touch` only after success and not on a fallback. `settings.SetShared` comes before `settings.Attach`. Windows uses `app.WebviewSlot`.
+- [ ] T020 Change `main.go` to the order of contracts/go-bindings.md "`main.go` order", steps 1 to 8, without the `Libraries` service. Keep two default folders: the folder of `app.DataDir` (the default library) and the folder without `XDG_DATA_HOME` (only for `InstanceID`). Give canonical paths. `Touch` only after success and not on a fallback. `settings.SetShared` comes before `settings.Attach`. On a fallback, append `libraries.NoticeArgs` to `os.Args` before `wails.Run`. Windows uses `app.WebviewSlot`.
 - [ ] T021 [US3] Make `stopWithError` use the record language in `main.go`. Add the create question (research R13) in `main.go`. Put its English and Arabic text in `internal/app/starterror.go`, with a test in `internal/app/starterror_test.go`. "No" exits with code 0.
 - [ ] T022 Check: `make check`, then `GOOS=windows GOARCH=amd64 go vet . ./internal/app`.
 
@@ -60,12 +60,12 @@ description: "Tasks for 009 libraries"
 
 **Goal**: the bound service of contracts/go-bindings.md "`libraries.Service`".
 
-- [ ] T023 [US3] Add `New`, `Attach`, `Launcher`, `List`, `Current`, and `StartNotice` in `internal/libraries/service.go` (research R16). The default library is always `available` or `open`. Test first in `internal/libraries/service_test.go`: parallel `stat`, 1 s limit with a slow fake, order, no repeat of the default library.
+- [ ] T023 [US3] Add `New`, `Attach`, `Launcher`, `List`, `Current`, `StartNotice`, and `ShowNotice` in `internal/libraries/service.go` (research R16). The default library is always `available` or `open`. Test first in `internal/libraries/service_test.go`: parallel `stat`, 1 s limit with a slow fake, order, no repeat of the default library, and `ShowNotice` changes `StartNotice()` (an empty `kind` does not).
 - [ ] T024 [P] [US4] Rename `openInBrowser` to `openPath` and export `OpenPath(path)` in `internal/app/openlink.go`, `internal/app/openlink_unix.go`, and `internal/app/openlink_windows.go` (research R21). Update `internal/app/openlink_unix_test.go`.
 - [ ] T025 [US3] Add `Inspect` and `ChooseFolder` to `internal/libraries/service.go`. `ChooseFolder("")` starts in the user home folder. Test the three kinds and the current folder first in `internal/libraries/service_test.go`.
 - [ ] T026 [US1] Add `Create` and `Open` to `internal/libraries/service.go`, with a fake launcher in the tests. Test first: name errors, `conflict`, `not_found`, removal of the made folder after a start failure, `--create` only after a confirmation. `Open` of the default library always passes `--create`.
 - [ ] T027 [US4] Add `Remove` and `ShowInFileManager` to `internal/libraries/service.go`. Test first: no file change, default and current library refused with `invalid_input`.
-- [ ] T028 Make and bind the service in `main.go`. Give it the launcher `app.Launch` and the opener `app.OpenPath`. Call `libraries.Attach` last. Run `make build` to make `frontend/wailsjs/go/libraries/`.
+- [ ] T028 Make and bind the service in `main.go`. Give it the launcher `app.Launch` and the opener `app.OpenPath`. Call `libraries.Attach` last. In `OnSecondInstanceLaunch`, call `libraries.ShowNotice` with `libraries.ParseNotice(data.Args)` after `app.Focus`. Run `make build` to make `frontend/wailsjs/go/libraries/`.
 - [ ] T029 Check: `make check`.
 
 ## Phase 5: Switcher menu (frontend)
@@ -86,7 +86,7 @@ description: "Tasks for 009 libraries"
 - [ ] T036 [P] [US1] Add `frontend/src/lib/components/NewLibraryDialog.svelte`: name, location, full target path, `libraries.syncWarning`, field errors. Test first in `frontend/src/lib/components/NewLibraryDialog.test.ts`.
 - [ ] T037 [P] [US4] Add `frontend/src/lib/components/RemoveLibrariesDialog.svelte`. Test first in `frontend/src/lib/components/RemoveLibrariesDialog.test.ts`.
 - [ ] T038 [US3] Connect the flows in `frontend/src/lib/components/LibrarySwitcher.svelte`: New library, Open library, create confirm with `ConfirmDialog`, not-found dialog, Remove from list. Test first in `frontend/src/lib/components/LibrarySwitcher.test.ts`.
-- [ ] T039 [P] [US2] Show the start notice in a `Banner` with a Close button in `frontend/src/App.svelte`. Test first in `frontend/src/App.test.ts`.
+- [ ] T039 [P] [US2] Show the start notice in a `Banner` with a Close button in `frontend/src/App.svelte`. Read it again at each `libraries:notice` event, and test that case. Test first in `frontend/src/App.test.ts`.
 - [ ] T040 [P] Add the Library and Location rows to About in `frontend/src/lib/components/Settings.svelte`. Test first in `frontend/src/lib/components/Settings.test.ts`.
 - [ ] T041 [P] Add `app.librarySwitcher` to `docs/design/ui-shortcuts.md`, and the switcher, `MenuItem.detail`, and the dialogs to `docs/design/components.md`.
 - [ ] T042 Check: `make check`.
