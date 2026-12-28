@@ -24,7 +24,15 @@
   import NewLibraryDialog from './NewLibraryDialog.svelte';
   import RemoveLibrariesDialog from './RemoveLibrariesDialog.svelte';
 
+  let {
+    sample,
+  }: {
+    /** A list for the gallery. The menu starts open, and no list loads. */
+    sample?: LibraryList;
+  } = $props();
+
   const id = $props.id();
+  let sampleOpen = $state(true);
   // The one dialog that is open.
   let dialog = $state.raw<
     | { kind: 'new'; parent: string }
@@ -39,7 +47,9 @@
   const parentOf = (folder: string) =>
     folder.replace(/[\\/][^\\/]*$/, '').replace(/^([A-Za-z]:)?$/, (_, drive) => `${drive ?? ''}/`);
 
-  let list = $state.raw<LibraryList | null>(null);
+  // A sample does not change.
+  // svelte-ignore state_referenced_locally
+  let list = $state.raw<LibraryList | null>(sample ?? null);
 
   async function load(): Promise<void> {
     try {
@@ -52,7 +62,7 @@
   // The list loads at the start for the name, and again when the menu opens, for the states.
   let loaded = false;
   $effect(() => {
-    if ($switcherOpen || !loaded) {
+    if (!sample && ($switcherOpen || !loaded)) {
       loaded = true;
       untrack(() => void load());
     }
@@ -161,7 +171,10 @@
     aria-keyshortcuts="Control+Alt+O"
     focusChecked
     {items}
-    bind:open={$switcherOpen}
+    bind:open={
+      () => (sample ? sampleOpen : $switcherOpen),
+      (open) => (sample ? (sampleOpen = open) : ($switcherOpen = open))
+    }
   />
 </div>
 

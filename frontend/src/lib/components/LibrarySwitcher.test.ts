@@ -270,3 +270,20 @@ it('closes the menu when the library pane closes', async () => {
   expect(get(switcherOpen)).toBe(false);
   expect(menu()).toBeNull();
 });
+
+describe('LibrarySwitcher gallery sample', () => {
+  it('shows the given list with its menu open, and does not load a list', async () => {
+    target = document.body.appendChild(document.createElement('div'));
+    const current = { folder: '/data/essayapp', name: 'essayapp', isDefault: true };
+    const sample = {
+      current,
+      default: { ...current, state: 'available' as const, openedAt: null },
+      recent: [{ ...entry('Sample', 'open'), state: 'open' as const }],
+    };
+    view = mount(LibrarySwitcher, { target, props: { sample } });
+    flushSync();
+    await settle();
+    expect(named('Sample')).toBeTruthy();
+    expect(get(switcherOpen)).toBe(false);
+  });
+});

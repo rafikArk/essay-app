@@ -85,3 +85,19 @@ describe.each([
     expect(closed).toHaveBeenCalledOnce();
   });
 });
+
+describe('RemoveLibrariesDialog gallery sample', () => {
+  it('shows the rows of the given list', async () => {
+    target = document.body.appendChild(document.createElement('div'));
+    const current = { folder: '/data/essayapp', name: 'essayapp', isDefault: true };
+    const sample = {
+      current,
+      default: { ...current, state: 'open' as const, openedAt: null },
+      recent: [{ ...entry('Sample', 'available'), state: 'available' as const }],
+    };
+    view = mount(RemoveLibrariesDialog, { target, props: { onclose: closed, sample } });
+    flushSync();
+    await settle();
+    expect(names()).toEqual(['Sample']);
+  });
+});

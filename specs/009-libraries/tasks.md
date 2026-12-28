@@ -95,8 +95,8 @@ description: "Tasks for 009 libraries"
 
 - [X] T043 [P] Add to `README.md`: libraries, the app folder, the sync warning, "close a library before you copy it", and `--library`.
 - [X] T044 [P] Add to `docs/install-windows.md`: the app folder, the WebView2 slots, the old `webview2` folder note, the sync warning, and "close a library before you copy it".
-- [ ] T059 [P] Add gallery sections for the switcher menu and the library dialogs in `frontend/src/gallery/Gallery.svelte` (`docs/design/components.md` "Gallery").
-- [ ] T045 Check: `make check`.
+- [X] T059 [P] Add gallery sections for the switcher menu and the library dialogs in `frontend/src/gallery/Gallery.svelte` (`docs/design/components.md` "Gallery").
+- [X] T045 Check: `make check`.
 
 ## Phase 8: Linux walk, English
 

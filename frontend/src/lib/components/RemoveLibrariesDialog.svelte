@@ -7,7 +7,14 @@
   import Button from './Button.svelte';
   import Dialog from './Dialog.svelte';
 
-  let { onclose }: { onclose: () => void } = $props();
+  let {
+    onclose,
+    sample,
+  }: {
+    onclose: () => void;
+    /** A list for the gallery, in place of the recent list. */
+    sample?: LibraryList;
+  } = $props();
 
   const id = $props.id();
   let entries = $state.raw<LibraryItem[]>([]);
@@ -29,7 +36,8 @@
   }
 
   onMount(() => {
-    listLibraries().then(show).catch(report);
+    if (sample) show(sample);
+    else listLibraries().then(show).catch(report);
   });
 </script>
 
