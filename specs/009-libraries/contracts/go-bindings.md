@@ -1,6 +1,6 @@
 # Contract: Go bindings for 009
 
-009 adds one bound service, `libraries.Service` (TypeScript name `Libraries`). It changes `app.App`, `settings.Service`, `lock`, `store`, and `main.go`.
+009 adds one bound service, `libraries.Service` (generated module `wailsjs/go/libraries/Service`, named `Libraries` in these documents). It changes `app.App`, `settings.Service`, `lock`, `store`, and `main.go`.
 Errors use the present `apperr` codes. The frontend maps them with `lib/api/errors.ts`.
 
 ## `libraries.Service` (bound, new)
@@ -9,10 +9,10 @@ Errors use the present `apperr` codes. The frontend maps them with `lib/api/erro
 |---|---|---|
 | `List()` | `LibraryList` | The default library, the recent entries (newest first), and the folder of this window. States per [data-model.md](../data-model.md). Never fails on a missing folder. |
 | `Current()` | `LibraryRef` | The library of this window. |
-| `ChooseFolder(start string)` | `string` | Native folder dialog. `""` when the writer cancels. `start` can be `""`. |
+| `ChooseFolder(start string)` | `string` | Native folder dialog. `""` when the writer cancels. An empty `start` opens the user home folder. |
 | `Inspect(folder string)` | `FolderCheck` | `kind`: `library`, `noLibrary`, or `notFound`. Also `folder` (canonical), `name`, `isCurrent`. Changes nothing. |
 | `Create(parent, name string)` | `LibraryRef` | Checks the name ([R17](../research.md)) and the target (FR-005). Makes the folder, then starts the new process with `--create`. On a start failure, it removes the folder that it made. |
-| `Open(folder string, create bool)` | none | `folder` is the current library: no action. `create` false and no library in the folder: `not_found`. Else it starts the new process (`--library folder`, plus `--create` when `create` is true). |
+| `Open(folder string, create bool)` | none | `folder` is the current library: no action. `create` false and no library in the folder: `not_found`. Else it starts the new process (`--library folder`, plus `--create` when `create` is true). The default library always gets `--create`, because it belongs to the app. |
 | `Remove(folder string)` | `LibraryList` | Removes the entry from `recent`. Changes no file in the folder (FR-011). The default library and the current library cannot go: `invalid_input`. |
 | `ShowInFileManager()` | none | Opens the folder of the current library ([R21](../research.md)). |
 | `StartNotice()` | `StartNotice` | The notice of this run. `kind` is `""` when there is none ([R19](../research.md)). |

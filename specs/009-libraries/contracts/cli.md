@@ -28,6 +28,8 @@ Other arguments are ignored, so a desktop launcher that adds arguments does not 
 | `--library --create` | folder has a library | open it. `--create` changes nothing. |
 | `XDG_DATA_HOME` set | – | the default library and the record are both under the override (FR-018) |
 
+The default library always starts with the create flag, also as the fallback. It belongs to the app, so no question shows. If `last` is the default library, there is no notice.
+
 A successful open (not the fallback) adds the folder to `recent` and sets `last`.
 
 ## Process start from a window (`app.Launch`)
@@ -47,6 +49,8 @@ The new process gets the environment of the window. The window does not wait for
 |---|---|---|---|
 | default | `essayapp` | `org.wails_app_essayapp.SingleInstance` | `wails-app-essayappsim` |
 | other | `essayapp-<8 hex>` | `org.wails_app_essayapp_<8 hex>.SingleInstance` | `wails-app-essayapp-<8 hex>sim` |
+
+In this table, "default" is the default folder without the `XDG_DATA_HOME` override. So a run with an override gets its own id, as today.
 
 The hex digits are the first 4 bytes of SHA-256 of the canonical folder (lower case on Windows).
 The receiving window calls `app.Focus`. If D-Bus is not there, Wails starts the copy, and the library lock stops it with the "in use" error.

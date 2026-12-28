@@ -212,4 +212,4 @@ The writer chose Arabic and the dark theme. Each library that the writer opens o
 - The last opened library is the one that the writer opened most recently. To close a window does not change it.
 - The plan chooses the keyboard shortcut and checks it against the existing shortcuts.
 - Each platform that the app supports (Linux and Windows) gets the same behavior.
-- The constitution says "one SQLite library file". This feature reads it as one file for each library.
+- Each library has one SQLite library file (constitution 1.2.0).

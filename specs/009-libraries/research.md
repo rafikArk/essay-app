@@ -230,7 +230,7 @@ The eight user decisions in the spec "Clarifications" are fixed. No entry reopen
 
 ## R24 Constitution text "one SQLite library file"
 
-- **Decision**: no plan change. The plan proposes an amendment for the user (see [plan.md](plan.md) "Constitution Check"). This run does not edit the constitution.
+- **Decision**: no plan change. The plan proposes an amendment for the user (see [plan.md](plan.md) "Constitution Check"). This run does not edit the constitution. The user approved the amendment on 2026-12-28 (version 1.2.0).
 - **Reason**: each library still has one SQLite file, so the intent holds. But the text reads as "the app has one file". Principle I says that all user data stays "in the local library", and the record is outside all libraries. A clear text stops the next reviewer from reading a violation.
 - **Rejected**:
   - Store the record in SQLite to fit the text: it does not fit either, because it is a second file (R3).

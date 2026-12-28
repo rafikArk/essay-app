@@ -20,7 +20,7 @@ A library folder holds `library.db`, `library.db-wal`, and `library.db.lock`. It
 
 | Field | Type | Rule |
 |---|---|---|
-| `folder` | canonical absolute path | `Abs`, then `EvalSymlinks`, then `Clean` ([R9](research.md)) |
+| `folder` | canonical absolute path | `Abs`, then `EvalSymlinks`, then `Clean` ([R9](research.md)). For a path that does not exist, resolve the nearest parent that exists and join the rest. |
 | `name` | string | `filepath.Base(folder)` |
 | `isDefault` | bool | `folder` equals the default library folder (case-insensitive on Windows) |
 
@@ -52,6 +52,8 @@ open        the library of this window
 available   <folder>/library.db is a regular file
 notFound    no library.db, the folder is gone, or no answer from stat in 1 s
 ```
+
+The default library is never `notFound`. It is `open` or `available`, and an open makes it if it is not there.
 
 ## Start notice (not stored)
 

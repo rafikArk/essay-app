@@ -12,7 +12,7 @@
 |---|---|---|---|
 | `app.librarySwitcher` | `Control+Alt+O` | `app` | `libraries.switcher` |
 
-`App.svelte` `keydown`: `isModAltKey(event, 'o')` and no open dialog. If the library pane is closed, open it, wait one tick, then open the menu. The focus goes to the checked item ([research R14](../research.md)).
+`App.svelte` `keydown`: `isModAltKey(event, 'o')` and no open dialog. If the library pane is closed, open it, wait one tick, then open the menu. The focus goes to the checked item ([research R14](../research.md)). The pane stays open after the menu closes.
 
 ## Menu items
 
@@ -30,7 +30,7 @@ Set 2, section label `libraries.commands` (visually a separator):
 | Item | Label key | Action |
 |---|---|---|
 | New library… | `libraries.new` | opens the New library dialog |
-| Open library… | `libraries.open` | `chooseFolder(home)`, then `inspectFolder` |
+| Open library… | `libraries.open` | `chooseFolder("")` (starts in the home folder), then `inspectFolder` |
 | Show in file manager | `libraries.show` | `showLibraryFolder()` |
 | Remove from list… | `libraries.remove` | opens the Remove dialog. Disabled when `recent` has no removable entry. |
 

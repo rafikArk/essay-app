@@ -34,14 +34,14 @@ A library becomes a folder that holds `library.db`. The present data folder stay
 
 | Principle | How 009 meets it | Status |
 |---|---|---|
-| I. Offline and private | No network call. The record holds paths, times, language, and theme, and stays in the app folder. `xdg-open` and `ShellExecute` open a local folder. But the text "all user data stays in the local library" does not cover a record outside all libraries. | Pass, with the amendment below |
+| I. Offline and private | No network call. The record holds paths, times, language, and theme, and stays in the app folder. `xdg-open` and `ShellExecute` open a local folder. But the text "all user data stays in the local library" does not cover a record outside all libraries. | Pass (amendment 1.2.0) |
 | II. Arabic and English are equal | All new text in `en.json` and `ar.json`. The switcher, its dialogs, and the banner use logical CSS and mirror. Paths sit in `<bdi dir="ltr">`. The title isolates each part. Quickstart runs in both languages. The native folder dialog and the command-line question follow the system language ([R13](research.md), [R20](research.md)). | Pass |
 | III. The writer writes | No text generation. A new library gets the present welcome essay. | Pass |
 | IV. Test-first for logic | Tests come first for the record, the carry-over, the lock, the store pragma, the start choice, the name check, the instance id, and the settings split ([contracts/go-bindings.md](contracts/go-bindings.md) "Tests"). Each phase ends with `go test ./...`, the frontend tests, and a build. | Pass |
 | V. Simple and self-contained | One binary that starts itself. No helper program, no new package dependency. `exporter.WriteFile` and the `lock` package are reused. `AllowSetForegroundWindow` comes from `user32.dll` through `x/sys/windows`, no cgo. | Pass |
 | VI. Original design | The switcher uses the 005 `Menu` and tokens. No asset, name, or layout from Obsidian or another product. | Pass |
 | Constraint: target | Linux and Windows get the same behavior. Each platform file (`launch_*.go`, `lock*.go`, `datadir*.go`) has its own test. Phase 6 runs the Windows rows. | Pass |
-| Constraint: data | Each library has one SQLite library file and autosave. The record is a second, small data file outside all libraries. | Pass, with the amendment below |
+| Constraint: data | Each library has one SQLite library file and autosave. The record is a second, small data file outside all libraries. | Pass (amendment 1.2.0) |
 
 ### Constitution amendment
 
@@ -50,13 +50,13 @@ The spec reads "one SQLite library file" as one file for each library. The plan 
 - Principle I says "All user data stays in the local library". The record is outside all libraries.
 - The data constraint says "one SQLite library file". The app can now have many, and it has one JSON record.
 
-**An amendment is necessary.** It is a MINOR change (1.1.0 to 1.2.0), because it widens a constraint. This run does not edit the constitution. Proposed text:
+**Amendment applied.** The user approved it on 2026-12-28. The constitution is now 1.2.0. It is a MINOR change, because it widens a constraint. Applied text:
 
 - Principle I, line 2. Old: "All user data stays in the local library on the machine of the user." New: "All user data stays on the machine of the user, in its libraries and in the app record."
 - Constraints, "Data". Old: "Data: one SQLite library file. Autosave. No data loss on crash: every edit is in the library within 2 seconds." New: "Data: each library is one folder with one SQLite library file. One small app record outside all libraries keeps the known libraries, the language, and the theme. Autosave. No data loss on crash: every edit is in the library within 2 seconds."
 - Sync Impact Report: "Version change 1.1.0 -> 1.2.0 (MINOR: the data constraint allows many libraries and one app record). Reason: feature 009. Templates: no change."
 
-**Post-design check**: the design files hold no other violation. The amendment is the one entry in Complexity Tracking.
+**Post-design check**: the design files hold no other violation. Amendment 1.2.0 covers the one entry in Complexity Tracking.
 
 ## Project Structure
 
@@ -118,6 +118,8 @@ docs/design/ui-shortcuts.md, docs/design/components.md, README.md, docs/install-
 ## Phases
 
 Each phase ends with `go test -tags webkit2_41 ./...`, `npm run check`, `npm run test`, and `make build`. Each phase has at most 8 tasks. Tests come first in each task that has logic.
+
+[tasks.md](tasks.md) splits these 6 phases into 10, one subsystem for each phase. It controls the order of the work.
 
 ### Phase 1: Foundation (Go, test-first)
 
@@ -195,13 +197,15 @@ The plan keeps all five specifier defaults of the spec "Assumptions". No constit
 - **Drive letters on Windows**: a USB drive that comes back with a new letter shows as "Not found". The writer opens it again.
 - **`AltGr` on Windows**: `AltGr+O` on some layouts opens the switcher ([R14](research.md)).
 
-## Open questions for the user
+## Answered questions
 
-1. Approve the constitution amendment text above (1.1.0 to 1.2.0)? The plan does not depend on the exact words.
-2. The shortcut opens the library pane when it is closed, and the pane stays open after the menu closes. Is that acceptable?
+The user answered both on 2026-12-28.
+
+1. The constitution amendment is approved and applied (1.2.0).
+2. The shortcut is `Ctrl+Alt+O`. It opens the library pane when the pane is closed. The pane stays open after the menu closes.
 
 ## Complexity Tracking
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| A data file (`app.json`) outside all libraries, and many SQLite library files | User decisions 2 and 7: a record outside all libraries, shared language and theme | Language and theme in each library breaks decision 7. A record in the default library breaks decision 2. Amendment proposed above. |
+| A data file (`app.json`) outside all libraries, and many SQLite library files | User decisions 2 and 7: a record outside all libraries, shared language and theme | Language and theme in each library breaks decision 7. A record in the default library breaks decision 2. Amendment 1.2.0 is applied. |
