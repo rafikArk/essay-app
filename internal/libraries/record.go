@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -155,6 +156,13 @@ func (r *Record) Remove(folder string) error {
 	})
 }
 
+// keep applies change to the reads of this run only.
+func (r *Record) keep(change func(fields)) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.pending = append(r.pending, change)
+}
+
 // read reads the file and applies the pending changes.
 func (r *Record) read() (fields, error) {
 	r.mu.Lock()
@@ -209,7 +217,11 @@ func (r *Record) update(change func(fields)) error {
 	if err != nil {
 		return fail(err)
 	}
+	before := maps.Clone(data)
 	change(data)
+	if maps.EqualFunc(before, data, func(a, b json.RawMessage) bool { return bytes.Equal(a, b) }) {
+		return nil
+	}
 	if r.readOnly {
 		r.pending = append(r.pending, change)
 		return nil
@@ -255,9 +267,10 @@ func parse(raw []byte) (data fields, later bool) {
 func recentOf(data fields) []fields {
 	var items []json.RawMessage
 	if json.Unmarshal(data["recent"], &items) != nil {
-		return nil
+		items = nil // A list of another type counts as no list.
 	}
-	var out []fields
+	// Not nil, so that an empty list is [] in the file.
+	out := []fields{}
 	for _, raw := range items {
 		var item fields
 		if json.Unmarshal(raw, &item) != nil {
