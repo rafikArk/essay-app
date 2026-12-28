@@ -17,3 +17,12 @@ Integration branch: `009-libraries` (from main 4838f9a). Spec: `spec.md`. Decisi
 - 2026-12-28: implement Phase 5 done (T030–T035). `make check` passed. New, Open, and Remove items wait for T038. No window was started. See `checkpoint-phase5.md`. Next: Phase 6.
 - 2026-12-28: implement Phase 6 done (T036–T042). `make check` passed. The gallery has no section for the new parts. No window was started. See `checkpoint-phase6.md`. Next: Phase 7.
 - 2026-12-28: implement Phase 7 done (T043, T044, T059, T045). `make check` passed. Open: the name line in the switcher menu does not align with the menu direction. See `checkpoint-phase7.md`. Next: Phase 8.
+
+## Next session (saved 2026-12-28, coordinator context at 122K)
+
+Branch `009-libraries` (main checkout), head after cc22d42. Phases 1-7 done and ticked (T001-T045, T059). Constitution 1.2.0 applied (55da3ba). Nothing is pushed or merged. No agent runs.
+1. Before Phase 8: fix `Menu.svelte`. The library name line needs `text-align: match-parent` (or `dir="auto"` with start alignment), so an Arabic name in an English menu and a Latin name in an Arabic menu both align to the start. Give it to the Phase 8 implementer as a first step, with a test.
+2. Phase 8 (Linux app walk, English) must also check: the second-instance notice hand-off live (fallback while the default library is open in another window); the dialogs open on screen (Phase 7 captures show only buttons); long path cuts. Xephyr, `GDK_BACKEND=x11`, `WAYLAND_DISPLAY` unset, scratch `XDG_DATA_HOME`. Never the real `~/.local/share/essayapp` or `essayapp-app`.
+3. Phase 9: Arabic, RTL, and upgrade from v0.1.1 (language and theme carry-over).
+4. Phase 10: Windows and USB. T053 needs a push to run the Windows CI job: ask the user first. `TestWebviewSlot` has never run.
+5. At the end, tell the user: the five specifier defaults (spec), the agent choices in checkpoint-phase2..7, and the person-only checks. Run the `speckit-lean:usage` skill. Offer to merge `009-libraries` into main.
