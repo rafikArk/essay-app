@@ -13,3 +13,4 @@ Integration branch: `009-libraries` (from main 4838f9a). Spec: `spec.md`. Decisi
 - 2026-12-28: Phase 2 done (8db4eb4). Coordinator updated contracts/app-record.md "Carry-over" to match the code: a read failure writes nothing and the next start tries again; `Fresh()` means no `language` and no `theme` key.
 - 2026-12-28: implement Phase 3 done (T016–T022). `make check` and the Windows `go vet` passed. See `checkpoint-phase3.md`. Next: Phase 4.
 - 2026-12-28: implement Phase 4 done (T023–T029). `make check` and the Windows `go vet` passed. See `checkpoint-phase4.md`. Next: Phase 5.
+- 2026-12-28: coordinator: Phase 8 app walk must also check the second-instance notice hand-off live (fallback while the default library is open in another window). Phase 4 had no window.
