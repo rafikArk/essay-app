@@ -48,14 +48,14 @@ The app folder is made with mode `0700` on first write, as the library folders a
 
 ## Carry-over
 
-When `Fresh()` is true at start, before the window opens:
+`Fresh()` is true when the record has no `language` key and no `theme` key. A missing or damaged record is also fresh. When `Fresh()` is true at start, before the window opens:
 
-1. If `<default library>/library.db` is a regular file, open it with `file:...?mode=ro&_pragma=busy_timeout(2000)`.
+1. If `<default library>/library.db` is a regular file, open it with `file:...?mode=ro&_pragma=busy_timeout(2000)`. If there is no such file, there are no rows.
 2. `SELECT key, value FROM settings WHERE key IN ('ui.language', 'ui.theme')`. Each value is JSON, as in `internal/settings`.
-3. Keep a valid value. Use `system` for each other case, including a read error.
-4. Write the record with `language`, `theme`, and no `recent`.
+3. Keep a valid value. Use `system` for a missing or invalid value.
+4. Write `language` and `theme` to the record. Do not change `recent` or `last`.
 
-The carry-over never writes to a library. A failure of step 4 goes to the log, and the run uses the read values.
+If step 1 or step 2 fails (for example, the library is locked), the carry-over writes nothing. The run uses `system`, and the next start tries again. The carry-over never writes to a library. A failure of step 4 goes to the log, and the run uses the read values. (Coordinator decision, 2026-12-28: a read failure must not lose the language and theme of the writer.)
 
 ## Privacy
 
