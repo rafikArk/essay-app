@@ -16,7 +16,7 @@ import (
 )
 
 // Version is the application version.
-const Version = "0.1.0"
+const Version = "0.1.1"
 
 const databaseName = "library.db"
 

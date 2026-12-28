@@ -8,7 +8,7 @@
   "frontend:dev:serverUrl": "auto",
   "info": {
     "productName": "essayApp",
-    "productVersion": "0.1.0",
+    "productVersion": "0.1.1",
     "comments": "Offline writing app for Arabic and English essays",
     "copyright": "Copyright (c) 2026 Rafik E. Younan. MIT License."
   }
