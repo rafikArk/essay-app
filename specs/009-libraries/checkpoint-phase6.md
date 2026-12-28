@@ -1,6 +1,6 @@
 # Checkpoint: Phase 6 (Dialogs, notice, and About)
 
-**State**: T036 to T042 are done. `make check` passed. Phase 7 is not started.
+**State**: T036 to T042 are done. `make check` passed. Phase 7 is not started. svelte-check: 0 errors, 0 warnings.
 
 **Results**: Vitest 2335 tests in 155 files passed. Go packages: all `ok`.
 

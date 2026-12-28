@@ -170,7 +170,7 @@
 {:else if dialog?.kind === 'remove'}
   <RemoveLibrariesDialog onclose={close} />
 {:else if dialog?.kind === 'create'}
-  {@const chosen = dialog}
+  {const chosen = $derived(dialog)}
   <ConfirmDialog
     title={$t('libraries.createTitle')}
     message={$t('libraries.createConfirm', { folder: isolateLtr(chosen.folder) })}
@@ -185,7 +185,7 @@
     oncancel={close}
   />
 {:else if dialog?.kind === 'missing'}
-  {@const missing = dialog}
+  {const missing = $derived(dialog)}
   <Dialog width="confirm" role="alertdialog" aria-labelledby="{id}-missing" oncancel={close}>
     <h2 id="{id}-missing">{$t('libraries.missingTitle')}</h2>
     <p><bdi>{missing.name}</bdi></p>
