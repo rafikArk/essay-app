@@ -18,7 +18,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # D94: a v* tag must equal app.Version. If not, the build and the release stop.
       - name: Compare the tag with app.Version
@@ -32,11 +32,11 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.22.2'
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -62,7 +62,7 @@ jobs:
         run: go test ./...
 
       - if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: essayapp
           path: build/bin/essayapp.exe
@@ -71,7 +71,7 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # D94: a v* tag must equal app.Version. If not, the build and the release stop.
       - name: Compare the tag with app.Version
@@ -85,16 +85,18 @@ jobs:
           fi
 
       # The .deb depends on WebKitGTK 4.1 >= 2.44 and the two hunspell dictionaries.
+      # The man-db trigger rebuilds the man page index after the install, which takes minutes.
       - name: Install the system packages
         run: |
+          sudo rm -f /var/lib/man-db/auto-update
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev hunspell-en-us hunspell-ar xvfb
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.22.2'
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -128,7 +130,7 @@ jobs:
         run: tools/package/build-deb.sh
 
       - if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: essayapp-linux
           path: build/release/*
@@ -142,7 +144,7 @@ jobs:
       contents: write
     steps:
       # Each artifact downloads into a folder with its own name.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
 
       - name: Make the release
         env:
