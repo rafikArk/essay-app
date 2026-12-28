@@ -1,6 +1,6 @@
 # Install essayApp on Windows
 
-essayApp is one file, `essayapp.exe`. It has no installer.
+essayApp is one file, `essayapp-<version>-windows-amd64.exe` (for example `essayapp-0.1.0-windows-amd64.exe`). It has no installer. You can rename it to `essayapp.exe`.
 No person has tested the Windows version on a real Windows system yet.
 
 ## Requirements
@@ -10,7 +10,7 @@ No person has tested the Windows version on a real Windows system yet.
 
 ## Start the app
 
-1. Download `essayapp.exe`.
+1. Download `essayapp-<version>-windows-amd64.exe` from the GitHub Release.
 2. Put the file in a folder of your choice.
 3. Open the file.
 

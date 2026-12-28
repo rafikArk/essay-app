@@ -103,7 +103,7 @@ frontend/src/lib/
 └── i18n/en.json, ar.json       # + export.*, import.*, error.export_*
 build/linux/                    # essayapp.desktop, copyright, maintainer
 build/windows/                  # icon.ico, info.json, wails.exe.manifest (Wails makes them; committed)
-.github/workflows/windows.yml   # Windows build, test, and release
+.github/workflows/build-test-release.yml   # Windows and Linux build, test, and release
 docs/install-windows.md         # install notes for Windows
 tools/
 ├── package/build-deb.sh        # staged tree + dpkg-deb
@@ -160,12 +160,14 @@ windows:
 
 Output: `build/bin/essayapp.exe`, no installer. Wails makes `build/windows/` from `build/appicon.png`. Commit that folder.
 
-### Workflow `.github/workflows/windows.yml`
+### Workflow `.github/workflows/build-test-release.yml`
+
+Renamed from `windows.yml` on 2026-12-28, when the Linux job was added. The Linux job builds and tests on `ubuntu-24.04` and runs `tools/package/build-deb.sh`.
 
 - Runner `windows-latest`. Triggers: push to `main`, tags `v*`, and `workflow_dispatch`.
 - Steps: checkout, Go 1.22.2 with `GOTOOLCHAIN=local`, Node 22, Wails CLI v2.12.0, `npm ci` in `frontend/`, the build of the `make windows` command, then `go test ./...`. The build runs first because it writes `frontend/dist/` and `frontend/wailsjs/`.
-- `workflow_dispatch`: upload `essayapp.exe` as a build artifact.
-- `v*` tag: `gh release create` with `essayapp.exe`. Only this step needs `contents: write`.
+- `workflow_dispatch`: upload the artifacts `essayapp-windows-amd64` and `essayapp-linux-amd64`.
+- `v*` tag: `gh release create` with `essayapp-<version>-windows-amd64.exe` and the Linux release files of `build-deb.sh`. Only this step needs `contents: write`.
 - No task creates a repository or pushes. The user does both (D87).
 
 ### Install notes `docs/install-windows.md`

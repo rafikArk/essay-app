@@ -173,7 +173,7 @@ make check
 GOOS=windows go vet ./...
 make windows                        # build/bin/essayapp.exe
 file build/bin/essayapp.exe         # PE32+ executable (GUI) x86-64
-command -v actionlint && actionlint .github/workflows/windows.yml
+command -v actionlint && actionlint .github/workflows/build-test-release.yml
 ```
 
 A person does these steps on a real Windows 10 or 11 system:
@@ -190,8 +190,8 @@ A person does these steps on a real Windows 10 or 11 system:
 After the user creates the repository and pushes:
 
 1. A push to `main` builds and tests on Windows.
-2. A manual start of the workflow gives a build artifact with `essayapp.exe`.
-3. A `v*` tag makes a GitHub Release with `essayapp.exe`.
+2. A manual start of the workflow gives the build artifacts `essayapp-windows-amd64` and `essayapp-linux-amd64`.
+3. A `v*` tag makes a GitHub Release with `essayapp-<version>-windows-amd64.exe`, the `.deb`, the Linux program, and `SHA256SUMS`.
 
 ## Record
 

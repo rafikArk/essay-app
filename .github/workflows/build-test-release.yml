@@ -1,7 +1,9 @@
-name: windows
+name: Build, test, and release
 
-# A push to main builds and tests on Windows and Linux. A manual start also keeps the build files.
-# A v* tag also makes a GitHub Release with essayapp.exe, the .deb, the Linux program, and SHA256SUMS.
+# A push to main builds and tests on Windows and Linux. A manual start also keeps the build files
+# as the artifacts essayapp-windows-amd64 and essayapp-linux-amd64.
+# A v* tag also makes a GitHub Release with essayapp-<version>-windows-amd64.exe,
+# essayapp_<version>_amd64.deb, essayapp-<version>-linux-amd64, and SHA256SUMS.
 on:
   push:
     branches: [main]
@@ -16,6 +18,7 @@ env:
 
 jobs:
   build:
+    name: 'Windows: build and test'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -61,14 +64,23 @@ jobs:
       - name: Test
         run: go test ./...
 
+      # The release file name has the version and the platform, as the Linux program has.
+      - name: Name the release file
+        shell: bash
+        run: |
+          version=$(go run ./tools/version)
+          mkdir -p build/release
+          cp build/bin/essayapp.exe "build/release/essayapp-$version-windows-amd64.exe"
+
       - if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v7
         with:
-          name: essayapp
-          path: build/bin/essayapp.exe
+          name: essayapp-windows-amd64
+          path: build/release/*
           if-no-files-found: error
 
   linux:
+    name: 'Linux: build, test, and package'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -132,11 +144,12 @@ jobs:
       - if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v7
         with:
-          name: essayapp-linux
+          name: essayapp-linux-amd64
           path: build/release/*
           if-no-files-found: error
 
   release:
+    name: Release on GitHub
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: [build, linux]
     runs-on: ubuntu-24.04
@@ -149,4 +162,4 @@ jobs:
       - name: Make the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" essayapp/essayapp.exe essayapp-linux/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" essayapp-windows-amd64/* essayapp-linux-amd64/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --verify-tag
