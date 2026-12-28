@@ -36,9 +36,9 @@ description: "Tasks for 009 libraries"
 
 **Goal**: `app.json` holds the recent list, the last library, the language, and the theme (contracts/app-record.md).
 
-- [ ] T009 Write the record tests in `internal/libraries/record_test.go`: round trip, missing, damaged, `version` 2 is read-only, unknown keys stay, bad entries drop.
-- [ ] T010 Add `Load`, `Fresh`, `ReadOnly`, `Shared`, `SetShared`, and the locked write through `exporter.WriteFile` in `internal/libraries/record.go`. `Shared` reads `app.json` again at each call.
-- [ ] T011 Add `Touch` and `Remove` to `internal/libraries/record.go`. Test first in `internal/libraries/record_test.go`: order, cap of 20, dedupe through a link, `Remove` of the `last` entry clears `last` (a new load then has no `last`), `Remove` of another entry keeps it, two goroutines lose no entry.
+- [X] T009 Write the record tests in `internal/libraries/record_test.go`: round trip, missing, damaged, `version` 2 is read-only, unknown keys stay, bad entries drop.
+- [X] T010 Add `Load`, `Fresh`, `ReadOnly`, `Shared`, `SetShared`, and the locked write through `exporter.WriteFile` in `internal/libraries/record.go`. `Shared` reads `app.json` again at each call.
+- [X] T011 Add `Touch` and `Remove` to `internal/libraries/record.go`. Test first in `internal/libraries/record_test.go`: order, cap of 20, dedupe through a link, `Remove` of the `last` entry clears `last` (a new load then has no `last`), `Remove` of another entry keeps it, two goroutines lose no entry.
 - [ ] T012 [P] [US5] Add `CarryOver(rec, defaultDB)` in `internal/libraries/carryover.go` (research R5). Under the record lock, write only if the record is still fresh. Test first in `internal/libraries/carryover_test.go`: `ar` and `dark`, bad values, no library, library file unchanged.
 - [ ] T013 [P] [US5] Add the `Shared` interface and `SetShared(s, rec)` to `internal/settings/service.go` (research R6). `Get` and `Update` use the record for `language` and `theme`. All present tests must pass without a record.
 - [ ] T014 [US5] Test in `internal/settings/service_test.go`: with a record, shared keys go to the record and other keys to the library. A patch with both kinds and a record failure returns `storage` and writes nothing to the library. Change `internal/settings/service.go` until the test passes.
