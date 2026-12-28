@@ -3,6 +3,7 @@ package lock
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 
@@ -11,6 +12,22 @@ import (
 
 // ErrLocked tells that another holder has the lock.
 var ErrLocked = errors.New("the library lock is in use")
+
+// ErrUnsupported tells that the drive cannot lock files.
+var ErrUnsupported = errors.New("the drive cannot lock files")
+
+// mapError gives the error of this package for an error of LockFileEx.
+func mapError(err error) error {
+	if errors.Is(err, windows.ERROR_LOCK_VIOLATION) {
+		return ErrLocked
+	}
+	for _, code := range []error{windows.ERROR_NOT_SUPPORTED, windows.ERROR_INVALID_FUNCTION} {
+		if errors.Is(err, code) {
+			return fmt.Errorf("%w: %w", ErrUnsupported, err)
+		}
+	}
+	return err
+}
 
 // Lock is an exclusive LockFileEx lock on a file.
 type Lock struct {
@@ -31,10 +48,7 @@ func Acquire(path string) (*Lock, error) {
 	err = windows.LockFileEx(windows.Handle(file.Fd()), flags, 0, 1, 0, new(windows.Overlapped))
 	if err != nil {
 		file.Close()
-		if errors.Is(err, windows.ERROR_LOCK_VIOLATION) {
-			return nil, ErrLocked
-		}
-		return nil, err
+		return nil, mapError(err)
 	}
 	return &Lock{file: file}, nil
 }

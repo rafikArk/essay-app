@@ -23,14 +23,14 @@ description: "Tasks for 009 libraries"
 
 **Goal**: lock, store, folders, names, and instance id work for any library folder.
 
-- [ ] T001 [P] Add `ErrUnsupported` to `internal/platform/lock/lock.go` and `internal/platform/lock/lock_windows.go`. Use the error table of research R12. Test the error mapping first in `internal/platform/lock/lock_test.go`.
-- [ ] T002 Add `AcquireWait(path, wait)` in a new file `internal/platform/lock/wait.go` (research R3, 20 ms pause). Test in `internal/platform/lock/lock_test.go`: success after a release, and `ErrLocked` after the wait.
-- [ ] T003 [P] Add the pragma `locking_mode(EXCLUSIVE)` first in `fileURI` in `internal/store/store.go` (research R12). Test in `internal/store/store_test.go`: a second `Open` of one file fails, and no `library.db-shm` file exists.
-- [ ] T004 [US5] Add a read-only open helper (`mode=ro`, `busy_timeout(2000)`) in a new file `internal/store/readonly.go`. Test in `internal/store/store_test.go`: the helper changes no byte of `library.db` and makes no new file. If SQLite makes a new file, use `immutable=1` only when `library.db-wal` does not exist.
-- [ ] T005 [P] Add `AppDir(getenv)` to `internal/app/datadir.go` and `internal/app/datadir_windows.go` (`<base>/essayapp-app`, research R2). Test with and without the override in `internal/app/datadir_test.go` and `internal/app/datadir_windows_test.go`.
-- [ ] T006 [P] [US1] Add `Canonical` and `CheckName` in `internal/libraries/name.go` (research R9, R17). `Canonical` must accept a path that does not exist (data-model "Library"). Write table tests first in `internal/libraries/name_test.go`: Arabic names, device names, trailing dots, a link, a missing path.
-- [ ] T007 Change `InstanceID` in `internal/app/instance.go` (contracts/cli.md "Single instance", signature unchanged). The callers give canonical paths. On Windows, hash the lower-case path and compare without case. Test a link and the Windows rule in `internal/app/instance_test.go`. Also add the `lock.ErrUnsupported` text in English and Arabic to `internal/app/starterror.go`, with a test in `internal/app/starterror_test.go`.
-- [ ] T008 Check: `make check`, then `GOOS=windows GOARCH=amd64 go vet ./internal/platform/lock ./internal/app`. Fix each test that opens one library file two times.
+- [X] T001 [P] Add `ErrUnsupported` to `internal/platform/lock/lock.go` and `internal/platform/lock/lock_windows.go`. Use the error table of research R12. Test the error mapping first in `internal/platform/lock/lock_test.go`.
+- [X] T002 Add `AcquireWait(path, wait)` in a new file `internal/platform/lock/wait.go` (research R3, 20 ms pause). Test in `internal/platform/lock/lock_test.go`: success after a release, and `ErrLocked` after the wait.
+- [X] T003 [P] Add the pragma `locking_mode(EXCLUSIVE)` first in `fileURI` in `internal/store/store.go` (research R12). Test in `internal/store/store_test.go`: a second `Open` of one file fails, and no `library.db-shm` file exists.
+- [X] T004 [US5] Add a read-only open helper (`mode=ro`, `busy_timeout(2000)`) in a new file `internal/store/readonly.go`. Test in `internal/store/store_test.go`: the helper changes no byte of `library.db` and makes no new file. If SQLite makes a new file, use `immutable=1` only when `library.db-wal` does not exist.
+- [X] T005 [P] Add `AppDir(getenv)` to `internal/app/datadir.go` and `internal/app/datadir_windows.go` (`<base>/essayapp-app`, research R2). Test with and without the override in `internal/app/datadir_test.go` and `internal/app/datadir_windows_test.go`.
+- [X] T006 [P] [US1] Add `Canonical` and `CheckName` in `internal/libraries/name.go` (research R9, R17). `Canonical` must accept a path that does not exist (data-model "Library"). Write table tests first in `internal/libraries/name_test.go`: Arabic names, device names, trailing dots, a link, a missing path.
+- [X] T007 Change `InstanceID` in `internal/app/instance.go` (contracts/cli.md "Single instance", signature unchanged). The callers give canonical paths. On Windows, hash the lower-case path and compare without case. Test a link and the Windows rule in `internal/app/instance_test.go`. Also add the `lock.ErrUnsupported` text in English and Arabic to `internal/app/starterror.go`, with a test in `internal/app/starterror_test.go`.
+- [X] T008 Check: `make check`, then `GOOS=windows GOARCH=amd64 go vet ./internal/platform/lock ./internal/app`. Fix each test that opens one library file two times.
 
 ## Phase 2: App record and settings split
 

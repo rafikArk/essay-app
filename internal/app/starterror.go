@@ -10,13 +10,18 @@ import (
 // The library holds the language setting, so lang comes from the system locale.
 func StartErrorText(err error, lang string) (title, message string) {
 	locked := errors.Is(err, lock.ErrLocked)
+	unsupported := errors.Is(err, lock.ErrUnsupported)
 	switch {
 	case lang == "ar" && locked:
 		return "essayApp", "المكتبة مفتوحة في نسخة أخرى من essayApp. أغلق تلك النسخة، ثم ابدأ من جديد."
+	case lang == "ar" && unsupported:
+		return "essayApp", "تعذّر فتح المكتبة. لا يدعم هذا القرص قفل الملفات. انقل مجلد المكتبة إلى قرص آخر، ثم ابدأ من جديد."
 	case lang == "ar":
 		return "essayApp", "تعذّر فتح المكتبة.\n" + err.Error()
 	case locked:
 		return "essayApp", "Another copy of essayApp has the library open. Close that copy, then start again."
+	case unsupported:
+		return "essayApp", "essayApp cannot open the library. The drive cannot lock files. Move the library folder to another drive, then start again."
 	default:
 		return "essayApp", "essayApp cannot open the library.\n" + err.Error()
 	}
