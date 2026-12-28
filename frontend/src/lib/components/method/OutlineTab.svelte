@@ -98,6 +98,8 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   let countTimer: ReturnType<typeof setTimeout> | undefined;
   const notice = writable<UndoNotice | null>(null);
+  /** The dragged item, and the place of the drop among its siblings. */
+  let drag = $state.raw<{ id: string; gap: number | null } | null>(null);
 
   const items = $derived(outlineItems(doc));
   const count = $derived(outlineStats(doc).topLevel);
@@ -125,6 +127,89 @@
       return [{ item, number: index + 1, section, color, hasChildren }];
     });
   });
+
+  /** The items with the same parent as the item. */
+  function siblingsOf(id: string): OutlineItem[] {
+    const at = items.findIndex((item) => item.id === id);
+    if (at < 0) return [];
+    const { level } = items[at];
+    let first = at;
+    while (first > 0 && items[first - 1].level >= level) first--;
+    const after = items.findIndex((item, i) => i > at && item.level < level);
+    return items.slice(first, after < 0 ? items.length : after).filter((i) => i.level === level);
+  }
+
+  /** The ids of the item and its sub-items. */
+  function subtree(id: string): string[] {
+    const at = items.findIndex((item) => item.id === id);
+    return at < 0 ? [] : items.slice(at, subtreeEnd(items, at)).map((item) => item.id);
+  }
+
+  const dragged = $derived(new Set(drag ? subtree(drag.id) : []));
+
+  /** The row with the drop line. No line shows when the item keeps its place. */
+  const dropLine = $derived.by(() => {
+    if (!drag || drag.gap === null) return undefined;
+    const siblings = siblingsOf(drag.id);
+    const from = siblings.findIndex((item) => item.id === drag!.id);
+    if (drag.gap === from || drag.gap === from + 1) return undefined;
+    const next = siblings[drag.gap];
+    if (next) return { id: next.id, side: 'before' as const };
+    // After the last sibling, the line goes below its last row that shows.
+    const under = new Set(subtree(siblings.at(-1)!.id));
+    const last = rows.filter((row) => under.has(row.item.id)).at(-1)!;
+    return { id: last.item.id, side: 'after' as const };
+  });
+
+  function startDrag(event: PointerEvent, id: string): void {
+    if (event.button !== 0 || readOnly) return;
+    // No text selection during the drag. The focused field keeps the focus.
+    event.preventDefault();
+    drag = { id, gap: null };
+  }
+
+  function pointermove(event: PointerEvent): void {
+    if (!drag) return;
+    const y = event.clientY;
+    const boxOf = (id: string) =>
+      root.querySelector(`[data-row="${id}"]`)?.getBoundingClientRect();
+    // Each sibling is one block with its sub-items that show.
+    const blocks = siblingsOf(drag.id).map((sibling) => {
+      const boxes = subtree(sibling.id).flatMap((id) => boxOf(id) ?? []);
+      return { top: boxes[0].top, bottom: boxes.at(-1)!.bottom };
+    });
+    // Outside the items with the same parent, there is no place.
+    const inside = blocks.length && y >= blocks[0].top && y <= blocks.at(-1)!.bottom;
+    const gap = inside ? blocks.filter((box) => (box.top + box.bottom) / 2 < y).length : null;
+    drag = { id: drag.id, gap };
+    // A long list scrolls when the pointer is near an edge.
+    const scroller = essay ? root.parentElement! : root;
+    const box = scroller.getBoundingClientRect();
+    const edge = 40;
+    if (y < box.top + edge) scroller.scrollTop -= edge / 2;
+    else if (y > box.bottom - edge) scroller.scrollTop += edge / 2;
+  }
+
+  function pointerup(): void {
+    if (!drag) return;
+    const { id, gap } = drag;
+    drag = null;
+    if (gap === null || readOnly) return;
+    const from = siblingsOf(id).findIndex((item) => item.id === id);
+    const to = gap > from ? gap - 1 : gap;
+    if (from < 0 || to === from) return;
+    // The typed text of the focused field goes in first, so one undo reverses only the move.
+    const focused = (document.activeElement as HTMLElement | null)?.dataset.item;
+    if (focused && focused !== id) commit(focused, true);
+    keep(id, () => moveItem(editor.state, id, to));
+  }
+
+  function dragKey(event: KeyboardEvent): void {
+    if (!drag || event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    drag = null;
+  }
 
   onMount(() => {
     const changed = ({ transaction }: { transaction: Transaction }) => {
@@ -470,6 +555,13 @@
   }
 </script>
 
+<svelte:window
+  onkeydowncapture={dragKey}
+  onpointermove={pointermove}
+  onpointerup={pointerup}
+  onpointercancel={() => (drag = null)}
+/>
+
 <div class={['outline-tab', { essay }]} role="presentation" bind:this={root} onkeydown={tabKey}>
   {#if topic}
     <p class="topic" dir={lang === 'ar' ? 'rtl' : 'ltr'} {lang}>
@@ -496,6 +588,9 @@
             current={!essay && current === row.item.id}
             highlighted={!essay && $linkHover === row.item.id}
             {readOnly}
+            dragging={dragged.has(row.item.id)}
+            drop={dropLine?.id === row.item.id ? dropLine.side : undefined}
+            ongrip={(event) => startDrag(event, row.item.id)}
             menu={menuOf(row.item)}
             ontoggle={() => keep(row.item.id, () => toggleCollapsed(editor.state, row.item.id))}
             oninput={() => typed(row.item.id)}

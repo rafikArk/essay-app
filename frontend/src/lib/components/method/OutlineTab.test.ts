@@ -390,3 +390,103 @@ describe('OutlineTab pointer controls (FR-046)', () => {
     expect(NEW.every(entry)).toBe(true);
   });
 });
+
+describe('OutlineTab drag (FR-047)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const rowsOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.outline-row')];
+  const lines = (root: HTMLElement) =>
+    rowsOf(root).map((row) =>
+      row.classList.contains('before') ? 'b' : row.classList.contains('after') ? 'a' : '-',
+    );
+
+  async function send(target: EventTarget, type: string, clientY = 0): Promise<void> {
+    target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientY }));
+    await settle();
+  }
+
+  /** Drags the grip of the row `from` to the height `y`. Each row is 40 high. */
+  async function drag(root: HTMLElement, from: number, y: number, drop = true): Promise<void> {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const at = rowsOf(root).indexOf(this as HTMLElement);
+      return new DOMRect(0, at * 40, 100, 40);
+    });
+    await send(rowsOf(root)[from].querySelector('.grip')!, 'pointerdown', from * 40 + 20);
+    await send(window, 'pointermove', y);
+    if (drop) await send(window, 'pointerup', y);
+  }
+
+  // Rows: a, b (sub-item of a), c, d (sub-item of c), e.
+  const tree = () =>
+    show([para('p', 'a'), para('q', 'b'), para('r', 'c'), para('s', 'e')], 'a1 b2 c1 d2 e1');
+
+  it('moves an item, its sub-items, and their text, and one undo reverses the move', async () => {
+    const { editor, root } = tree();
+    const before = editor.getJSON();
+    await drag(root, 0, 170);
+    expect(shape(editor)).toBe('c1 d2 a1 b2 e1');
+    expect(blocks(editor).startsWith('pr:c pp:a pq:b ps:e')).toBe(true);
+    await press('z', ctrl);
+    expect(editor.getJSON()).toEqual(before);
+  });
+
+  it('shows the drop line only at the places of the siblings', async () => {
+    const { root } = tree();
+    await drag(root, 0, 100, false);
+    // Above the middle of the block of "c": the place does not change.
+    expect(lines(root)).toEqual(['-', '-', '-', '-', '-']);
+    await send(window, 'pointermove', 170);
+    expect(lines(root)).toEqual(['-', '-', '-', '-', 'b']);
+    await send(window, 'pointermove', 190);
+    expect(lines(root)).toEqual(['-', '-', '-', '-', 'a']);
+    // The sub-items go with their item.
+    expect(rowsOf(root).map((row) => row.classList.contains('dragging'))).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('gives no drop line and no move outside the items with the same parent', async () => {
+    const { editor, root } = show([para('p')], 'a1 b2 c2 d1');
+    await drag(root, 1, 140, false);
+    expect(lines(root)).toEqual(['-', '-', '-', '-']);
+    await send(window, 'pointermove', 10);
+    expect(lines(root)).toEqual(['-', '-', '-', '-']);
+    await send(window, 'pointerup', 10);
+    expect(shape(editor)).toBe('a1 b2 c2 d1');
+    await drag(root, 2, 45);
+    expect(shape(editor)).toBe('a1 c2 b2 d1');
+  });
+
+  it('cancels the drag with Escape', async () => {
+    const { editor, root } = tree();
+    await drag(root, 0, 190, false);
+    await send(window, 'pointermove', 190);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle();
+    expect(lines(root)).toEqual(['-', '-', '-', '-', '-']);
+    await send(window, 'pointerup', 190);
+    expect(shape(editor)).toBe('a1 b2 c1 d2 e1');
+  });
+
+  it('commits the typed text before the move', async () => {
+    const { editor, root } = show([para('p')], 'a1 b1');
+    root.querySelectorAll('textarea')[1].focus();
+    type('Typed');
+    await drag(root, 1, 5);
+    expect(texts(editor)).toEqual(['Typed', 'Topic a.']);
+    expect(focused().value).toBe('Typed');
+    await press('z', ctrl);
+    expect(texts(editor)).toEqual(['Topic a.', 'Typed']);
+  });
+
+  it('has no grip in a view-only essay', () => {
+    const { root } = show([para('p')], 'a1 b1', true);
+    expect(root.querySelector('.grip')).toBeNull();
+  });
+});

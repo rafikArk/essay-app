@@ -83,8 +83,8 @@ Branch `fix-outline-controls`, from `main`. Rules: 002 `spec.md` FR-046 and FR-0
 
 ### Phase B: drag grip
 
-- [ ] T056 Write failing tests first: a drag moves the item, its sub-items, and their linked text among siblings. Other places give no drop line. `Escape` cancels. One undo reverses. A view-only essay has no grip.
-- [ ] T057 Add the grip to `OutlineRow.svelte` with the `grip` icon, `aria-hidden`, for a pointer only (pattern: `ReorderRow.svelte`).
-- [ ] T058 Add the pointer drag and drop line to `OutlineTab.svelte` (pattern: `ReorderMode.svelte`, with edge scroll). Offer only places among items with the same parent. The drop calls `moveItem`. Commit typed text before the move.
-- [ ] T059 Check the grip and the drop line in the pane and in `place="essay"`, in both directions. Add the `dragging` and `drop target` states of the outline row to the 005 gallery.
-- [ ] T060 Add tests. `make check` passes.
+- [x] T056 Write failing tests first: a drag moves the item, its sub-items, and their linked text among siblings. Other places give no drop line. `Escape` cancels. One undo reverses. A view-only essay has no grip.
+- [x] T057 Add the grip to `OutlineRow.svelte` with the `grip` icon, `aria-hidden`, for a pointer only (pattern: `ReorderRow.svelte`).
+- [x] T058 Add the pointer drag and drop line to `OutlineTab.svelte` (pattern: `ReorderMode.svelte`, with edge scroll). Offer only places among items with the same parent. The drop calls `moveItem`. Commit typed text before the move.
+- [x] T059 Check the grip and the drop line in the pane and in `place="essay"`, in both directions. Add the `dragging` and `drop target` states of the outline row to the 005 gallery.
+- [x] T060 Add tests. `make check` passes.

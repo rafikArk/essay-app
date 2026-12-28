@@ -170,7 +170,8 @@
       lang: 'ar',
     },
   ];
-  // The rows are: rest, colored, sub-item, collapsed, written, current, view-only, and Arabic.
+  // The rows are: rest, colored, sub-item, collapsed, written, current, dragging, drop target,
+  // view-only, and Arabic.
   const outlineRows: (Partial<ComponentProps<typeof OutlineRow>> & { text: string })[] = [
     { text: 'Rest' },
     { text: 'Section color', color: 'blue', section: 2 },
@@ -180,6 +181,9 @@
     { text: 'An item with notes', noted: true, written: true },
     { text: 'The item of the block at the cursor', current: true },
     { text: long, level: 3 },
+    { text: 'Dragging', dragging: true },
+    { text: 'Drop target: the line is before this row', drop: 'before' },
+    { text: 'Drop target: the line is after this row', drop: 'after' },
     { text: 'View-only', readOnly: true, hasChildren: true },
     { text: 'المدن والحرارة: urban heat في الأحياء القديمة', lang: 'ar', color: 'green' },
   ];
