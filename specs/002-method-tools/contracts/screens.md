@@ -38,15 +38,20 @@ Each screen follows the 005 "Checklist for a new screen (002 to 004)".
 
 - The topic at the top, in the essay language and direction, muted, one or more lines (FR-001).
 - A move of an item also moves its linked text (FR-013). One undo reverses both.
-- Item rows in preorder. Each row: a section color bar (level 1, `--selected-bar-width`, group color token), a disclosure button when it has sub-items, the text field, a written mark, and a `more` menu.
+- Item rows in preorder. Each row: a section color bar (level 1, `--selected-bar-width`, group color token), a drag grip, a disclosure button when it has sub-items, the text field, a written mark, and a `more` menu.
+- Drag grip (FR-047): for a pointer only, as in Reorder rows. A drag moves the item and its sub-items among the items with the same parent. A drop line shows only at those places. `Escape` cancels the drag. A view-only essay shows no grip.
+- "Add item" button (FR-046): under the list, above the count. It adds a main item at the end and puts the cursor in it. Its tooltip shows `Ctrl+Enter`. It is hidden in a view-only essay. An empty outline shows only the empty state action.
 - Level indent: `--space-4` for each level, on the inline-start side.
 - The written mark is the `check` icon in `--color-text-muted` with the accessible name "Written". Color is never the only sign (spec Assumptions).
 - The section color has a text name in the `more` menu and in the accessible name of the row ("Section 2, blue").
 - Under the list: "12 items (10 to 15 advised)" in `--text-caption`. Outside the range, the text says the count and the advice. It never blocks (FR-006).
-- `more` menu: Write paragraph or Go to text, Link current block here, Section color (level 1), Add note, Delete.
+- `more` menu: Write paragraph or Go to text, Link current block here, Add item below, Move up, Move down, Indent, Outdent, Section color (level 1), Add note, Delete.
+  - The new entries show their keys: `Ctrl+Enter`, `Alt+Shift+ArrowUp`, `Alt+Shift+ArrowDown`, `Tab`, `Shift+Tab`.
+  - An entry that cannot apply is disabled. In a view-only essay, all five are disabled.
+  - A menu taller than the window scrolls.
 - Item text is in the essay language and direction, in a bidi isolate. The row frame follows the interface direction.
 
-**Outline in the essay column** (006): the outline component has the prop `place`, with the values `pane` (default) and `essay`. With `essay`, the outline takes the place of the essay column, with the essay column width. It shows no essay text. The rebuild outline view of 006 uses it.
+**Outline in the essay column** (006): the outline component has the prop `place`, with the values `pane` (default) and `essay`. With `essay`, the outline takes the place of the essay column, with the essay column width. It shows no essay text. It keeps the grip, the "Add item" button, and the five new menu entries. The rebuild outline view of 006 uses it.
 
 ### Links in the essay (US1)
 
@@ -115,7 +120,7 @@ Each key has an Arabic text of the same meaning in `ar.json`. The user checks th
 | Component | Based on | States |
 |---|---|---|
 | Tab list | 005 toggle button rules, `role="tablist"` | rest, hover, selected, focus-visible, disabled, icon-only (003) |
-| Outline row | 005 list row and text field | rest, hover, selected, focus-visible (field), collapsed, written, view-only |
+| Outline row | 005 list row and text field | rest, hover, selected, focus-visible (field), collapsed, written, dragging, drop target, view-only |
 | Version card | 005 list row | rest, hover, chosen, focus-visible, view-only |
 | Reorder row | 005 list row with a grip | rest, hover, selected, dragging, drop target, focus-visible |
 | Note row and note editor | 005 list row, essay editor styles | rest, hover, selected, focus-visible, view-only |

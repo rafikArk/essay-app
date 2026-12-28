@@ -8,6 +8,7 @@
   import { redo, undo } from '@tiptap/pm/history';
   import { TextSelection, type Transaction } from '@tiptap/pm/state';
   import { flushSync, onMount, tick, untrack } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
   import { writable } from 'svelte/store';
   import type { EssayVersion } from '../../api/history';
   import { isLinkedType } from '../../editor/extensions/outline-link';
@@ -33,7 +34,7 @@
     writtenItems,
   } from '../../method/query';
   import type { OutlineItem, SectionColor } from '../../method/types';
-  import { isModAltKey } from '../../shortcuts';
+  import { isModAltKey, keysOf } from '../../shortcuts';
   import { linkHover } from '../../stores/linkHover';
   import { notes } from '../../stores/notes';
   import { previewNotes } from '../../stores/preview';
@@ -41,9 +42,11 @@
   import type { EssayLang } from '../../text/bidi';
   import { showNotice, type UndoNotice } from '../../ui/undoNotice';
   import BidiText from '../BidiText.svelte';
+  import Button from '../Button.svelte';
   import EmptyState from '../EmptyState.svelte';
   import type { MenuItem } from '../Menu.svelte';
   import Toast from '../Toast.svelte';
+  import { tooltip } from '../Tooltip';
   import OutlineRow from './OutlineRow.svelte';
 
   let {
@@ -95,6 +98,8 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   let countTimer: ReturnType<typeof setTimeout> | undefined;
   const notice = writable<UndoNotice | null>(null);
+  /** The dragged item, and the place of the drop among its siblings. */
+  let drag = $state.raw<{ id: string; gap: number | null } | null>(null);
 
   const items = $derived(outlineItems(doc));
   const count = $derived(outlineStats(doc).topLevel);
@@ -123,12 +128,108 @@
     });
   });
 
+  /** The items with the same parent as the item. */
+  function siblingsOf(id: string): OutlineItem[] {
+    const at = items.findIndex((item) => item.id === id);
+    if (at < 0) return [];
+    const { level } = items[at];
+    let first = at;
+    while (first > 0 && items[first - 1].level >= level) first--;
+    const after = items.findIndex((item, i) => i > at && item.level < level);
+    return items.slice(first, after < 0 ? items.length : after).filter((i) => i.level === level);
+  }
+
+  /** The ids of the item and its sub-items. */
+  function subtree(id: string): string[] {
+    const at = items.findIndex((item) => item.id === id);
+    return at < 0 ? [] : items.slice(at, subtreeEnd(items, at)).map((item) => item.id);
+  }
+
+  const dragged = $derived(new Set(drag ? subtree(drag.id) : []));
+
+  /** The row with the drop line. No line shows when the item keeps its place. */
+  const dropLine = $derived.by(() => {
+    if (!drag || drag.gap === null) return undefined;
+    const siblings = siblingsOf(drag.id);
+    const from = siblings.findIndex((item) => item.id === drag!.id);
+    if (drag.gap === from || drag.gap === from + 1) return undefined;
+    const next = siblings[drag.gap];
+    if (next) return { id: next.id, side: 'before' as const };
+    // After the last sibling, the line goes below its last row that shows.
+    const under = new Set(subtree(siblings.at(-1)!.id));
+    // A parent that collapses during the drag hides all the siblings.
+    const last = rows.filter((row) => under.has(row.item.id)).at(-1);
+    return last && { id: last.item.id, side: 'after' as const };
+  });
+
+  function startDrag(event: PointerEvent, id: string): void {
+    if (event.button !== 0 || readOnly) return;
+    // No text selection during the drag. The focused field keeps the focus.
+    event.preventDefault();
+    drag = { id, gap: null };
+  }
+
+  /** The place of the drop among the siblings at the pointer, or null where there is none. */
+  function gapAt(id: string, { clientX: x, clientY: y }: PointerEvent): number | null {
+    const boxOf = (id: string) =>
+      root.querySelector(`[data-row="${id}"]`)?.getBoundingClientRect();
+    // Each sibling is one block with its sub-items that show.
+    const blocks = siblingsOf(id).flatMap((sibling) => {
+      const boxes = subtree(sibling.id).flatMap((id) => boxOf(id) ?? []);
+      return boxes.length ? [{ top: boxes[0].top, bottom: boxes.at(-1)!.bottom }] : [];
+    });
+    // Outside the list, or outside the items with the same parent, there is no place.
+    const list = root.querySelector(':scope > ul')?.getBoundingClientRect();
+    if (!list || x < list.left || x > list.right) return null;
+    if (!blocks.length || y < blocks[0].top || y > blocks.at(-1)!.bottom) return null;
+    return blocks.filter((box) => (box.top + box.bottom) / 2 < y).length;
+  }
+
+  function pointermove(event: PointerEvent): void {
+    if (!drag) return;
+    // The release did not reach the window.
+    if (event.buttons === 0) {
+      drag = null;
+      return;
+    }
+    const y = event.clientY;
+    drag = { id: drag.id, gap: gapAt(drag.id, event) };
+    // A long list scrolls when the pointer is near an edge.
+    const scroller = essay ? root.parentElement! : root;
+    const box = scroller.getBoundingClientRect();
+    const edge = 40;
+    if (y < box.top + edge) scroller.scrollTop -= edge / 2;
+    else if (y > box.bottom - edge) scroller.scrollTop += edge / 2;
+  }
+
+  function pointerup(event: PointerEvent): void {
+    if (!drag) return;
+    const { id } = drag;
+    const gap = gapAt(id, event);
+    drag = null;
+    if (gap === null || readOnly) return;
+    const from = siblingsOf(id).findIndex((item) => item.id === id);
+    const to = gap > from ? gap - 1 : gap;
+    if (from < 0 || to === from) return;
+    // The move of the rows can take the focus from a field of another item also.
+    const focused = (document.activeElement as HTMLElement | null)?.dataset.item;
+    keep(focused ?? id, () => moveItem(editor.state, id, to));
+  }
+
+  function dragKey(event: KeyboardEvent): void {
+    if (!drag || event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    drag = null;
+  }
+
   onMount(() => {
     const changed = ({ transaction }: { transaction: Transaction }) => {
       const state = editor.state;
       readOnly = !editor.isEditable;
       cursorBlock = state.selection.$from.index(0);
       if (!transaction.docChanged) return;
+      if (drag && !outlineItems(state.doc).some((item) => item.id === drag!.id)) drag = null;
       doc = state.doc;
       // A change that is not from the focused field ends its undo step.
       if (transaction.getMeta('outlineField') === undefined) session = null;
@@ -217,6 +318,15 @@
     keep(id, () => moveItem(editor.state, id, index + step));
   }
 
+  function shiftLevel(id: string, out: boolean): void {
+    if (!readOnly) keep(id, () => (out ? outdentItem : indentItem)(editor.state, id));
+  }
+
+  function addBelow(item: OutlineItem): void {
+    commit(item.id, true);
+    add(item.id, item.level);
+  }
+
   function remove(id: string): void {
     if (readOnly) return;
     const at = rows.findIndex((row) => row.item.id === id);
@@ -277,8 +387,51 @@
       disabled: readOnly,
       onselect: () => void addNote({ kind: 'item', ref: item.id }),
     };
+    // Each entry does the same as its key. The field takes the focus first, as with the key.
+    const onField = (action: () => void) => () => {
+      field(item.id)?.focus();
+      action();
+    };
+    // A sibling is the nearest item on that side that is not deeper.
+    const at = items.findIndex((other) => other.id === item.id);
+    let before = at - 1;
+    while (before >= 0 && items[before].level > item.level) before--;
+    const after = items[subtreeEnd(items, at)];
+    const outlineActions: MenuItem[] = [
+      {
+        label: $t('outline.addBelow'),
+        keys: 'Control+Enter',
+        disabled: readOnly,
+        onselect: () => addBelow(item),
+      },
+      {
+        label: $t('outline.moveUp'),
+        keys: 'Alt+Shift+ArrowUp',
+        disabled: readOnly || items[before]?.level !== item.level,
+        onselect: onField(() => move(item.id, -1)),
+      },
+      {
+        label: $t('outline.moveDown'),
+        keys: 'Alt+Shift+ArrowDown',
+        disabled: readOnly || after?.level !== item.level,
+        onselect: onField(() => move(item.id, 1)),
+      },
+      {
+        label: $t('outline.indent'),
+        keys: 'Tab',
+        disabled: readOnly || !indentItem(editor.state, item.id),
+        onselect: onField(() => shiftLevel(item.id, false)),
+      },
+      {
+        label: $t('outline.outdent'),
+        keys: 'Shift+Tab',
+        disabled: readOnly || item.level === 1,
+        onselect: onField(() => shiftLevel(item.id, true)),
+      },
+    ];
     return [
       ...(essay ? [] : textActions),
+      ...outlineActions,
       ...(item.level !== 1 || readOnly
         ? []
         : COLORS.map((color) => ({
@@ -333,10 +486,7 @@
         void addNote({ kind: 'item', ref: id });
       };
     } else if (key === 'Enter' && ctrl && !shift && !alt) {
-      action = () => {
-        commit(id, true);
-        add(id, item.level);
-      };
+      action = () => addBelow(item);
     } else if (!essay && key === 'Enter' && alt && !ctrl && !shift) {
       action = () => {
         commit(id, true);
@@ -350,9 +500,7 @@
     } else if ((key === 'ArrowUp' || key === 'ArrowDown') && alt && shift && !ctrl) {
       action = () => move(id, key === 'ArrowUp' ? -1 : 1);
     } else if (key === 'Tab' && !ctrl && !alt) {
-      action = () => {
-        if (!readOnly) keep(id, () => (shift ? outdentItem : indentItem)(editor.state, id));
-      };
+      action = () => shiftLevel(id, shift);
     } else if (ctrl && !alt && !shift && (key === '.' || event.code === 'Period')) {
       action = () => keep(id, () => toggleCollapsed(editor.state, id));
     } else if (ctrl && shift && !alt && key === 'Backspace') {
@@ -420,6 +568,13 @@
   }
 </script>
 
+<svelte:window
+  onkeydowncapture={dragKey}
+  onpointermove={pointermove}
+  onpointerup={pointerup}
+  onpointercancel={() => (drag = null)}
+/>
+
 <div class={['outline-tab', { essay }]} role="presentation" bind:this={root} onkeydown={tabKey}>
   {#if topic}
     <p class="topic" dir={lang === 'ar' ? 'rtl' : 'ltr'} {lang}>
@@ -446,6 +601,9 @@
             current={!essay && current === row.item.id}
             highlighted={!essay && $linkHover === row.item.id}
             {readOnly}
+            dragging={dragged.has(row.item.id)}
+            drop={dropLine?.id === row.item.id ? dropLine.side : undefined}
+            ongrip={(event) => startDrag(event, row.item.id)}
             menu={menuOf(row.item)}
             ontoggle={() => keep(row.item.id, () => toggleCollapsed(editor.state, row.item.id))}
             oninput={() => typed(row.item.id)}
@@ -455,6 +613,20 @@
         </li>
       {/each}
     </ul>
+    {#if !readOnly}
+      <div class="add">
+        <Button
+          aria-keyshortcuts={keysOf('outline.addItem')}
+          onclick={() => add(null, 1)}
+          {@attach fromAction(tooltip, () => ({
+            label: $t('outline.add'),
+            keys: keysOf('outline.addItem'),
+          }))}
+        >
+          {$t('outline.add')}
+        </Button>
+      </div>
+    {/if}
     <p class="count">
       {count === 1 ? $t('outline.countOne') : $t('outline.count', { count })}
     </p>
@@ -520,6 +692,11 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .add {
+    margin-block-start: var(--space-2);
+    padding-inline: var(--space-2);
   }
 
   .count {

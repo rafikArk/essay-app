@@ -31,7 +31,12 @@
     /** The pointer or the focus is on a link bar of the item. */
     highlighted?: boolean;
     readOnly?: boolean;
+    /** The item moves with a drag. */
+    dragging?: boolean;
+    /** The side of the row that has the drop line. */
+    drop?: 'before' | 'after';
     menu?: MenuItem[];
+    ongrip?: (event: PointerEvent) => void;
     ontoggle?: () => void;
     oninput?: () => void;
     onblur?: () => void;
@@ -53,7 +58,10 @@
     current = false,
     highlighted = false,
     readOnly = false,
+    dragging = false,
+    drop,
     menu = [],
+    ongrip,
     ontoggle,
     oninput,
     onblur,
@@ -74,7 +82,7 @@
 <!-- The keys come from the controls inside. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-  class={['outline-row', { highlighted }]}
+  class={['outline-row', drop, { highlighted, dragging }]}
   role="group"
   aria-label={name}
   aria-current={current || undefined}
@@ -85,6 +93,10 @@
   {onkeydown}
 >
   <span class="bar"></span>
+  <!-- The grip is for a pointer only. Alt+Shift+Arrow does the same move. -->
+  {#if !readOnly}
+    <span class="grip" aria-hidden="true" onpointerdown={ongrip}><UiIcon name="grip" /></span>
+  {/if}
   {#if hasChildren}
     <button
       type="button"
@@ -177,6 +189,45 @@
     inline-size: var(--selected-bar-width);
     border-radius: var(--radius-small);
     background: var(--row-color);
+  }
+
+  .grip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--size-target-min);
+    block-size: var(--size-target-min);
+    color: var(--color-text-muted);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .dragging {
+    opacity: 0.5;
+  }
+
+  .dragging .grip {
+    cursor: grabbing;
+  }
+
+  /* The drop line shows the target of a drag. */
+  .before::after,
+  .after::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    block-size: var(--focus-ring-width);
+    background: var(--color-accent);
+  }
+
+  .before::after {
+    inset-block-start: calc(var(--focus-ring-width) / -2);
+  }
+
+  .after::after {
+    inset-block-end: calc(var(--focus-ring-width) / -2);
   }
 
   .disclosure {
