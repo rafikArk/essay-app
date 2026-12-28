@@ -42,7 +42,7 @@ description: "Tasks for 009 libraries"
 - [X] T012 [P] [US5] Add `CarryOver(rec, defaultDB)` in `internal/libraries/carryover.go` (research R5). Under the record lock, write only if the record is still fresh. Test first in `internal/libraries/carryover_test.go`: `ar` and `dark`, bad values, no library, library file unchanged.
 - [X] T013 [P] [US5] Add the `Shared` interface and `SetShared(s, rec)` to `internal/settings/service.go` (research R6). `Get` and `Update` use the record for `language` and `theme`. All present tests must pass without a record.
 - [X] T014 [US5] Test in `internal/settings/service_test.go`: with a record, shared keys go to the record and other keys to the library. A patch with both kinds and a record failure returns `storage` and writes nothing to the library. Change `internal/settings/service.go` until the test passes.
-- [ ] T015 Check: `make check`.
+- [X] T015 Check: `make check`.
 
 ## Phase 3: Start and process model
 
