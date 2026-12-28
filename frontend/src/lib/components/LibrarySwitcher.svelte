@@ -4,19 +4,40 @@
   import { onDestroy, untrack } from 'svelte';
   import { t } from '../i18n';
   import {
+    chooseFolder,
+    inspectFolder,
     listLibraries,
     openLibrary,
+    removeLibrary,
     showLibraryFolder,
     type LibraryItem,
     type LibraryList,
   } from '../api/libraries';
   import { report } from '../stores/library';
-  import { openingNotice, panes, switcherOpen } from '../stores/ui';
-  import { isolate } from '../text/isolate';
-  import { showNotice } from '../ui/undoNotice';
+  import { showOpening } from '../stores/openingNotice';
+  import { panes, switcherOpen } from '../stores/ui';
+  import { isolate, isolateLtr } from '../text/isolate';
+  import Button from './Button.svelte';
+  import ConfirmDialog from './ConfirmDialog.svelte';
+  import Dialog from './Dialog.svelte';
   import Menu, { type MenuItem } from './Menu.svelte';
+  import NewLibraryDialog from './NewLibraryDialog.svelte';
+  import RemoveLibrariesDialog from './RemoveLibrariesDialog.svelte';
 
-  const OPENING_MS = 3000;
+  const id = $props.id();
+  // The one dialog that is open.
+  let dialog = $state.raw<
+    | { kind: 'new'; parent: string }
+    | { kind: 'missing'; name: string; folder: string }
+    | { kind: 'create'; name: string; folder: string }
+    | { kind: 'remove' }
+    | null
+  >(null);
+  const close = () => (dialog = null);
+
+  // The parent folder. A root keeps its separator.
+  const parentOf = (folder: string) =>
+    folder.replace(/[\\/][^\\/]*$/, '').replace(/^([A-Za-z]:)?$/, (_, drive) => `${drive ?? ''}/`);
 
   let list = $state.raw<LibraryList | null>(null);
 
@@ -43,29 +64,64 @@
   });
   onDestroy(() => switcherOpen.set(false));
 
-  async function select(item: LibraryItem): Promise<void> {
-    // A library that is not found does not open. The default library belongs to the app.
-    if (item.state === 'open' || (item.state === 'notFound' && !item.isDefault)) return;
+  async function openFolder(folder: string, name: string, create: boolean): Promise<void> {
     try {
-      await openLibrary(item.folder, false);
+      await openLibrary(folder, create);
     } catch (error) {
       report(error);
       return;
     }
-    openingNotice.set({ ...showNotice(0, item.name), remainingMs: OPENING_MS });
+    showOpening(name);
+  }
+
+  function select(item: LibraryItem): void {
+    if (item.state === 'open') return;
+    // The default library belongs to the app, so it opens also when it is not found.
+    if (item.state === 'notFound' && !item.isDefault) {
+      dialog = { kind: 'missing', name: item.name, folder: item.folder };
+    } else void openFolder(item.folder, item.name, false);
+  }
+
+  async function openChosen(): Promise<void> {
+    try {
+      const folder = await chooseFolder('');
+      if (!folder) return;
+      const found = await inspectFolder(folder);
+      if (found.isCurrent) return;
+      if (found.kind === 'library' || found.folder === list?.default.folder) {
+        await openFolder(found.folder, found.name, false);
+      } else if (found.kind === 'noLibrary') {
+        dialog = { kind: 'create', name: found.name, folder: found.folder };
+      } else report({ code: 'not_found', detail: found.folder });
+    } catch (error) {
+      report(error);
+    }
+  }
+
+  async function removeMissing(folder: string): Promise<void> {
+    close();
+    try {
+      list = await removeLibrary(folder);
+    } catch (error) {
+      report(error);
+    }
   }
 
   const items = $derived.by((): MenuItem[] => {
     const section = $t('libraries.section');
     const libraries = list ? [list.default, ...list.recent] : [];
     const commands: MenuItem[] = [
-      // Phase 6 connects the dialogs (tasks.md T038).
-      { label: $t('libraries.new'), onselect: () => {} },
-      { label: $t('libraries.open'), onselect: () => {} },
+      {
+        label: $t('libraries.new'),
+        onselect: () => {
+          if (list) dialog = { kind: 'new', parent: parentOf(list.current.folder) };
+        },
+      },
+      { label: $t('libraries.open'), onselect: () => void openChosen() },
       { label: $t('libraries.show'), onselect: () => void showLibraryFolder().catch(report) },
       {
         label: $t('libraries.remove'),
-        onselect: () => {},
+        onselect: () => (dialog = { kind: 'remove' }),
         disabled: !list?.recent.some((item) => !item.isDefault && item.state !== 'open'),
       },
     ];
@@ -82,7 +138,7 @@
           role: 'menuitemradio',
           checked: item.state === 'open',
           section,
-          onselect: () => void select(item),
+          onselect: () => select(item),
         };
       }),
       ...commands.map((item) => ({
@@ -108,6 +164,40 @@
     bind:open={$switcherOpen}
   />
 </div>
+
+{#if dialog?.kind === 'new'}
+  <NewLibraryDialog parent={dialog.parent} onclose={close} />
+{:else if dialog?.kind === 'remove'}
+  <RemoveLibrariesDialog onclose={close} />
+{:else if dialog?.kind === 'create'}
+  {@const chosen = dialog}
+  <ConfirmDialog
+    title={$t('libraries.createTitle')}
+    message={$t('libraries.createConfirm', { folder: isolateLtr(chosen.folder) })}
+    confirmLabel={$t('libraries.create')}
+    cancelLabel={$t('dialog.cancel')}
+    variant="primary"
+    onconfirm={() => {
+      const { folder, name } = chosen;
+      close();
+      void openFolder(folder, name, true);
+    }}
+    oncancel={close}
+  />
+{:else if dialog?.kind === 'missing'}
+  {@const missing = dialog}
+  <Dialog width="confirm" role="alertdialog" aria-labelledby="{id}-missing" oncancel={close}>
+    <h2 id="{id}-missing">{$t('libraries.missingTitle')}</h2>
+    <p><bdi>{missing.name}</bdi></p>
+    <p><bdi dir="ltr">{missing.folder}</bdi></p>
+    <div class="actions">
+      <Button variant="danger-quiet" onclick={() => removeMissing(missing.folder)}>
+        {$t('libraries.removeTitle')}
+      </Button>
+      <Button data-autofocus onclick={close}>{$t('dialog.close')}</Button>
+    </div>
+  </Dialog>
+{/if}
 
 <style>
   .switcher {

@@ -83,13 +83,13 @@ description: "Tasks for 009 libraries"
 
 **Goal**: all flows of contracts/switcher-ui.md work.
 
-- [ ] T036 [P] [US1] Add `frontend/src/lib/components/NewLibraryDialog.svelte`: name, location, full target path, `libraries.syncWarning`, field errors. Test first in `frontend/src/lib/components/NewLibraryDialog.test.ts`.
-- [ ] T037 [P] [US4] Add `frontend/src/lib/components/RemoveLibrariesDialog.svelte`. Test first in `frontend/src/lib/components/RemoveLibrariesDialog.test.ts`.
-- [ ] T038 [US3] Connect the flows in `frontend/src/lib/components/LibrarySwitcher.svelte`: New library, Open library, create confirm with `ConfirmDialog`, not-found dialog, Remove from list. Test first in `frontend/src/lib/components/LibrarySwitcher.test.ts`.
-- [ ] T039 [P] [US2] Show the start notice in a `Banner` with a Close button in `frontend/src/App.svelte`. Read it again at each `libraries:notice` event, and test that case. Test first in `frontend/src/App.test.ts`.
-- [ ] T040 [P] Add the Library and Location rows to About in `frontend/src/lib/components/Settings.svelte`. Test first in `frontend/src/lib/components/Settings.test.ts`.
-- [ ] T041 [P] Add `app.librarySwitcher` to `docs/design/ui-shortcuts.md`, and the switcher, `MenuItem.detail`, and the dialogs to `docs/design/components.md`.
-- [ ] T042 Check: `make check`.
+- [x] T036 [P] [US1] Add `frontend/src/lib/components/NewLibraryDialog.svelte`: name, location, full target path, `libraries.syncWarning`, field errors. Test first in `frontend/src/lib/components/NewLibraryDialog.test.ts`.
+- [x] T037 [P] [US4] Add `frontend/src/lib/components/RemoveLibrariesDialog.svelte`. Test first in `frontend/src/lib/components/RemoveLibrariesDialog.test.ts`.
+- [x] T038 [US3] Connect the flows in `frontend/src/lib/components/LibrarySwitcher.svelte`: New library, Open library, create confirm with `ConfirmDialog`, not-found dialog, Remove from list. Test first in `frontend/src/lib/components/LibrarySwitcher.test.ts`.
+- [x] T039 [P] [US2] Show the start notice in a `Banner` with a Close button in `frontend/src/App.svelte`. Read it again at each `libraries:notice` event, and test that case. Test first in `frontend/src/App.test.ts`.
+- [x] T040 [P] Add the Library and Location rows to About in `frontend/src/lib/components/Settings.svelte`. Test first in `frontend/src/lib/components/Settings.test.ts`.
+- [x] T041 [P] Add `app.librarySwitcher` to `docs/design/ui-shortcuts.md`, and the switcher, `MenuItem.detail`, and the dialogs to `docs/design/components.md`.
+- [x] T042 Check: `make check`.
 
 ## Phase 7: User documents
 

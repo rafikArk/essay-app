@@ -9,7 +9,7 @@ import { openingNotice, panes, switcherOpen } from '../stores/ui';
 import LibrarySwitcher from './LibrarySwitcher.svelte';
 
 const calls = vi.hoisted(() => [] as unknown[][]);
-const state = vi.hoisted(() => ({ openError: '', recent: [] as object[] }));
+const state = vi.hoisted(() => ({ openError: '', recent: [] as object[], picked: '', kind: 'library' }));
 
 vi.mock('../../../wailsjs/runtime/runtime', () => ({ EventsOn: () => {} }));
 vi.mock('../../../wailsjs/go/libraries/Service', () => {
@@ -25,6 +25,20 @@ vi.mock('../../../wailsjs/go/libraries/Service', () => {
       calls.push(['Open', ...args]);
     },
     ShowInFileManager: async () => void calls.push(['Show']),
+    ChooseFolder: async (start: string) => {
+      calls.push(['Choose', start]);
+      return state.picked;
+    },
+    Inspect: async (folder: string) => ({
+      kind: state.kind,
+      folder,
+      name: folder.split('/').at(-1),
+      isCurrent: folder === current.folder,
+    }),
+    Remove: async (folder: string) => {
+      calls.push(['Remove', folder]);
+      return { current, default: { ...current, state: 'open' }, recent: [] };
+    },
   };
 });
 
@@ -40,7 +54,7 @@ let target: HTMLElement;
 let view: object;
 
 const settle = async () => {
-  for (let i = 0; i < 5; i += 1) await Promise.resolve();
+  for (let i = 0; i < 12; i += 1) await Promise.resolve();
   flushSync();
 };
 const button = () => target.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!;
@@ -76,6 +90,8 @@ async function start(lang: Lang): Promise<void> {
 beforeEach(() => {
   calls.length = 0;
   state.openError = '';
+  state.picked = '';
+  state.kind = 'library';
   state.recent = [entry('Poems', 'available'), entry('Old', 'notFound')];
   openingNotice.set(null);
   failure.set(null);
@@ -141,12 +157,86 @@ describe.each([
     expect(get(openingNotice)).toMatchObject({ title: 'Poems', remainingMs: 3000 });
   });
 
-  it('does nothing for the open library and for a library that is not found', async () => {
+  it('does nothing for the open library', async () => {
     await start(lang);
     await choose('essayapp');
-    await choose('Old');
     expect(calls).toEqual([]);
     expect(get(openingNotice)).toBeNull();
+  });
+
+  const dialog = () => target.querySelector('dialog');
+  const press = async (label: string) => {
+    [...dialog()!.querySelectorAll('button')]
+      .find((found) => found.textContent!.trim() === label)!
+      .click();
+    await settle();
+  };
+
+  it('tells the writer about a library that is not found, and can remove it', async () => {
+    await start(lang);
+    await choose('Old');
+    expect(dialog()!.querySelector('h2')!.textContent).toBe(text['libraries.missingTitle']);
+    expect([...dialog()!.querySelectorAll('bdi')].map((part) => part.textContent)).toEqual([
+      'Old',
+      '/home/writer/Old',
+    ]);
+    await press(text['dialog.close']);
+    expect(dialog()).toBeNull();
+    expect(calls).toEqual([]);
+    await choose('Old');
+    await press(text['libraries.removeTitle']);
+    expect(calls).toEqual([['Remove', '/home/writer/Old']]);
+    expect(dialog()).toBeNull();
+  });
+
+  it('opens the dialog for a new library in the parent of the open one', async () => {
+    await start(lang);
+    await choose(text['libraries.new']);
+    expect(dialog()!.querySelector('h2')!.textContent).toBe(text['libraries.newTitle']);
+    expect(dialog()!.querySelector('.location bdi')!.textContent).toBe('/data');
+  });
+
+  it('opens a chosen folder that has a library', async () => {
+    await start(lang);
+    // A cancel does nothing.
+    await choose(text['libraries.open']);
+    state.picked = '/media/usb/Novel';
+    await choose(text['libraries.open']);
+    expect(calls).toEqual([
+      ['Choose', ''],
+      ['Choose', ''],
+      ['Open', '/media/usb/Novel', false],
+    ]);
+    expect(get(openingNotice)).toMatchObject({ title: 'Novel' });
+  });
+
+  it('asks before it creates a library in a chosen folder', async () => {
+    await start(lang);
+    state.picked = '/media/usb/Empty';
+    state.kind = 'noLibrary';
+    await choose(text['libraries.open']);
+    expect(dialog()!.textContent).toContain('/media/usb/Empty');
+    await press(text['dialog.cancel']);
+    expect(dialog()).toBeNull();
+    expect(calls).toEqual([['Choose', '']]);
+    await choose(text['libraries.open']);
+    await press(text['libraries.create']);
+    expect(calls.at(-1)).toEqual(['Open', '/media/usb/Empty', true]);
+  });
+
+  it('does nothing for the current folder', async () => {
+    await start(lang);
+    state.kind = 'noLibrary';
+    state.picked = '/data/essayapp';
+    await choose(text['libraries.open']);
+    expect(dialog()).toBeNull();
+    expect(calls).toEqual([['Choose', '']]);
+  });
+
+  it('opens the Remove dialog', async () => {
+    await start(lang);
+    await choose(text['libraries.remove']);
+    expect(dialog()!.querySelector('h2')!.textContent).toBe(text['libraries.removeTitle']);
   });
 
   it('shows the folder in the file manager', async () => {

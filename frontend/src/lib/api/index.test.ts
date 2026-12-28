@@ -63,6 +63,7 @@ describe('api', () => {
     await loadSettings();
     expect(calls).toEqual([
       'on app:flush-request',
+      'on libraries:notice',
       'on library:changed',
       'on system:color-scheme',
       'Get',

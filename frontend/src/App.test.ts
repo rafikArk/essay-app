@@ -23,6 +23,7 @@ import {
 
 const state = vi.hoisted(() => ({
   calls: [] as string[],
+  notice: { kind: '', name: '', folder: '', reason: '' },
   handlers: new Map<string, (payload: unknown) => void>(),
   fail: false,
   /** The id of the next new essay. */
@@ -191,6 +192,7 @@ vi.mock('../wailsjs/go/libraries/Service', () => {
   const current = { folder: '/data/essayapp', name: 'essayapp', isDefault: true };
   return {
     List: async () => ({ current, default: { ...current, state: 'open' }, recent: [] }),
+    StartNotice: async () => state.notice,
   };
 });
 vi.mock('../wailsjs/go/library/Groups', () => ({ List: async () => [] }));
@@ -1249,4 +1251,34 @@ it('opens the library switcher with Mod-Alt-O, and the pane first (009 FR-023)',
   expect(menu()).toBeNull();
   await unmount(app);
   target.remove();
+});
+
+it('shows the start notice, and reads it again at each event (009 FR-019)', async () => {
+  const missing = { kind: 'lastMissing', name: 'Poems', folder: '/media/usb/Poems', reason: '' };
+  state.notice = missing;
+  const target = document.body.appendChild(document.createElement('div'));
+  const app = mount(App, { target });
+  flushSync();
+  const banner = () =>
+    [...target.querySelectorAll<HTMLElement>('[data-pane="editor"] .banner')].find((found) =>
+      found.textContent!.includes('Poems'),
+    );
+  const text = () => banner()?.textContent!.replace(/[\u2066-\u2069]/g, '');
+  const filled = (key: 'libraries.noticeMissing' | 'libraries.noticeFailed') =>
+    ar[key]
+      .replace('{name}', 'Poems')
+      .replace('{folder}', '/media/usb/Poems')
+      .replace('{reason}', 'locked');
+
+  await vi.waitFor(() => expect(text()).toContain(filled('libraries.noticeMissing')));
+  banner()!.querySelector('button')!.click();
+  flushSync();
+  expect(banner()).toBeUndefined();
+
+  state.notice = { ...missing, kind: 'lastFailed', reason: 'locked' };
+  state.handlers.get('libraries:notice')!(state.notice);
+  await vi.waitFor(() => expect(text()).toContain(filled('libraries.noticeFailed')));
+  await unmount(app);
+  target.remove();
+  state.notice = { kind: '', name: '', folder: '', reason: '' };
 });

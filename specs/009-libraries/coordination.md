@@ -15,3 +15,4 @@ Integration branch: `009-libraries` (from main 4838f9a). Spec: `spec.md`. Decisi
 - 2026-12-28: implement Phase 4 done (T023–T029). `make check` and the Windows `go vet` passed. See `checkpoint-phase4.md`. Next: Phase 5.
 - 2026-12-28: coordinator: Phase 8 app walk must also check the second-instance notice hand-off live (fallback while the default library is open in another window). Phase 4 had no window.
 - 2026-12-28: implement Phase 5 done (T030–T035). `make check` passed. New, Open, and Remove items wait for T038. No window was started. See `checkpoint-phase5.md`. Next: Phase 6.
+- 2026-12-28: implement Phase 6 done (T036–T042). `make check` passed. The gallery has no section for the new parts. No window was started. See `checkpoint-phase6.md`. Next: Phase 7.

@@ -1,8 +1,10 @@
 // The only file that listens to Wails events (contracts/events.md).
 import { EventsOn } from '../../../wailsjs/runtime/runtime';
+import type { StartNotice } from './libraries';
 
 export interface AppEvents {
   'app:flush-request': Record<string, never>;
+  'libraries:notice': StartNotice;
   'library:changed': { kind: 'group' | 'sheet'; ids: number[] };
   'system:color-scheme': { scheme: 'light' | 'dark' };
 }
@@ -11,6 +13,7 @@ type Handler<K extends keyof AppEvents> = (payload: AppEvents[K]) => void;
 
 const handlers: { [K in keyof AppEvents]: Set<Handler<K>> } = {
   'app:flush-request': new Set(),
+  'libraries:notice': new Set(),
   'library:changed': new Set(),
   'system:color-scheme': new Set(),
 };

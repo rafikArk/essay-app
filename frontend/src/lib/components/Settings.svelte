@@ -70,6 +70,10 @@
     <dl>
       <dt>{$t('settings.version')}</dt>
       <dd><bdi dir="ltr">{info.version}</bdi></dd>
+      <dt>{$t('settings.libraryName')}</dt>
+      <dd><bdi>{info.libraryName}</bdi></dd>
+      <dt>{$t('settings.libraryFolder')}</dt>
+      <dd><bdi dir="ltr">{info.libraryFolder}</bdi></dd>
       <dt>{$t('settings.libraryPath')}</dt>
       <dd><bdi dir="ltr">{info.libraryPath}</bdi></dd>
     </dl>
