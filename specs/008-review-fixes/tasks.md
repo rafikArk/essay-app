@@ -91,8 +91,8 @@ Branch `fix-outline-controls`, from `main`. Rules: 002 `spec.md` FR-046 and FR-0
 
 ### Phase C: review fixes (reviewer, 2026-12-28)
 
-- [ ] T061 A release outside the outline list (over the essay, or outside the pane) at a sibling height must not move the item. Check `clientX` against the list too (`OutlineTab.svelte:193`).
-- [ ] T062 If no pointer button is down on `pointermove` (`event.buttons === 0`), end the drag with no move (`OutlineTab.svelte:178`). Also end the drag when the dragged item no longer exists, so that `siblings.at(-1)!.id` cannot throw (`OutlineTab.svelte:163`).
-- [ ] T063 Indent under a collapsed previous sibling (menu entry and `Tab`) must expand that sibling, so that the item stays visible and keeps the focus (`OutlineTab.svelte:308`).
-- [ ] T064 After a drop, the field that had the focus keeps it. Check line 209 with a test.
-- [ ] T065 Add tests for: each fix above, `pointercancel`, unmount during a drag, a drag in `place="essay"`, and the menu and drag under a collapsed parent. `make check` passes.
+- [x] T061 A release outside the outline list (over the essay, or outside the pane) at a sibling height must not move the item. Check `clientX` against the list too (`OutlineTab.svelte:193`).
+- [x] T062 If no pointer button is down on `pointermove` (`event.buttons === 0`), end the drag with no move (`OutlineTab.svelte:178`). Also end the drag when the dragged item no longer exists, so that `siblings.at(-1)!.id` cannot throw (`OutlineTab.svelte:163`).
+- [x] T063 Indent under a collapsed previous sibling (menu entry and `Tab`) must expand that sibling, so that the item stays visible and keeps the focus (`OutlineTab.svelte:308`).
+- [x] T064 After a drop, the field that had the focus keeps it. Check line 209 with a test.
+- [x] T065 Add tests for: each fix above, `pointercancel`, unmount during a drag, a drag in `place="essay"`, and the menu and drag under a collapsed parent. `make check` passes.

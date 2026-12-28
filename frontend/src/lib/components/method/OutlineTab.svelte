@@ -157,8 +157,9 @@
     if (next) return { id: next.id, side: 'before' as const };
     // After the last sibling, the line goes below its last row that shows.
     const under = new Set(subtree(siblings.at(-1)!.id));
-    const last = rows.filter((row) => under.has(row.item.id)).at(-1)!;
-    return { id: last.item.id, side: 'after' as const };
+    // A parent that collapses during the drag hides all the siblings.
+    const last = rows.filter((row) => under.has(row.item.id)).at(-1);
+    return last && { id: last.item.id, side: 'after' as const };
   });
 
   function startDrag(event: PointerEvent, id: string): void {
@@ -168,20 +169,31 @@
     drag = { id, gap: null };
   }
 
-  function pointermove(event: PointerEvent): void {
-    if (!drag) return;
-    const y = event.clientY;
+  /** The place of the drop among the siblings at the pointer, or null where there is none. */
+  function gapAt(id: string, { clientX: x, clientY: y }: PointerEvent): number | null {
     const boxOf = (id: string) =>
       root.querySelector(`[data-row="${id}"]`)?.getBoundingClientRect();
     // Each sibling is one block with its sub-items that show.
-    const blocks = siblingsOf(drag.id).map((sibling) => {
+    const blocks = siblingsOf(id).flatMap((sibling) => {
       const boxes = subtree(sibling.id).flatMap((id) => boxOf(id) ?? []);
-      return { top: boxes[0].top, bottom: boxes.at(-1)!.bottom };
+      return boxes.length ? [{ top: boxes[0].top, bottom: boxes.at(-1)!.bottom }] : [];
     });
-    // Outside the items with the same parent, there is no place.
-    const inside = blocks.length && y >= blocks[0].top && y <= blocks.at(-1)!.bottom;
-    const gap = inside ? blocks.filter((box) => (box.top + box.bottom) / 2 < y).length : null;
-    drag = { id: drag.id, gap };
+    // Outside the list, or outside the items with the same parent, there is no place.
+    const list = root.querySelector(':scope > ul')?.getBoundingClientRect();
+    if (!list || x < list.left || x > list.right) return null;
+    if (!blocks.length || y < blocks[0].top || y > blocks.at(-1)!.bottom) return null;
+    return blocks.filter((box) => (box.top + box.bottom) / 2 < y).length;
+  }
+
+  function pointermove(event: PointerEvent): void {
+    if (!drag) return;
+    // The release did not reach the window.
+    if (event.buttons === 0) {
+      drag = null;
+      return;
+    }
+    const y = event.clientY;
+    drag = { id: drag.id, gap: gapAt(drag.id, event) };
     // A long list scrolls when the pointer is near an edge.
     const scroller = essay ? root.parentElement! : root;
     const box = scroller.getBoundingClientRect();
@@ -190,18 +202,18 @@
     else if (y > box.bottom - edge) scroller.scrollTop += edge / 2;
   }
 
-  function pointerup(): void {
+  function pointerup(event: PointerEvent): void {
     if (!drag) return;
-    const { id, gap } = drag;
+    const { id } = drag;
+    const gap = gapAt(id, event);
     drag = null;
     if (gap === null || readOnly) return;
     const from = siblingsOf(id).findIndex((item) => item.id === id);
     const to = gap > from ? gap - 1 : gap;
     if (from < 0 || to === from) return;
-    // The typed text of the focused field goes in first, so one undo reverses only the move.
+    // The move of the rows can take the focus from a field of another item also.
     const focused = (document.activeElement as HTMLElement | null)?.dataset.item;
-    if (focused && focused !== id) commit(focused, true);
-    keep(id, () => moveItem(editor.state, id, to));
+    keep(focused ?? id, () => moveItem(editor.state, id, to));
   }
 
   function dragKey(event: KeyboardEvent): void {
@@ -217,6 +229,7 @@
       readOnly = !editor.isEditable;
       cursorBlock = state.selection.$from.index(0);
       if (!transaction.docChanged) return;
+      if (drag && !outlineItems(state.doc).some((item) => item.id === drag!.id)) drag = null;
       doc = state.doc;
       // A change that is not from the focused field ends its undo step.
       if (transaction.getMeta('outlineField') === undefined) session = null;
