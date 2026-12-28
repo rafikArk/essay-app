@@ -22,15 +22,29 @@
     keys?: string;
     /** A new priority starts a new set. The parent can hide a set by its `data-priority`. */
     priority?: number;
+    /** A second line. It is a path, left to right and cut in the middle. */
+    detail?: string;
+    /** `detail` is a text of the interface, not a path. */
+    detailIsText?: boolean;
+    /** The section name does not show. The separator stays. */
+    quietSection?: boolean;
+  }
+
+  /** The end of a path: its last part, so that the cut is before it. */
+  function pathEnd(path: string): number {
+    const at = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+    return Math.max(at, path.length - 32, 0);
   }
 </script>
 
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { displayKeys } from '../shortcuts';
   import Button from './Button.svelte';
   import { floating } from './floating';
   import IconButton from './IconButton.svelte';
   import UiIcon from './icons/UiIcon.svelte';
+  import { tooltip } from './Tooltip';
 
   interface Props {
     /** The name of the button and of the menu, in the interface language. */
@@ -44,6 +58,14 @@
     shortText?: string;
     open?: boolean;
     disabled?: boolean;
+    /** An icon before the text of a text button. */
+    leading?: IconName;
+    /** The tooltip of a text button. It shows the keys too. */
+    tip?: string;
+    /** The keys that open the menu, for a text button. */
+    'aria-keyshortcuts'?: string;
+    /** The focus goes to the checked radio item, not to the first item. */
+    focusChecked?: boolean;
   }
 
   let {
@@ -54,6 +76,10 @@
     shortText,
     open = $bindable(false),
     disabled,
+    leading,
+    tip,
+    'aria-keyshortcuts': keys,
+    focusChecked,
   }: Props = $props();
 
   let root: HTMLElement;
@@ -63,14 +89,20 @@
   const sorted = $derived([...items].sort((a, b) => Number(!!a.danger) - Number(!!b.danger)));
   // Adjacent items with the same section make one group.
   const parts = $derived.by(() => {
-    const made: { section?: string; danger: boolean; priority?: number; items: MenuItem[] }[] = [];
+    const made: {
+      section?: string;
+      quiet?: boolean;
+      danger: boolean;
+      priority?: number;
+      items: MenuItem[];
+    }[] = [];
     for (const item of sorted) {
       const last = made.at(-1);
       const { section, priority } = item;
       const danger = !!item.danger;
       if (last && last.section === section && last.priority === priority && last.danger === danger) {
         last.items.push(item);
-      } else made.push({ section, danger, priority, items: [item] });
+      } else made.push({ section, quiet: item.quietSection, danger, priority, items: [item] });
     }
     return made;
   });
@@ -84,7 +116,13 @@
       (item) => item.checkVisibility?.() ?? true,
     );
   // Run this after `floating`, so that the menu is visible.
-  const focusFirst = (menu: HTMLElement) => list(menu)[0]?.focus();
+  const focusFirst = (menu: HTMLElement) => {
+    const found = list(menu);
+    const checked = focusChecked
+      ? found.find((item) => item.getAttribute('aria-checked') === 'true')
+      : undefined;
+    (checked ?? found[0])?.focus();
+  };
 
   function choose(item: MenuItem): void {
     if (item.disabled) return;
@@ -134,8 +172,11 @@
       aria-label={`${label}: ${text}`}
       aria-haspopup="menu"
       aria-expanded={open}
+      aria-keyshortcuts={keys}
       onclick={toggle}
+      {@attach tip ? fromAction(tooltip, () => ({ label: tip, keys, wrap: true })) : undefined}
     >
+      {#if leading}<UiIcon name={leading} />{/if}
       <bdi class="full-text">{text}</bdi>
       {#if shortText}<bdi class="short-text">{shortText}</bdi>{/if}
       <UiIcon name="chevron-down" />
@@ -173,7 +214,23 @@
                 />{/if}
             </span>
           {/if}
-          <bdi>{item.label}</bdi>
+          {#if item.detail === undefined}
+            <bdi>{item.label}</bdi>
+          {:else}
+            <span class="lines">
+              <bdi>{item.label}</bdi>
+              {#if item.detailIsText}
+                <bdi class="detail" dir="auto">{item.detail}</bdi>
+              {:else}
+                {@const at = pathEnd(item.detail)}
+                <bdi class="detail path" dir="ltr"
+                  ><span class="detail-start">{item.detail.slice(0, at)}</span><span
+                    class="detail-end">{item.detail.slice(at)}</span
+                  ></bdi
+                >
+              {/if}
+            </span>
+          {/if}
           {#if item.keys}
             <bdi class="keys" dir="ltr" aria-hidden="true">
               {displayKeys(item.keys.split(' ')[0])}
@@ -187,7 +244,9 @@
         {/if}
         {#if part.section}
           <div role="group" aria-label={part.section}>
-            <div class="heading" aria-hidden="true">{part.section}</div>
+            {#if !part.quiet}
+              <div class="heading" aria-hidden="true">{part.section}</div>
+            {/if}
             {#each part.items as item (item.id ?? item.label)}{@render entry(item)}{/each}
           </div>
         {:else}
@@ -249,6 +308,44 @@
   [role^='menuitem'] bdi {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding-block: var(--space-1);
+  }
+
+  .detail {
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
+    line-height: var(--line-caption);
+    /* The line starts where the label starts, also in a right-to-left menu. */
+    text-align: match-parent;
+  }
+
+  .path {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  /* A right-to-left menu puts a left-to-right path at the right side. */
+  :global([dir='rtl']) .path {
+    justify-content: flex-end;
+  }
+
+  .detail-start {
+    overflow: hidden;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  .detail-end {
+    flex: none;
+    white-space: pre;
   }
 
   [role^='menuitem'] .keys {

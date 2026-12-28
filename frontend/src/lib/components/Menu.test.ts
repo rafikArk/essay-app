@@ -142,3 +142,36 @@ it('can be open at mount', () => {
   unmount(second);
   other.remove();
 });
+
+it('shows a second line, with a path left to right and cut in the middle', () => {
+  unmount(view);
+  view = mount(Menu, {
+    target,
+    props: {
+      label: 'Libraries',
+      focusChecked: true,
+      items: [
+        item('One', { role: 'menuitemradio', detail: '/home/writer/essays/One' }),
+        item('Two', {
+          role: 'menuitemradio',
+          checked: true,
+          detail: 'Not found',
+          detailIsText: true,
+        }),
+      ],
+    },
+  });
+  flushSync();
+  open();
+  const path = items()[0].querySelector('.detail')!;
+  expect(path.tagName).toBe('BDI');
+  expect(path.getAttribute('dir')).toBe('ltr');
+  expect(path.textContent).toBe('/home/writer/essays/One');
+  // The end of the path is a part of its own, so only the start gets the ellipsis.
+  expect(path.querySelector('.detail-end')!.textContent).toBe('/One');
+  const text = items()[1].querySelector('.detail')!;
+  expect(text.getAttribute('dir')).toBe('auto');
+  expect(text.textContent).toBe('Not found');
+  // The focus goes to the checked item.
+  expect(document.activeElement).toBe(items()[1]);
+});

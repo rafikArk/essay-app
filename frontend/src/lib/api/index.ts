@@ -99,6 +99,8 @@ export interface SpellStatus {
 export interface AppInfo {
   version: string;
   libraryPath: string;
+  libraryName: string;
+  libraryFolder: string;
 }
 
 export interface Group {
