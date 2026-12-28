@@ -224,9 +224,9 @@ func (s *Service) check(items []LibraryItem) {
 	}
 }
 
-// ChooseFolder asks for a folder with the native dialog. It gives "" when the writer
+// ChooseFolder asks for a folder with the native dialog that has title. It gives "" when the writer
 // cancels. With no start folder that exists, the dialog opens the user home folder.
-func (s *Service) ChooseFolder(start string) (string, error) {
+func (s *Service) ChooseFolder(start, title string) (string, error) {
 	<-s.ready
 	if info, err := os.Stat(start); err != nil || !info.IsDir() {
 		// With no home folder, the dialog picks its own start.
@@ -234,6 +234,7 @@ func (s *Service) ChooseFolder(start string) (string, error) {
 	}
 	folder, err := s.dialog(s.ctx, runtime.OpenDialogOptions{
 		DefaultDirectory:     start,
+		Title:                title,
 		CanCreateDirectories: true,
 	})
 	if err != nil {

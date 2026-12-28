@@ -35,7 +35,7 @@ describe('libraries api', () => {
   it('passes the calls to libraries.Service', async () => {
     await listLibraries();
     await currentLibrary();
-    await chooseFolder('');
+    await chooseFolder('', 'Choose a folder');
     await inspectFolder('/a');
     await createLibrary('/a', 'Poems');
     await openLibrary('/a/Poems', false);
@@ -44,7 +44,7 @@ describe('libraries api', () => {
     expect(calls).toEqual([
       ['List'],
       ['Current'],
-      ['ChooseFolder', ''],
+      ['ChooseFolder', '', 'Choose a folder'],
       ['Inspect', '/a'],
       ['Create', '/a', 'Poems'],
       ['Open', '/a/Poems', false],

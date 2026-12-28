@@ -274,7 +274,7 @@ func TestChooseFolder(t *testing.T) {
 	t.Setenv("USERPROFILE", home)
 	// The Wails dialog refuses a folder that is not there.
 	for _, start := range []string{"", f.def, filepath.Join(home, "gone")} {
-		got, err := f.s.ChooseFolder(start)
+		got, err := f.s.ChooseFolder(start, "Choose a folder")
 		if err != nil || got != "/chosen" {
 			t.Fatalf("ChooseFolder(%q) = %q, %v", start, got, err)
 		}
@@ -282,6 +282,9 @@ func TestChooseFolder(t *testing.T) {
 	var folders []string
 	for _, o := range f.dialogs {
 		folders = append(folders, o.DefaultDirectory)
+		if o.Title != "Choose a folder" {
+			t.Errorf("title = %q", o.Title)
+		}
 	}
 	if want := []string{home, f.def, home}; !slices.Equal(folders, want) {
 		t.Errorf("start folders = %v, want %v", folders, want)
@@ -289,7 +292,7 @@ func TestChooseFolder(t *testing.T) {
 	f.s.dialog = func(context.Context, runtime.OpenDialogOptions) (string, error) {
 		return "", errors.New("no dialog")
 	}
-	_, err := f.s.ChooseFolder("")
+	_, err := f.s.ChooseFolder("", "")
 	wantCode(t, err, apperr.Storage)
 }
 

@@ -90,11 +90,12 @@ func Startup(a *App, ctx context.Context) { a.ctx.Store(&ctx) }
 func Focus(a *App) {
 	if ctx := a.ctx.Load(); ctx != nil {
 		// On Windows, unminimise also shrinks a maximized window.
-		// On Linux, it is gtk_window_present, which also raises the window.
+		// On Linux, it is gtk_window_present. raise then moves the window to the front on X11.
 		if goruntime.GOOS != "windows" || runtime.WindowIsMinimised(*ctx) {
 			runtime.WindowUnminimise(*ctx)
 		}
 		runtime.Show(*ctx)
+		raise()
 	}
 }
 

@@ -1,7 +1,7 @@
 # Checkpoint: Phase 8 (Linux walk, English)
 
-**State**: T060, T046, T047, and T048 are done. T049 is open. Phase 9 is not started.
-**Check**: `make check` did NOT run after T060. `make build` passed. `Menu.test.ts` passed (12 tests). The context ceiling stopped the agent.
+**State**: T060 and T046 to T049 are done. Phase 9 is not started.
+**Check**: `make check` passes after T049 (155 test files, 2338 tests, all Go packages).
 
 ## Results
 
@@ -13,12 +13,15 @@
 - Dialogs (New library, "No library in this folder", Remove from list, Library not found): correct on screen.
 - Long paths: the cut is correct. A small gap can show after the ellipsis.
 
+## T049
+
+- Row 6 passes under mutter (X11), also for a minimized window. `raise_linux.go` uses the X server time. R10 has the change.
+- On Wayland, the raise does nothing. The R10 limit stays.
+- The folder picker has the title "Choose a folder". `ChooseFolder(start, title)` gets the text from the frontend.
+
 ## Open
 
-- Row 6 FAILED under mutter (X11). The other window gets `_NET_WM_STATE_DEMANDS_ATTENTION` and stays behind. `app.Focus` uses `gtk_window_present` with an old user time. This contradicts research R10.
-  - Proposed fix, not written: `internal/app/raise_linux.go` (cgo, `gtk+-3.0`). On the main thread (`g_idle_add`), call `gtk_window_present_with_time(window, gdk_x11_get_server_time(gdk))`.
-  - Do this only for visible X11 top-level windows with no transient parent. Call it from `Focus` after `runtime.Show`. Add a no-op file for other systems.
-- The folder picker has an empty title (`ChooseFolder` sets no `Title`). This is minor. No change.
+- No open items from the walk.
 
 ## How to drive the app
 

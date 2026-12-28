@@ -94,7 +94,7 @@
 
   async function openChosen(): Promise<void> {
     try {
-      const folder = await chooseFolder('');
+      const folder = await chooseFolder('', $t('libraries.chooseFolder'));
       if (!folder) return;
       const found = await inspectFolder(folder);
       if (found.isCurrent) return;

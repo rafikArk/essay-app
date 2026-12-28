@@ -711,6 +711,7 @@
   "libraries.notFound": "Not found",
   "libraries.new": "New library…",
   "libraries.open": "Open library…",
+  "libraries.chooseFolder": "Choose a folder",
   "libraries.show": "Show in file manager",
   "libraries.remove": "Remove from list…",
   "libraries.opening": "Opening {title}…",

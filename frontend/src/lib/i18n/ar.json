@@ -711,6 +711,7 @@
   "libraries.notFound": "غير موجودة",
   "libraries.new": "مكتبة جديدة…",
   "libraries.open": "فتح مكتبة…",
+  "libraries.chooseFolder": "اختيار مجلد",
   "libraries.show": "العرض في مدير الملفات",
   "libraries.remove": "إزالة من القائمة…",
   "libraries.opening": "جارٍ فتح {title}…",

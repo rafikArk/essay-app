@@ -99,7 +99,7 @@ The eight user decisions in the spec "Clarifications" are fixed. No entry reopen
 ## R10 Bring an open library to the front
 
 - **Decision**: the single-instance callback calls the present `app.Focus`. On Windows, the window that starts the new process first calls `AllowSetForegroundWindow(ASFW_ANY)` from `user32.dll`. Then the receiving window can take the focus.
-- **Reason**: Windows lets a process take the foreground only with a right from the foreground process. The writer used the first window last, so that window can give the right. On Linux, `gtk_window_present` raises the window on X11.
+- **Reason**: Windows lets a process take the foreground only with a right from the foreground process. The writer used the first window last, so that window can give the right. On Linux, `gtk_window_present` alone does not raise the window under mutter (X11). It uses the time of the last input in the window, so the window only gets `DEMANDS_ATTENTION`. `internal/app/raise_linux.go` calls `gtk_window_present_with_time` with `gdk_x11_get_server_time`. The 009 walk (row 6) shows that mutter then raises the window.
 - **Limit**: on GNOME with Wayland, the compositor can show "essayApp is ready" in place of a raise. The 007 single-instance path has the same limit today.
 - **Fallback** (only if the Windows check fails): `runtime.WindowSetAlwaysOnTop(ctx, true)` and then `false` in `app.Focus` on Windows.
 - **Rejected**:

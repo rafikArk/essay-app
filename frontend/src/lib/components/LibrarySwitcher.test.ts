@@ -25,8 +25,8 @@ vi.mock('../../../wailsjs/go/libraries/Service', () => {
       calls.push(['Open', ...args]);
     },
     ShowInFileManager: async () => void calls.push(['Show']),
-    ChooseFolder: async (start: string) => {
-      calls.push(['Choose', start]);
+    ChooseFolder: async (start: string, title: string) => {
+      calls.push(['Choose', start, title]);
       return state.picked;
     },
     Inspect: async (folder: string) => ({
@@ -203,8 +203,8 @@ describe.each([
     state.picked = '/media/usb/Novel';
     await choose(text['libraries.open']);
     expect(calls).toEqual([
-      ['Choose', ''],
-      ['Choose', ''],
+      ['Choose', '', text['libraries.chooseFolder']],
+      ['Choose', '', text['libraries.chooseFolder']],
       ['Open', '/media/usb/Novel', false],
     ]);
     expect(get(openingNotice)).toMatchObject({ title: 'Novel' });
@@ -218,7 +218,7 @@ describe.each([
     expect(dialog()!.textContent).toContain('/media/usb/Empty');
     await press(text['dialog.cancel']);
     expect(dialog()).toBeNull();
-    expect(calls).toEqual([['Choose', '']]);
+    expect(calls).toEqual([['Choose', '', text['libraries.chooseFolder']]]);
     await choose(text['libraries.open']);
     await press(text['libraries.create']);
     expect(calls.at(-1)).toEqual(['Open', '/media/usb/Empty', true]);
@@ -230,7 +230,7 @@ describe.each([
     state.picked = '/data/essayapp';
     await choose(text['libraries.open']);
     expect(dialog()).toBeNull();
-    expect(calls).toEqual([['Choose', '']]);
+    expect(calls).toEqual([['Choose', '', text['libraries.chooseFolder']]]);
   });
 
   it('opens the Remove dialog', async () => {

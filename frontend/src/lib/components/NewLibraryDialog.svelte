@@ -43,7 +43,7 @@
 
   async function choose(): Promise<void> {
     try {
-      const picked = await chooseFolder(location);
+      const picked = await chooseFolder(location, $t('libraries.chooseFolder'));
       if (!picked) return;
       location = picked;
       failed = null;

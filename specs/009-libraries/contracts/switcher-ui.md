@@ -30,7 +30,7 @@ Set 2, section label `libraries.commands` (visually a separator):
 | Item | Label key | Action |
 |---|---|---|
 | New library… | `libraries.new` | opens the New library dialog |
-| Open library… | `libraries.open` | `chooseFolder("")` (starts in the home folder), then `inspectFolder` |
+| Open library… | `libraries.open` | `chooseFolder("", title)` (starts in the home folder), then `inspectFolder` |
 | Show in file manager | `libraries.show` | `showLibraryFolder()` |
 | Remove from list… | `libraries.remove` | opens the Remove dialog. Disabled when `recent` has no removable entry. |
 

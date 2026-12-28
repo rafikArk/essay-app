@@ -42,7 +42,8 @@ export const listLibraries = () => call<LibraryList>(() => Libraries.List());
 export const currentLibrary = () => call<LibraryRef>(() => Libraries.Current());
 
 /** The result is "" when the writer cancels. */
-export const chooseFolder = (start: string) => call<string>(() => Libraries.ChooseFolder(start));
+export const chooseFolder = (start: string, title: string) =>
+  call<string>(() => Libraries.ChooseFolder(start, title));
 
 export const inspectFolder = (folder: string) =>
   call<FolderCheck>(() => Libraries.Inspect(folder));

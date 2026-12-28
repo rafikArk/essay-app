@@ -17,8 +17,8 @@ vi.mock('../../../wailsjs/go/libraries/Service', () => ({
     calls.push(['Create', parent, name]);
     return { folder: `${parent}/${name}`, name, isDefault: false };
   },
-  ChooseFolder: async (start: string) => {
-    calls.push(['Choose', start]);
+  ChooseFolder: async (start: string, title: string) => {
+    calls.push(['Choose', start, title]);
     return state.picked;
   },
 }));
@@ -93,7 +93,7 @@ describe.each([
     expect(full()).toBe('/home/writer/Poems');
     state.picked = '/media/usb';
     await press(text['libraries.choose']);
-    expect(calls.at(-1)).toEqual(['Choose', '/home/writer']);
+    expect(calls.at(-1)).toEqual(['Choose', '/home/writer', text['libraries.chooseFolder']]);
     expect(full()).toBe('/media/usb/Poems');
   });
 

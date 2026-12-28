@@ -9,7 +9,7 @@ Errors use the present `apperr` codes. The frontend maps them with `lib/api/erro
 |---|---|---|
 | `List()` | `LibraryList` | The default library, the recent entries (newest first), and the folder of this window. States per [data-model.md](../data-model.md). Never fails on a missing folder. |
 | `Current()` | `LibraryRef` | The library of this window. |
-| `ChooseFolder(start string)` | `string` | Native folder dialog. `""` when the writer cancels. An empty `start` opens the user home folder. |
+| `ChooseFolder(start, title string)` | `string` | Native folder dialog with `title`. `""` when the writer cancels. An empty `start` opens the user home folder. |
 | `Inspect(folder string)` | `FolderCheck` | `kind`: `library`, `noLibrary`, or `notFound`. Also `folder` (canonical), `name`, `isCurrent`. Changes nothing. |
 | `Create(parent, name string)` | `LibraryRef` | Checks the name ([R17](../research.md)) and the target (FR-005). Makes the folder, then starts the new process with `--create`. On a start failure, it removes the folder that it made. |
 | `Open(folder string, create bool)` | none | `folder` is the current library: no action. `create` false and no library in the folder: `not_found`. Else it starts the new process (`--library folder`, plus `--create` when `create` is true). The default library always gets `--create`, because it belongs to the app. |
