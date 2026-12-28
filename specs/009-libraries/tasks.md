@@ -60,11 +60,11 @@ description: "Tasks for 009 libraries"
 
 **Goal**: the bound service of contracts/go-bindings.md "`libraries.Service`".
 
-- [ ] T023 [US3] Add `New`, `Attach`, `Launcher`, `List`, `Current`, `StartNotice`, and `ShowNotice` in `internal/libraries/service.go` (research R16). The default library is always `available` or `open`. Test first in `internal/libraries/service_test.go`: parallel `stat`, 1 s limit with a slow fake, order, no repeat of the default library, and `ShowNotice` changes `StartNotice()` (an empty `kind` does not).
+- [x] T023 [US3] Add `New`, `Attach`, `Launcher`, `List`, `Current`, `StartNotice`, and `ShowNotice` in `internal/libraries/service.go` (research R16). The default library is always `available` or `open`. Test first in `internal/libraries/service_test.go`: parallel `stat`, 1 s limit with a slow fake, order, no repeat of the default library, and `ShowNotice` changes `StartNotice()` (an empty `kind` does not).
 - [x] T024 [P] [US4] Rename `openInBrowser` to `openPath` and export `OpenPath(path)` in `internal/app/openlink.go`, `internal/app/openlink_unix.go`, and `internal/app/openlink_windows.go` (research R21). Update `internal/app/openlink_unix_test.go`.
-- [ ] T025 [US3] Add `Inspect` and `ChooseFolder` to `internal/libraries/service.go`. `ChooseFolder("")` starts in the user home folder. Test the three kinds and the current folder first in `internal/libraries/service_test.go`.
-- [ ] T026 [US1] Add `Create` and `Open` to `internal/libraries/service.go`, with a fake launcher in the tests. Test first: name errors, `conflict`, `not_found`, removal of the made folder after a start failure, `--create` only after a confirmation. `Open` of the default library always passes `--create`.
-- [ ] T027 [US4] Add `Remove` and `ShowInFileManager` to `internal/libraries/service.go`. Test first: no file change, default and current library refused with `invalid_input`.
+- [x] T025 [US3] Add `Inspect` and `ChooseFolder` to `internal/libraries/service.go`. `ChooseFolder("")` starts in the user home folder. Test the three kinds and the current folder first in `internal/libraries/service_test.go`.
+- [x] T026 [US1] Add `Create` and `Open` to `internal/libraries/service.go`, with a fake launcher in the tests. Test first: name errors, `conflict`, `not_found`, removal of the made folder after a start failure, `--create` only after a confirmation. `Open` of the default library always passes `--create`.
+- [x] T027 [US4] Add `Remove` and `ShowInFileManager` to `internal/libraries/service.go`. Test first: no file change, default and current library refused with `invalid_input`.
 - [ ] T028 Make and bind the service in `main.go`. Give it the launcher `app.Launch` and the opener `app.OpenPath`. Call `libraries.Attach` last. In `OnSecondInstanceLaunch`, call `libraries.ShowNotice` with `libraries.ParseNotice(data.Args)` after `app.Focus`. Run `make build` to make `frontend/wailsjs/go/libraries/`.
 - [ ] T029 Check: `make check`.
 
