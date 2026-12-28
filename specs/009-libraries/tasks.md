@@ -103,9 +103,9 @@ description: "Tasks for 009 libraries"
 **Needs**: a Linux display. If the agent cannot control the window, a person does the rows. Set a scratch `XDG_DATA_HOME` as quickstart "Prerequisites" tells.
 
 - [X] T060 [US2] Align the library name line to the start of the menu in `frontend/src/lib/components/Menu.svelte` (coordinator fix). Test in `frontend/src/lib/components/Menu.test.ts`.
-- [ ] T046 [US1] Run quickstart rows 1 to 6 in English. Add the result of each row to the Log of `specs/009-libraries/coordination.md`.
-- [ ] T047 [US3] Run quickstart rows 7, 9 to 13, and 20 in English. Make sure that another library shows its window in less than 3 s (SC-003). Record the results in `specs/009-libraries/coordination.md`.
-- [ ] T048 [US4] Run quickstart rows 14 to 18, 21, 23, and 24 in English. Record the results in `specs/009-libraries/coordination.md`.
+- [X] T046 [US1] Run quickstart rows 1 to 6 in English. Add the result of each row to the Log of `specs/009-libraries/coordination.md`.
+- [X] T047 [US3] Run quickstart rows 7, 9 to 13, and 20 in English. Make sure that another library shows its window in less than 3 s (SC-003). Record the results in `specs/009-libraries/coordination.md`.
+- [X] T048 [US4] Run quickstart rows 14 to 18, 21, 23, and 24 in English. Record the results in `specs/009-libraries/coordination.md`.
 - [ ] T049 Fix each failed row, with a test first where logic is at fault. Then run `make check`.
 
 ## Phase 9: Linux walk, Arabic and upgrade

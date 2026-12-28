@@ -17,6 +17,7 @@ Integration branch: `009-libraries` (from main 4838f9a). Spec: `spec.md`. Decisi
 - 2026-12-28: implement Phase 5 done (T030–T035). `make check` passed. New, Open, and Remove items wait for T038. No window was started. See `checkpoint-phase5.md`. Next: Phase 6.
 - 2026-12-28: implement Phase 6 done (T036–T042). `make check` passed. The gallery has no section for the new parts. No window was started. See `checkpoint-phase6.md`. Next: Phase 7.
 - 2026-12-28: implement Phase 7 done (T043, T044, T059, T045). `make check` passed. Open: the name line in the switcher menu does not align with the menu direction. See `checkpoint-phase7.md`. Next: Phase 8.
+- 2026-12-29: Phase 8 walk (Linux, Xephyr, mutter, English): rows 1-5, 7, 9-18, 20, 21, 23, 24 passed. Row 6 FAILED: the open window does not come to the front. Second-instance notice passed live. T049 is open (row 6 fix, `make check`). See `checkpoint-phase8.md`.
 
 ## Next session (saved 2026-12-28, coordinator context at 122K)
 
