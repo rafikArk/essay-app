@@ -209,7 +209,7 @@
 
   .menu {
     min-inline-size: calc(var(--space-12) * 3);
-    max-inline-size: calc(var(--space-12) * 6);
+    max-inline-size: calc(var(--space-12) * 7);
     padding: var(--space-1);
   }
 

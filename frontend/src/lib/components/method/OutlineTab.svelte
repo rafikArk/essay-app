@@ -8,6 +8,7 @@
   import { redo, undo } from '@tiptap/pm/history';
   import { TextSelection, type Transaction } from '@tiptap/pm/state';
   import { flushSync, onMount, tick, untrack } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
   import { writable } from 'svelte/store';
   import type { EssayVersion } from '../../api/history';
   import { isLinkedType } from '../../editor/extensions/outline-link';
@@ -33,7 +34,7 @@
     writtenItems,
   } from '../../method/query';
   import type { OutlineItem, SectionColor } from '../../method/types';
-  import { isModAltKey } from '../../shortcuts';
+  import { isModAltKey, keysOf } from '../../shortcuts';
   import { linkHover } from '../../stores/linkHover';
   import { notes } from '../../stores/notes';
   import { previewNotes } from '../../stores/preview';
@@ -41,9 +42,11 @@
   import type { EssayLang } from '../../text/bidi';
   import { showNotice, type UndoNotice } from '../../ui/undoNotice';
   import BidiText from '../BidiText.svelte';
+  import Button from '../Button.svelte';
   import EmptyState from '../EmptyState.svelte';
   import type { MenuItem } from '../Menu.svelte';
   import Toast from '../Toast.svelte';
+  import { tooltip } from '../Tooltip';
   import OutlineRow from './OutlineRow.svelte';
 
   let {
@@ -217,6 +220,15 @@
     keep(id, () => moveItem(editor.state, id, index + step));
   }
 
+  function shiftLevel(id: string, out: boolean): void {
+    if (!readOnly) keep(id, () => (out ? outdentItem : indentItem)(editor.state, id));
+  }
+
+  function addBelow(item: OutlineItem): void {
+    commit(item.id, true);
+    add(item.id, item.level);
+  }
+
   function remove(id: string): void {
     if (readOnly) return;
     const at = rows.findIndex((row) => row.item.id === id);
@@ -277,8 +289,51 @@
       disabled: readOnly,
       onselect: () => void addNote({ kind: 'item', ref: item.id }),
     };
+    // Each entry does the same as its key. The field takes the focus first, as with the key.
+    const onField = (action: () => void) => () => {
+      field(item.id)?.focus();
+      action();
+    };
+    // A sibling is the nearest item on that side that is not deeper.
+    const at = items.findIndex((other) => other.id === item.id);
+    let before = at - 1;
+    while (before >= 0 && items[before].level > item.level) before--;
+    const after = items[subtreeEnd(items, at)];
+    const outlineActions: MenuItem[] = [
+      {
+        label: $t('outline.addBelow'),
+        keys: 'Control+Enter',
+        disabled: readOnly,
+        onselect: () => addBelow(item),
+      },
+      {
+        label: $t('outline.moveUp'),
+        keys: 'Alt+Shift+ArrowUp',
+        disabled: readOnly || items[before]?.level !== item.level,
+        onselect: onField(() => move(item.id, -1)),
+      },
+      {
+        label: $t('outline.moveDown'),
+        keys: 'Alt+Shift+ArrowDown',
+        disabled: readOnly || after?.level !== item.level,
+        onselect: onField(() => move(item.id, 1)),
+      },
+      {
+        label: $t('outline.indent'),
+        keys: 'Tab',
+        disabled: readOnly || !indentItem(editor.state, item.id),
+        onselect: onField(() => shiftLevel(item.id, false)),
+      },
+      {
+        label: $t('outline.outdent'),
+        keys: 'Shift+Tab',
+        disabled: readOnly || item.level === 1,
+        onselect: onField(() => shiftLevel(item.id, true)),
+      },
+    ];
     return [
       ...(essay ? [] : textActions),
+      ...outlineActions,
       ...(item.level !== 1 || readOnly
         ? []
         : COLORS.map((color) => ({
@@ -333,10 +388,7 @@
         void addNote({ kind: 'item', ref: id });
       };
     } else if (key === 'Enter' && ctrl && !shift && !alt) {
-      action = () => {
-        commit(id, true);
-        add(id, item.level);
-      };
+      action = () => addBelow(item);
     } else if (!essay && key === 'Enter' && alt && !ctrl && !shift) {
       action = () => {
         commit(id, true);
@@ -350,9 +402,7 @@
     } else if ((key === 'ArrowUp' || key === 'ArrowDown') && alt && shift && !ctrl) {
       action = () => move(id, key === 'ArrowUp' ? -1 : 1);
     } else if (key === 'Tab' && !ctrl && !alt) {
-      action = () => {
-        if (!readOnly) keep(id, () => (shift ? outdentItem : indentItem)(editor.state, id));
-      };
+      action = () => shiftLevel(id, shift);
     } else if (ctrl && !alt && !shift && (key === '.' || event.code === 'Period')) {
       action = () => keep(id, () => toggleCollapsed(editor.state, id));
     } else if (ctrl && shift && !alt && key === 'Backspace') {
@@ -455,6 +505,20 @@
         </li>
       {/each}
     </ul>
+    {#if !readOnly}
+      <div class="add">
+        <Button
+          aria-keyshortcuts={keysOf('outline.addItem')}
+          onclick={() => add(null, 1)}
+          {@attach fromAction(tooltip, () => ({
+            label: $t('outline.add'),
+            keys: keysOf('outline.addItem'),
+          }))}
+        >
+          {$t('outline.add')}
+        </Button>
+      </div>
+    {/if}
     <p class="count">
       {count === 1 ? $t('outline.countOne') : $t('outline.count', { count })}
     </p>
@@ -520,6 +584,11 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .add {
+    margin-block-start: var(--space-2);
+    padding-inline: var(--space-2);
   }
 
   .count {

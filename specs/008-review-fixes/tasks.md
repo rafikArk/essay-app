@@ -73,13 +73,13 @@ Branch `fix-outline-controls`, from `main`. Rules: 002 `spec.md` FR-046 and FR-0
 
 ### Phase A: Add item button and menu entries
 
-- [ ] T049 Write failing tests first in `OutlineTab` tests: the button, the five menu entries, each disabled case, the view-only essay, and `place="essay"`.
-- [ ] T050 Add `outline.add`, `outline.addBelow`, `outline.moveUp`, `outline.moveDown`, `outline.indent`, and `outline.outdent` to `en.json` and `ar.json`. Write the Arabic text in the existing style.
-- [ ] T051 In `OutlineTab.svelte`, add the "Add item" button under the list, above the count. It calls `add(null, 1)`. Its tooltip shows the keys of `outline.addItem`. Hide it in a view-only essay and in an empty outline.
-- [ ] T052 In `menuOf`, add "Add item below" (`Control+Enter`), "Move up" (`Alt+Shift+ArrowUp`), "Move down" (`Alt+Shift+ArrowDown`), "Indent" (`Tab`), and "Outdent" (`Shift+Tab`). Put them after the text entries and before the section colors. Each entry calls the same path as its key, and commits typed text first.
-- [ ] T053 Disable each entry that cannot apply: first sibling (up), last sibling (down), `indentItem` returns `null` (indent), level 1 (outdent). Disable all five in a view-only essay.
-- [ ] T054 Check the longest menu at 800x600, in English and in Arabic. If the menu is taller than the window, make `Menu.svelte` scroll.
-- [ ] T055 Add tests. `make check` passes.
+- [x] T049 Write failing tests first in `OutlineTab` tests: the button, the five menu entries, each disabled case, the view-only essay, and `place="essay"`.
+- [x] T050 Add `outline.add`, `outline.addBelow`, `outline.moveUp`, `outline.moveDown`, `outline.indent`, and `outline.outdent` to `en.json` and `ar.json`. Write the Arabic text in the existing style.
+- [x] T051 In `OutlineTab.svelte`, add the "Add item" button under the list, above the count. It calls `add(null, 1)`. Its tooltip shows the keys of `outline.addItem`. Hide it in a view-only essay and in an empty outline.
+- [x] T052 In `menuOf`, add "Add item below" (`Control+Enter`), "Move up" (`Alt+Shift+ArrowUp`), "Move down" (`Alt+Shift+ArrowDown`), "Indent" (`Tab`), and "Outdent" (`Shift+Tab`). Put them after the text entries and before the section colors. Each entry calls the same path as its key, and commits typed text first.
+- [x] T053 Disable each entry that cannot apply: first sibling (up), last sibling (down), `indentItem` returns `null` (indent), level 1 (outdent). Disable all five in a view-only essay.
+- [x] T054 Check the longest menu at 800x600, in English and in Arabic. If the menu is taller than the window, make `Menu.svelte` scroll.
+- [x] T055 Add tests. `make check` passes.
 
 ### Phase B: drag grip
 

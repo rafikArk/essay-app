@@ -263,3 +263,130 @@ describe('OutlineTab in the essay column place (006 plan D6)', () => {
     expect(added).toEqual([]);
   });
 });
+
+describe('OutlineTab pointer controls (FR-046)', () => {
+  const addButton = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === 'Add item',
+    );
+  const NEW = [
+    'Add item below',
+    'Move up',
+    'Move down',
+    'Indent',
+    'Outdent',
+  ] as const;
+  type Entry = (typeof NEW)[number];
+  const entry = (name: Entry) =>
+    [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+      (e) => e.querySelector('bdi')!.textContent === name,
+    )!;
+
+  async function openMenu(root: HTMLElement, row: number): Promise<void> {
+    root.querySelectorAll<HTMLButtonElement>('[aria-haspopup="menu"]')[row].click();
+    await settle();
+  }
+
+  async function choose(root: HTMLElement, row: number, name: Entry): Promise<void> {
+    await openMenu(root, row);
+    entry(name).click();
+    await settle();
+  }
+
+  const off = () => NEW.filter((name) => entry(name).getAttribute('aria-disabled') === 'true');
+
+  it('adds a main item at the end with the button under the list', async () => {
+    const { editor, root } = show([para('p')], 'a1 b2');
+    const button = addButton(root)!;
+    expect(button.getAttribute('aria-keyshortcuts')).toBe('Control+Enter');
+    expect(button.compareDocumentPosition(root.querySelector('.count')!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    button.click();
+    await settle();
+    expect(shape(editor)).toMatch(/^a1 b2 \S+1$/);
+    expect(focused().dataset.item).toBeDefined();
+    expect(focused().value).toBe('');
+  });
+
+  it('has no button in an empty outline or in a view-only essay', () => {
+    expect(addButton(show([para('p')]).root)).toBeUndefined();
+    expect(addButton(show([para('p')], 'a1', true).root)).toBeUndefined();
+  });
+
+  it('shows the five entries with their keys, before the section colors', async () => {
+    const { root } = show([para('p')], 'a1');
+    await openMenu(root, 0);
+    const all = [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
+    const first = all.indexOf(entry('Add item below'));
+    expect(all.slice(first, first + 5)).toEqual(NEW.map(entry));
+    expect(all[first + 5].getAttribute('role')).toBe('menuitemradio');
+    expect(NEW.map((name) => entry(name).getAttribute('aria-keyshortcuts'))).toEqual([
+      'Control+Enter',
+      'Alt+Shift+ArrowUp',
+      'Alt+Shift+ArrowDown',
+      'Tab',
+      'Shift+Tab',
+    ]);
+  });
+
+  it.each<[string, string, number, Entry[]]>([
+    ['the first sibling', 'a1 b1', 0, ['Move up', 'Indent', 'Outdent']],
+    ['the last sibling', 'a1 b1', 1, ['Move down', 'Outdent']],
+    ['a first sub-item', 'a1 b2 c1', 1, ['Move up', 'Move down', 'Indent']],
+    ['a level 3 item', 'a1 b2 c3 d3', 3, ['Move down', 'Indent']],
+  ])('disables what cannot apply to %s', async (_, outline, row, disabled) => {
+    const { root } = show([para('p')], outline);
+    await openMenu(root, row);
+    expect(off()).toEqual(disabled);
+  });
+
+  it('disables all five in a view-only essay', async () => {
+    const { root } = show([para('p')], 'a1 b1 c1', true);
+    await openMenu(root, 1);
+    expect(off()).toEqual([...NEW]);
+  });
+
+  it('adds, moves, indents, and outdents from the menu', async () => {
+    const { editor, root } = show([para('p', 'a'), para('q', 'b')], 'a1 b1');
+    await choose(root, 1, 'Move up');
+    expect(shape(editor)).toBe('b1 a1');
+    expect(blocks(editor).startsWith('pq:b pp:a')).toBe(true);
+    await choose(root, 0, 'Move down');
+    expect(shape(editor)).toBe('a1 b1');
+    await choose(root, 1, 'Indent');
+    expect(shape(editor)).toBe('a1 b2');
+    await choose(root, 1, 'Outdent');
+    expect(shape(editor)).toBe('a1 b1');
+    await choose(root, 0, 'Add item below');
+    expect(shape(editor)).toMatch(/^a1 \S+1 b1$/);
+    expect(focused().value).toBe('');
+  });
+
+  it('commits the typed text before a menu action', async () => {
+    const { editor, root } = show([para('p')], 'a1 b1');
+    root.querySelectorAll('textarea')[1].focus();
+    type('Typed');
+    await choose(root, 1, 'Move up');
+    expect(texts(editor)).toEqual(['Typed', 'Topic a.']);
+    expect(focused().value).toBe('Typed');
+  });
+
+  it('keeps the button and the five entries in the essay column place', async () => {
+    const editor = open([para('p')], 'a1 b1');
+    const root = document.body.appendChild(document.createElement('div'));
+    const app = mount(OutlineTab, {
+      target: root,
+      props: { editor, topic: '', lang: 'en', place: 'essay' },
+    });
+    flushSync();
+    done.push(() => {
+      unmount(app);
+      root.remove();
+      editor.destroy();
+    });
+    expect(addButton(root)).toBeDefined();
+    await openMenu(root, 0);
+    expect(NEW.every(entry)).toBe(true);
+  });
+});
