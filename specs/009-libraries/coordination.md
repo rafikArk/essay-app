@@ -45,3 +45,8 @@ Head bf8a875 on `009-libraries`. Phases 1-9 done; `make check` passes (2339 test
 
 Head after b045874 on `009-libraries`. Phases 1-11 done except person tasks T054-T057 (steps in `person-checks.md`). `make check` passes (2343 tests). CI run 52452753230 passed on 29ed5c9; the 4+ later commits (Phase 11, Phase 10 records) are not pushed. Waiting on the user: push again and re-run CI, the person checks, the `speckit-lean:usage` report, and the merge of `009-libraries` into main. The 800 px Arabic one-letter paragraph label is the 008 G2 design, not a fault.
 - 2026-12-29: merged `009-libraries` into main (fd89089) at the user's request. Version 0.2.0 (app.Version, wails.json). User request (verbatim): "Merge to main and push a new version". Person checks T054-T057 are still open.
+- 2026-12-29: release v0.2.0 done. Tag run 52455301151 passed (Windows, Linux, release). Main push run 52455288789 passed. Release https://github.com/rafikArk/essay-app/releases/tag/v0.2.0 has `essayapp-0.2.0-windows-amd64.exe`, `essayapp_0.2.0_amd64.deb`, `essayapp-0.2.0-linux-amd64`, `SHA256SUMS`.
+
+## Next session (saved 2026-12-29, coordinator context at 162K)
+
+Branch main, released as v0.2.0. No agent runs. Open for the user: person checks T054-T057 and the Phase 11 Windows checks (`specs/009-libraries/person-checks.md`); the `speckit-lean:usage` report for 009 was not run.
