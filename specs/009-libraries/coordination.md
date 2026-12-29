@@ -21,6 +21,7 @@ Integration branch: `009-libraries` (from main 4838f9a). Spec: `spec.md`. Decisi
 - 2026-12-29: T049 done, Phase 8 closed. Row 6 passes: `raise_linux.go` presents the window with the X server time. The folder picker has a title. `make check` passed (2338 tests). Next: Phase 9.
 - 2026-12-29: Phase 9 part: T051 done (upgrade passes). Arabic rows 1-7, 9-13, 20 pass. Switcher button alignment fixed. Open: rows 14-18, 21, 23, toast, banner, `make check`. Context ceiling reached. See `checkpoint-phase9.md`.
 - 2026-12-29: Phase 9 done (T050-T052). Arabic rows 1-7, 9-18, 20, 21, 23 passed, and the toast and the banner mirror. The extra essay in `lib9/copy` was a test fault (driver replay). `make check` passed (2339 tests). Next: Phase 10.
+- 2026-12-29: amendment. Added Phase 11 (T061-T064) to `tasks.md` for three faults older than 009. Not implemented.
 
 ## Next session (saved 2026-12-28, coordinator context at 122K)
 
@@ -35,5 +36,5 @@ Branch `009-libraries` (main checkout), head after cc22d42. Phases 1-7 done and 
 
 Head bf8a875 on `009-libraries`. Phases 1-9 done; `make check` passes (2339 tests). Nothing is pushed or merged. No agent runs. The extra essay in Phase 9 was a test-script fault (`drive9.py` reused `i`), not an app fault.
 1. Phase 10 (Windows and USB): T053 needs a push of `009-libraries` to run the Windows CI job. Ask the user first. `TestWebviewSlot` has never run. Window raise on Wayland is a known limit (research R10).
-2. Faults seen in Phase 9, older than 009, not fixed: cut list heading "المميزة بنج..."; white flash when a new dark window opens; raw `ESSAY:storage:` text in the start error dialog. Ask the user whether to add them as tasks.
+2. Faults seen in Phase 9, older than 009, not fixed: cut list heading "المميزة بنج..."; white flash when a new dark window opens; raw `ESSAY:storage:` text in the start error dialog. The user asked to add them: Phase 11 (T061-T064).
 3. At the end: report the five specifier defaults and the agent choices in checkpoint-phase2..9. Run the `speckit-lean:usage` skill. Offer to merge `009-libraries` into main.

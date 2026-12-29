@@ -10,7 +10,7 @@ description: "Tasks for 009 libraries"
 
 **Format**: `[ID] [P?] [Story?] Description`. [P] tasks in one phase can run in parallel. They touch different files and do not depend on each other. A task with no story label serves more than one story.
 
-**Phases**: the plan proposes 6 phases. This file splits them into 10, so that each phase has one subsystem, at most 8 tasks, and under 120K tokens of work.
+**Phases**: the plan proposes 6 phases. This file splits them into 10 and adds Phase 11 for older faults, so that each phase has one subsystem, at most 8 tasks, and under 120K tokens of work.
 
 ## Rules for each phase
 
@@ -127,10 +127,20 @@ description: "Tasks for 009 libraries"
 - [ ] T057 Person, USB drive: run rows 8 and 22 on Linux and row W4 on Windows. Run row 8 in English and in Arabic. Record the results in `specs/009-libraries/coordination.md`.
 - [ ] T058 Check: `make check`.
 
+## Phase 11: older faults found in the 009 walks
+
+**Needs**: as Phase 8. These faults are older than 009 (`checkpoint-phase9.md`). The three fix tasks can run in parallel.
+
+- [ ] T061 [P] Fix the cut essay list heading "المميزة بنجمة" (`library.starred`). It is cut at the default window width, 1100 px, where the list pane is 264 px. Let the heading fit or wrap in `frontend/src/lib/ui/PaneHeader.svelte`. Check 800 px, 1023 px, and 1100 px, in ar and en. Test first in `frontend/src/lib/ui/PaneHeader.test.ts` (new file if none exists). The test checks the style rule, because jsdom has no layout. Update "Pane header" in `docs/design/components.md` if it becomes false.
+- [ ] T062 [P] Stop the white moment when a new window opens in the dark theme, on Linux and Windows. Set Wails `BackgroundColour` in `main.go` before `wails.Run`. Use `--color-surface-page` from `frontend/src/lib/styles/themes.css`. Take the theme from the app record (`Record.Shared`). If the theme is not `light` or `dark`, use the system scheme from `theme.Watch`. Windows gives no scheme there, so it keeps the light color. Put the color choice in `internal/app/windowcolor.go`, with a test first in `internal/app/windowcolor_test.go`. Check a new dark window on Linux. A person must check it on Windows.
+- [ ] T063 [P] Remove the raw `ESSAY:storage:` text from the start error dialog. In `internal/app/starterror.go`, `app.StartErrorText` must show the translated text for `storage` and `storage_full`, in en and ar. Use the text of `error.storage` and `error.storage_full` in `frontend/src/lib/i18n/en.json` and `ar.json`. Keep the reason from `apperr.Error.Detail`, without the prefix. Test first in `internal/app/starterror_test.go`.
+- [ ] T064 Check: `make check`.
+
 ## Dependencies
 
 - Phases run in order: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. Phase 7 can run at the same time as Phase 8.
 - Phase 10 needs Phase 6. It does not need Phases 8 and 9.
+- Phase 11 needs Phase 9. It does not need Phase 10.
 
 ## Parallel work in each phase
 
@@ -143,6 +153,7 @@ description: "Tasks for 009 libraries"
 | 5 | T030, T031, T032 |
 | 6 | T036, T037, T039, T040, T041 |
 | 7 | T043, T044 |
+| 11 | T061, T062, T063 |
 
 ## Story coverage
 
