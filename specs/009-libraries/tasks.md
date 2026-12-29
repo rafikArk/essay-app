@@ -120,12 +120,12 @@ description: "Tasks for 009 libraries"
 
 **Needs a person or a Windows runner.** A Windows runner can do only T053. The focus, WebView2 slot, and USB rows need a person.
 
-- [ ] T053 Run `make windows`. Then start `.github/workflows/build-test-release.yml` by hand on the branch, only if the user approves the push. Its Windows job must pass `go test ./...`.
-- [ ] T054 Person, Windows: run quickstart rows 1, 3, 6, 7, 9, 11, 14, 15, 17, and 21. Record the results in `specs/009-libraries/coordination.md`.
-- [ ] T055 Person, Windows: check focus, rows W1 and W2. If W2 fails, apply the fallback of research R10 in `internal/app/app.go`.
-- [ ] T056 Person, Windows: check the WebView2 slots, row W3, and the network share, row W5.
-- [ ] T057 Person, USB drive: run rows 8 and 22 on Linux and row W4 on Windows. Run row 8 in English and in Arabic. Record the results in `specs/009-libraries/coordination.md`.
-- [ ] T058 Check: `make check`.
+- [X] T053 Run `make windows`. Then start `.github/workflows/build-test-release.yml` by hand on the branch, only if the user approves the push. Its Windows job must pass `go test ./...`. Done: CI run 52452753230 passed on 29ed5c9.
+- [ ] T054 Person, Windows: run quickstart rows 1, 3, 6, 7, 9, 11, 14, 15, 17, and 21. Record the results in `specs/009-libraries/coordination.md`. Waits for a person: see `person-checks.md`.
+- [ ] T055 Person, Windows: check focus, rows W1 and W2. If W2 fails, apply the fallback of research R10 in `internal/app/app.go`. Waits for a person: see `person-checks.md`.
+- [ ] T056 Person, Windows: check the WebView2 slots, row W3, and the network share, row W5. Waits for a person: see `person-checks.md`.
+- [ ] T057 Person, USB drive: run rows 8 and 22 on Linux and row W4 on Windows. Run row 8 in English and in Arabic. Record the results in `specs/009-libraries/coordination.md`. Waits for a person: see `person-checks.md`.
+- [X] T058 Check: `make check`. If a person check changes code, run it again.
 
 ## Phase 11: older faults found in the 009 walks
 
