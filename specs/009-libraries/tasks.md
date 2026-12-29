@@ -133,8 +133,8 @@ description: "Tasks for 009 libraries"
 
 - [x] T061 [P] Fix the cut essay list heading "المميزة بنجمة" (`library.starred`). It is cut at the default window width, 1100 px, where the list pane is 264 px. Let the heading fit or wrap in `frontend/src/lib/ui/PaneHeader.svelte`. Check 800 px, 1023 px, and 1100 px, in ar and en. Test first in `frontend/src/lib/ui/PaneHeader.test.ts` (new file if none exists). The test checks the style rule, because jsdom has no layout. Update "Pane header" in `docs/design/components.md` if it becomes false.
 - [x] T062 [P] Stop the white moment when a new window opens in the dark theme, on Linux and Windows. Set Wails `BackgroundColour` in `main.go` before `wails.Run`. Use `--color-surface-page` from `frontend/src/lib/styles/themes.css`. Take the theme from the app record (`Record.Shared`). If the theme is not `light` or `dark`, use the system scheme from `theme.Watch`. Windows gives no scheme there, so it keeps the light color. Put the color choice in `internal/app/windowcolor.go`, with a test first in `internal/app/windowcolor_test.go`. Check a new dark window on Linux. A person must check it on Windows.
-- [ ] T063 [P] Remove the raw `ESSAY:storage:` text from the start error dialog. In `internal/app/starterror.go`, `app.StartErrorText` must show the translated text for `storage` and `storage_full`, in en and ar. Use the text of `error.storage` and `error.storage_full` in `frontend/src/lib/i18n/en.json` and `ar.json`. Keep the reason from `apperr.Error.Detail`, without the prefix. Test first in `internal/app/starterror_test.go`.
-- [ ] T064 Check: `make check`.
+- [x] T063 [P] Remove the raw `ESSAY:storage:` text from the start error dialog. In `internal/app/starterror.go`, `app.StartErrorText` must show the translated text for `storage` and `storage_full`, in en and ar. Use the text of `error.storage` and `error.storage_full` in `frontend/src/lib/i18n/en.json` and `ar.json`. Keep the reason from `apperr.Error.Detail`, without the prefix. Test first in `internal/app/starterror_test.go`.
+- [x] T064 Check: `make check`.
 
 ## Dependencies
 

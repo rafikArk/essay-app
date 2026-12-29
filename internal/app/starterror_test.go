@@ -1,11 +1,14 @@
 package app
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
 	"strings"
 	"syscall"
 	"testing"
 
+	"essayapp/internal/apperr"
 	"essayapp/internal/platform/lock"
 )
 
@@ -34,5 +37,30 @@ func TestCreateQuestionText(t *testing.T) {
 	}
 	if !strings.Contains(en, "Make a new library") || !strings.Contains(ar, "مكتبة جديدة") {
 		t.Errorf("en = %q, ar = %q", en, ar)
+	}
+}
+
+// A storage error shows the text of the interface, then the reason, with no code (009 T063).
+func TestStartErrorTextStorage(t *testing.T) {
+	for _, lang := range []string{"en", "ar"} {
+		data, err := os.ReadFile("../../frontend/src/lib/i18n/" + lang + ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var texts map[string]string
+		if err := json.Unmarshal(data, &texts); err != nil {
+			t.Fatal(err)
+		}
+		for _, code := range []apperr.Code{apperr.Storage, apperr.StorageFull} {
+			cause := fmt.Errorf("open: %w", apperr.New(code, "disk I/O error"))
+			_, message := StartErrorText(cause, lang)
+			want := texts["error."+string(code)]
+			if want == "" || !strings.Contains(message, want) || !strings.Contains(message, "disk I/O error") {
+				t.Errorf("%s %s: %q", lang, code, message)
+			}
+			if strings.Contains(message, "ESSAY:") {
+				t.Errorf("%s %s has the code: %q", lang, code, message)
+			}
+		}
 	}
 }

@@ -22,6 +22,7 @@ Integration branch: `009-libraries` (from main 4838f9a). Spec: `spec.md`. Decisi
 - 2026-12-29: Phase 9 part: T051 done (upgrade passes). Arabic rows 1-7, 9-13, 20 pass. Switcher button alignment fixed. Open: rows 14-18, 21, 23, toast, banner, `make check`. Context ceiling reached. See `checkpoint-phase9.md`.
 - 2026-12-29: Phase 9 done (T050-T052). Arabic rows 1-7, 9-18, 20, 21, 23 passed, and the toast and the banner mirror. The extra essay in `lib9/copy` was a test fault (driver replay). `make check` passed (2339 tests). Next: Phase 10.
 - 2026-12-29: amendment. Added Phase 11 (T061-T064) to `tasks.md` for three faults older than 009. Not implemented.
+- 2026-12-29: implement Phase 11 done (T061–T064). `make check` passed (2343 tests). See `checkpoint-phase11.md`. Next: Phase 10.
 
 ## Next session (saved 2026-12-28, coordinator context at 122K)
 
