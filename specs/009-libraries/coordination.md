@@ -40,3 +40,7 @@ Head bf8a875 on `009-libraries`. Phases 1-9 done; `make check` passes (2339 test
 1. Phase 10 (Windows and USB): T053 needs a push of `009-libraries` to run the Windows CI job. Ask the user first. `TestWebviewSlot` has never run. Window raise on Wayland is a known limit (research R10).
 2. Faults seen in Phase 9, older than 009, not fixed: cut list heading "المميزة بنج..."; white flash when a new dark window opens; raw `ESSAY:storage:` text in the start error dialog. The user asked to add them: Phase 11 (T061-T064).
 3. At the end: report the five specifier defaults and the agent choices in checkpoint-phase2..9. Run the `speckit-lean:usage` skill. Offer to merge `009-libraries` into main.
+
+## Next session (saved 2026-12-29, all agent work done)
+
+Head after b045874 on `009-libraries`. Phases 1-11 done except person tasks T054-T057 (steps in `person-checks.md`). `make check` passes (2343 tests). CI run 52452753230 passed on 29ed5c9; the 4+ later commits (Phase 11, Phase 10 records) are not pushed. Waiting on the user: push again and re-run CI, the person checks, the `speckit-lean:usage` report, and the merge of `009-libraries` into main. The 800 px Arabic one-letter paragraph label is the 008 G2 design, not a fault.
