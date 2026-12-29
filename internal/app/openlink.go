@@ -15,7 +15,7 @@ func (a *App) OpenLink(link string) error {
 	if !hasIPv6Host(link) {
 		return apperr.New(apperr.InvalidInput, "link: not a web address with an IPv6 host")
 	}
-	if err := openInBrowser(link); err != nil {
+	if err := openPath(link); err != nil {
 		return apperr.From(err)
 	}
 	return nil
@@ -41,3 +41,7 @@ func hasIPv6Host(link string) bool {
 func splitsArguments(r rune) bool {
 	return r == '"' || unicode.IsSpace(r) || unicode.IsControl(r)
 }
+
+// OpenPath opens a folder in the file manager (009 research R21).
+// path must be absolute, so that xdg-open does not read it as an option.
+func OpenPath(path string) error { return openPath(path) }

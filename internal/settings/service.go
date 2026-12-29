@@ -41,6 +41,7 @@ type Service struct {
 	ready  chan struct{}
 	store  *store.Store
 	scheme func() string
+	shared Shared
 }
 
 // NewService makes a Service with no store. Its methods wait for Attach.
@@ -58,6 +59,17 @@ func Attach(s *Service, st *store.Store) {
 // SetSystemScheme gives the reader of the desktop color scheme to the service.
 // Call it before Attach. It is not a method, because Wails binds each exported method.
 func SetSystemScheme(s *Service, read func() string) { s.scheme = read }
+
+// Shared holds the values of all libraries. libraries.Record is the one in the app.
+type Shared interface {
+	Shared() (language, theme string)
+	SetShared(language, theme *string) error
+}
+
+// SetShared gives the record of the language and the theme to the service. Without it, they
+// stay in the library. Call it before Attach. It is not a method, because Wails binds each
+// exported method.
+func SetShared(s *Service, rec Shared) { s.shared = rec }
 
 // Get reads the settings. A missing or invalid value gives its default.
 func (s *Service) Get() (Settings, error) {
@@ -118,6 +130,18 @@ func (s *Service) Get() (Settings, error) {
 		return Settings{}, apperr.From(err)
 	}
 
+	if s.shared != nil {
+		// The old rows of the library have no effect.
+		language, theme := s.shared.Shared()
+		out.Language, out.Theme = "system", "system"
+		if validLanguage(language) {
+			out.Language = language
+		}
+		if validTheme(theme) {
+			out.Theme = theme
+		}
+	}
+
 	out.ResolvedLanguage = out.Language
 	if out.Language == "system" {
 		out.ResolvedLanguage = ResolveLocale(s.getenv)
@@ -125,12 +149,22 @@ func (s *Service) Get() (Settings, error) {
 	return out, nil
 }
 
-// Update checks each value of the patch. Then it stores all of them, or none.
+// Update checks each value of the patch. Then it stores all of them, or none. With a shared
+// record, it writes the record first, so that a record failure writes nothing to the library.
 func (s *Service) Update(p SettingsPatch) (Settings, error) {
 	<-s.ready
 	values, err := patchValues(p)
 	if err != nil {
 		return Settings{}, err
+	}
+	if s.shared != nil {
+		delete(values, keyLanguage)
+		delete(values, keyTheme)
+		if p.Language != nil || p.Theme != nil {
+			if err := s.shared.SetShared(p.Language, p.Theme); err != nil {
+				return Settings{}, apperr.From(err)
+			}
+		}
 	}
 	if err := s.write(values); err != nil {
 		return Settings{}, err

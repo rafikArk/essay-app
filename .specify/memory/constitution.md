@@ -1,11 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 -> 1.1.0 (MINOR: a new target platform)
-- Changed section: Constraints, "Target" (adds Windows 10 and 11, x64, WebView2)
-- Principles: no change
-- Reason: the user put a Windows build in v1 scope (ledger D84).
+- Version change: 1.1.0 -> 1.2.0 (MINOR: the data constraint allows many libraries and one app record)
+- Changed sections: Principle I (user data location), Constraints, "Data"
+- Reason: feature 009 (several libraries), approved by the user on 2026-12-28.
 - Templates checked: .specify/templates/plan-template.md reads the gates from this file. No change.
-- Updated with this change: docs/essayapp-brief.md, specs/004-import-export/
+- Updated with this change: specs/009-libraries/plan.md (Constitution amendment)
 - Follow-up: none
 -->
 
@@ -16,7 +15,7 @@ Sync Impact Report
 ### I. Offline and private
 
 The app works with no network. It has no accounts, no telemetry, and no network calls.
-All user data stays in the local library on the machine of the user.
+All user data stays on the machine of the user, in its libraries and in the app record.
 A feature that needs a network connection is out of scope.
 
 ### II. Arabic and English are equal
@@ -53,7 +52,7 @@ Bundle only fonts and assets with an open license (for example OFL).
 ## Constraints
 
 - Target: Linux (Ubuntu 24.04 and later), WebKitGTK 4.1. Windows 10 and 11, x64, WebView2.
-- Data: one SQLite library file. Autosave. No data loss on crash: every edit is in the library within 2 seconds.
+- Data: each library is one folder with one SQLite library file. One small app record outside all libraries keeps the known libraries, the language, and the theme. Autosave. No data loss on crash: every edit is in the library within 2 seconds.
 - Product and technical decisions: `docs/essayapp-brief.md`.
 
 ## Governance
@@ -61,4 +60,4 @@ Bundle only fonts and assets with an open license (for example OFL).
 This constitution overrides other practices. A change to it needs a written reason, a version increase, and an update of dependent templates.
 The reviewer checks every plan and every task phase against these principles.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-25 | **Last Amended**: 2026-12-26
+**Version**: 1.2.0 | **Ratified**: 2026-12-25 | **Last Amended**: 2026-12-28

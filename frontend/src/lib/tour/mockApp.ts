@@ -175,6 +175,25 @@ export const historyService = {
   Delete: write('history.Delete'),
 };
 
+const defaultLibrary = { folder: '/home/writer/essayapp', name: 'essayapp', isDefault: true };
+
+// One library, the default one, which is open.
+export const librariesService = {
+  List: async () => ({
+    current: defaultLibrary,
+    default: { ...defaultLibrary, state: 'open', openedAt: null },
+    recent: [],
+  }),
+  Current: async () => defaultLibrary,
+  ChooseFolder: async () => '',
+  Inspect: async (folder: string) => ({ kind: 'noLibrary', folder, name: '', isCurrent: false }),
+  Create: write('libraries.Create', defaultLibrary),
+  Open: write('libraries.Open'),
+  Remove: write('libraries.Remove'),
+  ShowInFileManager: write('libraries.ShowInFileManager'),
+  StartNotice: async () => ({ kind: '', name: '', folder: '', reason: '' }),
+};
+
 export const searchService = {
   Query: async () => ({ results: [], total: 0, truncated: false }),
 };

@@ -31,12 +31,38 @@ If WebView2 is missing, the app shows a message.
 
 The app does not download the runtime.
 
-## Your library
+## Your libraries
 
-The app keeps all essays in one SQLite file, `%LOCALAPPDATA%\essayapp\library.db`.
-If you delete `essayapp.exe`, the library stays.
+A library is a folder. It keeps its essays in one SQLite file, `library.db`.
+The default library is `%LOCALAPPDATA%\essayapp\`.
+If you delete `essayapp.exe`, your libraries stay.
 
-WebView2 keeps its profile in `%LOCALAPPDATA%\essayapp\webview2`.
+To make or open another library, use the library switcher at the bottom of the library pane.
+To open it, press `Ctrl+Alt+O`. You can also start the app with a library folder:
+
+```bat
+essayapp.exe --library "D:\Writing\Novel"
+```
+
+### The app folder
+
+The app folder is `%LOCALAPPDATA%\essayapp-app\`. It is outside all libraries.
+The file `app.json` there keeps the recent list, the last library, the language, and the theme.
+
+WebView2 keeps its profiles in `%LOCALAPPDATA%\essayapp-app\webview2\`.
+Each open window uses its own numbered folder there (`0`, `1`, and more). A later window uses a free folder again.
+These folders hold no essays.
+
+An earlier version kept the WebView2 profile in `%LOCALAPPDATA%\essayapp\webview2`.
+The app does not use that folder now, and it does not delete it. You can delete it.
+
+### Copy or move a library
+
+Close a library before you copy it. A copy of an open library can be incomplete.
+Then copy the full folder, and open the copy with **Open library**.
+
+CAUTION: Do not keep a library in a cloud-synced folder or a shared folder.
+Do not open a library from two computers. Sync and shared use can damage a library.
 
 ## Differences from Linux
 

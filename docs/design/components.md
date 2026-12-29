@@ -53,6 +53,14 @@ Size: `--size-control` high, `--space-4` inline padding, `--radius-small`, `--te
 - Keys: `ArrowDown` and `ArrowUp` move. `Home` and `End` go to the ends. `Enter` and `Space` choose. `Escape` closes and returns focus to the button. `Tab` closes the menu.
 - A destructive item uses `--color-danger` text and sits last, after a separator.
 - Position: the shared `place()` function. Below the button, aligned to its inline-start edge. It flips up or to the other side when it does not fit. It mirrors in RTL.
+- `MenuItem.detail` is a second line in a smaller text token. It is a path: left to right, and cut in the middle. With `detailIsText`, it is a text of the interface.
+
+## Library switcher (009)
+
+- A `Menu` button at the block-end of the library pane, with the library icon and the name of the open library. A long name has an ellipsis. The tooltip shows the full name and `Ctrl+Alt+O`.
+- The first set of items lists the libraries (`menuitemradio`). The open library is checked and gets the focus.
+- The second set holds New library, Open library, Show in file manager, and Remove from list. A separator shows, with no heading.
+- An open of another library shows a toast for 3 seconds.
 
 ## Popover (non-modal panel)
 
@@ -120,7 +128,7 @@ Row padding: `--space-3` block, `--space-4` inline. Gap between rows: `--space-1
 
 ## Pane header
 
-- Height `--size-bar`. The pane name in `--text-ui`, bold, at the inline-start. Pane actions as icon buttons at the inline-end (FR-022). The method pane has its tabs in the place of the name.
+- Height `--size-bar`. The pane name in `--text-ui`, bold, at the inline-start. A long name uses two lines, then an ellipsis. Pane actions as icon buttons at the inline-end (FR-022). The method pane has its tabs in the place of the name.
 - Below a window width of 1024 px, the header has no gaps and less inline padding. Its icon buttons are `--size-target-min` wide. Then the fixed view names and the five method tabs fit at 800 by 600.
 - Library header: "Library" and `new-group`. Sheet list header: the scope name ("All essays", group name, "Starred", "Trash"), `sort`, and `new-essay`.
 - The filter field sits under the sheet list header.
@@ -154,7 +162,7 @@ A lasting message at the top of the editor pane, under the top bar, inside the t
 |---|---|---|---|
 | Danger | `--color-danger-subtle` | `error` in `--color-danger` | Save failure. Stays until a save succeeds (FR-027). No close button. |
 | Warning | `--color-warning-subtle` | `warning` in `--color-warning` | Reserved for 002 to 004. |
-| Info | `--color-surface-pane` and a `--color-separator` boundary | `info` in `--color-text-muted` | Missing dictionary. Has a close button (P25). |
+| Info | `--color-surface-pane` and a `--color-separator` boundary | `info` in `--color-text-muted` | Missing dictionary (P25), library start notice (009). Has a close button. |
 
 - `--radius-medium`, padding `--space-3` by `--space-4`, `--text-ui`. The text says what happened and what the writer can do (FR-028).
 - Danger uses `role="alert"`. Info and warning use `role="status"`.
@@ -183,6 +191,11 @@ A lasting message at the top of the editor pane, under the top bar, inside the t
 - Buttons at the block-end, aligned to the inline-end. Order in the inline direction: Cancel, then the confirm button (FR-023). The Arabic interface mirrors the order.
 - Focus starts on Cancel for a destructive dialog (FR-026), and on the first field for a form. Focus stays inside. `Escape` closes with no change. Focus returns to the opener (FR-030).
 - The close dialog ("The app cannot save your changes") puts focus on "Keep the app open".
+- Library dialogs (009). Names and paths sit in `<bdi>`, and a path reads left to right.
+  - New library (form): name, location with "Choose…", the full target path, and the sync warning. An error shows under its field.
+  - No library in the folder (confirmation): Cancel, then Create.
+  - Library not found (confirmation): the name, the folder, "Remove from list", and "Close". Focus starts on "Close".
+  - Remove from list (form): one row for each entry, each with a Remove button. After a removal, the focus goes to "Close".
 
 ## Empty state
 

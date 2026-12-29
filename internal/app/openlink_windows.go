@@ -8,13 +8,14 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// openInBrowser gives the link to the default browser. No shell reads it.
-func openInBrowser(link string) error {
+// openPath gives a link to the default browser, or a folder to the file manager.
+// No shell reads it.
+func openPath(target string) error {
 	verb, err := windows.UTF16PtrFromString("open")
 	if err != nil {
 		return err
 	}
-	file, err := windows.UTF16PtrFromString(link)
+	file, err := windows.UTF16PtrFromString(target)
 	if err != nil {
 		return err
 	}

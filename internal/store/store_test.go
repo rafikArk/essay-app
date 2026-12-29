@@ -444,3 +444,130 @@ func TestMigrateHistorySearch(t *testing.T) {
 	// The check fails when the FTS table and search_rows differ.
 	exec(`INSERT INTO search_fts (search_fts, rank) VALUES ('integrity-check', 1)`)
 }
+
+// files gives the name and the content of each file in dir.
+func files(t *testing.T, dir string) map[string]string {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, entry := range entries {
+		data, err := os.ReadFile(filepath.Join(dir, entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got[entry.Name()] = string(data)
+	}
+	return got
+}
+
+// The library has one holder, and no shared-memory index (009 research R12).
+func TestExclusiveLocking(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "library.db")
+	// The first pass makes the library. The second pass opens it again.
+	for _, pass := range []string{"new library", "present library"} {
+		s, err := Open(path)
+		if err != nil {
+			t.Fatalf("%s: %v", pass, err)
+		}
+		if _, err := s.DB.Exec(`INSERT OR REPLACE INTO settings VALUES ('ui.theme', '"dark"')`); err != nil {
+			t.Fatal(err)
+		}
+		if got := scalar(t, s, "PRAGMA locking_mode"); got != "exclusive" {
+			t.Errorf("%s: locking_mode = %s", pass, got)
+		}
+		if second, err := Open(path); err == nil {
+			second.Close()
+			t.Errorf("%s: a second Open must fail", pass)
+		}
+		if _, err := os.Stat(path + "-shm"); !os.IsNotExist(err) {
+			t.Errorf("%s: library.db-shm exists: %v", pass, err)
+		}
+		if err := s.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// The read-only helper changes no file of the library, and makes no file (009 research R5).
+func TestOpenReadOnly(t *testing.T) {
+	const insert = `INSERT INTO settings VALUES ('ui.theme', '"dark"')`
+	theme := func(t *testing.T, path string) {
+		t.Helper()
+		db, err := OpenReadOnly(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		var value string
+		if err := db.QueryRow(`SELECT value FROM settings WHERE key = 'ui.theme'`).Scan(&value); err != nil || value != `"dark"` {
+			t.Fatalf("value = %q, %v", value, err)
+		}
+		if _, err := db.Exec(`DELETE FROM settings`); err == nil {
+			t.Error("a write must fail")
+		}
+	}
+	unchanged := func(t *testing.T, dir string, before map[string]string) {
+		t.Helper()
+		after := files(t, dir)
+		for name, content := range after {
+			if old, ok := before[name]; !ok {
+				t.Errorf("new file %s", name)
+			} else if old != content && name != "library.db-shm" {
+				t.Errorf("%s changed", name)
+			}
+		}
+		if len(after) != len(before) {
+			t.Errorf("files = %d, before = %d", len(after), len(before))
+		}
+	}
+
+	t.Run("closed library", func(t *testing.T) {
+		dir := filepath.Join(t.TempDir(), "a ?#%20 مجلد")
+		if runtime.GOOS == "windows" {
+			dir = filepath.Join(t.TempDir(), "a #%20 مجلد")
+		}
+		path := filepath.Join(dir, "library.db")
+		s := open(t, path)
+		if _, err := s.DB.Exec(insert); err != nil {
+			t.Fatal(err)
+		}
+		s.Close()
+		before := files(t, dir)
+		theme(t, path)
+		unchanged(t, dir, before)
+	})
+
+	// An older version holds the library in the normal WAL mode. The value is only in the WAL.
+	t.Run("open in the normal WAL mode", func(t *testing.T) {
+		dir := t.TempDir()
+		path := filepath.Join(dir, "library.db")
+		held, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?_pragma=journal_mode(WAL)")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer held.Close()
+		held.SetMaxOpenConns(1)
+		for _, query := range []string{`CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)`, insert} {
+			if _, err := held.Exec(query); err != nil {
+				t.Fatal(err)
+			}
+		}
+		before := files(t, dir)
+		theme(t, path)
+		unchanged(t, dir, before)
+	})
+
+	t.Run("no library", func(t *testing.T) {
+		dir := t.TempDir()
+		if db, err := OpenReadOnly(filepath.Join(dir, "library.db")); err == nil {
+			db.Close()
+			t.Fatal("want an error")
+		}
+		if got := files(t, dir); len(got) != 0 {
+			t.Errorf("files = %d, want none", len(got))
+		}
+	})
+}

@@ -58,3 +58,19 @@ func guardOpener(t *testing.T) func() {
 		}
 	}
 }
+
+func TestOpenPath(t *testing.T) {
+	out := fakeOpener(t)
+	folder := filepath.Join(t.TempDir(), "مكتبة $(x); two words")
+	if err := OpenPath(folder); err != nil {
+		t.Fatal(err)
+	}
+	var got []byte
+	for end := time.Now().Add(5 * time.Second); got == nil && time.Now().Before(end); {
+		time.Sleep(10 * time.Millisecond)
+		got, _ = os.ReadFile(out)
+	}
+	if want := "1\n" + folder + "\n"; string(got) != want {
+		t.Errorf("arguments = %q, want %q", got, want)
+	}
+}

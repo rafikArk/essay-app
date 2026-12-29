@@ -77,5 +77,6 @@ Status: design reference for 005, and for 002 to 004 (FR-035, FR-040). Decision:
 | `guide` | Guide (signpost) | yes | Method pane tab, status bar step button |
 | `skip` | Skipped step (arrow over a line) | yes | Step row mark |
 | `tour` | App tour (flag on a pole) | yes | Editor top bar, before `settings` |
+| `library` | A library (books on a shelf) | no | Library switcher |
 
 A feature that adds an icon adds a row here with its mirror value.

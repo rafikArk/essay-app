@@ -8,8 +8,47 @@
 
 essayApp is an offline writing app for Arabic and English essays. It runs on Linux and Windows.
 To install the app on Windows, read [docs/install-windows.md](docs/install-windows.md).
-It uses Wails v2, Go, Svelte, and TipTap. The app keeps all essays in one SQLite file:
-`$XDG_DATA_HOME/essayapp/library.db`. The default folder is `~/.local/share/essayapp/`.
+It uses Wails v2, Go, Svelte, and TipTap. Each library keeps its essays in one SQLite file, `library.db`.
+The default library is `$XDG_DATA_HOME/essayapp/`, which is usually `~/.local/share/essayapp/`.
+
+## Libraries
+
+A library is a folder. The folder name is the library name. The folder holds all files of the library.
+You can keep more than one library, for example on a second disk.
+
+The library switcher is at the bottom of the library pane. To open it, press `Control+Alt+O`.
+
+- **New library** makes a folder at the location that you select.
+- **Open library** opens a library folder. If the folder has no library, the app asks before it makes one.
+- **Show in file manager** shows the folder of the open library.
+- **Remove from list** removes an entry from the recent list. It does not delete files.
+
+Another library opens in its own window. If a window already has that library, the window comes to the front.
+At start, the app opens the last library. If that library is not found, the app opens the default library and shows a notice.
+
+To open a library from a terminal, use `--library`. A relative path starts at the working folder.
+
+```sh
+essayapp --library ~/Documents/Novel
+```
+
+If the folder does not exist, the app shows an error and closes.
+
+### The app folder
+
+The app keeps the recent list, the last library, the language, and the theme outside all libraries.
+These values are in `$XDG_DATA_HOME/essayapp-app/app.json`, which is usually `~/.local/share/essayapp-app/app.json`.
+All other settings stay in each library.
+
+### Copy or move a library
+
+Close a library before you copy it. A copy of an open library can be incomplete.
+Then copy the full folder, and open the copy with **Open library**.
+
+CAUTION: Do not keep a library in a cloud-synced folder or a shared folder.
+Do not open a library from two computers. Sync and shared use can damage a library.
+
+If a drive cannot lock files, the app does not open a library on that drive.
 
 ## Prerequisites (Ubuntu 24.04)
 

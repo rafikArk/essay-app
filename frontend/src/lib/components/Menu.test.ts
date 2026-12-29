@@ -1,6 +1,7 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Menu, { type MenuItem } from './Menu.svelte';
+import source from './Menu.svelte?raw';
 
 const chosen = vi.fn();
 const item = (label: string, more: Partial<MenuItem> = {}): MenuItem => ({
@@ -141,4 +142,42 @@ it('can be open at mount', () => {
   expect(document.activeElement!.textContent!.trim()).toBe('One');
   unmount(second);
   other.remove();
+});
+
+it('shows a second line, with a path left to right and cut in the middle', () => {
+  unmount(view);
+  view = mount(Menu, {
+    target,
+    props: {
+      label: 'Libraries',
+      focusChecked: true,
+      items: [
+        item('One', { role: 'menuitemradio', detail: '/home/writer/essays/One' }),
+        item('Two', {
+          role: 'menuitemradio',
+          checked: true,
+          detail: 'Not found',
+          detailIsText: true,
+        }),
+      ],
+    },
+  });
+  flushSync();
+  open();
+  const path = items()[0].querySelector('.detail')!;
+  expect(path.tagName).toBe('BDI');
+  expect(path.getAttribute('dir')).toBe('ltr');
+  expect(path.textContent).toBe('/home/writer/essays/One');
+  // The end of the path is a part of its own, so only the start gets the ellipsis.
+  expect(path.querySelector('.detail-end')!.textContent).toBe('/One');
+  const text = items()[1].querySelector('.detail')!;
+  expect(text.getAttribute('dir')).toBe('auto');
+  expect(text.textContent).toBe('Not found');
+  // The focus goes to the checked item.
+  expect(document.activeElement).toBe(items()[1]);
+});
+
+it('aligns the name line and the second line to the start of the menu', () => {
+  // jsdom does no layout, so the test reads the style rule. A name keeps its own direction.
+  expect(source).toMatch(/\.lines > bdi \{[^}]*text-align: match-parent;/);
 });

@@ -6,8 +6,12 @@
 <script lang="ts">
   import { onMount, tick, type ComponentProps } from 'svelte';
   import { writable } from 'svelte/store';
+  import type { LibraryItem, LibraryList } from '../lib/api/libraries';
   import Banner from '../lib/components/Banner.svelte';
   import Checkbox from '../lib/components/Checkbox.svelte';
+  import LibrarySwitcher from '../lib/components/LibrarySwitcher.svelte';
+  import NewLibraryDialog from '../lib/components/NewLibraryDialog.svelte';
+  import RemoveLibrariesDialog from '../lib/components/RemoveLibrariesDialog.svelte';
   import ConfirmDialog from '../lib/components/ConfirmDialog.svelte';
   import EmptyState from '../lib/components/EmptyState.svelte';
   import Button from '../lib/components/Button.svelte';
@@ -49,6 +53,7 @@
   import { setFind, type FindState } from '../lib/find/plugin';
   import type { StepState } from '../lib/guide/types';
   import { t, type MessageKey } from '../lib/i18n';
+  import { isolateLtr } from '../lib/text/isolate';
   import { keysOf } from '../lib/shortcuts';
   import { loadSettings } from '../lib/stores/settings';
   import { watchUi } from '../lib/stores/ui';
@@ -314,6 +319,27 @@
   const stepButtons = [null, 1].map(
     (finishedAt) => ({ enabled: true, currentStep: 4, finishedAt }) as GuideState,
   );
+
+  // The entries are: the default library, open, not found, and a long mixed name.
+  const library = (
+    name: string,
+    state: LibraryItem['state'],
+    folder = `/home/writer/Documents/${name}`,
+    isDefault = false,
+  ): LibraryItem => ({ folder, name, isDefault, state, openedAt: null });
+  const libraryList: LibraryList = {
+    current: { folder: '/home/writer/Documents/Novel', name: 'Novel', isDefault: false },
+    default: library('essayapp', 'available', '/home/writer/.local/share/essayapp', true),
+    recent: [
+      library('Novel', 'open'),
+      library('مقالات المدينة', 'available'),
+      library('Poems', 'notFound', '/media/writer/USB/Poems'),
+      library(long, 'available'),
+    ],
+  };
+  // A modal dialog covers the gallery, so a button opens each library dialog.
+  let libraryDialog = $state<'new' | 'create' | 'remove' | null>(null);
+  const closeLibraryDialog = () => (libraryDialog = null);
 
   let main: HTMLElement;
   let samples: HTMLElement;
@@ -609,6 +635,37 @@
       <Menu label={$t('list.actions')} {items} open />
     </section>
 
+    <section class="switcher-sample">
+      <h2 dir="ltr">LibrarySwitcher: menu. The not-found entry opens its dialog.</h2>
+      <LibrarySwitcher sample={libraryList} />
+    </section>
+
+    <section>
+      <h2 dir="ltr">Library dialogs: new, create in a folder, remove from list</h2>
+      <div class="row">
+        <Button onclick={() => (libraryDialog = 'new')}>{$t('libraries.new')}</Button>
+        <Button onclick={() => (libraryDialog = 'create')}>{$t('libraries.createTitle')}</Button>
+        <Button onclick={() => (libraryDialog = 'remove')}>{$t('libraries.remove')}</Button>
+      </div>
+      {#if libraryDialog === 'new'}
+        <NewLibraryDialog parent="/home/writer/Documents" onclose={closeLibraryDialog} />
+      {:else if libraryDialog === 'create'}
+        <ConfirmDialog
+          title={$t('libraries.createTitle')}
+          message={$t('libraries.createConfirm', {
+            folder: isolateLtr('/home/writer/Documents/Essays'),
+          })}
+          confirmLabel={$t('libraries.create')}
+          cancelLabel={$t('dialog.cancel')}
+          variant="primary"
+          onconfirm={closeLibraryDialog}
+          oncancel={closeLibraryDialog}
+        />
+      {:else if libraryDialog === 'remove'}
+        <RemoveLibrariesDialog sample={libraryList} onclose={closeLibraryDialog} />
+      {/if}
+    </section>
+
     <section>
       <h2 dir="ltr">Popover</h2>
       <span bind:this={anchor}><IconButton icon="more" label={$t('group.actions')} /></span>
@@ -796,6 +853,11 @@
 
   .wide {
     grid-column: 1 / -1;
+  }
+
+  /* The open menu does not cover the next section. */
+  .switcher-sample {
+    min-block-size: calc(var(--space-12) * 11);
   }
 
   .tour-frame {

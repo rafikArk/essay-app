@@ -13,13 +13,19 @@ import (
 
 func TestInfo(t *testing.T) {
 	got := New("/data/essayapp").Info()
-	if got.Version != Version || got.LibraryPath != filepath.Join("/data/essayapp", "library.db") {
-		t.Fatalf("got %+v", got)
+	want := Info{
+		Version:       Version,
+		LibraryPath:   filepath.Join("/data/essayapp", "library.db"),
+		LibraryName:   "essayapp",
+		LibraryFolder: "/data/essayapp",
+	}
+	if got != want {
+		t.Fatalf("got %+v, want %+v", got, want)
 	}
 }
 
 func TestSetWindowTitle(t *testing.T) {
-	a := New("/data/essayapp")
+	a := New("/data/رواية")
 	var titles []string
 	a.setTitle = func(_ context.Context, title string) { titles = append(titles, title) }
 
@@ -27,7 +33,9 @@ func TestSetWindowTitle(t *testing.T) {
 	Startup(a, context.Background())
 	a.SetWindowTitle("مقال")
 
-	if len(titles) != 1 || titles[0] != "مقال" {
+	// Each part is isolated, so that the order holds in both directions (009 research R18).
+	want := "\u2068مقال\u2069 — \u2068رواية\u2069"
+	if len(titles) != 1 || titles[0] != want {
 		t.Fatalf("titles = %q", titles)
 	}
 }

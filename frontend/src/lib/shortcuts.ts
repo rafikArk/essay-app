@@ -45,6 +45,7 @@ export const shortcuts = [
   { id: 'app.search', keys: 'Control+Shift+F', area: 'app', label: 'search.title' },
   { id: 'app.guide', keys: 'Control+Shift+G', area: 'app', label: 'shortcuts.guide' },
   { id: 'app.guideTab', keys: 'Control+4', area: 'app', label: 'shortcuts.guideTab' },
+  { id: 'app.librarySwitcher', keys: 'Control+Alt+O', area: 'app', label: 'libraries.switcher' },
   { id: 'library.filter', keys: 'Control+F', area: 'library', label: 'list.filter' },
   { id: 'library.clearFilter', keys: 'Escape', area: 'library', label: 'shortcuts.clearFilter' },
   { id: 'library.trash', keys: 'Delete', area: 'library', label: 'list.trash' },

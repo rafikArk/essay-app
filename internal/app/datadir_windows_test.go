@@ -31,3 +31,18 @@ func TestInstanceIDWindowsPath(t *testing.T) {
 		t.Errorf("other folder: got %q", got)
 	}
 }
+
+func TestAppDir(t *testing.T) {
+	const local = `C:\Users\w\AppData\Local`
+	// Windows ignores XDG_DATA_HOME.
+	for _, xdg := range []string{"", `D:\demo`} {
+		vars := map[string]string{"LOCALAPPDATA": local, "XDG_DATA_HOME": xdg}
+		got, err := AppDir(func(key string) string { return vars[key] })
+		if err != nil || got != local+`\essayapp-app` {
+			t.Errorf("got %q, %v", got, err)
+		}
+	}
+	if got, err := AppDir(func(string) string { return "" }); err == nil {
+		t.Errorf("no LOCALAPPDATA: got %q, want an error", got)
+	}
+}

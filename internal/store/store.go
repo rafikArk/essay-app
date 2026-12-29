@@ -44,17 +44,25 @@ func Open(path string) (*Store, error) {
 	return s, nil
 }
 
-// fileURI gives the data source of the absolute path.
-// A Windows path such as C:\a needs the form file:///C:/a. SQLite reads "C:" after "//" as a host.
+// fileURI gives the data source of the library at the absolute path.
 func fileURI(path string) string {
+	// The driver runs busy_timeout first, and the other pragmas in name order. locking_mode
+	// must run before journal_mode, or SQLite makes library.db-shm (009 research R12).
+	// The prefix "main." puts journal_mode after locking_mode.
+	return uriOf(path, url.Values{
+		"_pragma": {"locking_mode(EXCLUSIVE)", "busy_timeout(5000)", "main.journal_mode(WAL)", "synchronous(FULL)", "foreign_keys(ON)"},
+		"_txlock": {"immediate"},
+	})
+}
+
+// uriOf gives the file URI of the absolute path with the query.
+// A Windows path such as C:\a needs the form file:///C:/a. SQLite reads "C:" after "//" as a host.
+func uriOf(path string, query url.Values) string {
 	path = filepath.ToSlash(path)
 	if !strings.HasPrefix(path, "/") {
 		path = "/" + path
 	}
-	uri := url.URL{Scheme: "file", Path: path, RawQuery: url.Values{
-		"_pragma": {"busy_timeout(5000)", "journal_mode(WAL)", "synchronous(FULL)", "foreign_keys(ON)"},
-		"_txlock": {"immediate"},
-	}.Encode()}
+	uri := url.URL{Scheme: "file", Path: path, RawQuery: query.Encode()}
 	return uri.String()
 }
 

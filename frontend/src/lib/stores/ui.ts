@@ -14,6 +14,12 @@ type Scheme = 'light' | 'dark';
 /** The open app dialog. The tour opens it too (007 contracts/tour-steps.md). */
 export const appDialog = writable<'settings' | 'shortcuts' | null>(null);
 
+/** True while the menu of the library switcher is open. */
+export const switcherOpen = writable(false);
+
+/** The toast after the writer opens another library. Its title is the name of the library. */
+export const openingNotice = writable<UndoNotice | null>(null);
+
 /** The essay of the open export dialog. */
 export const exportTarget = writable<{ id: number; title: string } | null>(null);
 

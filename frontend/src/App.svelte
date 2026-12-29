@@ -27,6 +27,7 @@
   import FindBar from './lib/find/FindBar.svelte';
   import PreviewBanner from './lib/history/PreviewBanner.svelte';
   import SaveVersionPopover from './lib/history/SaveVersionPopover.svelte';
+  import { getStartNotice, type StartNotice } from './lib/api/libraries';
   import { findShortcut } from './lib/find/keys';
   import { guardDrops } from './lib/dropGuard';
   import { guardArabicMarks } from './lib/text/arabicMarks';
@@ -87,13 +88,15 @@
   import { openReorder, openRewrite } from './lib/method/modes';
   import { itemOfBlock } from './lib/method/query';
   import { countDoc } from './lib/text/counts';
-  import { isolate } from './lib/text/isolate';
+  import { isolate, isolateLtr } from './lib/text/isolate';
   import {
     appDialog,
     choiceNotice,
     editorMode,
     essayHidden,
     methodPane,
+    openingNotice,
+    switcherOpen,
     targetPopover,
     narrow,
     noteFocus,
@@ -124,6 +127,17 @@
   );
   // The first-start offer of the tour (007 FR-010).
   let tourOffer = $state(false);
+  // Why the app did not open the last library (009 contracts/switcher-ui.md "Start notice").
+  let startNotice = $state.raw<StartNotice | null>(null);
+
+  async function readNotice(): Promise<void> {
+    try {
+      const found = await getStartNotice();
+      if (found.kind) startNotice = found;
+    } catch (error) {
+      report(error);
+    }
+  }
   $effect(() => {
     if ($tour.phase !== 'idle') tourOffer = false;
   });
@@ -337,6 +351,13 @@
     target.closest('.essay-editor > .ProseMirror') !== null &&
     target.closest('.footnote-popover') === null;
 
+  /** `Mod-Alt-O`. A closed library pane opens first, and it stays open (009 research R14). */
+  async function openSwitcher(): Promise<void> {
+    showPane('library');
+    await tick();
+    switcherOpen.set(true);
+  }
+
   function keydown(event: KeyboardEvent): void {
     if (stopsSelectAll(event)) event.preventDefault();
     if (answer || dialogOpen()) return;
@@ -350,6 +371,9 @@
     } else if (isModKey(event, 'o')) {
       event.preventDefault();
       if (!event.repeat) void startImport();
+    } else if (isModAltKey(event, 'o')) {
+      event.preventDefault();
+      if (!event.repeat) void openSwitcher();
     } else if (isModCode(event, 'Comma', ',')) {
       event.preventDefault();
       appDialog.set('settings');
@@ -428,6 +452,8 @@
       }),
     );
     const offLibrary = watchLibrary();
+    const offNotice = onEvent('libraries:notice', () => void readNotice());
+    void readNotice();
     const offUi = watchUi();
     const offMenu = blockNativeMenu(window);
     const offDrop = guardDrops(window);
@@ -448,6 +474,7 @@
       offUi();
       offLibrary();
       offClose();
+      offNotice();
       offDrop();
       offMarks();
       offUndo();
@@ -459,6 +486,18 @@
 
 <main>
   {#snippet messages()}
+    {#if startNotice}
+      <Banner kind="info" onclose={() => thenEditor(() => (startNotice = null))}>
+        {$t(
+          startNotice.kind === 'lastMissing' ? 'libraries.noticeMissing' : 'libraries.noticeFailed',
+          {
+            name: isolate(startNotice.name),
+            folder: isolateLtr(startNotice.folder),
+            reason: isolate(startNotice.reason),
+          },
+        )}
+      </Banner>
+    {/if}
     {#if $saveState.status === 'error' && $saveState.error}
       <Banner kind="danger">
         {$t('banner.saveFailed')}
@@ -700,6 +739,8 @@
     notes={$choiceNotice?.notes.map((note) => `rewrite.${note}` as const)}
     onundo={() => editor && undo(editor.state, editor.view.dispatch)}
   />
+
+  <Toast store={openingNotice} message="libraries.opening" onundo={null} />
 
   <Toast store={historyNotice} message="history.saved" onundo={null} />
 

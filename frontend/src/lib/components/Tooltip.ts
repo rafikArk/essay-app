@@ -34,7 +34,9 @@ export function tooltip(node: HTMLElement, text: TooltipText) {
   function show(): void {
     hide();
     const name = text.onlyIfCut ? node.querySelector('.cut-name') : null;
-    if (name && name.scrollWidth <= name.clientWidth) return;
+    // A name of two lines is cut at the block end. The margin is for tall Arabic letters.
+    if (name && name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight + 4)
+      return;
     tip = document.createElement('div');
     tip.className = 'tooltip';
     tip.classList.toggle('wrap', !!text.wrap);

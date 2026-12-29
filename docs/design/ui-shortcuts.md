@@ -47,6 +47,14 @@ The keys come from [007 tour-ui.md](../../specs/007-app-tour/contracts/tour-ui.m
 | `PageUp` | Open the previous tour step | Tour | 007 FR-006, FR-011 |
 | `Escape` | Exit the tour | Tour | 007 FR-007 |
 
+## Libraries (009)
+
+The key comes from [009 switcher-ui.md](../../specs/009-libraries/contracts/switcher-ui.md). The shortcut list shows it in the `app` area.
+
+| Id | Shortcut | Command | Requirement |
+|---|---|---|---|
+| `app.librarySwitcher` | `Ctrl+Alt+O` | Open the library switcher. A closed library pane opens first. | 009 FR-023 |
+
 ## Registry
 
 All shortcuts of 001 and 005 move into one typed list in `frontend/src/lib/shortcuts.ts`.
