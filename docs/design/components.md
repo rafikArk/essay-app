@@ -128,7 +128,7 @@ Row padding: `--space-3` block, `--space-4` inline. Gap between rows: `--space-1
 
 ## Pane header
 
-- Height `--size-bar`. The pane name in `--text-ui`, bold, at the inline-start. Pane actions as icon buttons at the inline-end (FR-022). The method pane has its tabs in the place of the name.
+- Height `--size-bar`. The pane name in `--text-ui`, bold, at the inline-start. A long name uses two lines, then an ellipsis. Pane actions as icon buttons at the inline-end (FR-022). The method pane has its tabs in the place of the name.
 - Below a window width of 1024 px, the header has no gaps and less inline padding. Its icon buttons are `--size-target-min` wide. Then the fixed view names and the five method tabs fit at 800 by 600.
 - Library header: "Library" and `new-group`. Sheet list header: the scope name ("All essays", group name, "Starred", "Trash"), `sort`, and `new-essay`.
 - The filter field sits under the sheet list header.

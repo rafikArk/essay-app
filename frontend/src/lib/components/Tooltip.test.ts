@@ -82,3 +82,18 @@ it('wraps a long user text (002 D105)', () => {
   vi.advanceTimersByTime(500);
   expect(tip()!.classList.contains('wrap')).toBe(true);
 });
+
+it.each([
+  ['the name fits', 100, 40, false],
+  ['the end of a line is cut', 120, 40, true],
+  ['a third line is cut', 100, 62, true],
+])('with onlyIfCut, when %s', (_case, scrollWidth, scrollHeight, shown) => {
+  const name = button.appendChild(document.createElement('span'));
+  name.className = 'cut-name';
+  const sizes = { scrollWidth, scrollHeight, clientWidth: 100, clientHeight: 40 };
+  for (const [key, value] of Object.entries(sizes)) Object.defineProperty(name, key, { value });
+  action.update({ label: 'Name', onlyIfCut: true });
+  send('pointerenter');
+  vi.advanceTimersByTime(500);
+  expect(tip() !== null).toBe(shown);
+});

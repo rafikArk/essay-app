@@ -119,6 +119,23 @@ func main() {
 	switcher := libraries.New(rec, current, dataDir, app.Launch, chosen.start.Notice)
 	libraries.SetOpener(switcher, app.OpenPath)
 
+	// The portal starts before the window, because the window color needs the scheme.
+	var appContext atomic.Pointer[context.Context]
+	var portal *theme.Portal
+	appTheme, scheme := "system", "unknown"
+	if rec != nil {
+		_, appTheme = rec.Shared()
+	}
+	if !generatingBindings {
+		portal = theme.Watch(func(scheme string) {
+			// Before OnStartup there is no window. The settings then read the new scheme.
+			if ctx := appContext.Load(); ctx != nil {
+				runtime.EventsEmit(*ctx, "system:color-scheme", map[string]string{"scheme": scheme})
+			}
+		})
+		scheme = portal.Scheme()
+	}
+
 	err = wails.Run(&options.App{
 		Title:  "essayApp",
 		Width:  1100,
@@ -126,6 +143,8 @@ func main() {
 		// The smallest size that the layout supports (005 research R8).
 		MinWidth:  800,
 		MinHeight: 600,
+		// A dark window must not be white before the page loads.
+		BackgroundColour: app.WindowColor(appTheme, scheme),
 		// Frameless is false, so GTK draws the native title bar.
 		Frameless:                false,
 		AssetServer:              &assetserver.Options{Assets: assets},
@@ -154,9 +173,7 @@ func main() {
 				_ = rec.Touch(folder, time.Now())
 			}
 			emit := func(event string, payload any) { runtime.EventsEmit(ctx, event, payload) }
-			portal := theme.Watch(func(scheme string) {
-				emit("system:color-scheme", map[string]string{"scheme": scheme})
-			})
+			appContext.Store(&ctx)
 			// Attach lets Get run, so the readers come first.
 			settings.SetSystemScheme(prefs, portal.Scheme)
 			if rec != nil {

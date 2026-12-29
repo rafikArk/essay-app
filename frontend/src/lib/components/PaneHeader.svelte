@@ -33,7 +33,17 @@
     min-inline-size: 0;
     margin: 0;
     font-size: var(--text-ui);
-    line-height: var(--line-ui);
+    line-height: 1.4;
+  }
+
+  /* A long name uses two lines, which fit in the bar. The pane is narrow next to the buttons. */
+  h2 :global(.cut-name) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   /* Below this window width, the panes are too narrow for the gaps: the name or a tab is cut. */
